@@ -1,0 +1,125 @@
+# RiffGriff – Spezifikation
+
+Eigene Songsterr-Alternative: lokale Tabs ablegen, organisieren und damit üben.
+Fokus: bessere Ablage und Übungsplanung als bei Songsterr; ganze Songs statt einzelner Riffs.
+
+Stand: 2026-12-04 – MVP umgesetzt.
+
+## Leitplanken
+- Statische Single-Page-App ohne Backend, als PWA offline nutzbar
+- Keine Tabs im Angebot: Nutzer öffnen eigene lokale Dateien, nichts wird hochgeladen
+- Open Source unter eigenem GitHub-Account (Dymarz/RiffGriff)
+- Später evtl. öffentlich gehostet, mit kleinem Werbebanner (nicht Teil des MVP)
+
+## Entscheidungen
+| Thema | Entscheidung |
+|---|---|
+| Plattform | Desktop, Chromium-Browser (Chrome, Edge). Andere Browser zeigen einen Hinweis statt der App. |
+| Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7) |
+| MVP-Umfang | Stufe 1, schlank (siehe unten) |
+| Lizenz | Noch offen. Vor der ersten Veröffentlichung entscheiden. |
+| Sprache der Oberfläche | Englisch |
+| Limit „Learning“ | 5, nur als Hinweis |
+| Protokoll | Automatisch: Es zählt nur die Zeit mit laufender Wiedergabe, gespeichert wird ab 1 Minute |
+| Verwaiste Einträge | Im MVP nur anzeigen und löschen |
+
+## Technik
+- TypeScript, Vite, alphaTab (Darstellung und Wiedergabe inkl. Soundfont)
+- Preact + Signals für die Oberfläche
+- Ordnerzugriff über File System Access API (`showDirectoryPicker`, Lese- und Schreibrecht)
+- Das Ordner-Handle wird in IndexedDB gemerkt. Beim nächsten Start reicht ein Klick, um den Zugriff zu bestätigen.
+- PWA über `vite-plugin-pwa`. App-Shell, alphaTab-Worker, Fonts und Soundfont werden für den Offline-Betrieb gecacht.
+- Tests: Vitest für die Bibliothekslogik (Datenmodell, Heute-Sortierung, Protokoll)
+
+## Datenablage: `library.json`
+Liegt im gewählten Wurzelordner neben den Tabs. Unterordner werden rekursiv eingelesen.
+Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei verschoben oder umbenannt, erscheint ihr Eintrag als „verwaist“ und lässt sich neu zuordnen (MVP: nur anzeigen und löschen).
+
+```jsonc
+{
+  "version": 1,
+  "songs": {
+    "Metal/Master.gp5": {
+      "title": "…",            // Vorbelegung aus der GP-Datei, überschreibbar
+      "artist": "…",
+      "tags": ["Metal"],
+      "status": "learning",    // wishlist | learning | mastered | refresh
+      "source": "selbst transkribiert / URL / Buch …",
+      "notes": "",
+      "addedAt": "2026-12-04",
+      "lastPractice": {        // „nächste Stelle“ für die Heute-Ansicht
+        "trackIndex": 0,
+        "loop": { "fromBar": 17, "toBar": 24 },
+        "tempoPercent": 80
+      }
+    }
+  },
+  "sessions": [
+    { "song": "Metal/Master.gp5", "date": "2026-12-04T19:30:00", "minutes": 25, "maxTempoPercent": 85 }
+  ]
+}
+```
+
+- Geschrieben wird mit kurzer Verzögerung (Debounce) nach jeder Änderung, damit nicht bei jedem Tastendruck gespeichert wird.
+- Unbekannte Felder bleiben beim Speichern erhalten. So bleiben ältere und neuere App-Versionen kompatibel.
+
+## MVP (Stufe 1)
+
+### 1. Start / Ordner
+- Ordner wählen oder den zuletzt genutzten Ordner erneut freigeben
+- Ordner einlesen. `library.json` wird angelegt, falls sie fehlt.
+
+### 2. Bibliothek
+- Tabelle aller Songs mit Titel, Interpret, Tags, Status und „zuletzt geübt“
+- Suche über Titel, Interpret und Tags. Filter nach Status und Tag.
+- Bearbeiten direkt in der Liste oder im Detailbereich: Tags, Status, Herkunft
+- Limit für „Learning“: höchstens 5. Beim sechsten Song erscheint ein Hinweis, gesperrt wird nichts.
+
+### 3. Stück (Player)
+- Darstellung von Tab und Noten über alphaTab, Spurauswahl
+- Play/Pause, Cursor folgt der Wiedergabe
+- Loop: Taktbereich per Maus auswählen (Klick plus Shift-Klick), Loop an/aus
+- Tempo 25–150 % in 5-%-Schritten, Metronom an/aus, Einzähler
+- Notizfeld pro Song
+- Loop-Bereich, Tempo und Spur werden als `lastPractice` gespeichert
+- Tastatur: Leertaste spielt/pausiert, `L` schaltet den Loop, `+`/`-` ändert das Tempo
+
+### 4. Heute
+- Liste der Songs mit Status „Learning“ und „Needs refresh“. Am längsten nicht geübte Songs stehen oben.
+- Jeder Eintrag zeigt die nächste Stelle (Loop-Bereich und Tempo). Ein Klick öffnet das Stück direkt dort.
+
+### 5. Übungsprotokoll (minimal)
+- Die Spielzeit pro Stück wird automatisch gemessen (nur bei laufender Wiedergabe).
+- Beim Verlassen des Stücks wird eine Session gespeichert, wenn mindestens 1 Minute gespielt wurde.
+- Die Bibliothek zeigt „zuletzt geübt“ und die Summe der Minuten.
+
+### Akzeptanzkriterien
+- Ein Ordner mit GP-Dateien in Unterordnern wird vollständig gelistet.
+- Status- und Tag-Änderungen stehen nach einem Neuladen noch da (in `library.json` im Ordner).
+- Ein Song lässt sich abspielen. Ein Loop über Takt X–Y wiederholt sich bei 60 % Tempo sauber.
+- Die Heute-Ansicht öffnet einen Song mit dem zuletzt gesetzten Loop und Tempo.
+- Nach dem ersten Laden funktioniert die App offline.
+
+## Nicht im MVP
+- Abschnitte mit Status und Tempo, Tempo-Trainer, Verketten von Abschnitten
+- Kalender, Timeline, Dashboard
+- Fußschalter, Fokusmodus
+- Bearbeiten von Tabs (neue Tabs entstehen weiter in TuxGuitar)
+- MusicXML, PDF, alphaTex
+- Firefox, Safari, Mobilgeräte
+- Hosting, Werbung, Impressum und Datenschutz
+
+## Spätere Stufen
+2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
+3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
+
+## Offene Fragen
+- Lizenz des Projekts. Die Abhängigkeiten sind unproblematisch: alphaTab MPL-2.0, Soundfont Sonivox Apache-2.0, Bravura OFL.
+- „Transkribieren“: Tabs eintippen oder aus Aufnahmen heraushören? (nach dem MVP)
+- Hosting und Werbung: Impressum, Datenschutz, Einwilligung
+
+## Inspiration
+Songsterr (Loops, Tempo), TuxGuitar, It's MyTabs, TabEngine, tabplayer
+
+## Regel fürs Repo
+Keine geschützten Tabs oder PDFs einchecken. Testdaten nur selbst geschrieben oder gemeinfrei.

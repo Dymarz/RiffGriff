@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+import {
+  emptyLibrary,
+  formatLoop,
+  isTabFile,
+  matchesFilter,
+  newSong,
+  parseLibrary,
+  parseTags,
+  removeSong,
+  serializeLibrary,
+  songStats,
+  syncWithFiles,
+  todayList,
+  updateSong,
+  upsertSession,
+  wouldExceedLearning,
+  type Library,
+} from './library';
+
+const NOW = new Date('2026-12-04T12:00:00');
+
+function lib(songs: Record<string, Partial<ReturnType<typeof newSong>>>, sessions: Library['sessions'] = []): Library {
+  const out = emptyLibrary();
+  for (const [p, s] of Object.entries(songs)) out.songs[p] = { ...newSong(NOW), ...s };
+  out.sessions = sessions;
+  return out;
+}
+
+describe('isTabFile', () => {
+  it('accepts Guitar Pro extensions case-insensitively', () => {
+    expect(isTabFile('a.gp4')).toBe(true);
+    expect(isTabFile('B.GP5')).toBe(true);
+    expect(isTabFile('c.gp')).toBe(true);
+    expect(isTabFile('d.gpx')).toBe(true);
+    expect(isTabFile('e.pdf')).toBe(false);
+    expect(isTabFile('library.json')).toBe(false);
+  });
+});
+
+describe('parseLibrary', () => {
+  it('returns an empty library for missing content', () => {
+    expect(parseLibrary(null)).toEqual(emptyLibrary());
+    expect(parseLibrary('  ')).toEqual(emptyLibrary());
+  });
+
+  it('fills defaults and preserves unknown fields', () => {
+    const parsed = parseLibrary(
+      JSON.stringify({
+        future: { x: 1 },
+        songs: { 'a.gp4': { status: 'bogus', tags: ['Metal', 3], extra: 'keep' } },
+        sessions: [{ song: 'a.gp4', date: '2026-12-01T10:00:00', minutes: 5, maxTempoPercent: 80 }, { nope: 1 }],
+      }),
+    );
+    expect(parsed.future).toEqual({ x: 1 });
+    expect(parsed.songs['a.gp4'].status).toBe('wishlist');
+    expect(parsed.songs['a.gp4'].tags).toEqual(['Metal']);
+    expect(parsed.songs['a.gp4'].extra).toBe('keep');
+    expect(parsed.sessions).toHaveLength(1);
+  });
+
+  it('maps legacy German status values', () => {
+    const parsed = parseLibrary(
+      JSON.stringify({ songs: { a: { status: 'inArbeit' }, b: { status: 'sitzt' }, c: { status: 'auffrischen' }, d: { status: 'merkliste' } } }),
+    );
+    expect(Object.values(parsed.songs).map((s) => s.status)).toEqual(['learning', 'mastered', 'refresh', 'wishlist']);
+  });
+
+  it('round-trips through serializeLibrary', () => {
+    const l = lib({ 'x/y.gp5': { status: 'mastered', tags: ['Klassik'] } });
+    expect(parseLibrary(serializeLibrary(l))).toEqual(l);
+  });
+
+  it('rejects non-object JSON', () => {
+    expect(() => parseLibrary('[]')).toThrow();
+  });
+});
+
+describe('syncWithFiles', () => {
+  it('adds new files and reports orphans without deleting them', () => {
+    const l = lib({ 'old.gp4': { status: 'mastered' }, 'keep.gp4': {} });
+    const r = syncWithFiles(l, ['keep.gp4', 'new.gp5'], NOW);
+    expect(r.added).toEqual(['new.gp5']);
+    expect(r.orphans).toEqual(['old.gp4']);
+    expect(r.library.songs['new.gp5'].addedAt).toBe('2026-12-04');
+    expect(r.library.songs['old.gp4'].status).toBe('mastered');
+  });
+});
+
+describe('learning limit', () => {
+  const five = lib(Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`${i}.gp4`, { status: 'learning' as const }])));
+
+  it('warns when a sixth song would be set to learning', () => {
+    expect(wouldExceedLearning({ ...five, songs: { ...five.songs, '6.gp4': newSong() } }, '6.gp4')).toBe(true);
+  });
+
+  it('does not warn for a song that is already learning', () => {
+    expect(wouldExceedLearning(five, '1.gp4')).toBe(false);
+  });
+});
+
+describe('sessions', () => {
+  it('upserts by song and start date', () => {
+    let l = lib({ 'a.gp4': {} });
+    l = upsertSession(l, { song: 'a.gp4', date: 'T1', minutes: 2, maxTempoPercent: 70 });
+    l = upsertSession(l, { song: 'a.gp4', date: 'T1', minutes: 5, maxTempoPercent: 80 });
+    l = upsertSession(l, { song: 'a.gp4', date: 'T2', minutes: 1, maxTempoPercent: 60 });
+    expect(l.sessions).toEqual([
+      { song: 'a.gp4', date: 'T1', minutes: 5, maxTempoPercent: 80 },
+      { song: 'a.gp4', date: 'T2', minutes: 1, maxTempoPercent: 60 },
+    ]);
+    const st = songStats(l).get('a.gp4')!;
+    expect(st.totalMinutes).toBe(6);
+    expect(st.lastPracticed).toBe('T2');
+  });
+
+  it('removeSong also drops its sessions', () => {
+    const l = lib({ 'a.gp4': {} }, [{ song: 'a.gp4', date: 'T', minutes: 3, maxTempoPercent: 100 }]);
+    const r = removeSong(l, 'a.gp4');
+    expect(r.songs).toEqual({});
+    expect(r.sessions).toEqual([]);
+  });
+});
+
+describe('todayList', () => {
+  it('lists learning and refresh, never practiced first, then oldest first', () => {
+    const l = lib(
+      {
+        'recent.gp4': { status: 'learning' },
+        'old.gp4': { status: 'refresh' },
+        'never.gp4': { status: 'learning' },
+        'done.gp4': { status: 'mastered' },
+        'wish.gp4': { status: 'wishlist' },
+      },
+      [
+        { song: 'recent.gp4', date: '2026-12-03T10:00:00', minutes: 5, maxTempoPercent: 80 },
+        { song: 'old.gp4', date: '2026-11-01T10:00:00', minutes: 5, maxTempoPercent: 80 },
+      ],
+    );
+    expect(todayList(l)).toEqual(['never.gp4', 'old.gp4', 'recent.gp4']);
+    expect(todayList(l, new Set(['old.gp4', 'recent.gp4']))).toEqual(['old.gp4', 'recent.gp4']);
+  });
+});
+
+describe('helpers', () => {
+  it('parseTags trims and de-duplicates case-insensitively', () => {
+    expect(parseTags(' Metal, metal ,Klassik,, ')).toEqual(['Metal', 'Klassik']);
+  });
+
+  it('matchesFilter combines query, status and tag', () => {
+    const s = { ...newSong(), title: 'Master of Puppets', artist: 'Metallica', tags: ['Metal'], status: 'learning' as const };
+    expect(matchesFilter('m.gp5', s, { query: 'puppets metallica', status: '', tag: '' })).toBe(true);
+    expect(matchesFilter('m.gp5', s, { query: '', status: 'mastered', tag: '' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { query: '', status: '', tag: 'Klassik' })).toBe(false);
+  });
+
+  it('formatLoop shows 1-based bars', () => {
+    expect(formatLoop({ trackIndex: 0, loop: { fromBar: 16, toBar: 23 }, tempoPercent: 80 })).toBe('Bars 17–24 · 80%');
+    expect(formatLoop({ trackIndex: 0, loop: null, tempoPercent: 100 })).toBe('Whole song · 100%');
+  });
+
+  it('updateSong ignores unknown paths', () => {
+    const l = lib({});
+    expect(updateSong(l, 'nope', { status: 'mastered' })).toBe(l);
+  });
+});

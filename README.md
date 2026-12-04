@@ -1,1 +1,51 @@
 # RiffGriff
+
+Eigene Guitar-Pro-Tabs ablegen, organisieren und damit üben – als statische Web-App, die komplett lokal läuft.
+Details und Planung: [SPEC.md](SPEC.md).
+
+## Funktionen (MVP)
+- **Ordner öffnen:** Guitar-Pro-Dateien (.gp3, .gp4, .gp5, .gpx, .gp) inkl. Unterordner
+- **Library:** Suche, Filter nach Status und Tag, Tags, Herkunft, Notizen
+- **Player:** Tab und Noten, Loop über Takte (ziehen, Shift-Klick, Eingabefelder), Tempo 25–150 %, Metronom, Einzähler
+- **Today:** Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
+- **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
+- **Offline nutzbar** (PWA)
+
+Alle Daten liegen in einer `library.json` im gewählten Tab-Ordner. Es wird nichts hochgeladen.
+
+**Browser:** Chrome oder Edge am Desktop, da die File System Access API benötigt wird.
+
+## Entwicklung
+Voraussetzung: Node.js 22 oder neuer.
+
+```bash
+npm install
+npm run dev        # Dev-Server auf http://localhost:5173
+npm test           # Unit-Tests (Vitest)
+npm run build      # Typprüfung + Produktions-Build nach dist/
+npm run preview    # Build lokal ansehen (inkl. Service Worker)
+```
+
+Aufbau:
+- `src/lib/library.ts` – Datenmodell und Logik für `library.json` (rein, getestet)
+- `src/lib/practice.ts` – Messung der Übungszeit (getestet)
+- `src/lib/player.ts` – alphaTab-Wrapper: Takt-Loops, Tempo, Spuren
+- `src/lib/fs.ts`, `src/lib/store.ts` – Ordnerzugriff, App-Zustand, verzögertes Speichern
+- `src/views/` – Start, Heute, Bibliothek, Stück
+
+## Arbeitsweise
+Auf `main` wird nicht direkt gearbeitet: Änderungen entstehen in einem eigenen Branch und kommen per Pull Request rein.
+
+## CI und Deployment
+`.github/workflows/ci.yml` testet und baut jeden Pull Request und jeden Push auf `main`. Der fertige Build liegt als
+Artefakt `site` am Workflow-Lauf. Ein Deploy-Job ist vorbereitet, aber deaktiviert, bis ein Hosting-Anbieter gewählt
+ist (siehe TODO im Workflow; Aktivierung über die Repo-Variable `DEPLOY_ENABLED=true`).
+
+## Drittanbieter
+- [alphaTab](https://alphatab.net) – MPL-2.0
+- Soundfont *Sonivox* (mit alphaTab ausgeliefert) – Apache-2.0
+- Notenschrift *Bravura* – SIL OFL 1.1
+
+## Regel fürs Repo
+Keine geschützten Tabs oder PDFs einchecken. Testdaten nur selbst geschrieben oder gemeinfrei
+(`.gitignore` schließt GP-Dateien und `library.json` aus).
