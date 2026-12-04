@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dev-dist/
+*.local
+.DS_Store
+# Never commit real tabs (see SPEC.md, "Regel fürs Repo")
+*.gp
+*.gp3
+*.gp4
+*.gp5
+*.gpx
+*.pdf
+library.json
+# Copied from node_modules by the alphaTab Vite plugin on every build
+public/font/
+public/soundfont/

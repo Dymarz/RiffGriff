@@ -1,0 +1,58 @@
+name: CI
+
+# Builds and tests every pull request and every push to main.
+# The deploy job is prepared but disabled until a hosting service is chosen
+# (GitHub Pages is not an option while the repository is private).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build # typecheck + vite build; relative base, works on any (sub-)path
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 14
+
+  deploy:
+    # Enable by setting the repository variable DEPLOY_ENABLED=true
+    # (Settings → Secrets and variables → Actions → Variables) once a host is configured.
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      # TODO: replace with the deploy step of the chosen host, e.g.
+      #   Netlify:          npx netlify-cli deploy --prod --dir dist   (secrets: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID)
+      #   Cloudflare Pages: cloudflare/wrangler-action with `pages deploy dist`  (secret: CLOUDFLARE_API_TOKEN)
+      #   Own server:       rsync/scp dist/ via SSH  (secrets: SSH key, host, path)
+      # dist/ is a fully static site; serve it over HTTPS (needed for the service worker
+      # and the File System Access API).
+      - run: |
+          echo "No deploy target configured yet. See the TODO in .github/workflows/ci.yml."
+          exit 1

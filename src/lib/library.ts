@@ -1,0 +1,262 @@
+// Pure data model and logic for library.json. No DOM or file-system access here,
+// so everything in this module is unit-testable.
+
+export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
+export type Status = (typeof STATUSES)[number];
+
+export const STATUS_LABEL: Record<Status, string> = {
+  wishlist: 'Wishlist',
+  learning: 'Learning',
+  mastered: 'Mastered',
+  refresh: 'Needs refresh',
+};
+
+/** Status values used by early development versions (German). */
+const LEGACY_STATUS: Record<string, Status> = {
+  merkliste: 'wishlist',
+  inArbeit: 'learning',
+  sitzt: 'mastered',
+  auffrischen: 'refresh',
+};
+
+/** Soft limit for songs being learned: exceeding it shows a hint, nothing is blocked. */
+export const LEARNING_LIMIT = 5;
+
+/** Minimum playing time before a practice session is logged. */
+export const MIN_SESSION_SECONDS = 60;
+
+export const GP_EXTENSIONS = ['.gp3', '.gp4', '.gp5', '.gpx', '.gp'] as const;
+
+export interface LastPractice {
+  trackIndex: number;
+  loop: { fromBar: number; toBar: number } | null; // 0-based bar indices, inclusive
+  tempoPercent: number;
+}
+
+export interface SongEntry {
+  title?: string;
+  artist?: string;
+  tags: string[];
+  status: Status;
+  source: string;
+  notes: string;
+  addedAt: string; // YYYY-MM-DD
+  lastPractice?: LastPractice;
+  [unknown: string]: unknown; // fields written by newer versions are preserved
+}
+
+export interface Session {
+  song: string; // relative path
+  date: string; // ISO start of the visit; (song, date) identifies a session
+  minutes: number;
+  maxTempoPercent: number;
+  [unknown: string]: unknown;
+}
+
+export interface Library {
+  version: 1;
+  songs: Record<string, SongEntry>;
+  sessions: Session[];
+  [unknown: string]: unknown;
+}
+
+export function isTabFile(name: string): boolean {
+  const lower = name.toLowerCase();
+  return GP_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+export function today(now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+export function emptyLibrary(): Library {
+  return { version: 1, songs: {}, sessions: [] };
+}
+
+export function newSong(now = new Date()): SongEntry {
+  return { tags: [], status: 'wishlist', source: '', notes: '', addedAt: today(now) };
+}
+
+/** Parses library.json text leniently: missing or broken fields get defaults, unknown fields stay. */
+export function parseLibrary(text: string | null): Library {
+  if (!text || !text.trim()) return emptyLibrary();
+  const raw = JSON.parse(text) as Record<string, unknown>;
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error('library.json does not contain a JSON object');
+  }
+  const songs: Record<string, SongEntry> = {};
+  const rawSongs = (raw.songs ?? {}) as Record<string, Record<string, unknown>>;
+  for (const [path, s] of Object.entries(rawSongs)) {
+    if (typeof s !== 'object' || s === null) continue;
+    songs[path] = {
+      ...s,
+      tags: Array.isArray(s.tags) ? s.tags.filter((t): t is string => typeof t === 'string') : [],
+      status: STATUSES.includes(s.status as Status)
+        ? (s.status as Status)
+        : (LEGACY_STATUS[s.status as string] ?? 'wishlist'),
+      source: typeof s.source === 'string' ? s.source : '',
+      notes: typeof s.notes === 'string' ? s.notes : '',
+      addedAt: typeof s.addedAt === 'string' ? s.addedAt : today(),
+    };
+  }
+  const sessions = Array.isArray(raw.sessions)
+    ? (raw.sessions as Session[]).filter(
+        (x) => x && typeof x.song === 'string' && typeof x.date === 'string' && typeof x.minutes === 'number',
+      )
+    : [];
+  return { ...raw, version: 1, songs, sessions };
+}
+
+export function serializeLibrary(lib: Library): string {
+  return JSON.stringify(lib, null, 2) + '\n';
+}
+
+export interface SyncResult {
+  library: Library;
+  added: string[];
+  orphans: string[]; // entries in library.json without a matching file
+}
+
+/** Adds entries for new files. Entries without a file are kept (and reported as orphans). */
+export function syncWithFiles(lib: Library, files: string[], now = new Date()): SyncResult {
+  const songs = { ...lib.songs };
+  const added: string[] = [];
+  for (const f of files) {
+    if (!songs[f]) {
+      songs[f] = newSong(now);
+      added.push(f);
+    }
+  }
+  const fileSet = new Set(files);
+  const orphans = Object.keys(songs).filter((p) => !fileSet.has(p)).sort();
+  return { library: { ...lib, songs }, added, orphans };
+}
+
+export function updateSong(lib: Library, path: string, patch: Partial<SongEntry>): Library {
+  const current = lib.songs[path];
+  if (!current) return lib;
+  return { ...lib, songs: { ...lib.songs, [path]: { ...current, ...patch } } };
+}
+
+export function removeSong(lib: Library, path: string): Library {
+  const songs = { ...lib.songs };
+  delete songs[path];
+  return { ...lib, songs, sessions: lib.sessions.filter((s) => s.song !== path) };
+}
+
+export function countLearning(lib: Library): number {
+  return Object.values(lib.songs).filter((s) => s.status === 'learning').length;
+}
+
+/** True if switching `path` to "learning" would exceed the soft limit. */
+export function wouldExceedLearning(lib: Library, path: string): boolean {
+  if (lib.songs[path]?.status === 'learning') return false;
+  return countLearning(lib) >= LEARNING_LIMIT;
+}
+
+/** Inserts or updates the session identified by (song, date). */
+export function upsertSession(lib: Library, session: Session): Library {
+  const idx = lib.sessions.findIndex((s) => s.song === session.song && s.date === session.date);
+  const sessions = [...lib.sessions];
+  if (idx >= 0) sessions[idx] = { ...sessions[idx], ...session };
+  else sessions.push(session);
+  return { ...lib, sessions };
+}
+
+export interface SongStats {
+  lastPracticed: string | null; // ISO date-time
+  totalMinutes: number;
+  sessionCount: number;
+}
+
+export function songStats(lib: Library): Map<string, SongStats> {
+  const map = new Map<string, SongStats>();
+  for (const s of lib.sessions) {
+    const st = map.get(s.song) ?? { lastPracticed: null, totalMinutes: 0, sessionCount: 0 };
+    st.totalMinutes += s.minutes;
+    st.sessionCount += 1;
+    if (!st.lastPracticed || s.date > st.lastPracticed) st.lastPracticed = s.date;
+    map.set(s.song, st);
+  }
+  return map;
+}
+
+/** Songs to practice today: "learning" and "refresh", longest not practiced first. */
+export function todayList(lib: Library, existing?: Set<string>): string[] {
+  const stats = songStats(lib);
+  return Object.entries(lib.songs)
+    .filter(([p, s]) => (s.status === 'learning' || s.status === 'refresh') && (!existing || existing.has(p)))
+    .map(([p]) => p)
+    .sort((a, b) => {
+      const la = stats.get(a)?.lastPracticed ?? '';
+      const lb = stats.get(b)?.lastPracticed ?? '';
+      if (la !== lb) return la < lb ? -1 : 1; // never practiced ('') comes first
+      return displayTitle(a, lib.songs[a]).localeCompare(displayTitle(b, lib.songs[b]));
+    });
+}
+
+export function displayTitle(path: string, song?: SongEntry): string {
+  if (song?.title) return song.title;
+  const name = path.split('/').pop() ?? path;
+  return name.replace(/\.[^.]+$/, '');
+}
+
+export function allTags(lib: Library): string[] {
+  const set = new Set<string>();
+  for (const s of Object.values(lib.songs)) s.tags.forEach((t) => set.add(t));
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+export function parseTags(input: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of input.split(',')) {
+    const t = raw.trim();
+    if (t && !seen.has(t.toLowerCase())) {
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
+  }
+  return out;
+}
+
+export interface Filter {
+  query: string;
+  status: Status | '';
+  tag: string;
+}
+
+export function matchesFilter(path: string, song: SongEntry, f: Filter): boolean {
+  if (f.status && song.status !== f.status) return false;
+  if (f.tag && !song.tags.includes(f.tag)) return false;
+  const q = f.query.trim().toLowerCase();
+  if (!q) return true;
+  const hay = [displayTitle(path, song), song.artist ?? '', path, ...song.tags].join(' ').toLowerCase();
+  return q.split(/\s+/).every((word) => hay.includes(word));
+}
+
+export function formatLoop(lp?: LastPractice): string {
+  if (!lp) return '';
+  const loop = lp.loop
+    ? lp.loop.fromBar === lp.loop.toBar
+      ? `Bar ${lp.loop.fromBar + 1}`
+      : `Bars ${lp.loop.fromBar + 1}–${lp.loop.toBar + 1}`
+    : 'Whole song';
+  return `${loop} · ${lp.tempoPercent}%`;
+}
+
+export function formatRelativeDay(iso: string | null, now = new Date()): string {
+  if (!iso) return 'never';
+  const d = new Date(iso);
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(d)) / 86_400_000);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return `${days} days ago`;
+  return formatDate(d);
+}
+
+export function formatDate(d: Date): string {
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
