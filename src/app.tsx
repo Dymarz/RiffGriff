@@ -3,6 +3,7 @@ import { Start } from './views/Start';
 import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
 import { SongView } from './views/Song';
+import { HistoryView } from './views/History';
 
 export function App() {
   if (!dir.value) return <Start />;
@@ -21,6 +22,9 @@ export function App() {
           <a href="#/library" class={r.name === 'library' ? 'active' : ''}>
             Library
           </a>
+          <a href="#/history" class={r.name === 'history' ? 'active' : ''}>
+            History
+          </a>
         </nav>
         <div class="spacer" />
         <SaveIndicator />
@@ -32,6 +36,7 @@ export function App() {
       <main>
         {r.name === 'today' && <Today />}
         {r.name === 'library' && <LibraryView />}
+        {r.name === 'history' && <HistoryView />}
         {r.name === 'song' && <SongView key={r.path} path={r.path} />}
       </main>
       <Toast />

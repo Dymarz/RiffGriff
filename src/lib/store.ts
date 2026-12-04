@@ -24,12 +24,13 @@ export const orphans = computed(() =>
 
 // ---------------------------------------------------------------- routing
 
-export type Route = { name: 'today' } | { name: 'library' } | { name: 'song'; path: string };
+export type Route = { name: 'today' } | { name: 'library' } | { name: 'history' } | { name: 'song'; path: string };
 
 function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, '');
   if (h.startsWith('song/')) return { name: 'song', path: decodeURIComponent(h.slice(5)) };
   if (h === 'library') return { name: 'library' };
+  if (h === 'history') return { name: 'history' };
   return { name: 'today' };
 }
 

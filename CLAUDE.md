@@ -40,6 +40,8 @@ npm run preview    # serve dist/ on :4173
   `lightningcss-*`). A plain `npm install <pkg>` prunes the other platform's binaries. If they're
   missing, add both variants in one call:
   `npm install --no-save --no-package-lock --force <linux-pkg>@<ver> <win-pkg>@<ver>`
+- GitHub token in the sandbox: can push (incl. workflow files) and create PRs, but can't read Actions
+  runs or PR checks (`gh run list` / `gh pr checks` return 403). Ask the user for the CI result.
 - Browser testing: Chromium is at `/usr/bin/chromium`, Playwright (Python) works. `showDirectoryPicker`
   can't be automated: stub it via an init script that returns an OPFS directory
   (`navigator.storage.getDirectory()`), then write test files into it.
@@ -48,15 +50,18 @@ npm run preview    # serve dist/ on :4173
 - UI text and code in English. SPEC.md and README.md are in German for now.
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
   mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`). DOM, file system and
   alphaTab stay in `fs.ts`, `store.ts`, `player.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
   library.json debounced.
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
   Ranges are applied via `highlightPlaybackRange` + `applyPlaybackRangeFromHighlight`, which need the
-  MIDI tick cache (after `midiLoaded`). The Vite plugin copies fonts and the soundfont into `public/`
+  MIDI tick cache (after `midiLoaded`). With `isLooping`, `playerFinished` fires at the end of every
+  loop repetition (the tempo trainer counts these via `TabPlayer.loopCount`). The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
 - Verify changes with tests **and** a browser run; for UI changes look at screenshots.
+- Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
+  pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 
 ## Repo rules
 - Never commit copyrighted tabs or PDFs. Test data must be self-written or public domain.

@@ -5,6 +5,7 @@ import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer } from '../lib/practice';
 import { files, flush, library, mutate } from '../lib/store';
 import { StatusSelect } from './common';
+import { TrainerPanel } from './Trainer';
 
 export function SongView({ path }: { path: string }) {
   const song = library.value.songs[path];
@@ -13,6 +14,7 @@ export function SongView({ path }: { path: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<TabPlayer | null>(null);
   const [showNotes, setShowNotes] = useState(true);
+  const [showTrainer, setShowTrainer] = useState(false);
 
   useEffect(() => {
     if (!handle || !hostRef.current || !scrollRef.current) return;
@@ -124,7 +126,8 @@ export function SongView({ path }: { path: string }) {
         </button>
       </div>
 
-      {player && <Controls p={player} />}
+      {player && <Controls p={player} trainerOpen={showTrainer} toggleTrainer={() => setShowTrainer(!showTrainer)} />}
+      {player && showTrainer && <TrainerPanel p={player} path={path} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
@@ -156,7 +159,7 @@ export function SongView({ path }: { path: string }) {
   );
 }
 
-function Controls({ p }: { p: TabPlayer }) {
+function Controls({ p, trainerOpen, toggleTrainer }: { p: TabPlayer; trainerOpen: boolean; toggleTrainer: () => void }) {
   const loop = p.loop.value;
   const bars = p.barCount.value;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value) - 1;
@@ -235,6 +238,9 @@ function Controls({ p }: { p: TabPlayer }) {
         </button>
         <button class={p.countIn.value ? 'active' : ''} onClick={() => p.setCountIn(!p.countIn.value)}>
           Count-in
+        </button>
+        <button class={trainerOpen ? 'active' : ''} onClick={toggleTrainer} title="Raise the tempo step by step">
+          Tempo trainer
         </button>
       </div>
     </div>
