@@ -1,5 +1,6 @@
 // Pure data model and logic for library.json. No DOM or file-system access here,
 // so everything in this module is unit-testable.
+import type { TrainerSettings } from './trainer';
 
 export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -42,6 +43,7 @@ export interface SongEntry {
   notes: string;
   addedAt: string; // YYYY-MM-DD
   lastPractice?: LastPractice;
+  trainer?: TrainerSettings; // last used tempo trainer settings
   [unknown: string]: unknown; // fields written by newer versions are preserved
 }
 

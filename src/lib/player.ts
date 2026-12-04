@@ -2,19 +2,13 @@
 // observable state for the UI. Knows nothing about the library.
 import * as alphaTab from '@coderline/alphatab';
 import { signal } from '@preact/signals';
+import { clampTempo } from './trainer';
+
+export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
 
 export interface BarRange {
   fromBar: number; // 0-based, inclusive
   toBar: number;
-}
-
-export const TEMPO_MIN = 25;
-export const TEMPO_MAX = 150;
-export const TEMPO_STEP = 5;
-
-export function clampTempo(p: number): number {
-  const stepped = Math.round(p / TEMPO_STEP) * TEMPO_STEP;
-  return Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, stepped));
 }
 
 export class TabPlayer {
@@ -34,6 +28,8 @@ export class TabPlayer {
   readonly loopEnabled = signal(false);
   readonly metronome = signal(false);
   readonly countIn = signal(false);
+  /** Increments each time a loop repetition finishes. */
+  readonly loopCount = signal(0);
 
   private dragAnchor: number | null = null;
   private dragged = false;
@@ -82,6 +78,10 @@ export class TabPlayer {
       this.applyLoopToPlayer(true); // resume at the start of a stored loop
     });
     api.playerReady.on(() => (this.ready.value = true));
+    // With looping enabled, alphaTab fires `finished` at the end of every repetition.
+    api.playerFinished.on(() => {
+      if (api.isLooping) this.loopCount.value += 1;
+    });
     api.playerStateChanged.on((e) => (this.playing.value = e.state === alphaTab.synth.PlayerState.Playing));
     api.playedBeatChanged.on((beat) => (this.currentBar.value = beat.voice.bar.index));
     api.error.on((e) => {
@@ -182,6 +182,10 @@ export class TabPlayer {
     if (on && !this.loop.value) return;
     this.loopEnabled.value = on;
     this.applyLoopToPlayer(on);
+  }
+
+  loopWholeSong() {
+    this.setLoop({ fromBar: 0, toBar: this.barCount.value - 1 });
   }
 
   clearLoop() {

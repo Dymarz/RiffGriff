@@ -109,6 +109,12 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Firefox, Safari, Mobilgeräte
 - Hosting, Werbung, Impressum und Datenschutz
 
+## Stufe 2 (in Arbeit)
+- [x] Tempo-Trainer: Start-/Zieltempo, Schritt, Wiederholungen je Stufe; Einstellungen je Song in `library.json` (`trainer`)
+- [x] Verlauf: Kalender (Minuten pro Tag), Streak, Woche/Monat/Gesamt, Sessions je Tag
+- [ ] Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Verketten von Abschnitten
+- [ ] Timeline/Dashboard über längere Zeiträume
+
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
 3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
