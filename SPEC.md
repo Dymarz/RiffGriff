@@ -11,7 +11,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 - Statische Single-Page-App ohne Backend, als PWA offline nutzbar
 - Keine Tabs im Angebot: Nutzer öffnen eigene lokale Dateien, nichts wird hochgeladen
 - Open Source unter eigenem GitHub-Account (Dymarz/RiffGriff)
-- Öffentlich gehostet unter https://riffgriff.com, ohne Werbung; später evtl. ein Spendenlink
+- Öffentlich gehostet unter https://riffgriff.com, ohne Werbung; Spenden freiwillig über Ko-fi
 
 ## Entscheidungen
 | Thema | Entscheidung |
@@ -144,7 +144,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 3. [x] **Hosting:** Cloudflare Pages unter https://riffgriff.com. Deploy-Job in `.github/workflows/ci.yml`, Header in `public/_headers`.
 4. [x] **Lizenz:** AGPL-3.0-or-later, das Repo ist öffentlich. Keine Beiträge von außen vorerst.
 5. [x] **Erster Eindruck:** Handy-Layout der Startseite (eine Spalte unter 700 px), freundlicher Hinweis mit „Link kopieren“ für Browser ohne Ordnerzugriff; Demo-Bibliothek mit einem gemeinfreien Noten-PDF (Petzold, Menuett in G) und Notenständer-Folie in der Tour.
-6. **Später:** Finanzierung über einen Spendenlink (ähnlich wie lichess.org), ohne Werbung.
+6. [x] **Spenden:** Ko-fi-Link (ko-fi.com/dymi42) auf Why-Seite, im Impressum, als ♥ in der Kopfleiste und als Sponsor-Button im Repo; ohne Gegenleistung, ohne Werbung.
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
@@ -156,7 +156,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 
 ## Offene Fragen
 - „Transkribieren“: Tabs eintippen oder aus Aufnahmen heraushören? (nach dem MVP)
-- Spenden: Plattform (Ko-fi, GitHub Sponsors, Patreon) und ob es ein kleines Dankeschön-Feature gibt
+- Spenden: ob es ein kleines Dankeschön-Feature gibt (für alle, nicht nur für Spender)
 
 ## Inspiration
 Songsterr (Loops, Tempo), TuxGuitar, It's MyTabs, TabEngine, tabplayer
