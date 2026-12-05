@@ -1,0 +1,142 @@
+"""Takes screenshots of the app with the demo library (scripts/demo-library.mjs) for the start page.
+
+Needs a running build: `npm run build && npm run preview` (http://localhost:4173/).
+Run with uv, which brings Playwright along:
+
+    uv run --with playwright --with pillow scripts/screenshots.py [--url URL] [--theme ID ...] [--out DIR]
+
+Without --out the images go to public/screenshots/ as WebP. Chromium: the one Playwright installed
+(`uv run --with playwright playwright install chromium`) or the path in $CHROMIUM.
+"""
+
+import argparse
+import base64
+import io
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import Page, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+TODAY = "2026-12-05"  # fixed, so the history charts look the same on every run
+SIZE = {"width": 1440, "height": 900}
+
+# showDirectoryPicker can't be automated: hand the app a folder in the origin private file system.
+INIT = """
+window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('demo', { create: true });
+for (const proto of [FileSystemHandle.prototype]) {
+  proto.queryPermission ??= async () => 'granted';
+  proto.requestPermission ??= async () => 'granted';
+}
+"""
+
+# Freezes the clock at TODAY (evening), so "last practiced" and the calendar match the demo data.
+CLOCK = f"""
+{{
+  const fixed = new Date('{TODAY}T20:00:00').getTime();
+  const start = Date.now();
+  const RealDate = Date;
+  class FakeDate extends RealDate {{
+    constructor(...a) {{ super(...(a.length ? a : [fixed + (RealDate.now() - start)])); }}
+    static now() {{ return fixed + (RealDate.now() - start); }}
+  }}
+  globalThis.Date = FakeDate;
+}}
+"""
+
+WRITE_FILES = """
+async (files) => {
+  const root = await navigator.storage.getDirectory();
+  await root.removeEntry('demo', { recursive: true }).catch(() => {});
+  const demo = await root.getDirectoryHandle('demo', { create: true });
+  for (const [path, b64] of files) {
+    const parts = path.split('/');
+    let d = demo;
+    for (const p of parts.slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true });
+    const w = await (await d.getFileHandle(parts.at(-1), { create: true })).createWritable();
+    await w.write(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+    await w.close();
+  }
+}
+"""
+
+
+def demo_files() -> list[tuple[str, str]]:
+    out = Path(tempfile.mkdtemp(prefix="riffgriff-demo-"))
+    subprocess.run(["node", str(ROOT / "scripts/demo-library.mjs"), str(out), "--today", TODAY], check=True,
+                   stdout=subprocess.DEVNULL)
+    return [(p.relative_to(out).as_posix(), base64.b64encode(p.read_bytes()).decode())
+            for p in sorted(out.rglob("*")) if p.is_file()]
+
+
+def save(page: Page, out: Path, name: str, clip=None) -> None:
+    page.mouse.move(SIZE["width"] - 1, SIZE["height"] - 1)  # no hover highlights
+    page.wait_for_timeout(400)
+    png = page.screenshot(clip=clip, animations="disabled")
+    img = Image.open(io.BytesIO(png))
+    img.save(out / f"{name}.webp", quality=86, method=6)
+    print(f"  {name}.webp {img.width}x{img.height}")
+
+
+def wait_for_score(page: Page) -> None:
+    page.wait_for_selector(".at-surface svg, .at-surface-svg, .at-surface > div", timeout=30000)
+    page.wait_for_timeout(1500)
+
+
+def shoot(page: Page, url: str, out: Path) -> None:
+    page.goto(url)
+    page.wait_for_selector(".start")
+    page.get_by_role("button", name="Choose your tab folder").click()
+    page.wait_for_selector(".today-list")
+    save(page, out, "today")
+
+    page.goto(url + "#/library")
+    page.wait_for_selector("table.songs")
+    save(page, out, "library")
+
+    page.goto(url + "#/song/" + "Classical%2FRomance.gp")
+    wait_for_score(page)
+    save(page, out, "song")
+
+    page.goto(url + "#/song/" + "Metal%2FIron%20Gallop.gp")
+    wait_for_score(page)
+    save(page, out, "song-sections")
+
+    page.goto(url + "#/history")
+    page.wait_for_selector(".history-bar")
+    save(page, out, "history")
+    page.get_by_role("tab", name="Songs").click()
+    save(page, out, "history-songs")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="http://localhost:4173/")
+    ap.add_argument("--theme", action="append", help="theme id(s); default: manuscript")
+    ap.add_argument("--out", type=Path, default=ROOT / "public/screenshots")
+    args = ap.parse_args()
+    files = demo_files()
+
+    with sync_playwright() as pw:
+        exe = os.environ.get("CHROMIUM")
+        browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
+        for theme in args.theme or ["manuscript"]:
+            out = args.out if not args.theme or len(args.theme) == 1 else args.out / theme
+            out.mkdir(parents=True, exist_ok=True)
+            print(f"{theme} -> {out}")
+            ctx = browser.new_context(viewport=SIZE, device_scale_factor=1, service_workers="block")
+            ctx.add_init_script(INIT + CLOCK + f"localStorage.setItem('riffgriff.theme', '{theme}');")
+            page = ctx.new_page()
+            page.goto(args.url)
+            page.evaluate(WRITE_FILES, files)
+            shoot(page, args.url, out)
+            ctx.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

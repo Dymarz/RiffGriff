@@ -113,7 +113,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Kalender, Timeline, Dashboard
 - Fußschalter, Fokusmodus
 - Bearbeiten von Tabs (neue Tabs entstehen weiter in TuxGuitar)
-- MusicXML, PDF, alphaTex
+- MusicXML, alphaTex (PDFs und Fotos sind inzwischen umgesetzt, siehe unten)
 - Firefox, Safari, Mobilgeräte
 - Hosting, Werbung, Impressum und Datenschutz
 
@@ -133,6 +133,15 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Ein Ordner, der nur Fotos enthält, ist ein Stück: Titel = Ordnername, Seiten = Fotos sortiert nach Dateiname (Zahlen numerisch). Schlüssel in library.json ist der Ordnerpfad mit `/` am Ende. Fotos neben PDFs/Tabs bleiben einzelne Einträge; PDFs und Tabs sind immer einzeln.
 - [x] Neue Einträge bekommen die Ordnernamen ihres Pfads als Tags (z. B. `Klassik/Tarrega/Lagrima.gp5` → Klassik, Tarrega). Bestehende Tags werden nicht verändert.
 - Darstellung mit pdf.js (Apache-2.0), inkl. Decoder für eingescannte Noten (JBIG2, JPEG 2000); alles offline gecacht.
+
+## Nächste Schritte (ab 6. Dezember 2026)
+1. [x] **Startseite mit Reitern** „Why Riff ’n’ Griff“, „Guide“ und „Imprint“ (auch in der App über den „?“-Link, Routen `#/why`, `#/guide`, `#/imprint`).
+   - Links eine Seitenleiste mit Logo und „Ordner öffnen“. Ab 1200 px Fensterbreite ist sie offen, darunter zu einer schmalen Spalte eingeklappt; aufgeklappt liegt sie dann über dem Inhalt.
+   - **Why:** Feature-Tour (Screenshots zum Durchwischen, beginnend mit dem Player), vier Vorteile, Vergleich mit typischen Tab-Seiten.
+   - **Guide:** empfohlene Ordnerstruktur, was getrackt wird, wie man übt.
+   - **Screenshots** erzeugt `scripts/screenshots.py` (Playwright) mit der Demo-Bibliothek aus `scripts/demo-library.mjs`: nur gemeinfreie oder selbst geschriebene Stücke.
+2. **Impressum** vervollständigen: Der Reiter steht, bisher nur mit „Dymi“ und Link aufs GitHub-Profil. Anschrift und Kontakt fehlen noch (§ 5 DDG). Vor dem Hosting auch klären, ob eine Datenschutzerklärung nötig ist. Die App lädt nichts hoch, aber der Hoster sieht Zugriffe.
+3. **Danach: Hosting** auswählen und den Deploy-Job in `.github/workflows/ci.yml` füllen. Das Repo ist privat, GitHub Pages fällt aus. Die App muss unter einem Unterpfad laufen können.
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline

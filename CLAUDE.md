@@ -114,6 +114,14 @@ npm run preview    # serve dist/ on :4173
   by the plugin in vite.config.ts (gitignored, precached). Sheet music sessions have `maxTempoPercent: 0`:
   show "–" and leave them out of tempo charts. `node-fs.d.ts` types the two node:fs calls in
   vite.config.ts (no @types/node). In browser tests, stub `showDirectoryPicker` and write PDFs/photos as bytes into OPFS.
+- Start page (`Start.tsx`): side panel with the open button, collapsed to a rail below 1200 px
+  (`useSidePanel`). About pages live in `Info.tsx` (Why with the swipeable `FeatureTour`, Guide, Imprint);
+  routes `#/why`, `#/guide`, `#/imprint` work with and without a folder (the `?` link in the top bar).
+- Screenshots for the tour and the guide are generated, never hand-made: build, start the preview, then
+  `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
+  `public/screenshots/*.webp` (committed, precached). It loads the demo library from
+  `scripts/demo-library.mjs` (alphaTex → `.gp` via alphaTab's `Gp7Exporter`, plus a seeded library.json,
+  fixed date 2026-12-05). Only public domain or self-written pieces go in there. Regenerate after UI changes.
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 
