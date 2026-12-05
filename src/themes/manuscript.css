@@ -1,0 +1,102 @@
+/* Manuscript (default): a practice notebook on white manuscript paper.
+   Logo in ultramarine with highlighter dots, a final barline under the header, sections as boxed rehearsal marks,
+   the loop marked like a highlighter. Ink black + ultramarine, highlighter yellow.
+   Type: Young Serif (titles), Figtree (UI). */
+:root[data-theme='manuscript'] {
+  --bg: #ffffff;
+  --bg2: #ffffff;
+  --bg3: #f1f2f5;
+  --line: #d6d9e0;
+  --fg: #15171c;
+  --muted: #5b6270;
+  --accent: #2337c6;
+  --accent-fg: #ffffff;
+  --mark: #ffe14d;
+  --logo-pick: var(--accent);
+  --logo-dot: var(--mark);
+  --danger: #c8322a;
+  --ok: #12804a;
+  --radius: 4px;
+  color-scheme: light;
+  font-family: 'Figtree', system-ui, sans-serif;
+}
+
+/* Rules carry no more specificity than the base styles they replace (styles.css loads first). */
+:where(:root[data-theme='manuscript']) {
+  h1, h2, .brand, .today-title, .stat-value {
+    font-family: 'Young Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  h1 { font-size: 2.1rem; }
+
+  /* header ends with a final barline: thin line, gap, thick line */
+  .topbar {
+    border-bottom: none;
+    padding-bottom: calc(0.5rem + 8px);
+    background: linear-gradient(to top, var(--fg) 0 4px, #fff 4px 7px, var(--fg) 7px 8px, #fff 8px);
+  }
+  .brand { font-size: 1.35rem; }
+  .topbar nav a { border-radius: 0; font-weight: 600; }
+  .topbar nav a.active { background: transparent; color: var(--fg); box-shadow: inset 0 -3px 0 var(--accent); }
+
+  button, .button, select, input, textarea { border: 1.5px solid #b9bec9; background: #fff; }
+  button:hover:not(:disabled) { border-color: var(--fg); }
+  button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.active { background: var(--mark); border-color: var(--fg); color: var(--fg); }
+  .theme-select select, .save { border-color: var(--line); }
+
+  .status-wishlist { --st: #5f6673; }
+  .status-learning { --st: var(--accent); }
+  .status-mastered { --st: var(--ok); }
+  .status-refresh { --st: #c8322a; }
+  .badge { border-radius: 2px; border-width: 1.5px; font-weight: 600; }
+
+  .controls, .trainer { background: #fff; border-color: var(--fg); border-width: 0 0 1px; }
+  .controls .play { border-radius: 999px; }
+  .tempo input[type='range'] { accent-color: var(--fg); }
+  .score-scroll { background: #fff; }
+  .notes { border-left: 1px solid var(--fg); }
+  .section-bar { border-bottom: 1px solid var(--line); gap: 0.6rem; }
+
+  /* sections as rehearsal marks */
+  .chip { border: none; background: transparent; padding: 0.1rem 0.2rem; gap: 0.35rem; }
+  .chip.active { background: transparent; }
+  .chip .dot { display: none; }
+  .chip-name {
+    font-family: 'Young Serif', serif;
+    border: 2px solid var(--fg);
+    padding: 0 0.45rem;
+    font-size: 1rem;
+  }
+  .chip.active .chip-name { background: var(--mark); }
+  .chip.sec-mastered .chip-name { border-color: var(--ok); color: var(--ok); }
+  .section-row { border-radius: 0; border-left-width: 4px; }
+  .section-row.active { background: #fff8d4; border-color: var(--fg); border-left-color: var(--sec); }
+  .tabs button.active { border-bottom-color: var(--fg); }
+  .progress > div { background: var(--accent); }
+
+  /* highlighter loop on the score */
+  .at-selection div { background: rgb(255 225 77 / 0.55); mix-blend-mode: multiply; }
+  .at-cursor-bar { background: rgb(35 55 198 / 0.06); }
+  .at-cursor-beat { background: var(--accent); }
+  .at-highlight * { fill: var(--accent); stroke: var(--accent); }
+
+  .today-item { border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: #fff; padding-inline: 0.25rem; }
+  .today-item:hover { background: #fff8d4; }
+  .today-rank { font-family: 'Young Serif', serif; color: var(--fg); font-size: 1.6rem; }
+  .today-title { font-size: 1.2rem; }
+
+  .stat, .calendar-card, .day-details { border: 1px solid var(--fg); border-radius: 0; }
+  .stat-value { font-size: 1.7rem; }
+  .level-0 { --cell: #f1f2f5; --cell-fg: var(--fg); }
+  .level-1 { --cell: #dfe3fa; --cell-fg: var(--fg); }
+  .level-2 { --cell: #aeb8f0; --cell-fg: var(--fg); }
+  .level-3 { --cell: #4d5ed6; --cell-fg: #fff; }
+  .level-4 { --cell: #2337c6; --cell-fg: #fff; }
+  .cell { border-radius: 0; }
+  .cell.selected { border-color: var(--fg); }
+  .songs th, .sessions th { color: var(--fg); border-bottom: 2px solid var(--fg); }
+  .tag { background: transparent; border: 1px solid var(--line); }
+  .toast { background: #fff; border: 1.5px solid var(--fg); box-shadow: 4px 4px 0 var(--fg); }
+}

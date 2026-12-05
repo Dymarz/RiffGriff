@@ -1,4 +1,6 @@
-# RiffGriff
+# Riff ’n’ Griff
+
+(Repository: RiffGriff)
 
 Eigene Guitar-Pro-Tabs ablegen, organisieren und damit üben – als statische Web-App, die komplett lokal läuft.
 Details und Planung: [SPEC.md](SPEC.md).
@@ -12,6 +14,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **Tempo-Trainer:** spielt den Loop und erhöht das Tempo schrittweise (Start, Ziel, Schritt, Wiederholungen je Stufe)
 - **History:** Monatskalender mit Übungsminuten pro Tag, Streak, Woche/Monat/Gesamt, Sessions je Tag
 - **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
+- **Themes:** Manuscript (Standard, Notenpapier), Amp (Röhrenverstärker), Spruce (Akustikgitarre), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
 - **Offline nutzbar** (PWA)
 
 Alle Daten liegen in einer `library.json` im gewählten Tab-Ordner. Es wird nichts hochgeladen.
@@ -48,6 +51,7 @@ ist (siehe TODO im Workflow; Aktivierung über die Repo-Variable `DEPLOY_ENABLED
 - [alphaTab](https://alphatab.net) – MPL-2.0
 - Soundfont *Sonivox* (mit alphaTab ausgeliefert) – Apache-2.0
 - Notenschrift *Bravura* – SIL OFL 1.1
+- Schriften der Themes (Young Serif, Figtree, Oswald, Barlow, Alegreya Sans – SIL OFL 1.1; Yellowtail – Apache-2.0), lokal ausgeliefert, siehe `src/assets/fonts/README.md`
 
 ## Regel fürs Repo
 Keine geschützten Tabs oder PDFs einchecken. Testdaten nur selbst geschrieben oder gemeinfrei

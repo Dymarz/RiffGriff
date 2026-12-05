@@ -954,3 +954,66 @@ table.sessions {
 .notes {
   width: 20rem;
 }
+
+/* ---------- theme switcher */
+.theme-select {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+.theme-select select {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.4rem;
+  background: transparent;
+  color: inherit;
+}
+.theme-select:hover {
+  color: var(--fg);
+}
+.brand-name {
+  white-space: nowrap;
+}
+/* ---------- logo & chord icon (colours set per theme via --logo-pick / --logo-dot) */
+.brand .logo {
+  flex: none;
+}
+.logo-pick {
+  fill: var(--logo-pick, currentColor);
+}
+.logo-dots {
+  fill: var(--logo-dot, var(--accent));
+  stroke: var(--logo-pick, currentColor);
+  stroke-width: 1.2;
+}
+.chord-icon {
+  flex: none;
+  vertical-align: -0.15em;
+}
+.chord-dots {
+  fill: var(--accent);
+  stroke: var(--bg2);
+  stroke-width: 1.5;
+}
+.tabs button .chord-icon {
+  margin-right: 0.35rem;
+}
+.today-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.sections-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.sections-empty .chord-icon {
+  color: var(--muted);
+}
+.start .logo {
+  display: block;
+  margin: 0 auto;
+}
