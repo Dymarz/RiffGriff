@@ -24,8 +24,9 @@ npm run preview    # serve dist/ on :4173
 ## CI / deployment
 - `.github/workflows/ci.yml` runs `npm ci`, tests and build on every PR and push to `main`, and uploads
   `dist/` as artifact `site`.
-- The repo is private, so GitHub Pages is not an option. The `deploy` job is a disabled placeholder
-  (runs only on `main` with repo variable `DEPLOY_ENABLED=true`); fill in the chosen host's deploy step.
+- Deploy: pushes to `main` go to Cloudflare Pages (project `riffgriff`, domain riffgriff.com) via
+  `wrangler pages deploy` in the `deploy` job. It runs only with repo variable `DEPLOY_ENABLED=true` and
+  secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
 - The app may be served from a sub-path: keep `base: './'` and build asset URLs relative to
   `document.baseURI`, never from `/`. To check a sub-path locally, copy `dist/` to `<dir>/RiffGriff/`
   and serve `<dir>` with `python3 -m http.server`.
@@ -122,6 +123,9 @@ npm run preview    # serve dist/ on :4173
   `public/screenshots/*.webp` (committed, precached). It loads the demo library from
   `scripts/demo-library.mjs` (alphaTex → `.gp` via alphaTab's `Gp7Exporter`, plus a seeded library.json,
   fixed date 2026-12-05). Only public domain or self-written pieces go in there. Regenerate after UI changes.
+- Third-party licenses: the build writes `licenses.txt` (plugin `licensesFile` in vite.config.ts, list
+  `THIRD_PARTY`; font license texts in `src/assets/fonts/licenses/`). A new runtime dependency or font
+  goes into that list and into the short list on the Imprint page (`Info.tsx`).
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 

@@ -19,7 +19,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 | Plattform | Desktop, Chromium-Browser (Chrome, Edge). Andere Browser zeigen einen Hinweis statt der App. |
 | Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` oder Foto (`.jpg`, `.jpeg`, `.png`; ohne Player). HEIC geht nicht: Browser können es nicht lesen |
 | MVP-Umfang | Stufe 1, schlank (siehe unten) |
-| Lizenz | Noch offen. Vor der ersten Veröffentlichung entscheiden. |
+| Lizenz | AGPL-3.0-or-later (`LICENSE`); Lizenzhinweise der Drittanbieter in `licenses.txt` und im Impressum |
 | Sprache der Oberfläche | Englisch |
 | Limit „Learning“ | 5, nur als Hinweis |
 | Protokoll | Automatisch: Es zählt nur die Zeit mit laufender Wiedergabe, gespeichert wird ab 1 Minute |
@@ -140,8 +140,10 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
    - **Why:** Feature-Tour (Screenshots zum Durchwischen, beginnend mit dem Player), vier Vorteile, Vergleich mit typischen Tab-Seiten.
    - **Guide:** empfohlene Ordnerstruktur, was getrackt wird, wie man übt.
    - **Screenshots** erzeugt `scripts/screenshots.py` (Playwright) mit der Demo-Bibliothek aus `scripts/demo-library.mjs`: nur gemeinfreie oder selbst geschriebene Stücke.
-2. **Impressum** vervollständigen: Der Reiter steht, bisher nur mit „Dymi“ und Link aufs GitHub-Profil. Anschrift und Kontakt fehlen noch (§ 5 DDG). Vor dem Hosting auch klären, ob eine Datenschutzerklärung nötig ist. Die App lädt nichts hoch, aber der Hoster sieht Zugriffe.
-3. **Danach: Hosting** auswählen und den Deploy-Job in `.github/workflows/ci.yml` füllen. Das Repo ist privat, GitHub Pages fällt aus. Die App muss unter einem Unterpfad laufen können.
+2. **Impressum und Datenschutz:** Der Reiter steht, bisher mit „Dymi“ und Link aufs GitHub-Profil. Ohne Werbung startet die App als privates, nicht geschäftsmäßiges Projekt ohne Anschrift. Eine Datenschutzerklärung (Hoster Cloudflare, Kontakt per E-Mail) kommt vor dem Livegang dazu. [x] Lizenzhinweise der Drittanbieter: Abschnitt „Licenses“ und `licenses.txt`.
+3. **Hosting:** Cloudflare Pages mit der Domain riffgriff.com. [x] Deploy-Job in `.github/workflows/ci.yml` (aktiv mit `DEPLOY_ENABLED=true` und den Cloudflare-Secrets).
+4. [x] **Lizenz:** AGPL-3.0-or-later; das Repo wird öffentlich. Keine Beiträge von außen vorerst.
+5. **Später:** Finanzierung über einen Spendenlink (ähnlich wie lichess.org), ohne Werbung.
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
@@ -152,9 +154,8 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - **Noten zu GP4 umwandeln:** Fotos oder PDFs von Notenblättern in Guitar-Pro-Dateien umwandeln lassen, auf denen man direkt üben kann. Das hat mit Claude schon manuell funktioniert. Es bräuchte einen KI-Dienst, etwa die Claude API mit eigenem Schlüssel. Das widerspricht der Leitplanke „nichts wird hochgeladen“ und ginge daher nur als ausdrückliches Opt-in.
 
 ## Offene Fragen
-- Lizenz des Projekts. Die Abhängigkeiten sind unproblematisch: alphaTab MPL-2.0, Soundfont Sonivox Apache-2.0, Bravura OFL.
 - „Transkribieren“: Tabs eintippen oder aus Aufnahmen heraushören? (nach dem MVP)
-- Hosting und Werbung: Impressum, Datenschutz, Einwilligung
+- Spenden: Plattform (Ko-fi, GitHub Sponsors, Patreon) und ob es ein kleines Dankeschön-Feature gibt
 
 ## Inspiration
 Songsterr (Loops, Tempo), TuxGuitar, It's MyTabs, TabEngine, tabplayer

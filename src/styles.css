@@ -445,6 +445,10 @@ table.compare tbody th {
   width: 11rem;
   font-weight: 600;
 }
+table.compare.licenses tbody th {
+  width: 26rem;
+  font-weight: 500;
+}
 table.compare td:last-child {
   color: var(--fg);
 }

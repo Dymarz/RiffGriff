@@ -310,18 +310,70 @@ export function GuidePage() {
   );
 }
 
+/** Short list for the Imprint page; licenses.txt (vite.config.ts) has the full texts. */
+const THIRD_PARTY: [string, string, string][] = [
+  ['alphaTab: tab rendering and playback', 'MPL-2.0', 'https://github.com/CoderLine/alphaTab'],
+  ['Sonivox soundfont', 'Apache-2.0', 'https://github.com/CoderLine/alphaTab'],
+  ['Bravura music font', 'SIL OFL 1.1', 'https://github.com/steinbergmedia/bravura'],
+  ['PDF.js: sheet music PDFs, with its fonts and decoders', 'Apache-2.0; BSD, MIT, OFL for parts', 'https://github.com/mozilla/pdf.js'],
+  ['Preact and Preact Signals', 'MIT', 'https://preactjs.com'],
+  ['idb-keyval', 'Apache-2.0', 'https://github.com/jakearchibald/idb-keyval'],
+  ['Workbox: offline support', 'MIT', 'https://github.com/GoogleChrome/workbox'],
+  ['Fonts: Young Serif, Figtree, Oswald, Barlow', 'SIL OFL 1.1', 'https://fonts.google.com'],
+  ['Font: Yellowtail', 'Apache-2.0', 'https://fonts.google.com/specimen/Yellowtail'],
+];
+
 export function ImprintPage() {
   return (
     <article class="info">
       <h2 class="info-title">Imprint</h2>
       <p>
-        Riff ’n’ Griff is a private open source project by{' '}
+        Riff ’n’ Griff is an open source project by{' '}
         <a href="https://github.com/Dymarz" target="_blank" rel="noopener">
           Dymi
         </a>
         .
       </p>
       <p class="muted">Address and contact details follow before the app is hosted publicly (§ 5 DDG).</p>
+      <h3>Licenses</h3>
+      <p>
+        Riff ’n’ Griff © 2026 Dymi is free software under the{' '}
+        <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">
+          GNU Affero General Public License v3.0
+        </a>{' '}
+        or later. Source code:{' '}
+        <a href="https://github.com/Dymarz/RiffGriff" target="_blank" rel="noopener">
+          github.com/Dymarz/RiffGriff
+        </a>
+        .
+      </p>
+      <p>It is built on these open source projects and fonts:</p>
+      <table class="compare licenses">
+        <tbody>
+          {THIRD_PARTY.map(([name, license, url]) => (
+            <tr key={name}>
+              <th>
+                <a href={url} target="_blank" rel="noopener">
+                  {name}
+                </a>
+              </th>
+              <td>{license}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        The full license texts are in{' '}
+        <a href="licenses.txt" target="_blank" rel="noopener">
+          licenses.txt
+        </a>
+        . The source code of alphaTab, the only third-party part under a copyleft license (MPL-2.0), is available at{' '}
+        <a href="https://github.com/CoderLine/alphaTab" target="_blank" rel="noopener">
+          github.com/CoderLine/alphaTab
+        </a>
+        .
+      </p>
+
       <h3>Privacy</h3>
       <p>
         The app has no server of its own and no account. Your files and your <code>library.json</code> never leave your

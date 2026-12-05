@@ -52,8 +52,9 @@ Auf `main` wird nicht direkt gearbeitet: Änderungen entstehen in einem eigenen 
 
 ## CI und Deployment
 `.github/workflows/ci.yml` testet und baut jeden Pull Request und jeden Push auf `main`. Der fertige Build liegt als
-Artefakt `site` am Workflow-Lauf. Ein Deploy-Job ist vorbereitet, aber deaktiviert, bis ein Hosting-Anbieter gewählt
-ist (siehe TODO im Workflow; Aktivierung über die Repo-Variable `DEPLOY_ENABLED=true`).
+Artefakt `site` am Workflow-Lauf. Pushes auf `main` gehen per `wrangler` zu Cloudflare Pages (Projekt `riffgriff`,
+Domain riffgriff.com), sobald die Repo-Variable `DEPLOY_ENABLED=true` und die Secrets `CLOUDFLARE_API_TOKEN` und
+`CLOUDFLARE_ACCOUNT_ID` gesetzt sind.
 
 ## Drittanbieter
 - [alphaTab](https://alphatab.net) – MPL-2.0
@@ -61,6 +62,10 @@ ist (siehe TODO im Workflow; Aktivierung über die Repo-Variable `DEPLOY_ENABLED
 - Soundfont *Sonivox* (mit alphaTab ausgeliefert) – Apache-2.0
 - Notenschrift *Bravura* – SIL OFL 1.1
 - Schriften der Themes (Young Serif, Figtree, Oswald, Barlow, Alegreya Sans – SIL OFL 1.1; Yellowtail – Apache-2.0), lokal ausgeliefert, siehe `src/assets/fonts/README.md`
+
+## Lizenz
+Riff ’n’ Griff steht unter der [GNU Affero General Public License v3.0](LICENSE) oder einer späteren Version.
+Beiträge von außen (Pull Requests) nehme ich derzeit nicht an; Hinweise und Fehlermeldungen gern als Issue.
 
 ## Regel fürs Repo
 Keine geschützten Tabs oder PDFs einchecken. Testdaten nur selbst geschrieben oder gemeinfrei
