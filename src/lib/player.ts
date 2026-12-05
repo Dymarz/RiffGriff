@@ -18,6 +18,8 @@ export class TabPlayer {
   readonly error = signal<string | null>(null);
   readonly tracks = signal<string[]>([]);
   readonly trackIndex = signal(0);
+  /** Short instrument description per track, e.g. "8-string guitar". */
+  readonly trackKinds = signal<string[]>([]);
   readonly barCount = signal(0);
   readonly currentBar = signal(0);
   readonly baseBpm = signal(120);
@@ -68,6 +70,7 @@ export class TabPlayer {
     const api = this.api;
     api.scoreLoaded.on((score) => {
       this.tracks.value = score.tracks.map((t, i) => t.name.trim() || `Track ${i + 1}`);
+      this.trackKinds.value = score.tracks.map((t) => trackKind(t));
       this.barCount.value = score.masterBars.length;
       this.baseBpm.value = score.tempo;
       this.markers.value = score.masterBars
@@ -264,4 +267,15 @@ export class TabPlayer {
     const end = last(range.toBar);
     return start && end ? { start, end } : null;
   }
+}
+
+/** "8-string guitar", "5-string bass", "Drums", … from the track's tuning and MIDI program. */
+export function trackKind(t: alphaTab.model.Track): string {
+  const staff = t.staves[0];
+  if (staff?.isPercussion) return 'Drums';
+  const program = t.playbackInfo.program;
+  const strings = staff?.tuning?.length ?? 0;
+  const instrument = program >= 32 && program <= 39 ? 'bass' : program >= 24 && program <= 31 ? 'guitar' : '';
+  if (strings && instrument) return `${strings}-string ${instrument}`;
+  return instrument ? instrument[0].toUpperCase() + instrument.slice(1) : strings ? `${strings} strings` : '';
 }
