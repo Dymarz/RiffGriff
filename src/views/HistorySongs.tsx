@@ -14,7 +14,7 @@ import {
   weeklyTotals,
   type SongRow,
 } from '../lib/history';
-import { displayTitle, isPdfFile, type Library } from '../lib/library';
+import { displayTitle, isSheetFile, type Library } from '../lib/library';
 import { masteredCount } from '../lib/sections';
 import { existingPaths, songHref } from '../lib/store';
 import { PhaseTrack, StatusLegend, TempoTrack, fmtDay, niceMax, type XScale } from './charts';
@@ -162,8 +162,8 @@ function SongDetail({ lib, row, x }: { lib: Library; row: SongRow; x: XScale }) 
         </a>
       </div>
       <div class="tl-tempo">
-        {isPdfFile(row.path) ? (
-          <p class="muted small">Sheet music (PDF): practice time only, no tempo.</p>
+        {isSheetFile(row.path) ? (
+          <p class="muted small">Sheet music: practice time only, no tempo.</p>
         ) : row.sessions.some((s) => s.maxTempoPercent > 0) ? (
           <TempoTrack sessions={row.sessions.filter((s) => s.maxTempoPercent > 0)} target={target} x={x} />
         ) : (

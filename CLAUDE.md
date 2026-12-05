@@ -96,7 +96,15 @@ npm run preview    # serve dist/ on :4173
   tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs
   (`preserveAspectRatio="none"`) need `vector-effect="non-scaling-stroke"` and an absolutely
   positioned svg inside a sized box, otherwise they grow to their viewBox ratio.
-- PDFs: `isPdfFile`/`fileKind` in library.ts; they open `PdfView` instead of `SongView` (app.tsx).
+- Track picker (Song.tsx): sits in the control bar next to Play while it fits on one line, else next
+  to the title. `useTrackPickerFit` measures the bar's items (themes differ in button widths), so
+  don't replace it with a media query. Only shown for files with more than one track.
+- Sheet music = PDFs and photos (`isSheetFile`, `fileKind` = `tab | sheet` in library.ts); they open
+  `SheetView` instead of the player (app.tsx). `src/lib/sheet.ts` puts both behind one `SheetDoc`
+  (pages, size at 100 %, render to canvas); photos are 595 px wide at 100 % like an A4 PDF.
+  Photo folders: `libraryItems()` turns scanned paths into library keys; a folder with only photos is
+  one key ending in `/`. `files` maps keys to a handle (a photo folder's first page), `pageFiles`
+  holds a folder's pages. New entries get `folderTags()`.
   pdf.js loads lazily (`src/lib/pdf.ts`); its fonts and wasm decoders are copied to `public/pdfjs/`
   by the plugin in vite.config.ts (gitignored, precached). PDF sessions have `maxTempoPercent: 0`:
   show "–" and leave them out of tempo charts. `node-fs.d.ts` types the two node:fs calls in

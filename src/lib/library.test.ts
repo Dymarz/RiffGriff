@@ -3,8 +3,12 @@ import {
   changeStatus,
   emptyLibrary,
   fileKind,
+  displayTitle,
+  folderTags,
+  libraryItems,
   fileTypeLabel,
   isLibraryFile,
+  isSheetFile,
   formatLoop,
   isTabFile,
   matchesFilter,
@@ -231,21 +235,70 @@ describe('changeStatus', () => {
 });
 
 describe('file kinds', () => {
-  it('recognizes tabs and PDFs', () => {
+  it('recognizes tabs, PDFs and photos', () => {
     expect(isLibraryFile('a/Song.GP5')).toBe(true);
     expect(isLibraryFile('a/Etude.PDF')).toBe(true);
-    expect(isLibraryFile('a/cover.jpg')).toBe(false);
-    expect(fileKind('x/Etude.pdf')).toBe('pdf');
+    expect(isLibraryFile('a/readme.txt')).toBe(false);
+    expect(isLibraryFile('a/Danza.JPG')).toBe(true);
+    expect(isLibraryFile('a/Danza.heic')).toBe(false);
+    expect(isSheetFile('a/Danza.jpeg')).toBe(true);
+    expect(isSheetFile('a/Song.gp')).toBe(false);
+    expect(fileKind('x/Etude.pdf')).toBe('sheet');
+    expect(fileKind('x/Danza.png')).toBe('sheet');
     expect(fileKind('x/Song.gpx')).toBe('tab');
     expect(fileTypeLabel('x/Song.gp5')).toBe('GP5');
     expect(fileTypeLabel('x/Etude.pdf')).toBe('PDF');
+    expect(fileTypeLabel('x/Danza.jpeg')).toBe('JPEG');
   });
 
   it('filters by file kind', () => {
     const s = newSong();
-    const f = { query: '', status: '', tag: '', kind: 'pdf' } as const;
+    const f = { query: '', status: '', tag: '', kind: 'sheet' } as const;
     expect(matchesFilter('x/Etude.pdf', s, f)).toBe(true);
+    expect(matchesFilter('x/Danza.jpg', s, f)).toBe(true);
     expect(matchesFilter('x/Song.gp5', s, f)).toBe(false);
     expect(matchesFilter('x/Song.gp5', s, { ...f, kind: 'tab' })).toBe(true);
+  });
+});
+
+describe('photo folders and folder tags', () => {
+  it('turns a folder with only photos into one item with ordered pages', () => {
+    const { items, pages } = libraryItems([
+      'Noten/Danza Española/10.jpg',
+      'Noten/Danza Española/2.JPG',
+      'Noten/Danza Española/1.png',
+      'Noten/despacito.pdf',
+      'Noten/Romanza.jpeg',
+      'Cover.jpg',
+      'Klassik/Lagrima.gp5',
+    ]);
+    expect(items).toEqual(['Cover.jpg', 'Klassik/Lagrima.gp5', 'Noten/Danza Española/', 'Noten/despacito.pdf', 'Noten/Romanza.jpeg']);
+    expect(pages.get('Noten/Danza Española/')).toEqual(['Noten/Danza Española/1.png', 'Noten/Danza Española/2.JPG', 'Noten/Danza Española/10.jpg']);
+    expect(pages.size).toBe(1);
+  });
+
+  it('keeps PDFs and tabs in a folder as single items', () => {
+    const { items, pages } = libraryItems(['Workouts/a.pdf', 'Workouts/b.pdf', 'Metal/x.gp', 'Metal/y.gp5']);
+    expect(items).toEqual(['Metal/x.gp', 'Metal/y.gp5', 'Workouts/a.pdf', 'Workouts/b.pdf']);
+    expect(pages.size).toBe(0);
+  });
+
+  it('names a photo folder after the folder', () => {
+    expect(displayTitle('Noten/Danza Española/')).toBe('Danza Española');
+    expect(fileKind('Noten/Danza Española/')).toBe('sheet');
+    expect(fileTypeLabel('Noten/Danza Española/')).toBe('PHOTOS');
+  });
+
+  it('tags new entries with their folder names', () => {
+    expect(folderTags('Klassik/Tarrega/Lagrima.gp5')).toEqual(['Klassik', 'Tarrega']);
+    expect(folderTags('Noten/Danza Española/')).toEqual(['Noten']);
+    expect(folderTags('Song.gp5')).toEqual([]);
+    const { library } = syncWithFiles(emptyLibrary(), ['Metal/Riff.gp5']);
+    expect(library.songs['Metal/Riff.gp5'].tags).toEqual(['Metal']);
+  });
+
+  it('keeps the tags of existing entries', () => {
+    const lib = { ...emptyLibrary(), songs: { 'Metal/Riff.gp5': { ...newSong(), tags: ['Own'] } } };
+    expect(syncWithFiles(lib, ['Metal/Riff.gp5']).library.songs['Metal/Riff.gp5'].tags).toEqual(['Own']);
   });
 });

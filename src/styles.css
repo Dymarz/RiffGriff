@@ -389,7 +389,7 @@ select.status {
   color: var(--muted);
   vertical-align: 1px;
 }
-.file-type.file-pdf {
+.file-type.file-sheet {
   background: var(--bg3);
   color: var(--fg);
 }
@@ -1543,6 +1543,9 @@ ul.plain .date {
   gap: 16px;
   width: max-content;
   margin: 0 auto;
+}
+.pdf-area.clean canvas {
+  filter: grayscale(1) contrast(1.4) brightness(1.1);
 }
 .pdf-stand .pdf-page {
   cursor: pointer;
