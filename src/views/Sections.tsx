@@ -16,6 +16,7 @@ import {
   type SectionStatus,
 } from '../lib/sections';
 import { TEMPO_MAX, TEMPO_MIN } from '../lib/trainer';
+import { ChordIcon } from './Logo';
 import { mutate } from '../lib/store';
 
 export function setSections(path: string, fn: (list: Section[]) => Section[]) {
@@ -94,7 +95,8 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
       </div>
 
       {sections.length === 0 ? (
-        <p class="muted small">
+        <p class="muted small sections-empty">
+          <ChordIcon size={44} />
           Split the song into parts like Intro, Verse or Solo and track each one separately. Select bars in the tab,
           then add the loop as a section.
         </p>

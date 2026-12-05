@@ -1,4 +1,6 @@
-# RiffGriff – Spezifikation
+# Riff ’n’ Griff – Spezifikation
+
+(Arbeitsname im Repo: RiffGriff)
 
 Eigene Songsterr-Alternative: lokale Tabs ablegen, organisieren und damit üben.
 Fokus: bessere Ablage und Übungsplanung als bei Songsterr; ganze Songs statt einzelner Riffs.
@@ -114,13 +116,13 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Verlauf: Kalender (Minuten pro Tag), Streak, Woche/Monat/Gesamt, Sessions je Tag
 - [x] Abschnitte: benannte Taktbereiche mit Status (new/learning/mastered), Zieltempo und automatisch erfasstem Bestwert, Import von GP-Markern, Verketten per Shift-Klick; Today schlägt den nächsten Abschnitt vor (`sections` je Song in `library.json`)
 - [ ] Timeline/Dashboard über längere Zeiträume
+- [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Manuscript als Standard, Amp, Spruce, Studio)
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
 3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
 
 ## Backlog (Ideen, noch nicht eingeplant)
-- **Look and Feel:** Prüfen, ob es eine Gestaltung mit mehr Charakter gibt. Der jetzige Stil ist sauber, wirkt aber etwas beliebig. Ideen sammeln, zum Beispiel Richtung Notenpapier, Bühne oder Verstärker-Optik, Typografie und Farbwelt.
 - **Mehrere Ordner:** Mehrere Tab-Ordner gleichzeitig einbinden, zum Beispiel getrennt nach Gitarre und Klassik. Unterordner werden heute schon rekursiv eingelesen.
 - **PDFs anzeigen:** PDFs mit in die Bibliothek aufnehmen und ansehen, mit Tags, Status, Notizen und Protokoll. Den Player gibt es dafür nicht. Gedacht für klassische Stücke, die nur als Noten vorliegen.
 - **Noten zu GP4 umwandeln:** Fotos oder PDFs von Notenblättern in Guitar-Pro-Dateien umwandeln lassen, auf denen man direkt üben kann. Das hat mit Claude schon manuell funktioniert. Es bräuchte einen KI-Dienst, etwa die Claude API mit eigenem Schlüssel. Das widerspricht der Leitplanke „nichts wird hochgeladen“ und ginge daher nur als ausdrückliches Opt-in.

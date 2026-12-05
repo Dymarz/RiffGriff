@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import * as fsx from '../lib/fs';
 import { openDirectory } from '../lib/store';
+import { Logo } from './Logo';
 
 export function Start() {
   const [remembered, setRemembered] = useState<FileSystemDirectoryHandle | null>(null);
@@ -34,13 +35,13 @@ export function Start() {
 
   return (
     <div class="start">
-      <img src="icon.svg" alt="" width={72} height={72} />
-      <h1>RiffGriff</h1>
+      <Logo size={84} />
+      <h1 class="brand-name">Riff ’n’ Griff</h1>
       <p class="lead">Your tabs, your practice plan. Everything stays on your computer.</p>
 
       {!supported ? (
         <div class="notice warn">
-          Your browser can't open local folders. RiffGriff currently runs in desktop Chrome or Edge only.
+          Your browser can't open local folders. Riff ’n’ Griff currently runs in desktop Chrome or Edge only.
         </div>
       ) : (
         <div class="start-actions">
@@ -58,7 +59,7 @@ export function Start() {
           </button>
           <p class="hint">
             Pick the folder with your Guitar Pro files (.gp3, .gp4, .gp5, .gpx, .gp); subfolders are included.
-            RiffGriff keeps tags, status and your practice log in a <code>library.json</code> inside that folder.
+            Riff ’n’ Griff keeps tags, status and your practice log in a <code>library.json</code> inside that folder.
           </p>
         </div>
       )}

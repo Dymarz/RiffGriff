@@ -1,6 +1,7 @@
 import { displayTitle, formatLoop, formatRelativeDay, songStats, todayList } from '../lib/library';
 import { existingPaths, library, songHref } from '../lib/store';
 import { barsLabel, nextSection, sectionLabel } from '../lib/sections';
+import { ChordIcon } from './Logo';
 import { StatusBadge } from './common';
 
 export function Today() {
@@ -36,7 +37,10 @@ export function Today() {
                   <span class="today-next">
                     {next ? (
                       <>
-                        <span class="today-section">{sectionLabel(next)}</span>
+                        <span class="today-section">
+                          <ChordIcon size={17} />
+                          {sectionLabel(next)}
+                        </span>
                         <span class="muted small">
                           {barsLabel(next)}
                           {next.lastTempo ? ` · ${next.lastTempo}%` : ''}

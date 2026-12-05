@@ -1,0 +1,131 @@
+/* Amp: a combo amp on stage, for electric players.
+   Grille-cloth header with a script logo, black anodized control panel with red LEDs,
+   cream piping around the sheet. Type: Yellowtail (logo), Oswald (titles), Barlow (UI). */
+:root[data-theme='amp'] {
+  --bg: #161514;
+  --bg2: #201e1c;
+  --bg3: #2c2a27;
+  --line: #3d3934;
+  --fg: #efe9dc;
+  --muted: #aba396;
+  --accent: #ff6b6f;
+  --accent-fg: #1a0708;
+  --red: #c8102e;
+  --led: #ff3b3b;
+  --piping: #cdb98d;
+  --danger: #ff7a6e;
+  --ok: #7fc48f;
+  --radius: 6px;
+  color-scheme: dark;
+  font-family: 'Barlow', system-ui, sans-serif;
+  font-size: 15.5px;
+}
+
+/* Rules carry no more specificity than the base styles they replace (styles.css loads first). */
+:where(:root[data-theme='amp']) {
+  body {
+    background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.035) 1px, transparent 1.5px) 0 0 / 4px 4px, var(--bg);
+  }
+  h1, h2, .today-title, .stat-value, .stat-label, .trainer-title, .tabs button {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  h1 { font-size: 2rem; }
+
+  /* grille cloth header */
+  .topbar {
+    background:
+      repeating-linear-gradient(45deg, rgb(0 0 0 / 0.28) 0 2px, transparent 2px 5px),
+      repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.22) 0 2px, transparent 2px 5px),
+      linear-gradient(#6b2a26, #4d1c19);
+    border-bottom: 3px solid var(--piping);
+    padding-block: 0.4rem;
+  }
+  .brand, .start h1 {
+    font-family: 'Yellowtail', cursive;
+    font-weight: 400;
+    color: #f7f3ea;
+    letter-spacing: 0.03em;
+    word-spacing: 0.08em;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.55), 0 0 12px rgb(0 0 0 / 0.35);
+  }
+  .brand { font-size: 2.15rem; line-height: 1.1; }
+  .start h1 { font-size: 3.4rem; }
+  .topbar nav a { font-family: 'Oswald', sans-serif; font-weight: 500; color: #ecdcc6; font-size: 1.02rem; }
+  .topbar nav a.active { background: rgb(0 0 0 / 0.45); color: #fff; box-shadow: inset 0 0 0 1px var(--piping); }
+  .save, .theme-select select { color: #ecdcc6; border-color: rgb(236 220 198 / 0.4); background: rgb(0 0 0 / 0.3); }
+  .folder, .theme-select { color: #ecdcc6; }
+
+  button, .button, select, input, textarea { background: var(--bg3); border-color: #4b463f; }
+  button:hover:not(:disabled) { border-color: #7a7368; }
+  button.primary, .button.primary { background: linear-gradient(#e0263a, var(--red)); border-color: #8c0a1f; color: #fff; }
+  button.active { background: var(--bg3); border-color: #8a3a3c; color: #fff; }
+  button.active::before, .chip.active::before {
+    content: '';
+    width: 7px; height: 7px; border-radius: 50%;
+    display: inline-block; vertical-align: 0.1em; margin-right: 0.45rem;
+    background: var(--led);
+    box-shadow: 0 0 6px 1px rgb(255 59 59 / 0.75);
+  }
+
+  .status-wishlist { --st: #aebbdb; }
+  .status-learning { --st: var(--accent); }
+  .status-mastered { --st: var(--ok); }
+  .status-refresh { --st: #e8b864; }
+
+  /* black anodized control panel */
+  .controls, .trainer {
+    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px), linear-gradient(#262422, #1b1a18);
+    border-color: #000;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+  .controls button, .trainer button, .controls input, .trainer input { background: #121110; border-color: #3f3b36; }
+  .trainer button.primary { background: linear-gradient(#e0263a, var(--red)); border-color: #8c0a1f; color: #fff; }
+  .controls .play {
+    background: linear-gradient(#ef3a44, var(--red));
+    border-color: #7a0918;
+    color: #fff;
+    border-radius: 999px;
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0 14px rgb(224 38 47 / 0.45);
+  }
+  .tempo input[type='range'] { accent-color: var(--led); }
+  .progress { background: #3a3632; }
+  .progress > div { background: var(--led); }
+
+  /* the sheet, clipped into the amp with piping */
+  .score-scroll { background: #f6f3ec; border: 2px solid var(--piping); border-radius: 4px; margin: 10px; }
+  .notes { border-left: none; }
+  .section-bar { background: #121110; }
+  .chip { background: #1c1a18; border: 1px solid #4b463f; font-family: 'Oswald', sans-serif; font-weight: 500; }
+  .chip.active { border-color: var(--piping); background: #2a2724; }
+  .chip.active::before { display: none; }
+  .chip .dot { width: 9px; height: 9px; box-shadow: 0 0 6px var(--sec); }
+  .section-row.active { border-color: var(--piping); }
+  .tabs button { font-weight: 500; font-size: 1rem; }
+  .tabs button.active::before { display: none; }
+  .at-selection div { background: rgb(224 38 47 / 0.16); }
+  .at-cursor-bar { background: rgb(224 38 47 / 0.06); }
+  .at-cursor-beat { background: var(--red); }
+  .at-highlight * { fill: #b3161e; stroke: #b3161e; }
+
+  /* today: preset cards with knob numbers */
+  .today-item { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }
+  .today-item:hover { border-color: var(--piping); }
+  .today-rank {
+    display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4a4642, #0d0c0b); color: #f4efe6;
+    font-family: 'Oswald', sans-serif; font-size: 1rem; box-shadow: 0 2px 3px rgb(0 0 0 / 0.6);
+  }
+  .today-go { font-family: 'Oswald', sans-serif; }
+  .stat, .calendar-card, .day-details { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }
+  .stat-label { font-weight: 500; }
+  .level-0 { --cell: #2c2a27; --cell-fg: var(--fg); }
+  .level-1 { --cell: #4d2523; --cell-fg: var(--fg); }
+  .level-2 { --cell: #7a2a2a; --cell-fg: var(--fg); }
+  .level-3 { --cell: #dc5050; --cell-fg: #1a0708; }
+  .level-4 { --cell: #ff7070; --cell-fg: #1a0708; }
+  .toast { border: 2px solid var(--piping); }
+}

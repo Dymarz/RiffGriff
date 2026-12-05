@@ -7,6 +7,7 @@ import { creditLoop } from '../lib/sections';
 import { files, flush, library, mutate } from '../lib/store';
 import { StatusSelect } from './common';
 import { SectionBar, SectionsPanel, setSections } from './Sections';
+import { ChordIcon } from './Logo';
 import { TrainerPanel } from './Trainer';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
@@ -156,6 +157,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <aside class="notes">
             <div class="tabs" role="tablist">
               <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
+                <ChordIcon size={17} />
                 Sections{sections.length > 0 && <span class="count">{sections.length}</span>}
               </button>
               <button role="tab" aria-selected={panelTab === 'notes'} class={panelTab === 'notes' ? 'active' : ''} onClick={() => setPanelTab('notes')}>

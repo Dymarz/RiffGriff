@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-RiffGriff: static PWA (no backend) to organize your own Guitar Pro tabs and practice with them.
+Riff ’n’ Griff (repo: RiffGriff): static PWA (no backend) to organize your own Guitar Pro tabs and practice with them.
 Scope, data model and open questions: see [SPEC.md](SPEC.md). Read it before larger changes.
 
 ## Keep this file current
@@ -40,11 +40,20 @@ npm run preview    # serve dist/ on :4173
   `lightningcss-*`). A plain `npm install <pkg>` prunes the other platform's binaries. If they're
   missing, add both variants in one call:
   `npm install --no-save --no-package-lock --force <linux-pkg>@<ver> <win-pkg>@<ver>`
+- `git commit` sometimes prints `error: invalid object 040000 <hash> for '<dir>'` on this drive, yet the
+  commit is complete. Verify with `git fsck --full` and `git show --stat HEAD`, don't redo the commit.
 - GitHub token in the sandbox: can push (incl. workflow files) and create PRs, but can't read Actions
   runs or PR checks (`gh run list` / `gh pr checks` return 403). Ask the user for the CI result.
 - Browser testing: Chromium is at `/usr/bin/chromium`, Playwright (Python) works. `showDirectoryPicker`
   can't be automated: stub it via an init script that returns an OPFS directory
   (`navigator.storage.getDirectory()`), then write test files into it.
+  Pick a theme before load with an init script: `localStorage.setItem('riffgriff.theme', '<id>')`.
+- Don't put `pkill -f <pattern>` in the same Bash call that also contains that pattern (e.g. the
+  `vite.js preview` start command): it matches and kills its own shell (exit 144). Start and stop the
+  preview server in separate calls.
+- New fonts: don't `npm install` them (it touches `node_modules`). `npm pack @fontsource/<name>` into
+  a scratch folder, copy the `latin-<weight>-normal.woff2` files to `src/assets/fonts/`, and add them
+  to `src/themes/fonts.css` and the fonts README (license!).
 
 ## Conventions
 - UI text and code in English. SPEC.md and README.md are in German for now.
@@ -63,6 +72,18 @@ npm run preview    # serve dist/ on :4173
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
 - Verify changes with tests **and** a browser run; for UI changes look at screenshots.
+- Design decisions: show options visually before building. Screenshot the real app (seeded OPFS data,
+  every theme) and put them side by side on a private claude.ai artifact page; the user picks there.
+- Themes: `src/lib/theme.ts` lists them (default `manuscript`; `studio` is the plain base in
+  `styles.css`). Each other theme is `src/themes/<id>.css`: variables under `:root[data-theme='<id>']`,
+  rules nested under `:where(:root[data-theme='<id>'])` so they have the same specificity as the base
+  rules they replace (otherwise a theme's `button {}` beats base `.tabs button`). Theme CSS is imported
+  after `styles.css`. The choice is per device in localStorage (`riffgriff.theme`), not library.json.
+  Fonts are self-hosted in `src/assets/fonts/` (licenses in its README); never load from Google.
+  Every theme's text/fill pairs, incl. its calendar ramp, must reach 4.5:1.
+- Logo: `src/views/Logo.tsx`. `<Logo>` (pick with strings and three dots) is the one app mark in every
+  theme; themes only recolour it via `--logo-pick` / `--logo-dot`. `<ChordIcon>` (chord box) is the
+  secondary icon for sections. `public/icon.svg` (favicon, PWA icon) is the Manuscript colouring.
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 
