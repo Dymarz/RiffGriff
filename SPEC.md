@@ -11,7 +11,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 - Statische Single-Page-App ohne Backend, als PWA offline nutzbar
 - Keine Tabs im Angebot: Nutzer öffnen eigene lokale Dateien, nichts wird hochgeladen
 - Open Source unter eigenem GitHub-Account (Dymarz/RiffGriff)
-- Später evtl. öffentlich gehostet, mit kleinem Werbebanner (nicht Teil des MVP)
+- Öffentlich gehostet unter https://riffgriff.com, ohne Werbung; später evtl. ein Spendenlink
 
 ## Entscheidungen
 | Thema | Entscheidung |
@@ -135,14 +135,14 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Darstellung mit pdf.js (Apache-2.0), inkl. Decoder für eingescannte Noten (JBIG2, JPEG 2000); alles offline gecacht.
 
 ## Nächste Schritte (ab 6. Dezember 2026)
-1. [x] **Startseite mit Reitern** „Why Riff ’n’ Griff“, „Guide“ und „Imprint“ (auch in der App über den „?“-Link, Routen `#/why`, `#/guide`, `#/imprint`).
+1. [x] **Startseite mit Reitern** „Why Riff ’n’ Griff“, „Guide“ und „Imprint“ (auch in der App über den „?“-Link, Routen `#/why`, `#/guide`, `#/imprint`, `#/privacy`).
    - Links eine Seitenleiste mit Logo und „Ordner öffnen“. Ab 1200 px Fensterbreite ist sie offen, darunter zu einer schmalen Spalte eingeklappt; aufgeklappt liegt sie dann über dem Inhalt.
    - **Why:** Feature-Tour (Screenshots zum Durchwischen, beginnend mit dem Player), vier Vorteile, Vergleich mit typischen Tab-Seiten.
    - **Guide:** empfohlene Ordnerstruktur, was getrackt wird, wie man übt.
    - **Screenshots** erzeugt `scripts/screenshots.py` (Playwright) mit der Demo-Bibliothek aus `scripts/demo-library.mjs`: nur gemeinfreie oder selbst geschriebene Stücke.
-2. **Impressum und Datenschutz:** Der Reiter steht, bisher mit „Dymi“ und Link aufs GitHub-Profil. Ohne Werbung startet die App als privates, nicht geschäftsmäßiges Projekt ohne Anschrift. Eine Datenschutzerklärung (Hoster Cloudflare, Kontakt per E-Mail) kommt vor dem Livegang dazu. [x] Lizenzhinweise der Drittanbieter: Abschnitt „Licenses“ und `licenses.txt`.
-3. **Hosting:** Cloudflare Pages mit der Domain riffgriff.com. [x] Deploy-Job in `.github/workflows/ci.yml` (aktiv mit `DEPLOY_ENABLED=true` und den Cloudflare-Secrets).
-4. [x] **Lizenz:** AGPL-3.0-or-later; das Repo wird öffentlich. Keine Beiträge von außen vorerst.
+2. [x] **Impressum und Datenschutz:** Privates, nicht-kommerzielles Projekt ohne Anschrift. Kontakt `info@riffgriff.com` (Cloudflare Email Routing). Datenschutzerklärung als eigener Reiter (`#/privacy`). Lizenzhinweise der Drittanbieter: Abschnitt „Licenses“ und `licenses.txt`.
+3. [x] **Hosting:** Cloudflare Pages unter https://riffgriff.com. Deploy-Job in `.github/workflows/ci.yml`, Header in `public/_headers`.
+4. [x] **Lizenz:** AGPL-3.0-or-later, das Repo ist öffentlich. Keine Beiträge von außen vorerst.
 5. **Später:** Finanzierung über einen Spendenlink (ähnlich wie lichess.org), ohne Werbung.
 
 ## Spätere Stufen
