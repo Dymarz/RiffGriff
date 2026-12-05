@@ -135,14 +135,12 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Darstellung mit pdf.js (Apache-2.0), inkl. Decoder für eingescannte Noten (JBIG2, JPEG 2000); alles offline gecacht.
 
 ## Nächste Schritte (ab 6. Dezember 2026)
-1. **Startseite mit weiteren Reitern.** Die erste Seite, vor der Ordnerwahl, bekommt neben „Ordner öffnen“ weitere Reiter:
-   - **Über / Warum:** Eine kurze Einleitung, warum es die App gibt und was sie anders und besser macht als Apps wie Songsterr. Zum Beispiel: eigene Dateien statt Katalog, alles lokal ohne Konto und Upload, Fortschritt pro Abschnitt und Tempo, PDFs und Notenfotos neben Tabs.
-   - **Anleitung:**
-     - Wie man das lokale Setup einrichtet, mit empfohlener Ordnerstruktur. Ordnernamen werden zu Tags, ein Ordner nur mit Fotos ist ein Stück.
-     - Was konkret getrackt wird: Sessions, Minuten, Tempo, Status, Abschnitte und die `library.json` im Ordner.
-     - Wie man übt: Loop, Tempo-Trainer, Abschnitte, Today, Notenständer, Fußschalter.
-   - **Screenshots** in beiden Reitern. Sie sollen aktuell bleiben, deshalb erzeugt ein Skript im Repo (Playwright) sie neu. Die Screenshots zeigen nur eigene oder gemeinfreie Stücke, keine urheberrechtlich geschützten Tabs oder Noten.
-2. **Impressum** aufnehmen, als Reiter oder Link auf der Startseite und in der App erreichbar. Vor dem Hosting auch klären, ob eine Datenschutzerklärung nötig ist. Die App lädt nichts hoch, aber der Hoster sieht Zugriffe.
+1. [x] **Startseite mit Reitern** „Why Riff ’n’ Griff“, „Guide“ und „Imprint“ (auch in der App über den „?“-Link, Routen `#/why`, `#/guide`, `#/imprint`).
+   - Links eine Seitenleiste mit Logo und „Ordner öffnen“. Ab 1200 px Fensterbreite ist sie offen, darunter zu einer schmalen Spalte eingeklappt; aufgeklappt liegt sie dann über dem Inhalt.
+   - **Why:** Feature-Tour (Screenshots zum Durchwischen, beginnend mit dem Player), vier Vorteile, Vergleich mit typischen Tab-Seiten.
+   - **Guide:** empfohlene Ordnerstruktur, was getrackt wird, wie man übt.
+   - **Screenshots** erzeugt `scripts/screenshots.py` (Playwright) mit der Demo-Bibliothek aus `scripts/demo-library.mjs`: nur gemeinfreie oder selbst geschriebene Stücke.
+2. **Impressum** vervollständigen: Der Reiter steht, bisher nur mit „Dymi“ und Link aufs GitHub-Profil. Anschrift und Kontakt fehlen noch (§ 5 DDG). Vor dem Hosting auch klären, ob eine Datenschutzerklärung nötig ist. Die App lädt nichts hoch, aber der Hoster sieht Zugriffe.
 3. **Danach: Hosting** auswählen und den Deploy-Job in `.github/workflows/ci.yml` füllen. Das Repo ist privat, GitHub Pages fällt aus. Die App muss unter einem Unterpfad laufen können.
 
 ## Spätere Stufen

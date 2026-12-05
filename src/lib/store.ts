@@ -29,7 +29,16 @@ export const orphans = computed(() =>
 
 // ---------------------------------------------------------------- routing
 
-export type Route = { name: 'today' } | { name: 'library' } | { name: 'history' } | { name: 'song'; path: string; section?: string };
+export type Route =
+  | { name: 'today' }
+  | { name: 'library' }
+  | { name: 'history' }
+  | { name: 'song'; path: string; section?: string }
+  | { name: 'info'; page: InfoPage };
+
+/** About pages: on the start screen, and reachable as #/why etc. with a folder open too. */
+export const INFO_PAGES = ['why', 'guide', 'imprint'] as const;
+export type InfoPage = (typeof INFO_PAGES)[number];
 
 function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, '');
@@ -41,6 +50,7 @@ function parseHash(hash: string): Route {
   }
   if (h === 'library') return { name: 'library' };
   if (h === 'history') return { name: 'history' };
+  if ((INFO_PAGES as readonly string[]).includes(h)) return { name: 'info', page: h as InfoPage };
   return { name: 'today' };
 }
 

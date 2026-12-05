@@ -16,6 +16,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **History:** Streak, Woche/Monat/Gesamt; Reiter „Overview“ (Minuten pro Woche, Zeit pro Song, Status der Bibliothek, Monatskalender mit Sessions je Tag) und „Songs“ (Zeitleiste je Song mit Status-Phasen, Warnung bei liegengebliebenen Songs, aufklappbarer Tempo-Verlauf); Zeitraum 4 Wochen bis 12 Monate
 - **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
 - **Themes:** Manuscript (Standard, Notenpapier), Amp (Röhrenverstärker), Spruce (Akustikgitarre), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
+- **Startseite** mit Feature-Tour, Anleitung und Impressum (auch in der App über „?“)
 - **Offline nutzbar** (PWA)
 
 Alle Daten liegen in einer `library.json` im gewählten Tab-Ordner. Es wird nichts hochgeladen.
@@ -31,6 +32,12 @@ npm run dev        # Dev-Server auf http://localhost:5173
 npm test           # Unit-Tests (Vitest)
 npm run build      # Typprüfung + Produktions-Build nach dist/
 npm run preview    # Build lokal ansehen (inkl. Service Worker)
+```
+
+Screenshots für Startseite und Anleitung neu erzeugen (bei laufendem `npm run preview`, braucht [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uv run --with playwright --with pillow scripts/screenshots.py
 ```
 
 Aufbau:
