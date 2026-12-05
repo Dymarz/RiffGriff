@@ -83,7 +83,7 @@ npm run preview    # serve dist/ on :4173
 - Verify changes with tests **and** a browser run; for UI changes look at screenshots.
 - Design decisions: show options visually before building. Screenshot the real app (seeded OPFS data,
   every theme) and put them side by side on a private claude.ai artifact page; the user picks there.
-- Themes: `src/lib/theme.ts` lists them (default `manuscript`; `studio` is the plain base in
+- Themes: `src/lib/theme.ts` lists them (default `amp`; `studio` is the plain base in
   `styles.css`). Each other theme is `src/themes/<id>.css`: variables under `:root[data-theme='<id>']`,
   rules nested under `:where(:root[data-theme='<id>'])` so they have the same specificity as the base
   rules they replace (otherwise a theme's `button {}` beats base `.tabs button`). Theme CSS is imported
@@ -92,7 +92,7 @@ npm run preview    # serve dist/ on :4173
   Every theme's text/fill pairs, incl. its calendar ramp, must reach 4.5:1.
 - Logo: `src/views/Logo.tsx`. `<Logo>` (pick with strings and three dots) is the one app mark in every
   theme; themes only recolour it via `--logo-pick` / `--logo-dot`. `<ChordIcon>` (chord box) is the
-  secondary icon for sections. `public/icon.svg` (favicon, PWA icon) is the Manuscript colouring.
+  secondary icon for sections. `public/icon.svg` (favicon, PWA icon) is the Amp colouring (default theme).
 - Status changes go through `changeStatus()` (library.ts), never `updateSong(..., { status })`: it keeps
   `statusLog` (one entry per day, the first entry notes the status before the first change). Songs
   without a log count as "current status since addedAt".
