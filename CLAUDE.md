@@ -30,6 +30,11 @@ npm run preview    # serve dist/ on :4173
   (also riffgriff.pages.dev, which `public/_headers` marks noindex). `wrangler pages project create` failed
   on the new account (API error 8000000); the project was created once by hand in the dashboard (Direct
   Upload). Response headers (security, caching of `sw.js` and `assets/`) live in `public/_headers`.
+- Mail: `info@riffgriff.com` is Cloudflare Email Routing (forwarding only, set up in the dashboard).
+  In the app the address is assembled at runtime (`CONTACT` in Info.tsx), never written out in the HTML.
+- Privacy policy (`PrivacyPage`, Info.tsx) must match reality: anything new that sends data elsewhere
+  (scripts, fonts, analytics, embeds) needs a paragraph there and a new "As of" date. Visitor numbers come
+  only from Cloudflare's aggregated Pages metrics; no tracking script.
 - Absolute URLs to riffgriff.com belong only in crawler metadata (`canonical`, Open Graph in index.html).
   App links and assets stay relative.
 - The app may be served from a sub-path: keep `base: './'` and build asset URLs relative to
@@ -122,7 +127,7 @@ npm run preview    # serve dist/ on :4173
   vite.config.ts (no @types/node). In browser tests, stub `showDirectoryPicker` and write PDFs/photos as bytes into OPFS.
 - Start page (`Start.tsx`): side panel with the open button, collapsed to a rail below 1200 px
   (`useSidePanel`). About pages live in `Info.tsx` (Why with the swipeable `FeatureTour`, Guide, Imprint);
-  routes `#/why`, `#/guide`, `#/imprint` work with and without a folder (the `?` link in the top bar).
+  routes `#/why`, `#/guide`, `#/imprint`, `#/privacy` work with and without a folder (the `?` link in the top bar).
 - Screenshots for the tour and the guide are generated, never hand-made: build, start the preview, then
   `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
   `public/screenshots/*.webp` (committed, precached). It loads the demo library from
