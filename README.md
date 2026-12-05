@@ -63,6 +63,10 @@ Domain riffgriff.com), sobald die Repo-Variable `DEPLOY_ENABLED=true` und die Se
 - Notenschrift *Bravura* – SIL OFL 1.1
 - Schriften der Themes (Young Serif, Figtree, Oswald, Barlow, Alegreya Sans – SIL OFL 1.1; Yellowtail – Apache-2.0), lokal ausgeliefert, siehe `src/assets/fonts/README.md`
 
+## Lizenz
+Riff ’n’ Griff steht unter der [GNU Affero General Public License v3.0](LICENSE) oder einer späteren Version.
+Beiträge von außen (Pull Requests) nehme ich derzeit nicht an; Hinweise und Fehlermeldungen gern als Issue.
+
 ## Regel fürs Repo
 Keine geschützten Tabs oder PDFs einchecken. Testdaten nur selbst geschrieben oder gemeinfrei
 (`.gitignore` schließt GP-Dateien und `library.json` aus).

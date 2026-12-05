@@ -328,7 +328,7 @@ export function ImprintPage() {
     <article class="info">
       <h2 class="info-title">Imprint</h2>
       <p>
-        Riff ’n’ Griff is a project by{' '}
+        Riff ’n’ Griff is an open source project by{' '}
         <a href="https://github.com/Dymarz" target="_blank" rel="noopener">
           Dymi
         </a>
@@ -336,7 +336,18 @@ export function ImprintPage() {
       </p>
       <p class="muted">Address and contact details follow before the app is hosted publicly (§ 5 DDG).</p>
       <h3>Licenses</h3>
-      <p>Riff ’n’ Griff © 2026 Dymi. It is built on these open source projects and fonts:</p>
+      <p>
+        Riff ’n’ Griff © 2026 Dymi is free software under the{' '}
+        <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">
+          GNU Affero General Public License v3.0
+        </a>{' '}
+        or later. Source code:{' '}
+        <a href="https://github.com/Dymarz/RiffGriff" target="_blank" rel="noopener">
+          github.com/Dymarz/RiffGriff
+        </a>
+        .
+      </p>
+      <p>It is built on these open source projects and fonts:</p>
       <table class="compare licenses">
         <tbody>
           {THIRD_PARTY.map(([name, license, url]) => (
@@ -356,7 +367,7 @@ export function ImprintPage() {
         <a href="licenses.txt" target="_blank" rel="noopener">
           licenses.txt
         </a>
-        . The source code of alphaTab, the only part under a copyleft license (MPL-2.0), is available at{' '}
+        . The source code of alphaTab, the only third-party part under a copyleft license (MPL-2.0), is available at{' '}
         <a href="https://github.com/CoderLine/alphaTab" target="_blank" rel="noopener">
           github.com/CoderLine/alphaTab
         </a>
