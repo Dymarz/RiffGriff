@@ -275,7 +275,7 @@ function DayDetails({ day }: { day: string }) {
                     {lib.songs[s.song]?.artist && <span class="muted"> · {lib.songs[s.song].artist}</span>}
                   </td>
                   <td class="num">{s.minutes}</td>
-                  <td class="num">{s.maxTempoPercent}%</td>
+                  <td class="num">{s.maxTempoPercent ? `${s.maxTempoPercent}%` : '–'}</td>
                 </tr>
               );
             })}

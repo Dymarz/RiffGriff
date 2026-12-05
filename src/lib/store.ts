@@ -3,6 +3,7 @@ import { computed, signal } from '@preact/signals';
 import * as fsx from './fs';
 import {
   emptyLibrary,
+  isPdfFile,
   parseLibrary,
   serializeLibrary,
   syncWithFiles,
@@ -158,7 +159,7 @@ async function fillMissingMetadata(): Promise<void> {
     const { readScoreMeta } = await import('./meta');
     for (const [path, handle] of files.value) {
       const song = library.value.songs[path];
-      if (!song || song.title !== undefined) continue;
+      if (!song || song.title !== undefined || isPdfFile(path)) continue; // PDFs keep their file name
       const meta = await readScoreMeta(handle);
       mutate((lib) => {
         const s = lib.songs[path];

@@ -1,9 +1,12 @@
 import { signal } from '@preact/signals';
 import {
+  FILE_KIND_LABEL,
   STATUSES,
   STATUS_LABEL,
   allTags,
   displayTitle,
+  fileKind,
+  fileTypeLabel,
   formatDate,
   formatRelativeDay,
   matchesFilter,
@@ -11,6 +14,7 @@ import {
   removeSong,
   songStats,
   updateSong,
+  type FileKind,
   type Filter,
   type SongEntry,
   type SongStats,
@@ -21,7 +25,7 @@ import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 
 // Module-level so the filter survives switching views.
-const filter = signal<Filter>({ query: '', status: '', tag: '' });
+const filter = signal<Filter>({ query: '', status: '', tag: '', kind: '' });
 const sortKey = signal<'title' | 'artist' | 'status' | 'last'>('title');
 const selected = signal<string | null>(null);
 
@@ -56,6 +60,9 @@ export function LibraryView() {
     .map((p) => ({ path: p, song: lib.songs[p], stats: stats.get(p) }))
     .sort(compare);
   const tags = allTags(lib);
+  // Counts per file type for the type switch, after the other filters.
+  const others = [...files.value.keys()].filter((p) => lib.songs[p] && matchesFilter(p, lib.songs[p], { ...f, kind: '' }));
+  const kindCount = (k: FileKind | '') => (k ? others.filter((p) => fileKind(p) === k).length : others.length);
   const sel = selected.value && lib.songs[selected.value] ? selected.value : null;
   const setF = (patch: Partial<Filter>) => (filter.value = { ...filter.value, ...patch });
 
@@ -69,6 +76,14 @@ export function LibraryView() {
     <div class={`page library ${sel ? 'with-detail' : ''}`}>
       <div class="library-main">
         <div class="toolbar">
+          <div class="segmented" role="group" aria-label="File type">
+            {(['', 'tab', 'pdf'] as const).map((k) => (
+              <button key={k} class={f.kind === k ? 'active' : ''} aria-pressed={f.kind === k} onClick={() => setF({ kind: k })}>
+                {k ? FILE_KIND_LABEL[k] : 'All'}
+                <span class="count">{kindCount(k)}</span>
+              </button>
+            ))}
+          </div>
           <input
             type="search"
             placeholder="Search title, artist, tag…"
@@ -99,8 +114,8 @@ export function LibraryView() {
 
         {files.value.size === 0 ? (
           <div class="empty">
-            <p>This folder has no Guitar Pro files yet.</p>
-            <p>Add .gp3/.gp4/.gp5/.gpx/.gp files and click “Rescan”.</p>
+            <p>This folder has no Guitar Pro files or PDFs yet.</p>
+            <p>Add .gp3/.gp4/.gp5/.gpx/.gp or .pdf files and click “Rescan”.</p>
           </div>
         ) : (
           <table class="songs">
@@ -123,6 +138,9 @@ export function LibraryView() {
                   onClick={() => (selected.value = sel === path ? null : path)}
                 >
                   <td>
+                    <span class={`file-type file-${fileKind(path)}`} title={fileKind(path) === 'pdf' ? 'Sheet music (PDF)' : 'Guitar Pro tab'}>
+                      {fileTypeLabel(path)}
+                    </span>
                     <a href={songHref(path)} onClick={(e) => e.stopPropagation()} class="song-link">
                       {displayTitle(path, song)}
                     </a>

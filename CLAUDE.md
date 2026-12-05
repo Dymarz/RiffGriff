@@ -51,6 +51,10 @@ npm run preview    # serve dist/ on :4173
 - Don't put `pkill -f <pattern>` in the same Bash call that also contains that pattern (e.g. the
   `vite.js preview` start command): it matches and kills its own shell (exit 144). Start and stop the
   preview server in separate calls.
+- New npm dependencies: `npm install --package-lock-only <pkg>@<ver>` updates package.json and the lock
+  without touching `node_modules`; then `npm pack <pkg>@<ver>` into a scratch folder and copy its
+  `package/` to `node_modules/<pkg>` (that's how `pdfjs-dist` got in; its optional `@napi-rs/canvas`
+  is only for Node and not needed).
 - New fonts: don't `npm install` them (it touches `node_modules`). `npm pack @fontsource/<name>` into
   a scratch folder, copy the `latin-<weight>-normal.woff2` files to `src/assets/fonts/`, and add them
   to `src/themes/fonts.css` and the fonts README (license!).
@@ -92,6 +96,11 @@ npm run preview    # serve dist/ on :4173
   tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs
   (`preserveAspectRatio="none"`) need `vector-effect="non-scaling-stroke"` and an absolutely
   positioned svg inside a sized box, otherwise they grow to their viewBox ratio.
+- PDFs: `isPdfFile`/`fileKind` in library.ts; they open `PdfView` instead of `SongView` (app.tsx).
+  pdf.js loads lazily (`src/lib/pdf.ts`); its fonts and wasm decoders are copied to `public/pdfjs/`
+  by the plugin in vite.config.ts (gitignored, precached). PDF sessions have `maxTempoPercent: 0`:
+  show "–" and leave them out of tempo charts. `node-fs.d.ts` types the two node:fs calls in
+  vite.config.ts (no @types/node). In tests, stub `showDirectoryPicker` and write PDFs as bytes into OPFS.
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 

@@ -171,7 +171,7 @@ export function PhaseTrack({ phases, sessions, x, months }: { phases: Phase[]; s
           key={s.date}
           class="tl-tick"
           style={{ left: `${x(s.date.slice(0, 10))}%` }}
-          title={`${fmtDay(s.date.slice(0, 10))}: ${s.minutes} min, up to ${s.maxTempoPercent}%`}
+          title={`${fmtDay(s.date.slice(0, 10))}: ${s.minutes} min${s.maxTempoPercent ? `, up to ${s.maxTempoPercent}%` : ''}`}
         />
       ))}
     </div>

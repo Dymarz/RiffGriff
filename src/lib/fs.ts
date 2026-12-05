@@ -1,6 +1,6 @@
 // File System Access API helpers (Chromium only).
 import { del, get, set } from 'idb-keyval';
-import { isTabFile } from './library';
+import { isLibraryFile } from './library';
 
 export const LIBRARY_FILE = 'library.json';
 const HANDLE_KEY = 'rootDir';
@@ -32,14 +32,14 @@ export async function ensurePermission(dir: FileSystemDirectoryHandle): Promise<
   return (await dir.requestPermission(opts)) === 'granted';
 }
 
-/** Recursively collects Guitar Pro files. Keys are '/'-separated paths relative to `dir`. */
+/** Recursively collects Guitar Pro files and PDFs. Keys are '/'-separated paths relative to `dir`. */
 export async function scanTabs(dir: FileSystemDirectoryHandle): Promise<Map<string, FileSystemFileHandle>> {
   const out = new Map<string, FileSystemFileHandle>();
   async function walk(d: FileSystemDirectoryHandle, prefix: string) {
     for await (const entry of d.values()) {
       if (entry.name.startsWith('.')) continue;
       if (entry.kind === 'directory') await walk(entry, `${prefix}${entry.name}/`);
-      else if (isTabFile(entry.name)) out.set(`${prefix}${entry.name}`, entry);
+      else if (isLibraryFile(entry.name)) out.set(`${prefix}${entry.name}`, entry);
     }
   }
   await walk(dir, '');
