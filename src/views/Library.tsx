@@ -17,6 +17,7 @@ import {
   type Status,
 } from '../lib/library';
 import { files, library, mutate, orphans, rescan, songHref } from '../lib/store';
+import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 
 // Module-level so the filter survives switching views.
@@ -109,6 +110,7 @@ export function LibraryView() {
                 {th('artist', 'Artist')}
                 <th>Tags</th>
                 {th('status', 'Status')}
+                <th>Sections</th>
                 {th('last', 'Last practiced')}
                 <th class="num">Minutes</th>
               </tr>
@@ -142,6 +144,9 @@ export function LibraryView() {
                   </td>
                   <td>
                     <StatusSelect path={path} status={song.status} />
+                  </td>
+                  <td class="muted">
+                    {song.sections?.length ? `${masteredCount(song.sections)}/${song.sections.length} mastered` : '–'}
                   </td>
                   <td>{formatRelativeDay(st?.lastPracticed ?? null)}</td>
                   <td class="num">{st?.totalMinutes ?? 0}</td>

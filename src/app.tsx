@@ -37,7 +37,7 @@ export function App() {
         {r.name === 'today' && <Today />}
         {r.name === 'library' && <LibraryView />}
         {r.name === 'history' && <HistoryView />}
-        {r.name === 'song' && <SongView key={r.path} path={r.path} />}
+        {r.name === 'song' && <SongView key={`${r.path}?${r.section ?? ''}`} path={r.path} sectionId={r.section} />}
       </main>
       <Toast />
     </div>

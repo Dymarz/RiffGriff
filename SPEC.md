@@ -112,12 +112,18 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 ## Stufe 2 (in Arbeit)
 - [x] Tempo-Trainer: Start-/Zieltempo, Schritt, Wiederholungen je Stufe; Einstellungen je Song in `library.json` (`trainer`)
 - [x] Verlauf: Kalender (Minuten pro Tag), Streak, Woche/Monat/Gesamt, Sessions je Tag
-- [ ] Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Verketten von Abschnitten
+- [x] Abschnitte: benannte Taktbereiche mit Status (new/learning/mastered), Zieltempo und automatisch erfasstem Bestwert, Import von GP-Markern, Verketten per Shift-Klick; Today schlägt den nächsten Abschnitt vor (`sections` je Song in `library.json`)
 - [ ] Timeline/Dashboard über längere Zeiträume
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
 3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
+
+## Backlog (Ideen, noch nicht eingeplant)
+- **Look and Feel:** Prüfen, ob es eine Gestaltung mit mehr Charakter gibt. Der jetzige Stil ist sauber, wirkt aber etwas beliebig. Ideen sammeln, zum Beispiel Richtung Notenpapier, Bühne oder Verstärker-Optik, Typografie und Farbwelt.
+- **Mehrere Ordner:** Mehrere Tab-Ordner gleichzeitig einbinden, zum Beispiel getrennt nach Gitarre und Klassik. Unterordner werden heute schon rekursiv eingelesen.
+- **PDFs anzeigen:** PDFs mit in die Bibliothek aufnehmen und ansehen, mit Tags, Status, Notizen und Protokoll. Den Player gibt es dafür nicht. Gedacht für klassische Stücke, die nur als Noten vorliegen.
+- **Noten zu GP4 umwandeln:** Fotos oder PDFs von Notenblättern in Guitar-Pro-Dateien umwandeln lassen, auf denen man direkt üben kann. Das hat mit Claude schon manuell funktioniert. Es bräuchte einen KI-Dienst, etwa die Claude API mit eigenem Schlüssel. Das widerspricht der Leitplanke „nichts wird hochgeladen“ und ginge daher nur als ausdrückliches Opt-in.
 
 ## Offene Fragen
 - Lizenz des Projekts. Die Abhängigkeiten sind unproblematisch: alphaTab MPL-2.0, Soundfont Sonivox Apache-2.0, Bravura OFL.

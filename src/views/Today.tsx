@@ -1,5 +1,6 @@
 import { displayTitle, formatLoop, formatRelativeDay, songStats, todayList } from '../lib/library';
 import { existingPaths, library, songHref } from '../lib/store';
+import { barsLabel, nextSection, sectionLabel } from '../lib/sections';
 import { StatusBadge } from './common';
 
 export function Today() {
@@ -22,17 +23,31 @@ export function Today() {
         <ol class="today-list">
           {list.map((path, i) => {
             const song = lib.songs[path];
+            const next = nextSection(song.sections ?? []);
             const st = stats.get(path);
             return (
               <li key={path}>
-                <a class="today-item" href={songHref(path)}>
+                <a class="today-item" href={songHref(path, next?.id)}>
                   <span class="today-rank">{i + 1}</span>
                   <span class="today-main">
                     <span class="today-title">{displayTitle(path, song)}</span>
                     <span class="muted">{song.artist}</span>
                   </span>
                   <span class="today-next">
-                    {song.lastPractice ? formatLoop(song.lastPractice) : 'From the start'}
+                    {next ? (
+                      <>
+                        <span class="today-section">{sectionLabel(next)}</span>
+                        <span class="muted small">
+                          {barsLabel(next)}
+                          {next.lastTempo ? ` · ${next.lastTempo}%` : ''}
+                          {next.targetTempo ? ` → ${next.targetTempo}%` : ''}
+                        </span>
+                      </>
+                    ) : song.lastPractice ? (
+                      formatLoop(song.lastPractice)
+                    ) : (
+                      'From the start'
+                    )}
                   </span>
                   <span class="today-meta">
                     <StatusBadge status={song.status} />

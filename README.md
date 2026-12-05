@@ -8,6 +8,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **Library:** Suche, Filter nach Status und Tag, Tags, Herkunft, Notizen
 - **Player:** Tab und Noten, Loop über Takte (ziehen, Shift-Klick, Eingabefelder), Tempo 25–150 %, Metronom, Einzähler
 - **Today:** Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
+- **Abschnitte:** Songs in Teile wie Intro oder Solo gliedern, je Abschnitt Status, Zieltempo und erreichtes Tempo; per Klick loopen, mit Shift verketten
 - **Tempo-Trainer:** spielt den Loop und erhöht das Tempo schrittweise (Start, Ziel, Schritt, Wiederholungen je Stufe)
 - **History:** Monatskalender mit Übungsminuten pro Tag, Streak, Woche/Monat/Gesamt, Sessions je Tag
 - **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
