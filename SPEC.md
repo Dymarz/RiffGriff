@@ -143,7 +143,8 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 2. [x] **Impressum und Datenschutz:** Privates, nicht-kommerzielles Projekt ohne Anschrift. Kontakt `info@riffgriff.com` (Cloudflare Email Routing). Datenschutzerklärung als eigener Reiter (`#/privacy`). Lizenzhinweise der Drittanbieter: Abschnitt „Licenses“ und `licenses.txt`.
 3. [x] **Hosting:** Cloudflare Pages unter https://riffgriff.com. Deploy-Job in `.github/workflows/ci.yml`, Header in `public/_headers`.
 4. [x] **Lizenz:** AGPL-3.0-or-later, das Repo ist öffentlich. Keine Beiträge von außen vorerst.
-5. **Später:** Finanzierung über einen Spendenlink (ähnlich wie lichess.org), ohne Werbung.
+5. [x] **Erster Eindruck:** Handy-Layout der Startseite (eine Spalte unter 700 px), freundlicher Hinweis mit „Link kopieren“ für Browser ohne Ordnerzugriff; Demo-Bibliothek mit einem gemeinfreien Noten-PDF (Petzold, Menuett in G) und Notenständer-Folie in der Tour.
+6. **Später:** Finanzierung über einen Spendenlink (ähnlich wie lichess.org), ohne Werbung.
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline

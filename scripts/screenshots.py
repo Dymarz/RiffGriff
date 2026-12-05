@@ -13,13 +13,14 @@ import argparse
 import base64
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Browser, Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = "2026-12-05"  # fixed, so the history charts look the same on every run
@@ -65,10 +66,20 @@ async (files) => {
 """
 
 
-def demo_files() -> list[tuple[str, str]]:
+def demo_files(browser: Browser) -> list[tuple[str, str]]:
+    """Builds the demo folder; sheet music comes as HTML in .render/ and is printed to PDF here."""
     out = Path(tempfile.mkdtemp(prefix="riffgriff-demo-"))
     subprocess.run(["node", str(ROOT / "scripts/demo-library.mjs"), str(out), "--today", TODAY], check=True,
-                   stdout=subprocess.DEVNULL)
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    render = out / ".render"
+    page = browser.new_page()
+    for html in sorted(render.rglob("*.html")):
+        pdf = out / html.relative_to(render).with_suffix("")  # "x.pdf.html" -> "x.pdf"
+        page.goto(html.as_uri())
+        page.evaluate("document.fonts.ready")
+        page.pdf(path=str(pdf), format="A4", prefer_css_page_size=True, print_background=True)
+    page.close()
+    shutil.rmtree(render)
     return [(p.relative_to(out).as_posix(), base64.b64encode(p.read_bytes()).decode())
             for p in sorted(out.rglob("*")) if p.is_file()]
 
@@ -111,6 +122,11 @@ def shoot(page: Page, url: str, out: Path) -> None:
     page.get_by_role("button", name="Tempo trainer").click()
     save(page, out, "trainer")
 
+    page.goto(url + "#/song/" + "Classical%2FPetzold%2FMinuet%20in%20G.pdf")
+    page.wait_for_selector("canvas", timeout=30000)
+    page.wait_for_timeout(1500)
+    save(page, out, "sheet")
+
     page.goto(url + "#/history")
     page.wait_for_selector(".history-bar")
     save(page, out, "history")
@@ -124,11 +140,11 @@ def main() -> None:
     ap.add_argument("--theme", action="append", help="theme id(s); default: amp")
     ap.add_argument("--out", type=Path, default=ROOT / "public/screenshots")
     args = ap.parse_args()
-    files = demo_files()
 
     with sync_playwright() as pw:
         exe = os.environ.get("CHROMIUM")
         browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
+        files = demo_files(browser)
         for theme in args.theme or ["amp"]:
             out = args.out if not args.theme or len(args.theme) == 1 else args.out / theme
             out.mkdir(parents=True, exist_ok=True)
