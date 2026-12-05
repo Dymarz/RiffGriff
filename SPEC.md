@@ -145,14 +145,14 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 4. [x] **Lizenz:** AGPL-3.0-or-later, das Repo ist öffentlich. Keine Beiträge von außen vorerst.
 5. [x] **Erster Eindruck:** Handy-Layout der Startseite (eine Spalte unter 700 px), freundlicher Hinweis mit „Link kopieren“ für Browser ohne Ordnerzugriff; Demo-Bibliothek mit einem gemeinfreien Noten-PDF (Petzold, Menuett in G) und Notenständer-Folie in der Tour.
 6. [x] **Spenden:** Ko-fi-Link (ko-fi.com/dymi42) auf Why-Seite, im Impressum, als ♥ in der Kopfleiste und als Sponsor-Button im Repo; ohne Gegenleistung, ohne Werbung.
-7. [ ] **Verwaiste Einträge neu zuordnen:** Einträge in library.json, deren Datei umbenannt oder verschoben wurde, einer neuen Datei zuordnen (Abschnitte, Sessions und Notizen bleiben erhalten).
-8. [ ] **Bei Cloudflare (Handarbeit, nicht im Repo):** Weiterleitung www.riffgriff.com → riffgriff.com einrichten. Web Analytics (Skript) bleibt aus; Besucherzahlen unter *Workers & Pages → riffgriff → Metrics*. Wer es doch einschaltet, muss die Datenschutzerklärung anpassen.
+7. [x] **Bei Cloudflare (Handarbeit, nicht im Repo):** Weiterleitung www.riffgriff.com → riffgriff.com eingerichtet. Web Analytics (Skript) bleibt aus; Besucherzahlen unter *Workers & Pages → riffgriff → Metrics*. Wer es doch einschaltet, muss die Datenschutzerklärung anpassen.
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
 3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
 
 ## Backlog (Ideen, noch nicht eingeplant)
+- **Verwaiste Einträge neu zuordnen:** Einträge in library.json, deren Datei umbenannt oder verschoben wurde, einer neuen Datei zuordnen (Abschnitte, Sessions und Notizen bleiben erhalten). Bis dahin: nur anzeigen und löschen.
 - **Mehrere Ordner:** Mehrere Tab-Ordner gleichzeitig einbinden, zum Beispiel getrennt nach Gitarre und Klassik. Unterordner werden heute schon rekursiv eingelesen.
 - **Noten zu GP4 umwandeln:** Fotos oder PDFs von Notenblättern in Guitar-Pro-Dateien umwandeln lassen, auf denen man direkt üben kann. Das hat mit Claude schon manuell funktioniert. Es bräuchte einen KI-Dienst, etwa die Claude API mit eigenem Schlüssel. Das widerspricht der Leitplanke „nichts wird hochgeladen“ und ginge daher nur als ausdrückliches Opt-in.
 
