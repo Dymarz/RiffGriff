@@ -361,6 +361,41 @@ select.status {
   margin-bottom: 1rem;
   flex-wrap: wrap;
 }
+.segmented .count {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.toolbar .segmented {
+  margin: 0;
+}
+.toolbar .segmented button {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.75rem;
+}
+.file-type {
+  display: inline-block;
+  min-width: 2.7rem;
+  margin-right: 0.55rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  line-height: 1.35rem;
+  text-align: center;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+.file-type.file-pdf {
+  background: var(--bg3);
+  color: var(--fg);
+}
+.songs .path {
+  padding-left: 3.25rem;
+}
 .toolbar input[type='search'] {
   width: 22rem;
 }
@@ -1037,7 +1072,8 @@ table.sessions {
   padding: 0.5rem 0.9rem;
   margin-bottom: -1px;
 }
-.range-filter {
+.range-filter,
+.segmented {
   display: flex;
   gap: 2px;
   margin-bottom: 0.4rem;
@@ -1045,14 +1081,16 @@ table.sessions {
   background: var(--bg3);
   border-radius: var(--radius);
 }
-.range-filter button {
+.range-filter button,
+.segmented button {
   border: none;
   background: transparent;
   color: var(--muted);
   font-size: 0.85rem;
   padding: 0.2rem 0.65rem;
 }
-.range-filter button.active {
+.range-filter button.active,
+.segmented button.active {
   background: var(--bg2);
   color: var(--fg);
   font-weight: 600;
@@ -1436,4 +1474,101 @@ ul.plain .date {
   font-size: 0.8rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- pdf (sheet music) */
+.pdf-controls {
+  gap: 0.6rem 1.5rem;
+}
+.practice-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 13rem;
+}
+.practice-timer.running {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.timer-icon {
+  font-size: 0.8em;
+  width: 1em;
+}
+.timer-time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.pager .icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0.25rem 0.6rem;
+}
+.pdf-song .song-body {
+  position: relative;
+}
+.pdf-page {
+  flex: none;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.pdf-page canvas {
+  display: block;
+}
+.pdf-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  position: relative;
+  background: var(--bg3);
+}
+.pdf-stand,
+.pdf-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.pdf-stand {
+  padding: 12px 16px;
+}
+.pdf-spread {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  margin: 0 auto;
+}
+.pdf-stand .pdf-page {
+  cursor: pointer;
+}
+.pdf-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+.pdf-scroll::after {
+  content: '';
+  flex: none;
+  height: 1px;
+}
+.pdf-controls .segmented {
+  margin: 0;
+}
+.pdf-controls .zoom select {
+  padding: 0.3rem 0.5rem;
+}
+.pdf-controls .zoom .icon {
+  padding: 0.25rem 0.6rem;
+}
+.pdf-notes h2 {
+  margin: 0;
 }

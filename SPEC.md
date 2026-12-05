@@ -17,7 +17,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 | Thema | Entscheidung |
 |---|---|
 | Plattform | Desktop, Chromium-Browser (Chrome, Edge). Andere Browser zeigen einen Hinweis statt der App. |
-| Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7) |
+| Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` (ohne Player) |
 | MVP-Umfang | Stufe 1, schlank (siehe unten) |
 | Lizenz | Noch offen. Vor der ersten Veröffentlichung entscheiden. |
 | Sprache der Oberfläche | Englisch |
@@ -53,6 +53,8 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
         { "date": "2026-12-04", "status": "wishlist" },
         { "date": "2026-12-10", "status": "learning" }
       ],
+      "lastPage": 3,           // nur PDFs: zuletzt gezeigte Seite
+      "pdfView": { "mode": "stand", "zoom": "page" }, // nur PDFs: stand | scroll; page | width | Faktor
       "lastPractice": {        // „nächste Stelle“ für die Heute-Ansicht
         "trackIndex": 0,
         "loop": { "fromBar": 17, "toBar": 24 },
@@ -61,7 +63,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
     }
   },
   "sessions": [
-    { "song": "Metal/Master.gp5", "date": "2026-12-04T19:30:00", "minutes": 25, "maxTempoPercent": 85 }
+    { "song": "Metal/Master.gp5", "date": "2026-12-04T19:30:00", "minutes": 25, "maxTempoPercent": 85 }  // PDFs: 0
   ]
 }
 ```
@@ -122,13 +124,19 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Timeline/Dashboard über längere Zeiträume: History mit zwei Reitern und Zeitraum-Filter (4 Wochen bis 12 Monate). „Overview“: Minuten pro Woche, Zeit pro Song, Status der Bibliothek, zuletzt gemeistert. „Songs“: Zeitleiste je Song mit Status-Phasen und Sessions, Warnung nach 14 Tagen ohne Übung; aufklappbar mit Tempo-Verlauf und Stand der Abschnitte (`statusLog` je Song in `library.json`)
 - [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Manuscript als Standard, Amp, Spruce, Studio)
 
+## PDFs (Noten ohne Player)
+- [x] PDFs im Ordner werden mit eingelesen und stehen in der Bibliothek neben den Tabs (Typ-Label, Filter All / Tabs / Sheet music). Titel aus dem Dateinamen.
+- [x] Ansicht „Notenständer“ (zwei Seiten nebeneinander, bei schmalem Fenster eine) oder „Scrollen“ (alle Seiten untereinander); Zoom: Seite einpassen, Breite einpassen oder 50–300 %, größere Seiten werden gescrollt. Ansicht und Zoom gelten je PDF.
+- [x] Blättern mit ← → / Bild auf/ab (Fußschalter) oder Klick auf die Seite; die zuletzt gezeigte Seite ist die „nächste Stelle“ für Today.
+- [x] Übungszeit per Start/Pause-Timer (Leertaste); ab 1 Minute wird eine Session gespeichert (ohne Tempo).
+- Darstellung mit pdf.js (Apache-2.0), inkl. Decoder für eingescannte Noten (JBIG2, JPEG 2000); alles offline gecacht.
+
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
 3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
 
 ## Backlog (Ideen, noch nicht eingeplant)
 - **Mehrere Ordner:** Mehrere Tab-Ordner gleichzeitig einbinden, zum Beispiel getrennt nach Gitarre und Klassik. Unterordner werden heute schon rekursiv eingelesen.
-- **PDFs anzeigen:** PDFs mit in die Bibliothek aufnehmen und ansehen, mit Tags, Status, Notizen und Protokoll. Den Player gibt es dafür nicht. Gedacht für klassische Stücke, die nur als Noten vorliegen.
 - **Noten zu GP4 umwandeln:** Fotos oder PDFs von Notenblättern in Guitar-Pro-Dateien umwandeln lassen, auf denen man direkt üben kann. Das hat mit Claude schon manuell funktioniert. Es bräuchte einen KI-Dienst, etwa die Claude API mit eigenem Schlüssel. Das widerspricht der Leitplanke „nichts wird hochgeladen“ und ginge daher nur als ausdrückliches Opt-in.
 
 ## Offene Fragen

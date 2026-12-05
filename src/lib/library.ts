@@ -55,6 +55,8 @@ export interface SongEntry {
   notes: string;
   addedAt: string; // YYYY-MM-DD
   lastPractice?: LastPractice;
+  lastPage?: number; // PDFs: page shown last (1-based), the "next spot" for Today
+  pdfView?: PdfViewSettings; // PDFs: last used view
   trainer?: TrainerSettings; // last used tempo trainer settings
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first
@@ -65,7 +67,7 @@ export interface Session {
   song: string; // relative path
   date: string; // ISO start of the visit; (song, date) identifies a session
   minutes: number;
-  maxTempoPercent: number;
+  maxTempoPercent: number; // 0 for PDFs (no playback, no tempo)
   [unknown: string]: unknown;
 }
 
@@ -79,6 +81,35 @@ export interface Library {
 export function isTabFile(name: string): boolean {
   const lower = name.toLowerCase();
   return GP_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+/** Sheet music as PDF: shown as pages, practiced with a manual timer instead of playback. */
+export function isPdfFile(name: string): boolean {
+  return name.toLowerCase().endsWith('.pdf');
+}
+
+/** Files that become library entries. */
+export function isLibraryFile(name: string): boolean {
+  return isTabFile(name) || isPdfFile(name);
+}
+
+export type FileKind = 'tab' | 'pdf';
+export const FILE_KIND_LABEL: Record<FileKind, string> = { tab: 'Tabs', pdf: 'Sheet music' };
+
+export function fileKind(path: string): FileKind {
+  return isPdfFile(path) ? 'pdf' : 'tab';
+}
+
+/** Short file type label shown next to a title, e.g. "GP5" or "PDF". */
+export function fileTypeLabel(path: string): string {
+  const ext = path.slice(path.lastIndexOf('.') + 1);
+  return ext.toUpperCase();
+}
+
+/** How a PDF is shown: two pages side by side or one long column; zoom to fit or in percent. */
+export interface PdfViewSettings {
+  mode: 'stand' | 'scroll';
+  zoom: 'page' | 'width' | number; // number = scale, 1 = 100 %
 }
 
 export function today(now = new Date()): string {
@@ -268,11 +299,13 @@ export interface Filter {
   query: string;
   status: Status | '';
   tag: string;
+  kind: FileKind | '';
 }
 
 export function matchesFilter(path: string, song: SongEntry, f: Filter): boolean {
   if (f.status && song.status !== f.status) return false;
   if (f.tag && !song.tags.includes(f.tag)) return false;
+  if (f.kind && fileKind(path) !== f.kind) return false;
   const q = f.query.trim().toLowerCase();
   if (!q) return true;
   const hay = [displayTitle(path, song), song.artist ?? '', path, ...song.tags].join(' ').toLowerCase();

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   changeStatus,
   emptyLibrary,
+  fileKind,
+  fileTypeLabel,
+  isLibraryFile,
   formatLoop,
   isTabFile,
   matchesFilter,
@@ -150,9 +153,9 @@ describe('helpers', () => {
 
   it('matchesFilter combines query, status and tag', () => {
     const s = { ...newSong(), title: 'Master of Puppets', artist: 'Metallica', tags: ['Metal'], status: 'learning' as const };
-    expect(matchesFilter('m.gp5', s, { query: 'puppets metallica', status: '', tag: '' })).toBe(true);
-    expect(matchesFilter('m.gp5', s, { query: '', status: 'mastered', tag: '' })).toBe(false);
-    expect(matchesFilter('m.gp5', s, { query: '', status: '', tag: 'Klassik' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { query: 'puppets metallica', status: '', tag: '', kind: '' })).toBe(true);
+    expect(matchesFilter('m.gp5', s, { query: '', status: 'mastered', tag: '', kind: '' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { query: '', status: '', tag: 'Klassik', kind: '' })).toBe(false);
   });
 
   it('formatLoop shows 1-based bars', () => {
@@ -224,5 +227,25 @@ describe('changeStatus', () => {
       { date: '2026-01-05', status: 'wishlist' },
       { date: '2026-03-01', status: 'learning' },
     ]);
+  });
+});
+
+describe('file kinds', () => {
+  it('recognizes tabs and PDFs', () => {
+    expect(isLibraryFile('a/Song.GP5')).toBe(true);
+    expect(isLibraryFile('a/Etude.PDF')).toBe(true);
+    expect(isLibraryFile('a/cover.jpg')).toBe(false);
+    expect(fileKind('x/Etude.pdf')).toBe('pdf');
+    expect(fileKind('x/Song.gpx')).toBe('tab');
+    expect(fileTypeLabel('x/Song.gp5')).toBe('GP5');
+    expect(fileTypeLabel('x/Etude.pdf')).toBe('PDF');
+  });
+
+  it('filters by file kind', () => {
+    const s = newSong();
+    const f = { query: '', status: '', tag: '', kind: 'pdf' } as const;
+    expect(matchesFilter('x/Etude.pdf', s, f)).toBe(true);
+    expect(matchesFilter('x/Song.gp5', s, f)).toBe(false);
+    expect(matchesFilter('x/Song.gp5', s, { ...f, kind: 'tab' })).toBe(true);
   });
 });
