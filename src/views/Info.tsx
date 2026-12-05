@@ -8,7 +8,15 @@ export const INFO_TABS: { id: InfoPage; label: string }[] = [
   { id: 'why', label: 'Why Riff ’n’ Griff' },
   { id: 'guide', label: 'Guide' },
   { id: 'imprint', label: 'Imprint' },
+  { id: 'privacy', label: 'Privacy' },
 ];
+
+/** Contact address, assembled at runtime so simple scrapers don't pick it up from the HTML. */
+const CONTACT = ['info', 'riffgriff.com'].join('@');
+
+function Mail() {
+  return <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
+}
 
 function Shot({ name, alt, caption }: { name: string; alt: string; caption?: string }) {
   const src = `screenshots/${name}.webp`;
@@ -38,6 +46,7 @@ export function InfoTabs({ page }: { page: InfoPage }) {
 export function InfoContent({ page }: { page: InfoPage }) {
   if (page === 'guide') return <GuidePage />;
   if (page === 'imprint') return <ImprintPage />;
+  if (page === 'privacy') return <PrivacyPage />;
   return <WhyPage />;
 }
 
@@ -328,13 +337,20 @@ export function ImprintPage() {
     <article class="info">
       <h2 class="info-title">Imprint</h2>
       <p>
-        Riff ’n’ Griff is an open source project by{' '}
+        Riff ’n’ Griff is a private, non-commercial open source project by{' '}
         <a href="https://github.com/Dymarz" target="_blank" rel="noopener">
           Dymi
         </a>
         .
       </p>
-      <p class="muted">Address and contact details follow before the app is hosted publicly (§ 5 DDG).</p>
+      <p>
+        Contact: <Mail />
+        <br />
+        Bugs and ideas:{' '}
+        <a href="https://github.com/Dymarz/RiffGriff/issues" target="_blank" rel="noopener">
+          GitHub issues
+        </a>
+      </p>
       <h3>Licenses</h3>
       <p>
         Riff ’n’ Griff © 2026 Dymi is free software under the{' '}
@@ -376,9 +392,80 @@ export function ImprintPage() {
 
       <h3>Privacy</h3>
       <p>
-        The app has no server of its own and no account. Your files and your <code>library.json</code> never leave your
-        computer. The browser only remembers your theme and which folder you opened last.
+        No account, no cookies, no tracking. Your files never leave your computer. Details:{' '}
+        <a href="#/privacy">privacy policy</a>.
       </p>
+    </article>
+  );
+}
+
+export function PrivacyPage() {
+  return (
+    <article class="info">
+      <h2 class="info-title">Privacy policy</h2>
+      <p class="info-lead">
+        Riff ’n’ Griff has no account, no cookies, no analytics and no ads. Your tabs, sheet music and{' '}
+        <code>library.json</code> are read in your browser and are never uploaded.
+      </p>
+
+      <h3>Who is responsible</h3>
+      <p>
+        Dymi, contact: <Mail />. Riff ’n’ Griff is a private, non-commercial project.
+      </p>
+
+      <h3>Hosting</h3>
+      <p>
+        The app is served by Cloudflare Pages, a service of Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107,
+        USA. To deliver the site and protect it from attacks, Cloudflare processes the technical data your browser sends
+        with every request: IP address, date and time, the requested file, browser and operating system, and the page
+        you came from. This is necessary to show the site at all; the legal basis is our legitimate interest in a secure
+        and reliable delivery (Art. 6 (1) (f) GDPR). We do not use Cloudflare’s analytics. Cloudflare processes the data
+        on our behalf under its Data Processing Addendum; transfers to the USA are covered by the EU-U.S. Data Privacy
+        Framework, under which Cloudflare is certified. See{' '}
+        <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">
+          Cloudflare’s privacy policy
+        </a>
+        .
+      </p>
+
+      <h3>Stored in your browser</h3>
+      <p>The app keeps three things on your own device, and sends none of them anywhere:</p>
+      <ul>
+        <li>your theme (local storage),</li>
+        <li>which folder you opened last, so one click opens it again (IndexedDB),</li>
+        <li>an offline copy of the app itself (service worker cache).</li>
+      </ul>
+      <p>
+        They are needed for features you use (§ 25 (2) no. 2 TDDDG). You can delete them at any time in your browser’s
+        site settings.
+      </p>
+
+      <h3>Your files</h3>
+      <p>
+        When you open a folder, the browser lets the app read and write files in it. Everything stays on your computer:
+        tags, status, sections and your practice log are written to <code>library.json</code> in that folder. We never
+        see your files or your practice data.
+      </p>
+
+      <h3>Email</h3>
+      <p>
+        If you write to <Mail />, Cloudflare Email Routing forwards the message to our mailbox. We use your address and
+        message only to answer you and delete them when they are no longer needed (Art. 6 (1) (f) GDPR).
+      </p>
+
+      <h3>Links to other sites</h3>
+      <p>
+        Links, for example to GitHub, open other sites. Only when you click one does that site receive data from your
+        browser; its own privacy policy applies there.
+      </p>
+
+      <h3>Your rights</h3>
+      <p>
+        You have the right to access, rectification, erasure, restriction of processing, data portability and objection
+        (Art. 15–18, 20, 21 GDPR). Write to <Mail />. You may also complain to a data protection supervisory authority
+        (Art. 77 GDPR).
+      </p>
+      <p class="muted small">As of 5 December 2026.</p>
     </article>
   );
 }

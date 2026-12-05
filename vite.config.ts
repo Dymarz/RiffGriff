@@ -78,7 +78,7 @@ export default defineConfig({
       manifest: {
         name: 'Riff ’n’ Griff',
         short_name: 'Riff ’n’ Griff',
-        description: 'Organize your own tabs and practice with them.',
+        description: 'Your own tabs and sheet music, with a clear plan for learning them.',
         lang: 'en',
         theme_color: '#4d1c19',
         background_color: '#161514',

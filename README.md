@@ -3,6 +3,8 @@
 (Repository: RiffGriff)
 
 Eigene Guitar-Pro-Tabs ablegen, organisieren und damit üben – als statische Web-App, die komplett lokal läuft.
+
+**Online:** https://riffgriff.com
 Details und Planung: [SPEC.md](SPEC.md).
 
 ## Funktionen (MVP)
