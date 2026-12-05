@@ -2,18 +2,21 @@ import { effect } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { displayTitle, updateSong, upsertSession, type LastPractice } from '../lib/library';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
-import { PracticeTimer } from '../lib/practice';
+import { PracticeTimer, localIso } from '../lib/practice';
+import { creditLoop } from '../lib/sections';
 import { files, flush, library, mutate } from '../lib/store';
 import { StatusSelect } from './common';
+import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { TrainerPanel } from './Trainer';
 
-export function SongView({ path }: { path: string }) {
+export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
   const song = library.value.songs[path];
   const handle = files.value.get(path);
   const hostRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<TabPlayer | null>(null);
-  const [showNotes, setShowNotes] = useState(true);
+  const [showPanel, setShowPanel] = useState(true);
+  const [panelTab, setPanelTab] = useState<'sections' | 'notes'>('sections');
   const [showTrainer, setShowTrainer] = useState(false);
 
   useEffect(() => {
@@ -21,6 +24,8 @@ export function SongView({ path }: { path: string }) {
     const p = new TabPlayer(hostRef.current, scrollRef.current);
     const timer = new PracticeTimer(path);
     const initial = library.value.songs[path]?.lastPractice;
+    // Opened from Today with a section: start right there, at its last tempo.
+    const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;
     let loaded = false;
     let cancelled = false;
 
@@ -31,8 +36,8 @@ export function SongView({ path }: { path: string }) {
         if (cancelled) return;
         p.load(new Uint8Array(buf), {
           trackIndex: initial?.trackIndex,
-          tempoPercent: initial?.tempoPercent,
-          loop: initial?.loop,
+          tempoPercent: section?.lastTempo ?? initial?.tempoPercent,
+          loop: section ? { fromBar: section.fromBar, toBar: section.toBar } : initial?.loop,
         });
       })
       .catch((e) => (p.error.value = `Could not read file: ${(e as Error).message}`));
@@ -54,6 +59,15 @@ export function SongView({ path }: { path: string }) {
         if (!cur || JSON.stringify(cur.lastPractice) === JSON.stringify(lp)) return lib;
         return updateSong(lib, path, { lastPractice: lp });
       });
+    });
+
+    // Every completed loop repetition counts for the sections it covers.
+    let firstLoopCount = true;
+    const disposeCredit = p.loopCount.subscribe(() => {
+      if (firstLoopCount) return void (firstLoopCount = false); // subscribe() fires once immediately
+      const loop = p.loop.peek();
+      if (!loop || !p.loopEnabled.peek()) return;
+      setSections(path, (list) => creditLoop(list, loop, p.tempo.peek(), localIso(new Date())));
     });
 
     // Measure playing time; tempo changes while playing raise the session's max tempo.
@@ -81,12 +95,14 @@ export function SongView({ path }: { path: string }) {
       disposeLast();
       disposeTimer();
       disposeTempo();
+      disposeCredit();
       p.destroy();
       setPlayer(null);
     };
-  }, [path, handle]);
+  }, [path, handle, sectionId]);
 
   useKeyboard(player);
+  const sections = song?.sections ?? [];
 
   if (!song || !handle) {
     return (
@@ -121,13 +137,14 @@ export function SongView({ path }: { path: string }) {
             ))}
           </select>
         )}
-        <button class={showNotes ? 'active' : ''} onClick={() => setShowNotes(!showNotes)}>
-          Notes
+        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title="Show or hide the side panel">
+          Panel
         </button>
       </div>
 
       {player && <Controls p={player} trainerOpen={showTrainer} toggleTrainer={() => setShowTrainer(!showTrainer)} />}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
+      {player && <SectionBar p={player} sections={sections} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
@@ -135,10 +152,20 @@ export function SongView({ path }: { path: string }) {
           {player?.error.value && <div class="notice error">Error: {player.error.value}</div>}
           <div ref={hostRef} class="score" />
         </div>
-        {showNotes && (
+        {showPanel && (
           <aside class="notes">
-            <label>
-              Notes
+            <div class="tabs" role="tablist">
+              <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
+                Sections{sections.length > 0 && <span class="count">{sections.length}</span>}
+              </button>
+              <button role="tab" aria-selected={panelTab === 'notes'} class={panelTab === 'notes' ? 'active' : ''} onClick={() => setPanelTab('notes')}>
+                Notes
+              </button>
+            </div>
+            {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
+            {panelTab === 'notes' && (
+            <label class="notes-field">
+              <span class="sr-only">Notes</span>
               <textarea
                 value={song.notes}
                 placeholder="Fingerings, tricky spots, goals…"
@@ -147,6 +174,7 @@ export function SongView({ path }: { path: string }) {
                 }
               />
             </label>
+            )}
             <div class="help muted small">
               <b>Loop:</b> drag across bars, Shift-click to extend.
               <br />

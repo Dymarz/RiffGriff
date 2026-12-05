@@ -1,5 +1,6 @@
 // Pure data model and logic for library.json. No DOM or file-system access here,
 // so everything in this module is unit-testable.
+import { normalizeSections, type Section } from './sections';
 import type { TrainerSettings } from './trainer';
 
 export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
@@ -28,9 +29,14 @@ export const MIN_SESSION_SECONDS = 60;
 
 export const GP_EXTENSIONS = ['.gp3', '.gp4', '.gp5', '.gpx', '.gp'] as const;
 
+export interface BarRange {
+  fromBar: number; // 0-based, inclusive
+  toBar: number;
+}
+
 export interface LastPractice {
   trackIndex: number;
-  loop: { fromBar: number; toBar: number } | null; // 0-based bar indices, inclusive
+  loop: BarRange | null;
   tempoPercent: number;
 }
 
@@ -44,6 +50,7 @@ export interface SongEntry {
   addedAt: string; // YYYY-MM-DD
   lastPractice?: LastPractice;
   trainer?: TrainerSettings; // last used tempo trainer settings
+  sections?: Section[];
   [unknown: string]: unknown; // fields written by newer versions are preserved
 }
 
@@ -101,6 +108,7 @@ export function parseLibrary(text: string | null): Library {
       notes: typeof s.notes === 'string' ? s.notes : '',
       addedAt: typeof s.addedAt === 'string' ? s.addedAt : today(),
     };
+    if (s.sections !== undefined) songs[path].sections = normalizeSections(s.sections);
   }
   const sessions = Array.isArray(raw.sessions)
     ? (raw.sessions as Session[]).filter(

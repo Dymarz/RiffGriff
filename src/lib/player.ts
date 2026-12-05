@@ -6,10 +6,8 @@ import { clampTempo } from './trainer';
 
 export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
 
-export interface BarRange {
-  fromBar: number; // 0-based, inclusive
-  toBar: number;
-}
+export type { BarRange } from './library';
+import type { BarRange } from './library';
 
 export class TabPlayer {
   readonly api: alphaTab.AlphaTabApi;
@@ -30,6 +28,8 @@ export class TabPlayer {
   readonly countIn = signal(false);
   /** Increments each time a loop repetition finishes. */
   readonly loopCount = signal(0);
+  /** Section markers of the score (Guitar Pro "sections"). */
+  readonly markers = signal<{ bar: number; name: string }[]>([]);
 
   private dragAnchor: number | null = null;
   private dragged = false;
@@ -70,6 +70,9 @@ export class TabPlayer {
       this.tracks.value = score.tracks.map((t, i) => t.name.trim() || `Track ${i + 1}`);
       this.barCount.value = score.masterBars.length;
       this.baseBpm.value = score.tempo;
+      this.markers.value = score.masterBars
+        .filter((mb) => mb.section)
+        .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || `Bar ${mb.index + 1}` }));
       this.loading.value = false;
     });
     api.renderFinished.on(() => this.refreshHighlight());

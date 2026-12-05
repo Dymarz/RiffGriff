@@ -776,3 +776,181 @@ table.sessions {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- sections */
+.sec-new {
+  --sec: var(--muted);
+}
+.sec-learning {
+  --sec: var(--accent);
+}
+.sec-mastered {
+  --sec: var(--ok);
+}
+.section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+.chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sec);
+}
+.chip-tempo {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+}
+.chip.active .chip-tempo {
+  color: var(--fg);
+}
+.chip-tempo.reached,
+.best.reached {
+  color: var(--ok);
+}
+.notes {
+  overflow-y: auto;
+}
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--line);
+  margin: -0.25rem 0 0;
+}
+.tabs button {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  padding: 0.4rem 0.6rem;
+}
+.tabs button.active {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+  background: transparent;
+}
+.tabs .count {
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+  background: var(--bg3);
+  border-radius: 999px;
+  padding: 0 0.4rem;
+}
+.notes-field {
+  flex: 1;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.sections-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.sections-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.section-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sec);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+.section-row.active {
+  border-color: var(--accent);
+  border-left-color: var(--sec);
+}
+.section-row-head,
+.section-row-fields {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+.section-row-fields {
+  justify-content: space-between;
+}
+.section-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  padding: 0.25rem 0.45rem;
+}
+.section-row input[type='number'] {
+  width: 3.6rem;
+  padding: 0.2rem 0.35rem;
+}
+.section-status {
+  border-color: var(--sec);
+  color: var(--sec);
+  padding: 0.15rem 0.4rem;
+  font-size: 0.85rem;
+}
+.play-section {
+  color: var(--accent);
+}
+.best {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.today-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.today-section {
+  font-weight: 600;
+}
+.sections-panel label {
+  flex: none;
+}
+.section-row-fields {
+  flex-wrap: wrap;
+}
+.section-row input[type='number'] {
+  width: 4rem;
+}
+.section-status {
+  min-width: 0;
+  max-width: 7.5rem;
+}
+.best {
+  white-space: nowrap;
+}
+.tempo-value {
+  user-select: none;
+}
+.notes {
+  width: 20rem;
+}

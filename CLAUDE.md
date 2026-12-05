@@ -50,14 +50,17 @@ npm run preview    # serve dist/ on :4173
 - UI text and code in English. SPEC.md and README.md are in German for now.
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
   mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`). DOM, file system and
   alphaTab stay in `fs.ts`, `store.ts`, `player.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
   library.json debounced.
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
   Ranges are applied via `highlightPlaybackRange` + `applyPlaybackRangeFromHighlight`, which need the
   MIDI tick cache (after `midiLoaded`). With `isLooping`, `playerFinished` fires at the end of every
-  loop repetition (the tempo trainer counts these via `TabPlayer.loopCount`). The Vite plugin copies fonts and the soundfont into `public/`
+  loop repetition (the tempo trainer counts these via `TabPlayer.loopCount`; sections are credited the
+  same way). Score markers are `masterBar.section` (`text`, `marker`).
+- Routes are hash-based: `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
+  literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
 - Verify changes with tests **and** a browser run; for UI changes look at screenshots.
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill

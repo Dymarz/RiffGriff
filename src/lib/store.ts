@@ -24,11 +24,16 @@ export const orphans = computed(() =>
 
 // ---------------------------------------------------------------- routing
 
-export type Route = { name: 'today' } | { name: 'library' } | { name: 'history' } | { name: 'song'; path: string };
+export type Route = { name: 'today' } | { name: 'library' } | { name: 'history' } | { name: 'song'; path: string; section?: string };
 
 function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, '');
-  if (h.startsWith('song/')) return { name: 'song', path: decodeURIComponent(h.slice(5)) };
+  if (h.startsWith('song/')) {
+    // The path is URI-encoded, so a literal '?' only ever starts the query.
+    const [encPath, query = ''] = h.slice(5).split('?');
+    const section = new URLSearchParams(query).get('section') ?? undefined;
+    return { name: 'song', path: decodeURIComponent(encPath), section };
+  }
   if (h === 'library') return { name: 'library' };
   if (h === 'history') return { name: 'history' };
   return { name: 'today' };
@@ -37,8 +42,9 @@ function parseHash(hash: string): Route {
 export const route = signal<Route>(parseHash(location.hash));
 window.addEventListener('hashchange', () => (route.value = parseHash(location.hash)));
 
-export function songHref(path: string): string {
-  return `#/song/${encodeURIComponent(path)}`;
+export function songHref(path: string, sectionId?: string): string {
+  const base = `#/song/${encodeURIComponent(path)}`;
+  return sectionId ? `${base}?section=${encodeURIComponent(sectionId)}` : base;
 }
 
 // ---------------------------------------------------------------- toast
