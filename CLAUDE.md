@@ -128,6 +128,12 @@ npm run preview    # serve dist/ on :4173
   `public/screenshots/*.webp` (committed, precached). It loads the demo library from
   `scripts/demo-library.mjs` (alphaTex → `.gp` via alphaTab's `Gp7Exporter`, plus a seeded library.json,
   fixed date 2026-12-05). Only public domain or self-written pieces go in there. Regenerate after UI changes.
+  Sheet music: the generator renders notation to SVG in Node (alphaTab `ScoreRenderer`, engine `svg`, Bravura
+  via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
+  `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.
+- Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
+  (`PHONE` in Start.tsx). Browsers without `showDirectoryPicker` (Firefox, Safari, phones) get `Unsupported`
+  with a copy-link button; test it with an init script `delete window.showDirectoryPicker`.
 - Third-party licenses: the build writes `licenses.txt` (plugin `licensesFile` in vite.config.ts, list
   `THIRD_PARTY`; font license texts in `src/assets/fonts/licenses/`). A new runtime dependency or font
   goes into that list and into the short list on the Imprint page (`Info.tsx`).

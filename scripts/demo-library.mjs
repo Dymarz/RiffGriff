@@ -2,6 +2,9 @@
 // with statuses, sections and a few months of practice sessions.
 // Every piece is public domain or written for this project; never add copyrighted music here.
 //
+// Sheet music (PDFs) is written as HTML pages to <out-dir>/.render/; scripts/screenshots.py prints
+// them to PDF with Chromium (Node has no PDF renderer). Folders starting with '.' are ignored by the app.
+//
 // Usage: node scripts/demo-library.mjs <out-dir> [--today YYYY-MM-DD]
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -139,6 +142,28 @@ const cMajor = `
 :8 3.5 0.4 2.4 3.4 0.3 2.3 0.2 1.2 | 1.2 0.2 2.3 0.3 3.4 2.4 0.4 3.5 | 3.5.1
 `;
 
+// Christian Petzold, Minuet in G major (BWV Anh. 114), melody. Shown as sheet music (PDF), not as a tab.
+const minuetA = (ending) =>
+  `10.1.4 3.1.8 5.1.8 7.1.8 8.1.8 | 10.1.4 3.1.4 3.1.4 | 12.1.4 8.1.8 10.1.8 12.1.8 14.1.8 | 15.1.4 3.1.4 3.1.4 |
+   8.1.4 10.1.8 8.1.8 7.1.8 5.1.8 | 7.1.4 8.1.8 7.1.8 5.1.8 3.1.8 | ${ending}`;
+const minuet = `
+\\title "Minuet in G"
+\\artist "Christian Petzold"
+\\tempo 110
+.
+\\track "Melody"
+\\staff {score}
+\\ts 3 4 \\ks G
+\\section "A" ${minuetA('2.1.4 3.1.8 5.1.8 7.1.8 3.1.8 | 5.1.2{d}')} |
+${minuetA('5.1.4 7.1.8 5.1.8 3.1.8 2.1.8 | 3.1.2{d}')} |
+\\section "B" 19.1.4 15.1.8 17.1.8 19.1.8 15.1.8 | 17.1.4 10.1.8 12.1.8 14.1.8 10.1.8 | 15.1.4 12.1.8 14.1.8 15.1.8 10.1.8 |
+9.1.4 7.1.8 9.1.8 5.1.4 | 5.1.8 7.1.8 9.1.8 10.1.8 12.1.8 14.1.8 | 15.1.4 14.1.4 12.1.4 | 14.1.4 5.1.4 9.1.4 | 10.1.2{d} |
+10.1.4 3.1.8 2.1.8 3.1.4 | 12.1.4 3.1.8 2.1.8 3.1.4 | 10.1.4 8.1.4 7.1.4 | 5.1.8 3.1.8 2.1.8 3.1.8 5.1.4 |
+3.2.8 0.1.8 2.1.8 3.1.8 5.1.8 7.1.8 | 8.1.4 7.1.4 5.1.4 | 7.1.8 10.1.8 3.1.4 2.1.4 | 3.1.2{d}
+`;
+
+const SHEETS = [{ path: 'Classical/Petzold/Minuet in G.pdf', tex: minuet }];
+
 const PIECES = [
   { path: 'Classical/Romance.gp', tex: romance },
   { path: 'Classical/Beethoven/Ode to Joy.gp', tex: ode },
@@ -148,6 +173,43 @@ const PIECES = [
   { path: 'Exercises/Chromatic 1-2-3-4.gp', tex: chromatic },
   { path: 'Exercises/C Major Scale.gp', tex: cMajor },
 ];
+
+// Renders a piece as notation (SVG rows) into an A4 HTML page; Bravura comes from alphaTab's package.
+function writeSheetHtml(piece) {
+  const settings = new alphaTab.Settings();
+  settings.core.engine = 'svg';
+  settings.core.enableLazyLoading = false;
+  settings.core.useWorkers = false;
+  settings.display.scale = 1.2;
+  const importer = new alphaTab.importer.AlphaTexImporter();
+  importer.initFromString(piece.tex, settings);
+  const score = importer.readScore();
+  // Written at sounding pitch like keyboard music, not an octave up like guitar notation.
+  for (const staff of score.tracks[0].staves) staff.displayTranspositionPitch = 0;
+  const renderer = new alphaTab.rendering.ScoreRenderer(settings);
+  renderer.width = 700;
+  const rows = [];
+  renderer.partialRenderFinished.on((r) => rows.push(r.renderResult));
+  renderer.renderScore(score, [0]);
+  // Two pages, so the music stand view shows them side by side: the second starts halfway (row 0 is the title).
+  const secondPage = 1 + Math.ceil((rows.length - 1) / 2);
+  const bravura = new URL('../node_modules/@coderline/alphatab/dist/font/Bravura.woff2', import.meta.url).href;
+  const fontSize = settings.display.resources.engravingSettings.musicFontSize;
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'alphaTab'; src: url('${bravura}') format('woff2'); font-display: block; }
+@page { size: A4; margin: 18mm 12mm; }
+body { margin: 0; background: #fff; }
+.row { break-inside: avoid; }
+.page2 { break-before: page; padding-top: 4mm; }
+.row svg { display: block; overflow: visible; }
+.at { font-family: 'alphaTab'; font-size: ${fontSize}px; line-height: 1; overflow: visible !important; }
+.at-surface-svg text { dominant-baseline: alphabetic; white-space: pre; }
+</style></head><body>${rows.map((r, i) => `<div class="row${i === secondPage ? ' page2' : ''}">${r}</div>`).join('\n')}</body></html>`;
+  const file = join(out, '.render', `${piece.path}.html`);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+  return score;
+}
 
 function writeGp(piece) {
   const settings = new alphaTab.Settings();
@@ -276,6 +338,18 @@ const songs = {
     notes: '',
     addedAt: day(175),
   },
+  'Classical/Petzold/Minuet in G.pdf': {
+    title: 'Minuet in G',
+    artist: 'Christian Petzold',
+    tags: ['Classical', 'Petzold'],
+    status: 'learning',
+    source: 'Public domain',
+    notes: 'Bars 17–24: keep the eighths even.',
+    addedAt: day(25),
+    statusLog: [{ date: day(25), status: 'learning' }],
+    lastPage: 1,
+    pdfView: { mode: 'stand', zoom: 'page' },
+  },
   'Exercises/C Major Scale.gp': {
     title: 'C Major Scale',
     artist: 'Exercise',
@@ -295,6 +369,7 @@ const plan = [
   ['Classical/Romance.gp', 0, 70, 0.55, 20, 80],
   ['Folk/House of the Rising Sun.gp', 0, 45, 0.5, 15, 75],
   ['Metal/Iron Gallop.gp', 0, 30, 0.6, 25, 85],
+  ['Classical/Petzold/Minuet in G.pdf', 0, 25, 0.35, 15, 0],
 ];
 const sessions = [];
 for (let d = 175; d >= 1; d--) {
@@ -305,7 +380,7 @@ for (let d = 175; d >= 1; d--) {
       song,
       date: `${day(d)}T${String(18 + Math.floor(rand() * 3)).padStart(2, '0')}:${String(Math.floor(rand() * 6) * 10).padStart(2, '0')}:00`,
       minutes: Math.max(3, Math.round(minutes * (0.5 + rand()))),
-      maxTempoPercent: Math.min(100, Math.round((tempo - 25 + 25 * progress) / 5) * 5 + 5),
+      maxTempoPercent: tempo ? Math.min(100, Math.round((tempo - 25 + 25 * progress) / 5) * 5 + 5) : 0, // sheet music: no tempo
     });
   }
 }
@@ -317,6 +392,10 @@ mkdirSync(out, { recursive: true });
 for (const piece of PIECES) {
   const score = writeGp(piece);
   console.log(`${piece.path}: ${score.masterBars.length} bars, ${score.tracks.length} track(s)`);
+}
+for (const piece of SHEETS) {
+  const score = writeSheetHtml(piece);
+  console.log(`${piece.path}: ${score.masterBars.length} bars (HTML in .render/, printed to PDF by screenshots.py)`);
 }
 writeFileSync(join(out, 'library.json'), JSON.stringify({ version: 1, songs, sessions }, null, 2));
 console.log(`library.json: ${Object.keys(songs).length} songs, ${sessions.length} sessions`);

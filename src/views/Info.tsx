@@ -54,6 +54,7 @@ const TOUR = [
   { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25\u00a0%, metronome and count-in.' },
   { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the best tempo you have reached.' },
   { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
+  { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
   { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'The songs you are learning, longest-neglected first, each with the next section and tempo.' },
   { shot: 'library', label: 'Library', title: 'A library that stays in order', text: 'Status, tags from your folders, source and notes. Tabs, PDFs and photos of sheet music side by side.' },
   { shot: 'history', label: 'Calendar', title: 'Every minute counted', text: 'Practice time is logged while you play: calendar, streak, minutes per week, time per song.' },

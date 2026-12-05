@@ -267,6 +267,51 @@ label.inline {
   font-weight: 700;
 }
 
+/* phones and very narrow windows: one column, no side panel */
+.start-phone {
+  display: block;
+  padding: 1.25rem 1rem 2rem;
+}
+.phone-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.start.start-phone h1 {
+  font-size: 2.1rem;
+  margin: 0;
+  line-height: 1.1;
+}
+.start-phone .lead {
+  margin: 0.25rem 0 0;
+}
+.start-phone .open-panel {
+  margin-bottom: 1.5rem;
+}
+.notice.unsupported {
+  text-align: left;
+  border-color: var(--accent);
+}
+.notice.unsupported p {
+  margin: 0.4rem 0;
+  color: var(--muted);
+}
+.notice.unsupported strong {
+  color: var(--fg);
+}
+.notice.unsupported button {
+  margin-top: 0.4rem;
+}
+.info-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.info-tabs a {
+  flex: none;
+  white-space: nowrap;
+}
+
 /* feature tour: swipeable screenshots */
 .tour {
   margin: 1.5rem 0;
@@ -1904,4 +1949,34 @@ ul.plain .date {
   margin-left: 0.75rem;
   font-size: 0.95rem;
   align-self: center;
+}
+
+@media (max-width: 700px) {
+  .tour-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.1rem;
+  }
+  .tour-chips button {
+    flex: none;
+  }
+  .tour-prev,
+  .tour-next {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1.25rem;
+  }
+  .tour-prev {
+    left: 0.35rem;
+  }
+  .tour-next {
+    right: 0.35rem;
+  }
+  table.compare tbody th {
+    width: auto;
+  }
+  table.compare.licenses tbody th {
+    width: auto;
+  }
 }

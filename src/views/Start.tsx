@@ -43,14 +43,39 @@ function useOpenFolder() {
 
 type Open = ReturnType<typeof useOpenFolder>;
 
+/** Shown instead of the open buttons where the File System Access API is missing. */
+function Unsupported() {
+  const [copied, setCopied] = useState(false);
+  const link = `${location.origin}${location.pathname}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      /* clipboard blocked: the address is shown as text anyway */
+    }
+  };
+  return (
+    <div class="notice unsupported">
+      <strong>Open it on your computer</strong>
+      <p>
+        Riff ’n’ Griff works with the tab folder on your computer, and only Chrome and Edge on a desktop let a web app
+        open a folder. Firefox, Safari, phones and tablets can’t do that yet.
+      </p>
+      <p>
+        Have a look around, then open <strong>{location.host}</strong> in Chrome or Edge.
+      </p>
+      <button onClick={() => void copy()}>{copied ? 'Link copied' : 'Copy link'}</button>
+    </div>
+  );
+}
+
 function OpenPanel({ open }: { open: Open }) {
   const { supported, remembered, busy, error, reopen, pick } = open;
   return (
     <div class="open-panel">
       {!supported ? (
-        <div class="notice warn">
-          Your browser can't open local folders. Riff ’n’ Griff currently runs in desktop Chrome or Edge only.
-        </div>
+        <Unsupported />
       ) : (
         <div class="start-actions">
           {remembered && (
@@ -88,6 +113,19 @@ function Hero({ size = 84 }: { size?: number }) {
 
 /** Below this width the side panel starts collapsed and opens over the content. */
 const WIDE = '(min-width: 1200px)';
+/** Below this width there is no side panel at all: header, open panel and pages in one column. */
+const PHONE = '(max-width: 700px)';
+
+function useMedia(query: string): boolean {
+  const media = window.matchMedia(query);
+  const [matches, setMatches] = useState(media.matches);
+  useEffect(() => {
+    const onChange = () => setMatches(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
 
 function useSidePanel() {
   const media = window.matchMedia(WIDE);
@@ -106,6 +144,27 @@ export function Start() {
   const page: InfoPage = r.name === 'info' ? r.page : 'why';
   useEffect(() => window.scrollTo(0, 0), [page]);
   const side = useSidePanel();
+  const phone = useMedia(PHONE);
+
+  if (phone) {
+    return (
+      <div class="start start-phone">
+        <header class="phone-head">
+          <Logo size={44} />
+          <div>
+            <h1 class="brand-name">Riff ’n’ Griff</h1>
+            <p class="lead">{TAGLINE}</p>
+          </div>
+        </header>
+        <OpenPanel open={open} />
+        <InfoTabs page={page} />
+        <InfoContent page={page} />
+        <div class="start-side-foot">
+          <ThemeSelect />
+        </div>
+      </div>
+    );
+  }
 
   // Side panel with the open button, always at hand; it collapses to a rail on narrow screens.
   return (
