@@ -1,8 +1,8 @@
 name: CI
 
 # Builds and tests every pull request and every push to main.
-# The deploy job is prepared but disabled until a hosting service is chosen
-# (GitHub Pages is not an option while the repository is private).
+# Pushes to main are deployed to Cloudflare Pages (project "riffgriff", served at riffgriff.com)
+# once the repository variable DEPLOY_ENABLED=true and the secrets below are set.
 
 on:
   pull_request:
@@ -37,7 +37,7 @@ jobs:
 
   deploy:
     # Enable by setting the repository variable DEPLOY_ENABLED=true
-    # (Settings → Secrets and variables → Actions → Variables) once a host is configured.
+    # (Settings → Secrets and variables → Actions → Variables).
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     needs: build
     runs-on: ubuntu-latest
@@ -47,12 +47,14 @@ jobs:
         with:
           name: site
           path: dist
-      # TODO: replace with the deploy step of the chosen host, e.g.
-      #   Netlify:          npx netlify-cli deploy --prod --dir dist   (secrets: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID)
-      #   Cloudflare Pages: cloudflare/wrangler-action with `pages deploy dist`  (secret: CLOUDFLARE_API_TOKEN)
-      #   Own server:       rsync/scp dist/ via SSH  (secrets: SSH key, host, path)
-      # dist/ is a fully static site; serve it over HTTPS (needed for the service worker
-      # and the File System Access API).
-      - run: |
-          echo "No deploy target configured yet. See the TODO in .github/workflows/ci.yml."
-          exit 1
+      # dist/ is a fully static site; Pages serves it over HTTPS (needed for the service worker
+      # and the File System Access API). Secrets: CLOUDFLARE_API_TOKEN (permission
+      # "Account → Cloudflare Pages → Edit") and CLOUDFLARE_ACCOUNT_ID.
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # Creates the Pages project on the first run; fails harmlessly once it exists.
+          npx --yes wrangler@4 pages project create riffgriff --production-branch=main || true
+          npx --yes wrangler@4 pages deploy dist --project-name=riffgriff --branch=main --commit-hash="$GITHUB_SHA"

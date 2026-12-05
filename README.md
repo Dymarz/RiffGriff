@@ -52,8 +52,9 @@ Auf `main` wird nicht direkt gearbeitet: Änderungen entstehen in einem eigenen 
 
 ## CI und Deployment
 `.github/workflows/ci.yml` testet und baut jeden Pull Request und jeden Push auf `main`. Der fertige Build liegt als
-Artefakt `site` am Workflow-Lauf. Ein Deploy-Job ist vorbereitet, aber deaktiviert, bis ein Hosting-Anbieter gewählt
-ist (siehe TODO im Workflow; Aktivierung über die Repo-Variable `DEPLOY_ENABLED=true`).
+Artefakt `site` am Workflow-Lauf. Pushes auf `main` gehen per `wrangler` zu Cloudflare Pages (Projekt `riffgriff`,
+Domain riffgriff.com), sobald die Repo-Variable `DEPLOY_ENABLED=true` und die Secrets `CLOUDFLARE_API_TOKEN` und
+`CLOUDFLARE_ACCOUNT_ID` gesetzt sind.
 
 ## Drittanbieter
 - [alphaTab](https://alphatab.net) – MPL-2.0
