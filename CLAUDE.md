@@ -134,6 +134,9 @@ npm run preview    # serve dist/ on :4173
 - Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
   (`PHONE` in Start.tsx). Browsers without `showDirectoryPicker` (Firefox, Safari, phones) get `Unsupported`
   with a copy-link button; test it with an init script `delete window.showDirectoryPicker`.
+- Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
+  script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
+  or features, so it stays a donation.
 - Third-party licenses: the build writes `licenses.txt` (plugin `licensesFile` in vite.config.ts, list
   `THIRD_PARTY`; font license texts in `src/assets/fonts/licenses/`). A new runtime dependency or font
   goes into that list and into the short list on the Imprint page (`Info.tsx`).

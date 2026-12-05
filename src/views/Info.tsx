@@ -18,6 +18,38 @@ function Mail() {
   return <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
 }
 
+/** Donations go to Ko-fi. A plain link, no widget: Ko-fi learns nothing until someone clicks. */
+export const KOFI = 'https://ko-fi.com/dymi42';
+
+export function HeartIcon() {
+  return (
+    <svg class="heart-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/** A donation, not a sale: supporters get nothing that others don't, so keep any perks out of this text. */
+function Support() {
+  return (
+    <section class="support" id="support">
+      <h3>
+        <HeartIcon /> Support Riff ’n’ Griff
+      </h3>
+      <p>
+        Riff ’n’ Griff is free and stays free: no ads, no account, no tracking. If it helps your practice, you can chip
+        in for hosting and new features. Any amount helps, and so does a bug report or an idea on GitHub.
+      </p>
+      <a class="button primary" href={KOFI} target="_blank" rel="noopener">
+        Buy me a coffee on Ko-fi
+      </a>
+    </section>
+  );
+}
+
 function Shot({ name, alt, caption }: { name: string; alt: string; caption?: string }) {
   const src = `screenshots/${name}.webp`;
   return (
@@ -194,6 +226,8 @@ export function WhyPage() {
           ))}
         </tbody>
       </table>
+
+      <Support />
     </article>
   );
 }
@@ -352,6 +386,8 @@ export function ImprintPage() {
           GitHub issues
         </a>
       </p>
+      <Support />
+
       <h3>Licenses</h3>
       <p>
         Riff ’n’ Griff © 2026 Dymi is free software under the{' '}
@@ -420,7 +456,8 @@ export function PrivacyPage() {
         USA. To deliver the site and protect it from attacks, Cloudflare processes the technical data your browser sends
         with every request: IP address, date and time, the requested file, browser and operating system, and the page
         you came from. This is necessary to show the site at all; the legal basis is our legitimate interest in a secure
-        and reliable delivery (Art. 6 (1) (f) GDPR). We do not use Cloudflare’s analytics. Cloudflare processes the data
+        and reliable delivery (Art. 6 (1) (f) GDPR). From these requests Cloudflare shows us only aggregated
+        numbers (requests, visitors, countries); there is no tracking script on the site. Cloudflare processes the data
         on our behalf under its Data Processing Addendum; transfers to the USA are covered by the EU-U.S. Data Privacy
         Framework, under which Cloudflare is certified. See{' '}
         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">
@@ -458,6 +495,17 @@ export function PrivacyPage() {
       <p>
         Links, for example to GitHub, open other sites. Only when you click one does that site receive data from your
         browser; its own privacy policy applies there.
+      </p>
+
+      <h3>Donations</h3>
+      <p>
+        The “Support” links lead to our page on Ko-fi. The site loads nothing from Ko-fi until you click. If you
+        donate, Ko-fi and the payment provider you choose (PayPal or a card service) process your payment under their
+        own privacy policies; we receive the amount and, if you add them, your name and message. See{' '}
+        <a href="https://more.ko-fi.com/privacy" target="_blank" rel="noopener">
+          Ko-fi’s privacy policy
+        </a>
+        .
       </p>
 
       <h3>Your rights</h3>

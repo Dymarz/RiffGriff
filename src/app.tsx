@@ -8,7 +8,7 @@ import { SheetView } from './views/SheetView';
 import { isSheetFile } from './lib/library';
 import { Logo } from './views/Logo';
 import { FolderIcon, ThemeSelect } from './views/Chrome';
-import { InfoContent, InfoTabs } from './views/Info';
+import { HeartIcon, InfoContent, InfoTabs, KOFI } from './views/Info';
 
 export function App() {
   if (!dir.value) return <Start />;
@@ -33,6 +33,9 @@ export function App() {
         </nav>
         <div class="spacer" />
         <SaveIndicator />
+        <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title="Support Riff ’n’ Griff on Ko-fi">
+          <HeartIcon />
+        </a>
         <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title="Guide, imprint and privacy">
           ?
         </a>
