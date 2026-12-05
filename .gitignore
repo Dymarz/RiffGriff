@@ -10,6 +10,10 @@ dev-dist/
 *.gp5
 *.gpx
 *.pdf
+# Photos of sheet music (the app's own images are SVG; use `git add -f` for a real asset)
+*.jpg
+*.jpeg
+*.png
 library.json
 # Copied from node_modules by the alphaTab Vite plugin on every build
 public/font/

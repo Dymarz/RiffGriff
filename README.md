@@ -6,9 +6,9 @@ Eigene Guitar-Pro-Tabs ablegen, organisieren und damit üben – als statische W
 Details und Planung: [SPEC.md](SPEC.md).
 
 ## Funktionen (MVP)
-- **Ordner öffnen:** Guitar-Pro-Dateien (.gp3, .gp4, .gp5, .gpx, .gp) und PDFs inkl. Unterordner
+- **Ordner öffnen:** Guitar-Pro-Dateien (.gp3, .gp4, .gp5, .gpx, .gp) PDFs und Fotos von Noten inkl. Unterordner (ein Ordner nur mit Fotos = ein Stück mit mehreren Seiten; Ordnernamen werden zu Tags)
 - **Library:** Suche, Filter nach Dateityp (Tabs / Noten), Status und Tag, Tags, Herkunft, Notizen
-- **Noten (PDF):** Notenständer mit zwei Seiten oder Scrollen, Zoom, Blättern per Taste oder Fußschalter, Übungs-Timer
+- **Noten (PDF/Foto):** Notenständer mit zwei Seiten oder Scrollen, Zoom, Blättern per Taste oder Fußschalter, Übungs-Timer
 - **Player:** Tab und Noten, Loop über Takte (ziehen, Shift-Klick, Eingabefelder), Tempo 25–150 %, Metronom, Einzähler
 - **Today:** Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
 - **Abschnitte:** Songs in Teile wie Intro oder Solo gliedern, je Abschnitt Status, Zieltempo und erreichtes Tempo; per Klick loopen, mit Shift verketten

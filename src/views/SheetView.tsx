@@ -1,11 +1,12 @@
-// Song view for sheet music PDFs: pages instead of a player, practice time by a manual timer.
+// Song view for sheet music (PDFs and photos): pages instead of a player, practice time by a
+// manual timer.
 // Two views: "music stand" (two pages side by side, turned together) and "scroll" (one long
 // column). Zoom fits the page, fits the width or uses a fixed scale; larger pages scroll.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { displayTitle, updateSong, upsertSession, type PdfViewSettings } from '../lib/library';
-import { openPdf, renderPage, type PdfDoc } from '../lib/pdf';
+import { displayTitle, isImageFile, isPhotoGroup, updateSong, upsertSession, type PdfViewSettings } from '../lib/library';
+import { openSheet, type SheetDoc } from '../lib/sheet';
 import { PracticeTimer } from '../lib/practice';
-import { files, flush, library, mutate } from '../lib/store';
+import { files, flush, library, mutate, pageFiles } from '../lib/store';
 import { StatusSelect } from './common';
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
@@ -18,13 +19,14 @@ function normalizeView(v: unknown): PdfViewSettings {
   const mode = o.mode === 'scroll' ? 'scroll' : 'stand';
   const zoom =
     o.zoom === 'page' || o.zoom === 'width' ? o.zoom : typeof o.zoom === 'number' && o.zoom >= 0.25 && o.zoom <= 4 ? o.zoom : mode === 'scroll' ? 'width' : 'page';
-  return { mode, zoom };
+  return { mode, zoom, ...(o.clean ? { clean: true } : {}) };
 }
 
-export function PdfView({ path }: { path: string }) {
+export function SheetView({ path }: { path: string }) {
   const song = library.value.songs[path];
   const handle = files.value.get(path);
-  const [doc, setDoc] = useState<PdfDoc | null>(null);
+  const handles = pageFiles.value.get(path) ?? (handle ? [handle] : []);
+  const [doc, setDoc] = useState<SheetDoc | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(song?.lastPage ?? 1);
   const [running, setRunning] = useState(false);
@@ -41,22 +43,21 @@ export function PdfView({ path }: { path: string }) {
   useEffect(() => {
     if (!handle) return;
     let cancelled = false;
-    let loaded: PdfDoc | null = null;
-    openPdf(handle)
+    let loaded: SheetDoc | null = null;
+    openSheet(handles, path)
       .then(async (d) => {
-        if (cancelled) return void d.loadingTask.destroy();
+        if (cancelled) return d.destroy();
         loaded = d;
-        const vp = (await d.getPage(1)).getViewport({ scale: 1 });
-        setPageSize({ width: vp.width, height: vp.height });
+        setPageSize(await d.pageSize(1));
         setDoc(d);
         setPage((p) => Math.min(Math.max(1, p), d.numPages));
       })
-      .catch((e) => setError(`Could not open the PDF: ${(e as Error).message}`));
+      .catch((e) => setError(`Could not open ${isImageFile(path) || isPhotoGroup(path) ? 'the photos' : 'the PDF'}: ${(e as Error).message}`));
     return () => {
       cancelled = true;
-      void loaded?.loadingTask.destroy();
+      loaded?.destroy();
     };
-  }, [handle]);
+  }, [handle, path, handles.length]);
 
   // Practice timer: counts only while running; a session is saved when leaving.
   useEffect(() => {
@@ -134,6 +135,7 @@ export function PdfView({ path }: { path: string }) {
   }
 
   const seconds = timerRef.current?.seconds ?? 0;
+  const photo = isImageFile(path) || isPhotoGroup(path);
   const shown = two && page + 1 <= pages ? `Pages ${page}–${page + 1}` : `Page ${page}`;
   const zoomValue = typeof view.zoom === 'number' ? String(view.zoom) : view.zoom;
   const zoomOptions: [string, string][] = [
@@ -151,7 +153,7 @@ export function PdfView({ path }: { path: string }) {
         </a>
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
-          <span class="muted">{song.artist || 'Sheet music (PDF)'}</span>
+          <span class="muted">{song.artist || (isPhotoGroup(path) ? 'Sheet music (photos)' : photo ? 'Sheet music (photo)' : 'Sheet music (PDF)')}</span>
         </div>
         <StatusSelect path={path} status={song.status} />
         <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title="Show or hide the notes">
@@ -167,6 +169,7 @@ export function PdfView({ path }: { path: string }) {
           {running ? 'Pause' : seconds ? 'Resume' : 'Start practice'}
           <span class="timer-time">{formatClock(seconds)}</span>
         </button>
+        {pages > 1 && (
         <div class="pager">
           <button class="icon" onClick={() => go(-step)} disabled={page <= 1} aria-label="Previous page" title="← or Page Up">
             ‹
@@ -178,7 +181,19 @@ export function PdfView({ path }: { path: string }) {
             ›
           </button>
         </div>
+        )}
         <div class="spacer" />
+        {photo && (
+          <button
+            class={view.clean ? 'active' : ''}
+            aria-pressed={!!view.clean}
+            onClick={() => setView({ clean: !view.clean })}
+            title="Greyscale with more contrast, so the paper turns white"
+          >
+            Clean up
+          </button>
+        )}
+        {pages > 1 && (
         <div class="segmented" role="group" aria-label="View">
           <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title="Pages side by side, turned together">
             Music stand
@@ -187,6 +202,7 @@ export function PdfView({ path }: { path: string }) {
             Scroll
           </button>
         </div>
+        )}
         <div class="group zoom">
           <button class="icon" onClick={() => zoomBy(-1)} aria-label="Zoom out" title="Zoom out (−)">
             −
@@ -212,9 +228,9 @@ export function PdfView({ path }: { path: string }) {
       </div>
 
       <div class="song-body">
-        <div class="pdf-area" ref={bodyRef}>
+        <div class={`pdf-area ${view.clean ? 'clean' : ''}`} ref={bodyRef}>
           {error && <div class="notice error">{error}</div>}
-          {!doc && !error && <div class="overlay">Loading PDF…</div>}
+          {!doc && !error && <div class="overlay">Loading…</div>}
           {doc && view.mode === 'stand' && <Stand doc={doc} page={page} two={two} width={pageWidth} go={go} />}
           {doc && view.mode === 'scroll' && <Scroll doc={doc} page={page} width={pageWidth} setPage={setPage} />}
         </div>
@@ -230,7 +246,7 @@ export function PdfView({ path }: { path: string }) {
               />
             </label>
             <div class="help muted small">
-              <b>Keys:</b> ← → or Page Up/Down turn pages · Space starts/pauses the timer · +/− zoom
+              <b>Keys:</b> {pages > 1 && '← → or Page Up/Down turn pages · '}Space starts/pauses the timer · +/− zoom
             </div>
           </aside>
         )}
@@ -282,11 +298,11 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-function PdfPage({ doc, page, width, onClick }: { doc: PdfDoc; page: number; width: number; onClick?: () => void }) {
+function PdfPage({ doc, page, width, onClick }: { doc: SheetDoc; page: number; width: number; onClick?: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!ref.current || width < 10) return;
-    return renderPage(doc, page, ref.current, width);
+    return doc.render(page, ref.current, width);
   }, [doc, page, width]);
   return (
     <div class="pdf-page" style={{ width: `${width}px` }} onClick={onClick} data-page={page}>
@@ -296,7 +312,7 @@ function PdfPage({ doc, page, width, onClick }: { doc: PdfDoc; page: number; wid
 }
 
 /** Music stand: one or two pages; larger than the area, they scroll. A click on a page turns. */
-function Stand({ doc, page, two, width, go }: { doc: PdfDoc; page: number; two: boolean; width: number; go: (d: number) => void }) {
+function Stand({ doc, page, two, width, go }: { doc: SheetDoc; page: number; two: boolean; width: number; go: (d: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const step = two ? 2 : 1;
   useEffect(() => ref.current?.scrollTo({ top: 0 }), [page]); // a turned page starts at the top
@@ -311,7 +327,7 @@ function Stand({ doc, page, two, width, go }: { doc: PdfDoc; page: number; two: 
 }
 
 /** All pages in one column. The page counter follows the scroll position. */
-function Scroll({ doc, page, width, setPage }: { doc: PdfDoc; page: number; width: number; setPage: (p: number) => void }) {
+function Scroll({ doc, page, width, setPage }: { doc: SheetDoc; page: number; width: number; setPage: (p: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const fromScroll = useRef(false);
   const pages = Array.from({ length: doc.numPages }, (_, i) => i + 1);

@@ -6,6 +6,8 @@ import {
   allTags,
   displayTitle,
   fileKind,
+  isImageFile,
+  isPhotoGroup,
   fileTypeLabel,
   formatDate,
   formatRelativeDay,
@@ -20,7 +22,7 @@ import {
   type SongStats,
   type Status,
 } from '../lib/library';
-import { files, library, mutate, orphans, rescan, songHref } from '../lib/store';
+import { files, library, mutate, orphans, pageFiles, rescan, songHref } from '../lib/store';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 
@@ -77,7 +79,7 @@ export function LibraryView() {
       <div class="library-main">
         <div class="toolbar">
           <div class="segmented" role="group" aria-label="File type">
-            {(['', 'tab', 'pdf'] as const).map((k) => (
+            {(['', 'tab', 'sheet'] as const).map((k) => (
               <button key={k} class={f.kind === k ? 'active' : ''} aria-pressed={f.kind === k} onClick={() => setF({ kind: k })}>
                 {k ? FILE_KIND_LABEL[k] : 'All'}
                 <span class="count">{kindCount(k)}</span>
@@ -114,7 +116,7 @@ export function LibraryView() {
 
         {files.value.size === 0 ? (
           <div class="empty">
-            <p>This folder has no Guitar Pro files or PDFs yet.</p>
+            <p>This folder has no Guitar Pro files, PDFs or photos of sheet music yet.</p>
             <p>Add .gp3/.gp4/.gp5/.gpx/.gp or .pdf files and click “Rescan”.</p>
           </div>
         ) : (
@@ -138,13 +140,16 @@ export function LibraryView() {
                   onClick={() => (selected.value = sel === path ? null : path)}
                 >
                   <td>
-                    <span class={`file-type file-${fileKind(path)}`} title={fileKind(path) === 'pdf' ? 'Sheet music (PDF)' : 'Guitar Pro tab'}>
+                    <span class={`file-type file-${fileKind(path)}`} title={typeTitle(path)}>
                       {fileTypeLabel(path)}
                     </span>
                     <a href={songHref(path)} onClick={(e) => e.stopPropagation()} class="song-link">
                       {displayTitle(path, song)}
                     </a>
-                    <div class="path muted">{path}</div>
+                    <div class="path muted">
+                      {path}
+                      {isPhotoGroup(path) && ` · ${pageCount(path)} ${pageCount(path) === 1 ? 'photo' : 'photos'}`}
+                    </div>
                   </td>
                   <td>{song.artist}</td>
                   <td>
@@ -272,4 +277,14 @@ function Orphans() {
       </ul>
     </details>
   );
+}
+
+function pageCount(path: string): number {
+  return pageFiles.value.get(path)?.length ?? 0;
+}
+
+function typeTitle(path: string): string {
+  if (isPhotoGroup(path)) return 'Sheet music (folder of photos)';
+  if (isImageFile(path)) return 'Sheet music (photo)';
+  return fileKind(path) === 'sheet' ? 'Sheet music (PDF)' : 'Guitar Pro tab';
 }

@@ -3,7 +3,8 @@ import { computed, signal } from '@preact/signals';
 import * as fsx from './fs';
 import {
   emptyLibrary,
-  isPdfFile,
+  isSheetFile,
+  libraryItems,
   parseLibrary,
   serializeLibrary,
   syncWithFiles,
@@ -11,7 +12,10 @@ import {
 } from './library';
 
 export const dir = signal<FileSystemDirectoryHandle | null>(null);
+/** Library key → file. For a photo folder (key ends in "/") this is its first page. */
 export const files = signal<Map<string, FileSystemFileHandle>>(new Map());
+/** Photo folder key → its pages in order. */
+export const pageFiles = signal<Map<string, FileSystemFileHandle[]>>(new Map());
 export const library = signal<Library>(emptyLibrary());
 export const saveState = signal<'saved' | 'pending' | 'saving' | 'error'>('saved');
 export const toast = signal<{ text: string; kind: 'info' | 'warn' | 'error' } | null>(null);
@@ -114,9 +118,9 @@ export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void>
         'Please repair or rename it.',
     );
   }
-  const { library: synced, added } = syncWithFiles(lib, [...scanned.keys()]);
+  const items = applyScan(scanned);
+  const { library: synced, added } = syncWithFiles(lib, items);
   dir.value = d;
-  files.value = scanned;
   library.value = synced;
   saveState.value = 'saved';
   await fsx.rememberDirectory(d);
@@ -130,6 +134,14 @@ export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void>
   void fillMissingMetadata();
 }
 
+/** Sets `files` and `pageFiles` from a folder scan and returns the library keys. */
+function applyScan(scanned: Map<string, FileSystemFileHandle>): string[] {
+  const { items, pages } = libraryItems([...scanned.keys()]);
+  files.value = new Map(items.map((k) => [k, scanned.get(pages.get(k)?.[0] ?? k)!]));
+  pageFiles.value = new Map([...pages].map(([k, ps]) => [k, ps.map((p) => scanned.get(p)!)]));
+  return items;
+}
+
 function foundMessage(n: number): string {
   return `Found ${n} new file${n === 1 ? '' : 's'}`;
 }
@@ -137,9 +149,8 @@ function foundMessage(n: number): string {
 export async function rescan(): Promise<void> {
   const d = dir.value;
   if (!d) return;
-  const scanned = await fsx.scanTabs(d);
-  files.value = scanned;
-  const { library: synced, added } = syncWithFiles(library.value, [...scanned.keys()]);
+  const items = applyScan(await fsx.scanTabs(d));
+  const { library: synced, added } = syncWithFiles(library.value, items);
   if (added.length) {
     mutate(() => synced);
     showToast(foundMessage(added.length));
@@ -159,7 +170,7 @@ async function fillMissingMetadata(): Promise<void> {
     const { readScoreMeta } = await import('./meta');
     for (const [path, handle] of files.value) {
       const song = library.value.songs[path];
-      if (!song || song.title !== undefined || isPdfFile(path)) continue; // PDFs keep their file name
+      if (!song || song.title !== undefined || isSheetFile(path)) continue; // PDFs and photos keep their file name
       const meta = await readScoreMeta(handle);
       mutate((lib) => {
         const s = lib.songs[path];
@@ -181,6 +192,7 @@ export async function closeDirectory(): Promise<void> {
   await flush();
   dir.value = null;
   files.value = new Map();
+  pageFiles.value = new Map();
   library.value = emptyLibrary();
   location.hash = '#/today';
 }

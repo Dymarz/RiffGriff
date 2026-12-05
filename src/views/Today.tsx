@@ -1,4 +1,4 @@
-import { displayTitle, formatLoop, isPdfFile, formatRelativeDay, songStats, todayList } from '../lib/library';
+import { displayTitle, formatLoop, isSheetFile, formatRelativeDay, songStats, todayList } from '../lib/library';
 import { existingPaths, library, songHref } from '../lib/store';
 import { barsLabel, nextSection, sectionLabel } from '../lib/sections';
 import { ChordIcon } from './Logo';
@@ -47,7 +47,7 @@ export function Today() {
                           {next.targetTempo ? ` → ${next.targetTempo}%` : ''}
                         </span>
                       </>
-                    ) : isPdfFile(path) ? (
+                    ) : isSheetFile(path) ? (
                       song.lastPage && song.lastPage > 1 ? `Page ${song.lastPage}` : 'From the start'
                     ) : song.lastPractice ? (
                       formatLoop(song.lastPractice)

@@ -4,8 +4,8 @@ import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
 import { SongView } from './views/Song';
 import { HistoryView } from './views/History';
-import { PdfView } from './views/PdfView';
-import { isPdfFile } from './lib/library';
+import { SheetView } from './views/SheetView';
+import { isSheetFile } from './lib/library';
 import { Logo } from './views/Logo';
 import { THEMES, normalizeTheme, setTheme, theme } from './lib/theme';
 
@@ -43,8 +43,8 @@ export function App() {
         {r.name === 'library' && <LibraryView />}
         {r.name === 'history' && <HistoryView />}
         {r.name === 'song' &&
-          (isPdfFile(r.path) ? (
-            <PdfView key={r.path} path={r.path} />
+          (isSheetFile(r.path) ? (
+            <SheetView key={r.path} path={r.path} />
           ) : (
             <SongView key={`${r.path}?${r.section ?? ''}`} path={r.path} sectionId={r.section} />
           ))}

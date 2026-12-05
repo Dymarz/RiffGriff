@@ -389,7 +389,7 @@ select.status {
   color: var(--muted);
   vertical-align: 1px;
 }
-.file-type.file-pdf {
+.file-type.file-sheet {
   background: var(--bg3);
   color: var(--fg);
 }
@@ -1544,6 +1544,9 @@ ul.plain .date {
   width: max-content;
   margin: 0 auto;
 }
+.pdf-area.clean canvas {
+  filter: grayscale(1) contrast(1.4) brightness(1.1);
+}
 .pdf-stand .pdf-page {
   cursor: pointer;
 }
@@ -1571,4 +1574,26 @@ ul.plain .date {
 }
 .pdf-notes h2 {
   margin: 0;
+}
+
+/* ---------- track picker: next to Play, or next to the title when the bar is full ---------- */
+.track-picker {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+.track-picker .guitar-icon {
+  flex: none;
+  color: var(--accent);
+}
+.track-picker.in-bar select {
+  font-weight: 600;
+  max-width: 12rem;
+}
+.song-title .track-picker.in-title {
+  margin-left: 0.75rem;
+  font-size: 0.95rem;
+  align-self: center;
 }

@@ -17,7 +17,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 | Thema | Entscheidung |
 |---|---|
 | Plattform | Desktop, Chromium-Browser (Chrome, Edge). Andere Browser zeigen einen Hinweis statt der App. |
-| Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` (ohne Player) |
+| Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` oder Foto (`.jpg`, `.jpeg`, `.png`; ohne Player). HEIC geht nicht: Browser können es nicht lesen |
 | MVP-Umfang | Stufe 1, schlank (siehe unten) |
 | Lizenz | Noch offen. Vor der ersten Veröffentlichung entscheiden. |
 | Sprache der Oberfläche | Englisch |
@@ -124,11 +124,14 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Timeline/Dashboard über längere Zeiträume: History mit zwei Reitern und Zeitraum-Filter (4 Wochen bis 12 Monate). „Overview“: Minuten pro Woche, Zeit pro Song, Status der Bibliothek, zuletzt gemeistert. „Songs“: Zeitleiste je Song mit Status-Phasen und Sessions, Warnung nach 14 Tagen ohne Übung; aufklappbar mit Tempo-Verlauf und Stand der Abschnitte (`statusLog` je Song in `library.json`)
 - [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Manuscript als Standard, Amp, Spruce, Studio)
 
-## PDFs (Noten ohne Player)
-- [x] PDFs im Ordner werden mit eingelesen und stehen in der Bibliothek neben den Tabs (Typ-Label, Filter All / Tabs / Sheet music). Titel aus dem Dateinamen.
+## Noten ohne Player (PDFs und Fotos)
+- [x] PDFs und Fotos im Ordner werden mit eingelesen und stehen in der Bibliothek neben den Tabs (Typ-Label, Filter All / Tabs / Sheet music). Titel aus dem Dateinamen.
 - [x] Ansicht „Notenständer“ (zwei Seiten nebeneinander, bei schmalem Fenster eine) oder „Scrollen“ (alle Seiten untereinander); Zoom: Seite einpassen, Breite einpassen oder 50–300 %, größere Seiten werden gescrollt. Ansicht und Zoom gelten je PDF.
 - [x] Blättern mit ← → / Bild auf/ab (Fußschalter) oder Klick auf die Seite; die zuletzt gezeigte Seite ist die „nächste Stelle“ für Today.
 - [x] Übungszeit per Start/Pause-Timer (Leertaste); ab 1 Minute wird eine Session gespeichert (ohne Tempo).
+- [x] Fotos: eine Seite, Drehung aus den EXIF-Daten; „Clean up“ macht das Bild grau und kontrastreicher (Papier wird weiß), gespeichert in `pdfView.clean`.
+- [x] Ein Ordner, der nur Fotos enthält, ist ein Stück: Titel = Ordnername, Seiten = Fotos sortiert nach Dateiname (Zahlen numerisch). Schlüssel in library.json ist der Ordnerpfad mit `/` am Ende. Fotos neben PDFs/Tabs bleiben einzelne Einträge; PDFs und Tabs sind immer einzeln.
+- [x] Neue Einträge bekommen die Ordnernamen ihres Pfads als Tags (z. B. `Klassik/Tarrega/Lagrima.gp5` → Klassik, Tarrega). Bestehende Tags werden nicht verändert.
 - Darstellung mit pdf.js (Apache-2.0), inkl. Decoder für eingescannte Noten (JBIG2, JPEG 2000); alles offline gecacht.
 
 ## Spätere Stufen

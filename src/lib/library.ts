@@ -89,27 +89,88 @@ export function isPdfFile(name: string): boolean {
 }
 
 /** Files that become library entries. */
-export function isLibraryFile(name: string): boolean {
-  return isTabFile(name) || isPdfFile(name);
+/** Photos or scans of sheet music. HEIC (iPhone default) is left out: browsers can't decode it. */
+export const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png'] as const;
+export function isImageFile(name: string): boolean {
+  const lower = name.toLowerCase();
+  return IMAGE_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+/**
+ * A folder of photos shown as one piece with several pages. Its library key is the folder path
+ * with a trailing slash, e.g. "Noten/Danza Española/".
+ */
+export function isPhotoGroup(path: string): boolean {
+  return path.endsWith('/');
+}
+/** Sheet music without a player: PDFs, photos and photo folders. */
+export function isSheetFile(name: string): boolean {
+  return isPdfFile(name) || isImageFile(name) || isPhotoGroup(name);
 }
 
-export type FileKind = 'tab' | 'pdf';
-export const FILE_KIND_LABEL: Record<FileKind, string> = { tab: 'Tabs', pdf: 'Sheet music' };
+export interface LibraryItems {
+  /** Library keys: file paths, plus one folder key per photo folder. Sorted. */
+  items: string[];
+  /** Photo folder key → its photos in page order (by file name, numbers compared as numbers). */
+  pages: Map<string, string[]>;
+}
+
+/**
+ * Turns scanned file paths into library items. A folder (not the root) that directly holds only
+ * photos becomes one item whose pages are those photos. Photos next to tabs or PDFs stay single
+ * items; tabs and PDFs are always single items.
+ */
+export function libraryItems(paths: string[]): LibraryItems {
+  const byDir = new Map<string, string[]>();
+  for (const p of paths) {
+    const dir = p.slice(0, p.lastIndexOf('/') + 1);
+    byDir.set(dir, [...(byDir.get(dir) ?? []), p]);
+  }
+  const items: string[] = [];
+  const pages = new Map<string, string[]>();
+  const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  for (const [dir, inDir] of byDir) {
+    if (dir && inDir.every(isImageFile)) {
+      items.push(dir);
+      pages.set(dir, [...inDir].sort(natural));
+    } else {
+      items.push(...inDir);
+    }
+  }
+  items.sort((a, b) => a.localeCompare(b));
+  return { items, pages };
+}
+
+/** Folder names in a library key's path, used as tags for new entries. A photo folder's own name is its title, not a tag. */
+export function folderTags(path: string): string[] {
+  const parts = path.split('/').slice(0, -1);
+  if (isPhotoGroup(path)) parts.pop();
+  return parseTags(parts.join(','));
+}
+export function isLibraryFile(name: string): boolean {
+  return isTabFile(name) || isSheetFile(name);
+}
+
+export type FileKind = 'tab' | 'sheet';
+export const FILE_KIND_LABEL: Record<FileKind, string> = { tab: 'Tabs', sheet: 'Sheet music' };
 
 export function fileKind(path: string): FileKind {
-  return isPdfFile(path) ? 'pdf' : 'tab';
+  return isSheetFile(path) ? 'sheet' : 'tab';
 }
 
 /** Short file type label shown next to a title, e.g. "GP5" or "PDF". */
 export function fileTypeLabel(path: string): string {
+  if (isPhotoGroup(path)) return 'PHOTOS';
   const ext = path.slice(path.lastIndexOf('.') + 1);
   return ext.toUpperCase();
 }
 
 /** How a PDF is shown: two pages side by side or one long column; zoom to fit or in percent. */
+/** How a sheet (PDF or photo) is shown; stored per song as `pdfView`. */
 export interface PdfViewSettings {
   mode: 'stand' | 'scroll';
   zoom: 'page' | 'width' | number; // number = scale, 1 = 100 %
+  /** Photos only: greyscale and more contrast, so the paper turns white. */
+  clean?: boolean;
 }
 
 export function today(now = new Date()): string {
@@ -173,7 +234,7 @@ export function syncWithFiles(lib: Library, files: string[], now = new Date()): 
   const added: string[] = [];
   for (const f of files) {
     if (!songs[f]) {
-      songs[f] = newSong(now);
+      songs[f] = { ...newSong(now), tags: folderTags(f) };
       added.push(f);
     }
   }
@@ -272,6 +333,7 @@ export function todayList(lib: Library, existing?: Set<string>): string[] {
 
 export function displayTitle(path: string, song?: SongEntry): string {
   if (song?.title) return song.title;
+  if (isPhotoGroup(path)) return path.slice(0, -1).split('/').pop() ?? path;
   const name = path.split('/').pop() ?? path;
   return name.replace(/\.[^.]+$/, '');
 }

@@ -1,5 +1,5 @@
 import { effect } from '@preact/signals';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayTitle, updateSong, upsertSession, type LastPractice } from '../lib/library';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
@@ -19,6 +19,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const [showPanel, setShowPanel] = useState(true);
   const [panelTab, setPanelTab] = useState<'sections' | 'notes'>('sections');
   const [showTrainer, setShowTrainer] = useState(false);
+  // The track picker sits next to Play while the control bar has room for it, else next to the title.
+  const [trackInBar, setTrackInBar] = useState(true);
 
   useEffect(() => {
     if (!handle || !hostRef.current || !scrollRef.current) return;
@@ -125,25 +127,23 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
+          {player && !trackInBar && <TrackPicker p={player} inBar={false} />}
         </div>
         <StatusSelect path={path} status={song.status} />
-        {player && player.tracks.value.length > 1 && (
-          <select
-            value={player.trackIndex.value}
-            onChange={(e) => player.setTrack(Number((e.target as HTMLSelectElement).value))}
-            title="Track"
-          >
-            {player.tracks.value.map((t, i) => (
-              <option value={i}>{t}</option>
-            ))}
-          </select>
-        )}
         <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title="Show or hide the side panel">
           Panel
         </button>
       </div>
 
-      {player && <Controls p={player} trainerOpen={showTrainer} toggleTrainer={() => setShowTrainer(!showTrainer)} />}
+      {player && (
+        <Controls
+          p={player}
+          trainerOpen={showTrainer}
+          toggleTrainer={() => setShowTrainer(!showTrainer)}
+          trackInBar={trackInBar}
+          setTrackInBar={setTrackInBar}
+        />
+      )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
       {player && <SectionBar p={player} sections={sections} />}
 
@@ -189,18 +189,33 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   );
 }
 
-function Controls({ p, trainerOpen, toggleTrainer }: { p: TabPlayer; trainerOpen: boolean; toggleTrainer: () => void }) {
+function Controls({
+  p,
+  trainerOpen,
+  toggleTrainer,
+  trackInBar,
+  setTrackInBar,
+}: {
+  p: TabPlayer;
+  trainerOpen: boolean;
+  toggleTrainer: () => void;
+  trackInBar: boolean;
+  setTrackInBar: (v: boolean) => void;
+}) {
+  const barRef = useRef<HTMLDivElement>(null);
+  useTrackPickerFit(barRef, p.tracks.value.length > 1, trackInBar, setTrackInBar);
   const loop = p.loop.value;
   const bars = p.barCount.value;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value) - 1;
   return (
-    <div class="controls">
+    <div class="controls" ref={barRef}>
       <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title="Space">
         {p.playing.value ? '❚❚ Pause' : '▶ Play'}
       </button>
       <button onClick={() => p.stop()} title="Esc">
         ■
       </button>
+      {trackInBar && <TrackPicker p={p} inBar />}
       <span class="pos muted">
         Bar {p.currentBar.value + 1} / {bars}
       </span>
@@ -310,4 +325,73 @@ function useKeyboard(p: TabPlayer | null) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [p]);
+}
+
+/**
+ * Keeps the track picker in the control bar while everything fits on one line there. Otherwise it
+ * moves next to the song title. Measures the bar's items instead of using a breakpoint, because
+ * the themes have buttons of different widths.
+ */
+function useTrackPickerFit(barRef: { current: HTMLDivElement | null }, multi: boolean, inBar: boolean, setInBar: (v: boolean) => void) {
+  const pickerWidth = useRef(170);
+  const check = () => {
+    const bar = barRef.current;
+    if (!bar || !multi) return;
+    const cs = getComputedStyle(bar);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let need = 0;
+    let n = 0;
+    for (const el of bar.children as HTMLCollectionOf<HTMLElement>) {
+      if (el.classList.contains('track-picker')) {
+        pickerWidth.current = el.offsetWidth;
+        continue;
+      }
+      need += el.offsetWidth;
+      n++;
+    }
+    need += pickerWidth.current + gap * n;
+    // A little slack before moving back, so it doesn't flip while widths change by a pixel.
+    const fits = inBar ? need <= room : need + 16 <= room;
+    if (fits !== inBar) setInBar(fits);
+  };
+  useLayoutEffect(check); // after every render: buttons appear and labels change width
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const ro = new ResizeObserver(check);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  });
+}
+
+function TrackPicker({ p, inBar }: { p: TabPlayer; inBar: boolean }) {
+  const tracks = p.tracks.value;
+  const kinds = p.trackKinds.value;
+  if (tracks.length < 2) return null;
+  const current = p.trackIndex.value;
+  return (
+    <label class={`track-picker ${inBar ? 'in-bar' : 'in-title'}`} title={kinds[current] ? `Track: ${kinds[current]}` : 'Track'}>
+      <GuitarIcon />
+      <span class={inBar ? 'sr-only' : 'muted'}>Track</span>
+      <select value={current} onChange={(e) => p.setTrack(Number((e.target as HTMLSelectElement).value))}>
+        {tracks.map((t, i) => (
+          <option key={i} value={i}>
+            {t}
+            {!inBar && kinds[i] ? ` · ${kinds[i]}` : ''}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function GuitarIcon() {
+  return (
+    <svg class="guitar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M13 11l7-7M18.5 2.5l3 3" />
+      <path d="M10.5 9.5c-1.5-1.5-4-1-5 .5-.6.9-.5 2-1.6 2.6C2.2 13.3 2 15.6 3.6 17.6l2.8 2.8c2 1.6 4.3 1.4 5-.3.6-1.1 1.7-1 2.6-1.6 1.5-1 2-3.5.5-5z" />
+      <circle cx="9" cy="15" r="1.5" />
+    </svg>
+  );
 }

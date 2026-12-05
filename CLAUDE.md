@@ -37,11 +37,16 @@ npm run preview    # serve dist/ on :4173
   `node node_modules/typescript/bin/tsc --noEmit -p .`
 - `node_modules` is shared with the user's Windows machine. **Never delete or reinstall it.** It holds
   Windows *and* Linux native binaries side by side (`@typescript/typescript-*`, `@rolldown/binding-*`,
-  `lightningcss-*`). A plain `npm install <pkg>` prunes the other platform's binaries. If they're
-  missing, add both variants in one call:
-  `npm install --no-save --no-package-lock --force <linux-pkg>@<ver> <win-pkg>@<ver>`
+  `lightningcss-*`). A plain `npm install <pkg>` prunes the other platform's binaries, and so does the
+  user's `npm install` on Windows (e.g. after merging a new dependency): then tsc fails with
+  "Unable to resolve @typescript/typescript-linux-x64". Get the versions with
+  `node -p "require('./node_modules/typescript/package.json').version"` (same for `rolldown`,
+  `lightningcss`) and add both variants of all three in one call:
+  `npm install --no-save --no-package-lock --force <linux-pkg>@<ver> <win-pkg>@<ver> …`
 - `git commit` sometimes prints `error: invalid object 040000 <hash> for '<dir>'` on this drive, yet the
   commit is complete. Verify with `git fsck --full` and `git show --stat HEAD`, don't redo the commit.
+- No interactive `git add -p`. To commit only some hunks of a file, write `git diff -U0 <file>`, keep
+  the header and the wanted hunks, and stage them with `git apply --cached --unidiff-zero <patch>`.
 - GitHub token in the sandbox: can push (incl. workflow files) and create PRs, but can't read Actions
   runs or PR checks (`gh run list` / `gh pr checks` return 403). Ask the user for the CI result.
 - Browser testing: Chromium is at `/usr/bin/chromium`, Playwright (Python) works. `showDirectoryPicker`
@@ -64,7 +69,7 @@ npm run preview    # serve dist/ on :4173
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
   mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`). DOM, file system and
-  alphaTab stay in `fs.ts`, `store.ts`, `player.ts` and `src/views/`.
+  alphaTab/pdf.js stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
   library.json debounced.
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
@@ -96,15 +101,23 @@ npm run preview    # serve dist/ on :4173
   tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs
   (`preserveAspectRatio="none"`) need `vector-effect="non-scaling-stroke"` and an absolutely
   positioned svg inside a sized box, otherwise they grow to their viewBox ratio.
-- PDFs: `isPdfFile`/`fileKind` in library.ts; they open `PdfView` instead of `SongView` (app.tsx).
+- Track picker (Song.tsx): sits in the control bar next to Play while it fits on one line, else next
+  to the title. `useTrackPickerFit` measures the bar's items (themes differ in button widths), so
+  don't replace it with a media query. Only shown for files with more than one track.
+- Sheet music = PDFs and photos (`isSheetFile`, `fileKind` = `tab | sheet` in library.ts); they open
+  `SheetView` instead of the player (app.tsx). `src/lib/sheet.ts` puts both behind one `SheetDoc`
+  (pages, size at 100 %, render to canvas); photos are 595 px wide at 100 % like an A4 PDF.
+  Photo folders: `libraryItems()` turns scanned paths into library keys; a folder with only photos is
+  one key ending in `/`. `files` maps keys to a handle (a photo folder's first page), `pageFiles`
+  holds a folder's pages. New entries get `folderTags()`.
   pdf.js loads lazily (`src/lib/pdf.ts`); its fonts and wasm decoders are copied to `public/pdfjs/`
-  by the plugin in vite.config.ts (gitignored, precached). PDF sessions have `maxTempoPercent: 0`:
+  by the plugin in vite.config.ts (gitignored, precached). Sheet music sessions have `maxTempoPercent: 0`:
   show "–" and leave them out of tempo charts. `node-fs.d.ts` types the two node:fs calls in
-  vite.config.ts (no @types/node). In tests, stub `showDirectoryPicker` and write PDFs as bytes into OPFS.
+  vite.config.ts (no @types/node). In browser tests, stub `showDirectoryPicker` and write PDFs/photos as bytes into OPFS.
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 
 ## Repo rules
-- Never commit copyrighted tabs or PDFs. Test data must be self-written or public domain.
-  `.gitignore` excludes GP files and library.json.
+- Never commit copyrighted tabs, PDFs or photos of sheet music. Test data must be self-written or
+  public domain. `.gitignore` excludes GP files, PDFs, JPG/JPEG/PNG and library.json.
 - Commit, push or open PRs only when the user asks.
