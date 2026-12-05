@@ -113,7 +113,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Kalender, Timeline, Dashboard
 - Fußschalter, Fokusmodus
 - Bearbeiten von Tabs (neue Tabs entstehen weiter in TuxGuitar)
-- MusicXML, PDF, alphaTex
+- MusicXML, alphaTex (PDFs und Fotos sind inzwischen umgesetzt, siehe unten)
 - Firefox, Safari, Mobilgeräte
 - Hosting, Werbung, Impressum und Datenschutz
 
@@ -133,6 +133,17 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Ein Ordner, der nur Fotos enthält, ist ein Stück: Titel = Ordnername, Seiten = Fotos sortiert nach Dateiname (Zahlen numerisch). Schlüssel in library.json ist der Ordnerpfad mit `/` am Ende. Fotos neben PDFs/Tabs bleiben einzelne Einträge; PDFs und Tabs sind immer einzeln.
 - [x] Neue Einträge bekommen die Ordnernamen ihres Pfads als Tags (z. B. `Klassik/Tarrega/Lagrima.gp5` → Klassik, Tarrega). Bestehende Tags werden nicht verändert.
 - Darstellung mit pdf.js (Apache-2.0), inkl. Decoder für eingescannte Noten (JBIG2, JPEG 2000); alles offline gecacht.
+
+## Nächste Schritte (ab 6. Dezember 2026)
+1. **Startseite mit weiteren Reitern.** Die erste Seite, vor der Ordnerwahl, bekommt neben „Ordner öffnen“ weitere Reiter:
+   - **Über / Warum:** Eine kurze Einleitung, warum es die App gibt und was sie anders und besser macht als Apps wie Songsterr. Zum Beispiel: eigene Dateien statt Katalog, alles lokal ohne Konto und Upload, Fortschritt pro Abschnitt und Tempo, PDFs und Notenfotos neben Tabs.
+   - **Anleitung:**
+     - Wie man das lokale Setup einrichtet, mit empfohlener Ordnerstruktur. Ordnernamen werden zu Tags, ein Ordner nur mit Fotos ist ein Stück.
+     - Was konkret getrackt wird: Sessions, Minuten, Tempo, Status, Abschnitte und die `library.json` im Ordner.
+     - Wie man übt: Loop, Tempo-Trainer, Abschnitte, Today, Notenständer, Fußschalter.
+   - **Screenshots** in beiden Reitern. Sie sollen aktuell bleiben, deshalb erzeugt ein Skript im Repo (Playwright) sie neu. Die Screenshots zeigen nur eigene oder gemeinfreie Stücke, keine urheberrechtlich geschützten Tabs oder Noten.
+2. **Impressum** aufnehmen, als Reiter oder Link auf der Startseite und in der App erreichbar. Vor dem Hosting auch klären, ob eine Datenschutzerklärung nötig ist. Die App lädt nichts hoch, aber der Hoster sieht Zugriffe.
+3. **Danach: Hosting** auswählen und den Deploy-Job in `.github/workflows/ci.yml` füllen. Das Repo ist privat, GitHub Pages fällt aus. Die App muss unter einem Unterpfad laufen können.
 
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
