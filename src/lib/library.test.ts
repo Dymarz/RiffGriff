@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  changeStatus,
   emptyLibrary,
   formatLoop,
   isTabFile,
@@ -162,5 +163,66 @@ describe('helpers', () => {
   it('updateSong ignores unknown paths', () => {
     const l = lib({});
     expect(updateSong(l, 'nope', { status: 'mastered' })).toBe(l);
+  });
+});
+
+describe('changeStatus', () => {
+  const at = (day: string) => new Date(`${day}T12:00:00`);
+  const base = () => {
+    const lib = emptyLibrary();
+    lib.songs['a.gp5'] = { ...newSong(at('2026-01-10')), status: 'wishlist' };
+    return lib;
+  };
+
+  it('records the previous phase and the change on the first change', () => {
+    const lib = changeStatus(base(), 'a.gp5', 'learning', at('2026-02-01'));
+    expect(lib.songs['a.gp5'].status).toBe('learning');
+    expect(lib.songs['a.gp5'].statusLog).toEqual([
+      { date: '2026-01-10', status: 'wishlist' },
+      { date: '2026-02-01', status: 'learning' },
+    ]);
+  });
+
+  it('keeps only the last change of a day', () => {
+    let lib = changeStatus(base(), 'a.gp5', 'learning', at('2026-02-01'));
+    lib = changeStatus(lib, 'a.gp5', 'mastered', at('2026-03-01'));
+    lib = changeStatus(lib, 'a.gp5', 'refresh', at('2026-03-01'));
+    expect(lib.songs['a.gp5'].statusLog?.map((c) => c.status)).toEqual(['wishlist', 'learning', 'refresh']);
+    // Changing back on the same day removes the day's entry entirely.
+    lib = changeStatus(lib, 'a.gp5', 'learning', at('2026-03-01'));
+    expect(lib.songs['a.gp5'].statusLog?.map((c) => c.status)).toEqual(['wishlist', 'learning']);
+  });
+
+  it('handles a change on the day the song was added', () => {
+    const lib = changeStatus(base(), 'a.gp5', 'learning', at('2026-01-10'));
+    expect(lib.songs['a.gp5'].statusLog).toEqual([{ date: '2026-01-10', status: 'learning' }]);
+  });
+
+  it('ignores unchanged status and unknown songs', () => {
+    const lib = base();
+    expect(changeStatus(lib, 'a.gp5', 'wishlist')).toBe(lib);
+    expect(changeStatus(lib, 'x.gp5', 'learning')).toBe(lib);
+  });
+
+  it('parses the log leniently and keeps it sorted', () => {
+    const lib = parseLibrary(
+      JSON.stringify({
+        songs: {
+          'a.gp5': {
+            status: 'learning',
+            statusLog: [
+              { date: '2026-03-01', status: 'learning' },
+              { date: 'yesterday', status: 'learning' },
+              { date: '2026-01-01', status: 'nope' },
+              { date: '2026-01-05', status: 'wishlist' },
+            ],
+          },
+        },
+      }),
+    );
+    expect(lib.songs['a.gp5'].statusLog).toEqual([
+      { date: '2026-01-05', status: 'wishlist' },
+      { date: '2026-03-01', status: 'learning' },
+    ]);
   });
 });

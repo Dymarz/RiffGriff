@@ -40,6 +40,12 @@ export interface LastPractice {
   tempoPercent: number;
 }
 
+/** One entry per status change, written from the first change on. */
+export interface StatusChange {
+  date: string; // YYYY-MM-DD
+  status: Status;
+}
+
 export interface SongEntry {
   title?: string;
   artist?: string;
@@ -51,6 +57,7 @@ export interface SongEntry {
   lastPractice?: LastPractice;
   trainer?: TrainerSettings; // last used tempo trainer settings
   sections?: Section[];
+  statusLog?: StatusChange[]; // oldest first
   [unknown: string]: unknown; // fields written by newer versions are preserved
 }
 
@@ -109,6 +116,7 @@ export function parseLibrary(text: string | null): Library {
       addedAt: typeof s.addedAt === 'string' ? s.addedAt : today(),
     };
     if (s.sections !== undefined) songs[path].sections = normalizeSections(s.sections);
+    if (s.statusLog !== undefined) songs[path].statusLog = normalizeStatusLog(s.statusLog);
   }
   const sessions = Array.isArray(raw.sessions)
     ? (raw.sessions as Session[]).filter(
@@ -147,6 +155,31 @@ export function updateSong(lib: Library, path: string, patch: Partial<SongEntry>
   const current = lib.songs[path];
   if (!current) return lib;
   return { ...lib, songs: { ...lib.songs, [path]: { ...current, ...patch } } };
+}
+
+function normalizeStatusLog(raw: unknown): StatusChange[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (c): c is StatusChange =>
+        !!c && typeof c.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.date) && STATUSES.includes(c.status),
+    )
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/**
+ * Sets a song's status and records the change in its statusLog. The first recorded
+ * change also notes the previous status (from addedAt), so the log describes every
+ * phase. Several changes on one day keep only the last.
+ */
+export function changeStatus(lib: Library, path: string, status: Status, now = new Date()): Library {
+  const song = lib.songs[path];
+  if (!song || song.status === status) return lib;
+  const day = today(now);
+  const log = song.statusLog?.length ? [...song.statusLog] : [{ date: song.addedAt < day ? song.addedAt : day, status: song.status }];
+  if (log[log.length - 1].date === day) log.pop();
+  if (log[log.length - 1]?.status !== status) log.push({ date: day, status });
+  return updateSong(lib, path, { status, statusLog: log });
 }
 
 export function removeSong(lib: Library, path: string): Library {

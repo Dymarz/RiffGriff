@@ -12,7 +12,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **Today:** Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
 - **Abschnitte:** Songs in Teile wie Intro oder Solo gliedern, je Abschnitt Status, Zieltempo und erreichtes Tempo; per Klick loopen, mit Shift verketten
 - **Tempo-Trainer:** spielt den Loop und erhöht das Tempo schrittweise (Start, Ziel, Schritt, Wiederholungen je Stufe)
-- **History:** Monatskalender mit Übungsminuten pro Tag, Streak, Woche/Monat/Gesamt, Sessions je Tag
+- **History:** Streak, Woche/Monat/Gesamt; Reiter „Overview“ (Minuten pro Woche, Zeit pro Song, Status der Bibliothek, Monatskalender mit Sessions je Tag) und „Songs“ (Zeitleiste je Song mit Status-Phasen, Warnung bei liegengebliebenen Songs, aufklappbarer Tempo-Verlauf); Zeitraum 4 Wochen bis 12 Monate
 - **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
 - **Themes:** Manuscript (Standard, Notenpapier), Amp (Röhrenverstärker), Spruce (Akustikgitarre), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
 - **Offline nutzbar** (PWA)

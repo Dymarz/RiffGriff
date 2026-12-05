@@ -2,7 +2,7 @@ import {
   LEARNING_LIMIT,
   STATUSES,
   STATUS_LABEL,
-  updateSong,
+  changeStatus,
   wouldExceedLearning,
   type Status,
 } from '../lib/library';
@@ -16,7 +16,7 @@ export function setStatus(path: string, status: Status) {
       8000,
     );
   }
-  mutate((lib) => updateSong(lib, path, { status }));
+  mutate((lib) => changeStatus(lib, path, status));
 }
 
 export function StatusSelect({ path, status }: { path: string; status: Status }) {

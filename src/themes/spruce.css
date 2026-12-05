@@ -94,7 +94,7 @@
     display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
     border: 3px double var(--accent); color: var(--fg); font-weight: 800;
   }
-  .stat, .calendar-card, .day-details { background: var(--bg2); border-color: var(--line); }
+  .stat, .calendar-card, .day-details, .card { background: var(--bg2); border-color: var(--line); }
   .level-0 { --cell: #ebdec3; --cell-fg: var(--fg); }
   .level-1 { --cell: #cfe3d6; --cell-fg: var(--fg); }
   .level-2 { --cell: #92c4a9; --cell-fg: var(--fg); }

@@ -84,6 +84,14 @@ npm run preview    # serve dist/ on :4173
 - Logo: `src/views/Logo.tsx`. `<Logo>` (pick with strings and three dots) is the one app mark in every
   theme; themes only recolour it via `--logo-pick` / `--logo-dot`. `<ChordIcon>` (chord box) is the
   secondary icon for sections. `public/icon.svg` (favicon, PWA icon) is the Manuscript colouring.
+- Status changes go through `changeStatus()` (library.ts), never `updateSong(..., { status })`: it keeps
+  `statusLog` (one entry per day, the first entry notes the status before the first change). Songs
+  without a log count as "current status since addedAt".
+- History dashboards: chart components in `src/views/charts.tsx`, aggregations in `history.ts`. The
+  Songs timeline uses one CSS grid for every line (`.tl-line`), so the time axis, rows and the opened
+  tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs
+  (`preserveAspectRatio="none"`) need `vector-effect="non-scaling-stroke"` and an absolutely
+  positioned svg inside a sized box, otherwise they grow to their viewBox ratio.
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
 

@@ -49,6 +49,10 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
       "source": "selbst transkribiert / URL / Buch …",
       "notes": "",
       "addedAt": "2026-12-04",
+      "statusLog": [           // Status-Verlauf, ab dem ersten Wechsel geschrieben
+        { "date": "2026-12-04", "status": "wishlist" },
+        { "date": "2026-12-10", "status": "learning" }
+      ],
       "lastPractice": {        // „nächste Stelle“ für die Heute-Ansicht
         "trackIndex": 0,
         "loop": { "fromBar": 17, "toBar": 24 },
@@ -115,7 +119,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Tempo-Trainer: Start-/Zieltempo, Schritt, Wiederholungen je Stufe; Einstellungen je Song in `library.json` (`trainer`)
 - [x] Verlauf: Kalender (Minuten pro Tag), Streak, Woche/Monat/Gesamt, Sessions je Tag
 - [x] Abschnitte: benannte Taktbereiche mit Status (new/learning/mastered), Zieltempo und automatisch erfasstem Bestwert, Import von GP-Markern, Verketten per Shift-Klick; Today schlägt den nächsten Abschnitt vor (`sections` je Song in `library.json`)
-- [ ] Timeline/Dashboard über längere Zeiträume
+- [x] Timeline/Dashboard über längere Zeiträume: History mit zwei Reitern und Zeitraum-Filter (4 Wochen bis 12 Monate). „Overview“: Minuten pro Woche, Zeit pro Song, Status der Bibliothek, zuletzt gemeistert. „Songs“: Zeitleiste je Song mit Status-Phasen und Sessions, Warnung nach 14 Tagen ohne Übung; aufklappbar mit Tempo-Verlauf und Stand der Abschnitte (`statusLog` je Song in `library.json`)
 - [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Manuscript als Standard, Amp, Spruce, Studio)
 
 ## Spätere Stufen

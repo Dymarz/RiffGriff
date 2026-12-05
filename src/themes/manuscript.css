@@ -87,7 +87,7 @@
   .today-rank { font-family: 'Young Serif', serif; color: var(--fg); font-size: 1.6rem; }
   .today-title { font-size: 1.2rem; }
 
-  .stat, .calendar-card, .day-details { border: 1px solid var(--fg); border-radius: 0; }
+  .stat, .calendar-card, .day-details, .card { border: 1px solid var(--fg); border-radius: 0; }
   .stat-value { font-size: 1.7rem; }
   .level-0 { --cell: #f1f2f5; --cell-fg: var(--fg); }
   .level-1 { --cell: #dfe3fa; --cell-fg: var(--fg); }

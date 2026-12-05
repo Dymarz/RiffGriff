@@ -1,6 +1,11 @@
 import { signal } from '@preact/signals';
 import {
   INTENSITY_THRESHOLDS,
+  RANGES,
+  rangeStart,
+  statusChanges,
+  weeklyTotals,
+  type RangeId,
   currentStreak,
   formatMinutes,
   intensity,
@@ -12,12 +17,16 @@ import {
 } from '../lib/history';
 import { displayTitle, today } from '../lib/library';
 import { files, library, songHref } from '../lib/store';
+import { SongMeters, StatusSplit, WeeklyColumns, fmtDay } from './charts';
+import { HistorySongs } from './HistorySongs';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // Module-level so the selection survives switching views.
 const shownMonth = signal<{ year: number; month: number } | null>(null); // null = current month
 const selectedDay = signal<string | null>(null); // null = today
+const tab = signal<'overview' | 'songs'>('overview');
+const range = signal<RangeId>('6m');
 
 function parseDay(day: string): Date {
   const [y, m, d] = day.split('-').map(Number);
@@ -53,6 +62,9 @@ export function HistoryView() {
     selectedDay.value = null;
   };
 
+  const rangeWeeks = RANGES.find((r) => r.id === range.value)!.weeks;
+  const from = rangeStart(todayKey, rangeWeeks);
+
   return (
     <div class="page narrow history">
       <h1>History</h1>
@@ -71,6 +83,32 @@ export function HistoryView() {
         />
       </div>
 
+      <div class="history-bar">
+        <div class="tabs" role="tablist" aria-label="Dashboard">
+          <button role="tab" aria-selected={tab.value === 'overview'} class={tab.value === 'overview' ? 'active' : ''} onClick={() => (tab.value = 'overview')}>
+            Overview
+          </button>
+          <button role="tab" aria-selected={tab.value === 'songs'} class={tab.value === 'songs' ? 'active' : ''} onClick={() => (tab.value = 'songs')}>
+            Songs
+          </button>
+        </div>
+        <div class="range-filter" role="group" aria-label="Time range">
+          {RANGES.map((r) => (
+            <button key={r.id} class={r.id === range.value ? 'active' : ''} aria-pressed={r.id === range.value} onClick={() => (range.value = r.id)}>
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tab.value === 'songs' ? (
+        <HistorySongs lib={lib} from={from} todayKey={todayKey} weeks={rangeWeeks} />
+      ) : (
+        <Overview from={from} todayKey={todayKey} weeks={rangeWeeks} byDay={byDay} />
+      )}
+
+      {tab.value === 'overview' && (
+        <>
       <section class="calendar-card">
         <div class="calendar-head">
           <button class="icon" onClick={() => goMonth(-1)} aria-label="Previous month">
@@ -129,6 +167,54 @@ export function HistoryView() {
       </section>
 
       <DayDetails day={day} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function Overview({ from, todayKey, weeks, byDay }: { from: string; todayKey: string; weeks: number; byDay: Map<string, number> }) {
+  const lib = library.value;
+  const totals = weeklyTotals(byDay, todayKey, weeks);
+  const sum = totals.reduce((s, w) => s + w.minutes, 0);
+  const active = totals.filter((w) => w.minutes > 0).length;
+  const mastered = statusChanges(lib, 'mastered').slice(0, 4);
+  return (
+    <div class="dash">
+      <section class="card">
+        <div class="card-head">
+          <h2>Minutes per week</h2>
+          <span class="muted small">
+            avg {formatMinutes(Math.round(sum / weeks))} · practiced in {active} of {weeks} weeks
+          </span>
+        </div>
+        <WeeklyColumns weeks={totals} />
+      </section>
+      <div class="dash-grid">
+        <section class="card">
+          <h2>Time per song</h2>
+          <SongMeters lib={lib} from={from} to={todayKey} />
+        </section>
+        <section class="card">
+          <h2>Your library</h2>
+          <StatusSplit lib={lib} />
+          {mastered.length > 0 && (
+            <>
+              <h3 class="small muted">Recently mastered</h3>
+              <ul class="plain">
+                {mastered.map((c) => (
+                  <li key={c.song + c.date}>
+                    <span class="muted small date">{fmtDay(c.date)}</span>{' '}
+                    <a href={songHref(c.song)} class="song-link">
+                      {displayTitle(c.song, lib.songs[c.song])}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
