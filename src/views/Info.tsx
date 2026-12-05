@@ -42,12 +42,13 @@ export function InfoContent({ page }: { page: InfoPage }) {
 }
 
 const TOUR = [
-  { shot: 'song', label: 'Player', title: 'Play your own tabs', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25\u00a0%, metronome and count-in.' },
-  { shot: 'song-sections', label: 'Sections', title: 'Learn it part by part', text: 'Split a song into intro, verse or solo. Each part keeps its status, target tempo and best tempo.' },
-  { shot: 'today', label: 'Today', title: 'A plan for today', text: 'The songs you are learning, longest-neglected first, each with its next section and tempo.' },
-  { shot: 'library', label: 'Library', title: 'Everything in one place', text: 'Tabs, PDFs and photos of sheet music. Tags from your folders, status, source and notes.' },
-  { shot: 'history', label: 'History', title: 'See the hours add up', text: 'Streak, minutes per week, time per song and the state of your library.' },
-  { shot: 'history-songs', label: 'Progress', title: 'Progress per song', text: 'Status phases, sessions and the tempo you reached, song by song.' },
+  { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25\u00a0%, metronome and count-in.' },
+  { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the best tempo you have reached.' },
+  { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
+  { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'The songs you are learning, longest-neglected first, each with the next section and tempo.' },
+  { shot: 'library', label: 'Library', title: 'A library that stays in order', text: 'Status, tags from your folders, source and notes. Tabs, PDFs and photos of sheet music side by side.' },
+  { shot: 'history', label: 'Calendar', title: 'Every minute counted', text: 'Practice time is logged while you play: calendar, streak, minutes per week, time per song.' },
+  { shot: 'history-songs', label: 'Progress', title: 'Progress per song', text: 'From wishlist to mastered: status phases, sessions and the tempo you reached, song by song.' },
 ];
 
 /** Swipeable screenshots of the main features: a native scroll-snap row with buttons, chips and arrow keys. */
@@ -101,55 +102,70 @@ export function FeatureTour() {
   );
 }
 
+const ADVANTAGES = [
+  {
+    title: 'You always know what you are learning',
+    text: 'Every piece has a status: wishlist, learning, mastered or needs refresh. A nudge keeps you to five songs in progress, and Today puts the longest-neglected first.',
+  },
+  {
+    title: 'Sections with their own tempo',
+    text: 'Split a song into intro, verse or solo. Each section shows how well it sits, the tempo you aim for and the best tempo you have played.',
+  },
+  {
+    title: 'A tempo trainer that ramps up',
+    text: 'Set start tempo, target, step and repetitions. The trainer loops the passage and speeds up after each round, so you never jump to full speed too early.',
+  },
+  {
+    title: 'A library that stays in order',
+    text: 'Folders become tags. Filter by status, tag or type, and keep the source and your notes with every piece.',
+  },
+  {
+    title: 'Every session in the calendar',
+    text: 'Playing time is logged on its own. See your streak, minutes per week and a timeline per song with its status and tempo.',
+  },
+  {
+    title: 'Your files stay yours',
+    text: 'No account, no upload. Everything lives in one library.json in your folder, so you can back it up and it works offline.',
+  },
+];
+
 export function WhyCards() {
   return (
-        <div class="why-grid">
-          <section>
-            <h3>Your files, not a catalogue</h3>
-            <p>
-              Open the folder where your Guitar Pro tabs already live, from TuxGuitar, Guitar Pro or a book’s download.
-              PDFs and photos of sheet music sit right next to them.
-            </p>
-          </section>
-          <section>
-            <h3>Local and private</h3>
-            <p>
-              No account, no upload, no tracking. Everything is saved in one <code>library.json</code> inside your folder,
-              so you can back it up or sync it like any other file. Works offline once loaded.
-            </p>
-          </section>
-          <section>
-            <h3>A plan for today</h3>
-            <p>
-              Give songs a status: wishlist, learning, mastered or needs refresh. <em>Today</em> lists what to practice,
-              longest-neglected first, and opens each piece where you left off.
-            </p>
-          </section>
-          <section>
-            <h3>Progress per section and tempo</h3>
-            <p>
-              Split a song into intro, verse or solo. Each section keeps its status, target tempo and the best tempo you
-              have played it at. The tempo trainer raises the speed step by step.
-            </p>
-          </section>
-        </div>
+    <div class="why-grid">
+      {ADVANTAGES.map((a) => (
+        <section key={a.title}>
+          <h3>{a.title}</h3>
+          <p>{a.text}</p>
+        </section>
+      ))}
+    </div>
   );
 }
+
+const COMPARE: [string, string, string][] = [
+  ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
+  ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
+  ['Progress within a song', '–', 'Sections with status, target and best tempo'],
+  ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
+  ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
+  ['Your data', 'An account on their servers', 'One library.json in your own folder'],
+];
 
 export function WhyPage() {
   return (
     <article class="info">
-      <h2 class="info-title">Practice whole songs, not just riffs.</h2>
+      <h2 class="info-title">Bring your own tabs. Riff ’n’ Griff keeps track of the learning.</h2>
       <p class="info-lead">
-        Online tab sites are great for finding a song and looping a riff. Riff ’n’ Griff is for what comes after:
-        a shelf of pieces you are learning, a plan for today, and a record of how far each part has come.
+        Tab sites give you songs. What they don’t give you is an overview: which pieces you are working on, which
+        parts already sit, how fast you can play them and when you last practiced. Riff ’n’ Griff brings no tabs of
+        its own. It takes the tabs and sheet music you already have and puts your practice in order.
       </p>
 
       <FeatureTour />
 
       <WhyCards />
 
-      <h3>Compared with online tab sites</h3>
+      <h3>Compared with tab sites</h3>
       <table class="compare">
         <thead>
           <tr>
@@ -159,31 +175,13 @@ export function WhyPage() {
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th>Music</th>
-            <td>Their catalogue</td>
-            <td>Your own files: Guitar Pro, PDF, photos</td>
-          </tr>
-          <tr>
-            <th>Account and data</th>
-            <td>Account, data on their servers</td>
-            <td>No account, everything stays in your folder</td>
-          </tr>
-          <tr>
-            <th>Organizing</th>
-            <td>Favourites</td>
-            <td>Tags from your folders, status, source, notes</td>
-          </tr>
-          <tr>
-            <th>Practice</th>
-            <td>Loop and tempo</td>
-            <td>Plus sections, tempo trainer, a plan for today</td>
-          </tr>
-          <tr>
-            <th>Progress</th>
-            <td>–</td>
-            <td>Practice log, tempo per section, history</td>
-          </tr>
+          {COMPARE.map(([what, site, ours]) => (
+            <tr key={what}>
+              <th>{what}</th>
+              <td>{site}</td>
+              <td>{ours}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </article>
@@ -291,7 +289,7 @@ export function GuidePage() {
           </li>
           <li>
             <strong>Tempo:</strong> 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in. The{' '}
-            <strong>tempo trainer</strong> starts slow and speeds up after a set number of clean repetitions.
+            <strong>tempo trainer</strong> starts slow and speeds up after a set number of repetitions at each tempo.
           </li>
           <li>
             <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,

@@ -122,7 +122,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Verlauf: Kalender (Minuten pro Tag), Streak, Woche/Monat/Gesamt, Sessions je Tag
 - [x] Abschnitte: benannte Taktbereiche mit Status (new/learning/mastered), Zieltempo und automatisch erfasstem Bestwert, Import von GP-Markern, Verketten per Shift-Klick; Today schlägt den nächsten Abschnitt vor (`sections` je Song in `library.json`)
 - [x] Timeline/Dashboard über längere Zeiträume: History mit zwei Reitern und Zeitraum-Filter (4 Wochen bis 12 Monate). „Overview“: Minuten pro Woche, Zeit pro Song, Status der Bibliothek, zuletzt gemeistert. „Songs“: Zeitleiste je Song mit Status-Phasen und Sessions, Warnung nach 14 Tagen ohne Übung; aufklappbar mit Tempo-Verlauf und Stand der Abschnitte (`statusLog` je Song in `library.json`)
-- [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Manuscript als Standard, Amp, Spruce, Studio)
+- [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Amp als Standard, Manuscript, Studio; Spruce wieder entfernt)
 
 ## Noten ohne Player (PDFs und Fotos)
 - [x] PDFs und Fotos im Ordner werden mit eingelesen und stehen in der Bibliothek neben den Tabs (Typ-Label, Filter All / Tabs / Sheet music). Titel aus dem Dateinamen.

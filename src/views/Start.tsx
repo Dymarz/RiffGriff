@@ -74,12 +74,14 @@ function OpenPanel({ open }: { open: Open }) {
   );
 }
 
+const TAGLINE = 'Your own tabs and sheet music, with a clear plan for learning them.';
+
 function Hero({ size = 84 }: { size?: number }) {
   return (
     <div class="start-hero">
       <Logo size={size} />
       <h1 class="brand-name">Riff ’n’ Griff</h1>
-      <p class="lead">Your tabs, your practice plan. Everything stays on your computer.</p>
+      <p class="lead">{TAGLINE}</p>
     </div>
   );
 }
@@ -147,7 +149,7 @@ export function Start() {
         {!side.open && (
           <div class="start-main-brand">
             <span class="brand-name">Riff ’n’ Griff</span>
-            <span class="muted">Your tabs, your practice plan. Everything stays on your computer.</span>
+            <span class="muted">{TAGLINE}</span>
           </div>
         )}
         <InfoTabs page={page} />

@@ -15,7 +15,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **Tempo-Trainer:** spielt den Loop und erhöht das Tempo schrittweise (Start, Ziel, Schritt, Wiederholungen je Stufe)
 - **History:** Streak, Woche/Monat/Gesamt; Reiter „Overview“ (Minuten pro Woche, Zeit pro Song, Status der Bibliothek, Monatskalender mit Sessions je Tag) und „Songs“ (Zeitleiste je Song mit Status-Phasen, Warnung bei liegengebliebenen Songs, aufklappbarer Tempo-Verlauf); Zeitraum 4 Wochen bis 12 Monate
 - **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
-- **Themes:** Manuscript (Standard, Notenpapier), Amp (Röhrenverstärker), Spruce (Akustikgitarre), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
+- **Themes:** Amp (Standard, Röhrenverstärker), Manuscript (Notenpapier), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
 - **Startseite** mit Feature-Tour, Anleitung und Impressum (auch in der App über „?“)
 - **Offline nutzbar** (PWA)
 

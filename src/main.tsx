@@ -6,7 +6,6 @@ import './styles.css';
 import './themes/fonts.css';
 import './themes/manuscript.css';
 import './themes/amp.css';
-import './themes/spruce.css';
 
 applyTheme();
 registerSW({ immediate: true });

@@ -2,14 +2,13 @@ import { signal } from '@preact/signals';
 
 /** Visual themes. Each one is a stylesheet in src/themes/, scoped to :root[data-theme='<id>']. */
 export const THEMES = [
-  { id: 'manuscript', label: 'Manuscript', themeColor: '#ffffff' },
   { id: 'amp', label: 'Amp', themeColor: '#4d1c19' },
-  { id: 'spruce', label: 'Spruce', themeColor: '#2b2118' },
+  { id: 'manuscript', label: 'Manuscript', themeColor: '#ffffff' },
   { id: 'studio', label: 'Studio', themeColor: '#25282e' },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
-export const DEFAULT_THEME: ThemeId = 'manuscript';
+export const DEFAULT_THEME: ThemeId = 'amp';
 const STORAGE_KEY = 'riffgriff.theme';
 
 export function normalizeTheme(value: unknown): ThemeId {

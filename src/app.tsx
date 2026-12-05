@@ -33,7 +33,7 @@ export function App() {
         </nav>
         <div class="spacer" />
         <SaveIndicator />
-        <a class={`help ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title="Guide, about and imprint">
+        <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title="Guide, about and imprint">
           ?
         </a>
         <ThemeSelect />

@@ -106,6 +106,11 @@ def shoot(page: Page, url: str, out: Path) -> None:
     wait_for_score(page)
     save(page, out, "song-sections")
 
+    page.goto(url + "#/song/" + "Folk%2FHouse%20of%20the%20Rising%20Sun.gp")
+    wait_for_score(page)
+    page.get_by_role("button", name="Tempo trainer").click()
+    save(page, out, "trainer")
+
     page.goto(url + "#/history")
     page.wait_for_selector(".history-bar")
     save(page, out, "history")
@@ -116,7 +121,7 @@ def shoot(page: Page, url: str, out: Path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:4173/")
-    ap.add_argument("--theme", action="append", help="theme id(s); default: manuscript")
+    ap.add_argument("--theme", action="append", help="theme id(s); default: amp")
     ap.add_argument("--out", type=Path, default=ROOT / "public/screenshots")
     args = ap.parse_args()
     files = demo_files()
@@ -124,7 +129,7 @@ def main() -> None:
     with sync_playwright() as pw:
         exe = os.environ.get("CHROMIUM")
         browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
-        for theme in args.theme or ["manuscript"]:
+        for theme in args.theme or ["amp"]:
             out = args.out if not args.theme or len(args.theme) == 1 else args.out / theme
             out.mkdir(parents=True, exist_ok=True)
             print(f"{theme} -> {out}")

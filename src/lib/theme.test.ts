@@ -8,9 +8,10 @@ describe('normalizeTheme', () => {
   it('falls back to the default for unknown or missing values', () => {
     expect(normalizeTheme(null)).toBe(DEFAULT_THEME);
     expect(normalizeTheme('fretboard')).toBe(DEFAULT_THEME);
+    expect(normalizeTheme('spruce')).toBe(DEFAULT_THEME); // removed theme
     expect(normalizeTheme(42)).toBe(DEFAULT_THEME);
   });
-  it('defaults to Manuscript', () => {
-    expect(DEFAULT_THEME).toBe('manuscript');
+  it('defaults to Amp', () => {
+    expect(DEFAULT_THEME).toBe('amp');
   });
 });
