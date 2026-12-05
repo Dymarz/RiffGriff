@@ -1017,3 +1017,423 @@ table.sessions {
   display: block;
   margin: 0 auto;
 }
+
+/* ---------- history dashboards */
+.history-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.history-bar .tabs {
+  border-bottom: none;
+  margin: 0;
+}
+.history-bar .tabs button {
+  font-size: 1rem;
+  padding: 0.5rem 0.9rem;
+  margin-bottom: -1px;
+}
+.range-filter {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 0.4rem;
+  padding: 2px;
+  background: var(--bg3);
+  border-radius: var(--radius);
+}
+.range-filter button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.2rem 0.65rem;
+}
+.range-filter button.active {
+  background: var(--bg2);
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.card {
+  padding: 1rem 1.25rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.card > h2,
+.card-head {
+  margin-bottom: 0.75rem;
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.card-head h2 {
+  margin: 0;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.dash h3 {
+  margin: 1.1rem 0 0.4rem;
+  font-weight: 600;
+}
+ul.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+ul.plain .date {
+  display: inline-block;
+  min-width: 3.5rem;
+}
+
+/* charts */
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart .grid,
+.tempo-track .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart .axis {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.chart .val {
+  fill: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chart .col {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+.chart .col.current {
+  opacity: 1;
+}
+.chart .hit:hover .col,
+.chart .hit:focus .col {
+  opacity: 0.85;
+}
+.chart .hit:focus {
+  outline: none;
+}
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.area {
+  fill: var(--accent);
+  opacity: 0.12;
+}
+.meters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.meter-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 5.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+.meter-name {
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meter-track {
+  height: 10px;
+}
+.meter-bar {
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+.meter-row.other .meter-bar {
+  background: var(--muted);
+}
+.meter-val {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.seg {
+  display: flex;
+  gap: 2px;
+}
+.seg.tall {
+  height: 28px;
+  margin-bottom: 0.5rem;
+}
+.seg.tall .seg-part {
+  background: var(--st);
+  color: var(--bg);
+  border-radius: 4px;
+  padding-left: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 28px;
+}
+.seg.thin {
+  height: 8px;
+}
+.seg.thin .seg-part {
+  border-radius: 999px;
+}
+.seg-part.sec-mastered {
+  background: var(--ok);
+}
+.seg-part.sec-learning {
+  background: var(--accent);
+}
+.seg-part.sec-new {
+  background: var(--bg3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.seg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.seg-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--st);
+  vertical-align: -1px;
+}
+.tick-key {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--fg);
+  vertical-align: -1px;
+}
+
+/* songs timeline: every line shares the same four columns so the time axis lines up */
+.tl-grid {
+  display: flex;
+  flex-direction: column;
+}
+.tl-line {
+  display: grid;
+  grid-template-columns: 11rem 1fr 3.25rem 4.25rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.tl-line > .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tl-axis {
+  font-size: 0.8rem;
+  color: var(--muted);
+  height: 1.4rem;
+}
+.tl-marks {
+  position: relative;
+  height: 100%;
+}
+.tl-marks span {
+  position: absolute;
+  top: 0;
+  padding-left: 4px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tl-strip {
+  height: 3.25rem;
+  margin-bottom: 0.4rem;
+}
+.tl-strip-plot {
+  position: relative;
+  align-self: stretch;
+  border-bottom: 1px solid var(--line);
+}
+.tl-strip-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tl-row {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.2rem 0;
+  font: inherit;
+  text-align: left;
+  color: var(--fg);
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.tl-row:hover:not(:disabled) {
+  background: var(--bg3);
+}
+.tl-row.open {
+  background: var(--bg3);
+}
+.tl-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: 0.2rem;
+}
+.chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.chevron.open {
+  transform: rotate(90deg);
+}
+.tl-track {
+  position: relative;
+  height: 1.25rem;
+}
+.tl-month-line {
+  position: absolute;
+  top: -0.6rem;
+  bottom: -0.6rem;
+  width: 1px;
+  background: var(--line);
+}
+.tl-band {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 4px;
+  background: var(--st);
+  opacity: 0.3;
+}
+.tl-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--fg);
+}
+.stale {
+  color: var(--danger);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.warn-icon {
+  vertical-align: -2px;
+  margin-right: 0.2rem;
+}
+.tl-note {
+  margin: 0.9rem 0 0;
+}
+.tl-detail {
+  align-items: start;
+  padding: 0.75rem 0 1rem;
+  background: var(--bg3);
+  border-top: 1px dashed var(--line);
+}
+.tl-facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding-left: 0.6rem;
+  font-size: 0.9rem;
+}
+.tl-facts .button {
+  margin-top: 0.35rem;
+}
+.tl-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+.tempo-track {
+  position: relative;
+  height: 8.5rem;
+  margin-top: 0.4rem;
+}
+.tempo-track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tempo-track .target {
+  stroke: var(--ok);
+  stroke-width: 1.5;
+}
+.tempo-tick {
+  position: absolute;
+  left: 0;
+  transform: translateY(-115%);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tempo-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--bg3);
+}
+.tempo-dot.end {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  box-shadow: 0 0 0 2px var(--bg3);
+}
+.tempo-val {
+  position: absolute;
+  transform: translate(-50%, 0.45rem);
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

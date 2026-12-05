@@ -120,7 +120,7 @@
     font-family: 'Oswald', sans-serif; font-size: 1rem; box-shadow: 0 2px 3px rgb(0 0 0 / 0.6);
   }
   .today-go { font-family: 'Oswald', sans-serif; }
-  .stat, .calendar-card, .day-details { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }
+  .stat, .calendar-card, .day-details, .card { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }
   .stat-label { font-weight: 500; }
   .level-0 { --cell: #2c2a27; --cell-fg: var(--fg); }
   .level-1 { --cell: #4d2523; --cell-fg: var(--fg); }

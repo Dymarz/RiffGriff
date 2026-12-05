@@ -1,6 +1,6 @@
 // Aggregations of the practice log for the History view. Pure, unit-tested.
 // Days are local-date strings 'YYYY-MM-DD'; session dates are local ISO strings.
-import type { Session } from './library';
+import type { Library, Session, SongEntry, Status } from './library';
 
 export function dayKey(isoLocal: string): string {
   return isoLocal.slice(0, 10);
@@ -94,4 +94,140 @@ export function formatMinutes(min: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+/** Monday of the week containing `day`. */
+export function weekStart(day: string): string {
+  return addDays(day, -weekdayIndex(day));
+}
+
+/** Whole days from `a` to `b` (b - a). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((toDate(b).getTime() - toDate(a).getTime()) / 86_400_000);
+}
+
+/** Minutes per week for the last `count` weeks (Monday first), oldest first; the last entry is the current week. */
+export function weeklyTotals(byDay: Map<string, number>, today: string, count: number): { start: string; minutes: number }[] {
+  const current = weekStart(today);
+  const out: { start: string; minutes: number }[] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const start = addDays(current, -7 * i);
+    out.push({ start, minutes: sumBetween(byDay, start, addDays(start, 6)) });
+  }
+  return out;
+}
+
+/** Minutes per song within [from, to] (days, inclusive), largest first. */
+export function minutesBySong(sessions: Session[], from: string, to: string): { song: string; minutes: number }[] {
+  const map = new Map<string, number>();
+  for (const s of sessions) {
+    const d = dayKey(s.date);
+    if (d >= from && d <= to) map.set(s.song, (map.get(s.song) ?? 0) + s.minutes);
+  }
+  return [...map].map(([song, minutes]) => ({ song, minutes })).sort((a, b) => b.minutes - a.minutes);
+}
+
+// ------------------------------------------------------------------ dashboard
+
+/** Selectable time ranges, as a number of weeks ending with the current one. */
+export const RANGES = [
+  { id: '4w', label: '4 weeks', weeks: 4 },
+  { id: '3m', label: '3 months', weeks: 13 },
+  { id: '6m', label: '6 months', weeks: 26 },
+  { id: '12m', label: '12 months', weeks: 52 },
+] as const;
+export type RangeId = (typeof RANGES)[number]['id'];
+
+/** First day (a Monday) of a range of `weeks` weeks that ends with the current week. */
+export function rangeStart(today: string, weeks: number): string {
+  return addDays(weekStart(today), -7 * (weeks - 1));
+}
+
+export interface Phase {
+  status: Status;
+  from: string; // inclusive
+  to: string; // exclusive: the day the next phase starts, or the day after `until`
+  since: string; // when the phase really started (may be before the range)
+}
+
+/**
+ * The song's status phases clipped to [from, until]. Songs without a status log
+ * have one phase: their current status since they were added.
+ */
+export function statusPhases(song: SongEntry, from: string, until: string): Phase[] {
+  const log = song.statusLog?.length ? song.statusLog : [{ date: song.addedAt, status: song.status }];
+  const end = addDays(until, 1);
+  const out: Phase[] = [];
+  log.forEach((c, i) => {
+    const next = i + 1 < log.length ? log[i + 1].date : end;
+    const a = c.date < from ? from : c.date;
+    const b = next > end ? end : next;
+    if (a < b) out.push({ status: c.status, from: a, to: b, since: c.date });
+  });
+  return out;
+}
+
+/** Recorded changes to `status`, newest first. Only real log entries count. */
+export function statusChanges(lib: Library, status: Status): { song: string; date: string }[] {
+  const out: { song: string; date: string }[] = [];
+  for (const [path, song] of Object.entries(lib.songs)) {
+    const log = song.statusLog ?? [];
+    // The first entry of a log only notes the status the song already had.
+    log.forEach((c, i) => {
+      if (i > 0 && c.status === status) out.push({ song: path, date: c.date });
+    });
+  }
+  return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.song.localeCompare(b.song)));
+}
+
+export interface SongRow {
+  path: string;
+  minutes: number; // within the range
+  sessions: Session[]; // within the range, oldest first
+  lastPracticed: string | null; // day of the last session ever
+}
+
+const ROW_ORDER: Record<Status, number> = { learning: 0, refresh: 1, mastered: 2, wishlist: 3 };
+
+/**
+ * Rows for the song timeline: songs practiced in [from, today], plus every song being
+ * learned or refreshed. Learning first, then refresh, mastered, wishlist; within a
+ * group the most recently practiced first.
+ */
+export function songRows(lib: Library, from: string, today: string, existing?: Set<string>): SongRow[] {
+  const rows = new Map<string, SongRow>();
+  const last = new Map<string, string>();
+  for (const s of lib.sessions) {
+    const d = dayKey(s.date);
+    if ((last.get(s.song) ?? '') < d) last.set(s.song, d);
+    if (d < from || d > today || !lib.songs[s.song]) continue;
+    const row = rows.get(s.song) ?? { path: s.song, minutes: 0, sessions: [], lastPracticed: null };
+    row.minutes += s.minutes;
+    row.sessions.push(s);
+    rows.set(s.song, row);
+  }
+  for (const [path, song] of Object.entries(lib.songs)) {
+    if ((song.status === 'learning' || song.status === 'refresh') && (!existing || existing.has(path)) && !rows.has(path)) {
+      rows.set(path, { path, minutes: 0, sessions: [], lastPracticed: null });
+    }
+  }
+  const out = [...rows.values()];
+  for (const r of out) {
+    r.lastPracticed = last.get(r.path) ?? null;
+    r.sessions.sort((a, b) => (a.date < b.date ? -1 : 1));
+  }
+  return out.sort(
+    (a, b) =>
+      ROW_ORDER[lib.songs[a.path].status] - ROW_ORDER[lib.songs[b.path].status] ||
+      (b.lastPracticed ?? '').localeCompare(a.lastPracticed ?? '') ||
+      a.path.localeCompare(b.path),
+  );
+}
+
+/** Days a song in progress may rest before it is flagged as going stale. */
+export const STALE_DAYS = 14;
+
+export function isStale(status: Status, lastPracticed: string | null, today: string): boolean {
+  if (status !== 'learning' && status !== 'refresh') return false;
+  return lastPracticed === null || daysBetween(lastPracticed, today) > STALE_DAYS;
 }
