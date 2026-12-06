@@ -345,6 +345,7 @@ const songs = {
     status: 'learning',
     source: 'Public domain',
     notes: 'Bars 17–24: keep the eighths even.',
+    metronome: { bpm: 110, beats: 3 },
     addedAt: day(25),
     statusLog: [{ date: day(25), status: 'learning' }],
     lastPage: 1,

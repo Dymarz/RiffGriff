@@ -1,11 +1,12 @@
-import { effect } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { effect, signal } from '@preact/signals';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, updateSong, upsertSession, type LastPractice } from '../lib/library';
+import { LOOP_GAPS, audible, isEmptyMix, normalizeLoopGap, normalizeMix, toggleIn, type TrackMix } from '../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
 import { creditLoop } from '../lib/sections';
 import { files, flush, library, mutate } from '../lib/store';
-import { StatusSelect } from './common';
+import { StatusSelect, formatClock } from './common';
 import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';
 import { TrainerPanel } from './Trainer';
@@ -21,16 +22,22 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const [showTrainer, setShowTrainer] = useState(false);
   // The track picker sits next to Play while the control bar has room for it, else next to the title.
   const [trackInBar, setTrackInBar] = useState(true);
+  // Practice time also counts without playback once the timer is started by hand (playing along).
+  const manual = useMemo(() => signal(false), [path]);
+  const timerRef = useRef<PracticeTimer | null>(null);
 
   useEffect(() => {
     if (!handle || !hostRef.current || !scrollRef.current) return;
     const p = new TabPlayer(hostRef.current, scrollRef.current);
     const timer = new PracticeTimer(path);
+    timerRef.current = timer;
     const initial = library.value.songs[path]?.lastPractice;
     // Opened from Today with a section: start right there, at its last tempo.
     const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;
     let loaded = false;
     let cancelled = false;
+    p.setLoopGap(loadLoopGap());
+    const disposeGap = p.loopGap.subscribe((g) => saveLoopGap(g));
 
     void handle
       .getFile()
@@ -42,6 +49,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           tempoPercent: section?.lastTempo ?? initial?.tempoPercent,
           loop: section ? { fromBar: section.fromBar, toBar: section.toBar } : initial?.loop,
         });
+        p.setMix(normalizeMix(library.value.songs[path]?.mix, Number.MAX_SAFE_INTEGER));
       })
       .catch((e) => (p.error.value = `Could not read file: ${(e as Error).message}`));
 
@@ -73,9 +81,17 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       setSections(path, (list) => creditLoop(list, loop, p.tempo.peek(), localIso(new Date())));
     });
 
-    // Measure playing time; tempo changes while playing raise the session's max tempo.
-    const disposeTimer = effect(() => timer.setPlaying(p.playing.value, p.tempo.peek()));
-    const disposeTempo = effect(() => timer.noteTempo(p.tempo.value));
+    // Measure playing time (the rest between loop repetitions counts too); tempo changes while
+    // playing raise the session's max tempo.
+    // Time counted by hand alone has no tempo (maxTempoPercent stays as it is).
+    const disposeTimer = effect(() => {
+      const playing = p.active.value;
+      timer.setPlaying(playing || manual.value, playing ? p.tempo.peek() : 0);
+      if (playing) timer.noteTempo(p.tempo.peek());
+    });
+    const disposeTempo = effect(() => {
+      if (p.active.value) timer.noteTempo(p.tempo.value);
+    });
 
     const saveSession = () => {
       const s = timer.session();
@@ -99,12 +115,15 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       disposeTimer();
       disposeTempo();
       disposeCredit();
+      disposeGap();
       p.destroy();
       setPlayer(null);
+      timerRef.current = null;
+      manual.value = false;
     };
-  }, [path, handle, sectionId]);
+  }, [path, handle, sectionId, manual]);
 
-  useKeyboard(player);
+  useKeyboard(player, useMemo(() => () => (manual.value = !manual.value), [manual]));
   const sections = song?.sections ?? [];
 
   if (!song || !handle) {
@@ -127,8 +146,9 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
-          {player && !trackInBar && <TrackPicker p={player} inBar={false} />}
+          {player && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
         </div>
+        {player && <PracticeClock p={player} manual={manual} timer={timerRef} />}
         <StatusSelect path={path} status={song.status} />
         <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title="Show or hide the side panel">
           Panel
@@ -138,6 +158,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       {player && (
         <Controls
           p={player}
+          path={path}
           trainerOpen={showTrainer}
           toggleTrainer={() => setShowTrainer(!showTrainer)}
           trackInBar={trackInBar}
@@ -180,7 +201,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
             <div class="help muted small">
               <b>Loop:</b> drag across bars, Shift-click to extend.
               <br />
-              <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop
+              <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer
             </div>
           </aside>
         )}
@@ -191,12 +212,14 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
 
 function Controls({
   p,
+  path,
   trainerOpen,
   toggleTrainer,
   trackInBar,
   setTrackInBar,
 }: {
   p: TabPlayer;
+  path: string;
   trainerOpen: boolean;
   toggleTrainer: () => void;
   trackInBar: boolean;
@@ -210,12 +233,12 @@ function Controls({
   return (
     <div class="controls" ref={barRef}>
       <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title="Space">
-        {p.playing.value ? '❚❚ Pause' : '▶ Play'}
+        {p.active.value ? '❚❚ Pause' : '▶ Play'}
       </button>
       <button onClick={() => p.stop()} title="Esc">
         ■
       </button>
-      {trackInBar && <TrackPicker p={p} inBar />}
+      {trackInBar && <TrackPicker p={p} path={path} inBar />}
       <span class="pos muted">
         Bar {p.currentBar.value + 1} / {bars}
       </span>
@@ -223,7 +246,7 @@ function Controls({
 
       <div class="group">
         <button
-          class={p.loopEnabled.value ? 'active' : ''}
+          class={`${p.loopEnabled.value ? 'active' : ''} ${p.resting.value ? 'resting' : ''}`}
           disabled={!loop}
           onClick={() => p.setLoopEnabled(!p.loopEnabled.value)}
           title={loop ? 'Loop on/off (L)' : 'Select bars in the tab first'}
@@ -255,6 +278,16 @@ function Controls({
             ✕
           </button>
         )}
+        <label class="loop-gap" title="Bars of silence before the loop starts again">
+          <span class="sr-only">Rest between repetitions</span>
+          <select value={p.loopGap.value} onChange={(e) => p.setLoopGap(normalizeLoopGap(Number((e.target as HTMLSelectElement).value)))}>
+            {LOOP_GAPS.map((g) => (
+              <option key={g} value={g}>
+                {g === 0 ? 'No rest' : `Rest ${g} bar${g > 1 ? 's' : ''}`}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div class="group tempo">
@@ -292,7 +325,7 @@ function Controls({
   );
 }
 
-function useKeyboard(p: TabPlayer | null) {
+function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void) {
   useEffect(() => {
     if (!p) return;
     const onKey = (e: KeyboardEvent) => {
@@ -315,6 +348,10 @@ function useKeyboard(p: TabPlayer | null) {
         case 'Escape':
           p.stop();
           break;
+        case 't':
+        case 'T':
+          onTimerKey?.();
+          break;
         default:
           return;
       }
@@ -324,7 +361,7 @@ function useKeyboard(p: TabPlayer | null) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [p]);
+  }, [p, onTimerKey]);
 }
 
 /**
@@ -365,13 +402,14 @@ function useTrackPickerFit(barRef: { current: HTMLDivElement | null }, multi: bo
   });
 }
 
-function TrackPicker({ p, inBar }: { p: TabPlayer; inBar: boolean }) {
+function TrackPicker({ p, path, inBar }: { p: TabPlayer; path: string; inBar: boolean }) {
   const tracks = p.tracks.value;
   const kinds = p.trackKinds.value;
   if (tracks.length < 2) return null;
   const current = p.trackIndex.value;
   return (
-    <label class={`track-picker ${inBar ? 'in-bar' : 'in-title'}`} title={kinds[current] ? `Track: ${kinds[current]}` : 'Track'}>
+    <div class={`track-picker ${inBar ? 'in-bar' : 'in-title'}`}>
+    <label title={kinds[current] ? `Track: ${kinds[current]}` : 'Track'}>
       <GuitarIcon />
       <span class={inBar ? 'sr-only' : 'muted'}>Track</span>
       <select value={current} onChange={(e) => p.setTrack(Number((e.target as HTMLSelectElement).value))}>
@@ -383,6 +421,8 @@ function TrackPicker({ p, inBar }: { p: TabPlayer; inBar: boolean }) {
         ))}
       </select>
     </label>
+    <MixButton p={p} path={path} />
+    </div>
   );
 }
 
@@ -393,5 +433,142 @@ function GuitarIcon() {
       <path d="M10.5 9.5c-1.5-1.5-4-1-5 .5-.6.9-.5 2-1.6 2.6C2.2 13.3 2 15.6 3.6 17.6l2.8 2.8c2 1.6 4.3 1.4 5-.3.6-1.1 1.7-1 2.6-1.6 1.5-1 2-3.5.5-5z" />
       <circle cx="9" cy="15" r="1.5" />
     </svg>
+  );
+}
+
+const LOOP_GAP_KEY = 'riffgriff.loopGap';
+
+/** The rest between loop repetitions is a habit, not a song setting: kept per device. */
+function loadLoopGap() {
+  try {
+    return normalizeLoopGap(Number(localStorage.getItem(LOOP_GAP_KEY)));
+  } catch {
+    return 0;
+  }
+}
+
+function saveLoopGap(g: number) {
+  try {
+    if (g) localStorage.setItem(LOOP_GAP_KEY, String(g));
+    else localStorage.removeItem(LOOP_GAP_KEY);
+  } catch {
+    /* storage unavailable: keep it for this visit only */
+  }
+}
+
+/** Mute and solo per track, stored per song. Only for files with more than one track. */
+function MixButton({ p, path }: { p: TabPlayer; path: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const tracks = p.tracks.value;
+  const kinds = p.trackKinds.value;
+  const mix = p.mix.value;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+
+  if (tracks.length < 2) return null;
+
+  const set = (next: TrackMix) => {
+    p.setMix(next);
+    mutate((lib) => updateSong(lib, path, { mix: isEmptyMix(next) ? undefined : next }));
+  };
+  const shown = p.trackIndex.value;
+  const active = !isEmptyMix(mix);
+  return (
+    <div class="mix" ref={ref}>
+      <button class={active ? 'active' : ''} onClick={() => setOpen(!open)} aria-expanded={open} title="Mute or solo tracks">
+        Mix
+      </button>
+      {open && (
+        <div class="mix-popover" role="dialog" aria-label="Track mix">
+          <table>
+            <tbody>
+              {tracks.map((t, i) => (
+                <tr key={i} class={audible(mix, i) ? '' : 'silent'}>
+                  <td>
+                    {t}
+                    {kinds[i] && <span class="muted small"> · {kinds[i]}</span>}
+                    {i === shown && <span class="muted small"> · shown</span>}
+                  </td>
+                  <td>
+                    <button
+                      class={`ms ${mix.mute.includes(i) ? 'active' : ''}`}
+                      aria-pressed={mix.mute.includes(i)}
+                      onClick={() => set({ ...mix, mute: toggleIn(mix.mute, i) })}
+                      title="Mute"
+                    >
+                      M
+                    </button>
+                    <button
+                      class={`ms ${mix.solo.includes(i) ? 'active' : ''}`}
+                      aria-pressed={mix.solo.includes(i)}
+                      onClick={() => set({ ...mix, solo: toggleIn(mix.solo, i) })}
+                      title="Solo"
+                    >
+                      S
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div class="mix-actions">
+            <button onClick={() => set({ mute: [shown], solo: [] })} title="Play along: everything but the track you see">
+              Play along
+            </button>
+            <button onClick={() => set({ mute: [], solo: [shown] })}>Only this track</button>
+            <button disabled={!active} onClick={() => set({ mute: [], solo: [] })}>
+              Reset
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Practice time of this visit. Counts while the tab plays; started by hand it also counts without
+ * playback, e.g. when you play along from the tab without pressing Play.
+ */
+function PracticeClock({ p, manual, timer }: { p: TabPlayer; manual: { value: boolean }; timer: { current: PracticeTimer | null } }) {
+  const [, tick] = useState(0);
+  const on = manual.value;
+  const counting = on || p.active.value;
+  useEffect(() => {
+    if (!counting) return;
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [counting]);
+  const seconds = timer.current?.seconds ?? 0;
+  const title = on
+    ? 'Practice time counts even without playback. Click to stop (T).'
+    : 'Practice time counts while the tab plays. Click to also count without playback, e.g. when you play along without pressing Play (T).';
+  return (
+    <button
+      class={`practice-timer compact ${on ? 'running' : counting ? 'counting' : ''}`}
+      aria-pressed={on}
+      onClick={(e) => {
+        manual.value = !manual.value;
+        (e.currentTarget as HTMLButtonElement).blur();
+      }}
+      title={title}
+    >
+      <span class="timer-icon" aria-hidden="true">
+        {on ? '❚❚' : '▶'}
+      </span>
+      {on ? 'Timer on' : 'Timer'}
+      <span class="timer-time">{formatClock(seconds)}</span>
+    </button>
   );
 }

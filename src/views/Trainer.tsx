@@ -53,7 +53,7 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
     setReps(0);
     setDone(false);
     setRunning(true);
-    if (!p.playing.value) p.playPause();
+    if (!p.active.value) p.playPause();
   }
 
   function stop() {
