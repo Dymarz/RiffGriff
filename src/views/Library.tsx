@@ -1,9 +1,9 @@
 import { signal } from '@preact/signals';
 import {
   EMPTY_FILTER,
-  FILE_KIND_LABEL,
   STATUSES,
-  STATUS_LABEL,
+  fileKindLabel,
+  statusLabel,
   allTags,
   displayTitle,
   fileKind,
@@ -26,6 +26,7 @@ import {
 import { files, library, mutate, orphans, pageFiles, rescan, songHref } from '../lib/store';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
+import { t } from '../lib/i18n';
 
 // Module-level so the filter survives switching views.
 const filter = signal<Filter>(EMPTY_FILTER);
@@ -68,6 +69,7 @@ export function LibraryView() {
   const kindCount = (k: FileKind | '') => (k ? others.filter((p) => fileKind(p) === k).length : others.length);
   const sel = selected.value && lib.songs[selected.value] ? selected.value : null;
   const setF = (patch: Partial<Filter>) => (filter.value = { ...filter.value, ...patch });
+  const L = t().library;
   // A tag is either shown only or left out, never both.
   const onlyTag = (t: string) => setF({ tag: t, exclude: f.exclude.filter((x) => x !== t) });
   const excludeTag = (t: string) =>
@@ -84,44 +86,44 @@ export function LibraryView() {
     <div class={`page library ${sel ? 'with-detail' : ''}`}>
       <div class="library-main">
         <div class="toolbar">
-          <div class="segmented" role="group" aria-label="File type">
+          <div class="segmented" role="group" aria-label={L.fileType}>
             {(['', 'tab', 'sheet'] as const).map((k) => (
               <button key={k} class={f.kind === k ? 'active' : ''} aria-pressed={f.kind === k} onClick={() => setF({ kind: k })}>
-                {k ? FILE_KIND_LABEL[k] : 'All'}
+                {k ? fileKindLabel(k) : L.all}
                 <span class="count">{kindCount(k)}</span>
               </button>
             ))}
           </div>
           <input
             type="search"
-            placeholder="Search title, artist, tag…"
+            placeholder={L.search}
             value={f.query}
             onInput={(e) => setF({ query: (e.target as HTMLInputElement).value })}
             autoFocus
           />
           <select value={f.status} onChange={(e) => setF({ status: (e.target as HTMLSelectElement).value as Status | '' })}>
-            <option value="">All statuses</option>
+            <option value="">{L.allStatuses}</option>
             {STATUSES.map((s) => (
-              <option value={s}>{STATUS_LABEL[s]}</option>
+              <option value={s}>{statusLabel(s)}</option>
             ))}
           </select>
           <select value={f.tag} onChange={(e) => onlyTag((e.target as HTMLSelectElement).value)}>
-            <option value="">All tags</option>
+            <option value="">{L.allTags}</option>
             {tags.map((t) => (
               <option value={t}>{t}</option>
             ))}
           </select>
           <select
             value=""
-            aria-label="Hide songs with this tag"
-            title="Hide songs with this tag (or Alt+click a tag in the list)"
+            aria-label={L.hideLabel}
+            title={L.hideTitle}
             onChange={(e) => {
               const el = e.target as HTMLSelectElement;
               if (el.value) excludeTag(el.value);
               el.value = '';
             }}
           >
-            <option value="">{f.exclude.length ? 'Hide another tag…' : 'Hide tag…'}</option>
+            <option value="">{f.exclude.length ? L.hideAnother : L.hideTag}</option>
             {tags
               .filter((t) => !f.exclude.includes(t))
               .map((t) => (
@@ -129,35 +131,33 @@ export function LibraryView() {
               ))}
           </select>
           {f.exclude.map((t) => (
-            <button key={t} class="tag excluded" onClick={() => includeAgain(t)} title={`Show songs tagged “${t}” again`}>
-              <span class="tag-not">not</span> {t} <span aria-hidden="true">✕</span>
+            <button key={t} class="tag excluded" onClick={() => includeAgain(t)} title={L.showAgain(t)}>
+              <span class="tag-not">{L.not}</span> {t} <span aria-hidden="true">✕</span>
             </button>
           ))}
           <div class="spacer" />
-          <span class="muted">
-            {rows.length} of {files.value.size}
-          </span>
-          <button onClick={() => void rescan()} title="Scan the folder for new files">
-            ↻ Rescan
+          <span class="muted">{L.count(rows.length, files.value.size)}</span>
+          <button onClick={() => void rescan()} title={L.rescanTitle}>
+            {L.rescan}
           </button>
         </div>
 
         {files.value.size === 0 ? (
           <div class="empty">
-            <p>This folder has no Guitar Pro files, PDFs or photos of sheet music yet.</p>
-            <p>Add .gp3/.gp4/.gp5/.gpx/.gp or .pdf files and click “Rescan”.</p>
+            <p>{L.empty}</p>
+            <p>{L.emptyHint}</p>
           </div>
         ) : (
           <table class="songs">
             <thead>
               <tr>
-                {th('title', 'Title')}
-                {th('artist', 'Artist')}
-                <th>Tags</th>
-                {th('status', 'Status')}
-                <th>Sections</th>
-                {th('last', 'Last practiced')}
-                <th class="num">Minutes</th>
+                {th('title', L.col.title)}
+                {th('artist', L.col.artist)}
+                <th>{L.col.tags}</th>
+                {th('status', L.col.status)}
+                <th>{L.col.sections}</th>
+                {th('last', L.col.last)}
+                <th class="num">{L.col.minutes}</th>
               </tr>
             </thead>
             <tbody>
@@ -176,7 +176,7 @@ export function LibraryView() {
                     </a>
                     <div class="path muted">
                       {path}
-                      {isPhotoGroup(path) && ` · ${pageCount(path)} ${pageCount(path) === 1 ? 'photo' : 'photos'}`}
+                      {isPhotoGroup(path) && ` · ${L.photos(pageCount(path))}`}
                     </div>
                   </td>
                   <td>{song.artist}</td>
@@ -184,7 +184,7 @@ export function LibraryView() {
                     {song.tags.map((t) => (
                       <span
                         class="tag"
-                        title="Click: show only this tag · Alt+click: hide this tag"
+                        title={L.tagTitle}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (e.altKey) excludeTag(t);
@@ -199,7 +199,7 @@ export function LibraryView() {
                     <StatusSelect path={path} status={song.status} />
                   </td>
                   <td class="muted">
-                    {song.sections?.length ? `${masteredCount(song.sections)}/${song.sections.length} mastered` : '–'}
+                    {song.sections?.length ? L.sectionsMastered(masteredCount(song.sections), song.sections.length) : '–'}
                   </td>
                   <td>{formatRelativeDay(st?.lastPracticed ?? null)}</td>
                   <td class="num">{st?.totalMinutes ?? 0}</td>
@@ -219,32 +219,33 @@ export function LibraryView() {
 function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: string[] }) {
   const set = (patch: Partial<SongEntry>) => mutate((lib) => updateSong(lib, path, patch));
   const val = (e: Event) => (e.target as HTMLInputElement | HTMLTextAreaElement).value;
+  const L = t().library;
   return (
     <aside class="detail">
       <div class="detail-head">
         <h2>{displayTitle(path, song)}</h2>
-        <button class="icon" onClick={() => (selected.value = null)} title="Close">
+        <button class="icon" onClick={() => (selected.value = null)} title={L.close}>
           ✕
         </button>
       </div>
       <a class="primary button" href={songHref(path)}>
-        Open and practice ▶
+        {L.openPractice}
       </a>
       <label>
-        Title
+        {L.title}
         <input value={song.title ?? ''} placeholder={displayTitle(path)} onChange={(e) => set({ title: val(e).trim() })} />
       </label>
       <label>
-        Artist
+        {L.artist}
         <input value={song.artist ?? ''} onChange={(e) => set({ artist: val(e).trim() || undefined })} />
       </label>
       <label>
-        Status
+        {t().statusLabel}
         <StatusSelect path={path} status={song.status} />
       </label>
       <label>
         <span>
-          Tags <span class="muted">(comma-separated)</span>
+          {L.tags} <span class="muted">{L.commaSeparated}</span>
         </span>
         <input
           value={song.tags.join(', ')}
@@ -258,21 +259,21 @@ function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: str
         </datalist>
       </label>
       <label>
-        Source
+        {L.source}
         <input
           value={song.source}
-          placeholder="e.g. own transcription, URL, book"
+          placeholder={L.sourcePlaceholder}
           onChange={(e) => set({ source: val(e).trim() })}
         />
       </label>
       <label>
-        Notes
+        {L.notes}
         <textarea rows={6} value={song.notes} onChange={(e) => set({ notes: val(e) })} />
       </label>
       <p class="muted small">
-        File: {path}
+        {L.file} {path}
         <br />
-        Added: {formatDate(new Date(song.addedAt))}
+        {L.added} {formatDate(new Date(song.addedAt))}
       </p>
     </aside>
   );
@@ -281,15 +282,13 @@ function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: str
 function Orphans() {
   const list = orphans.value;
   if (list.length === 0) return null;
+  const L = t().library;
   return (
     <details class="orphans">
       <summary>
-        {list.length} orphaned {list.length === 1 ? 'entry' : 'entries'} (file not found)
+        {L.orphans(list.length)}
       </summary>
-      <p class="muted">
-        These entries in library.json belong to files that were moved, renamed or deleted. Their practice log is
-        kept until you delete them.
-      </p>
+      <p class="muted">{L.orphansText}</p>
       <ul>
         {list.map((p) => (
           <li key={p}>
@@ -297,10 +296,10 @@ function Orphans() {
             <button
               class="danger small"
               onClick={() => {
-                if (confirm(`Delete “${p}” and its practice log?`)) mutate((lib) => removeSong(lib, p));
+                if (confirm(L.confirmDelete(p))) mutate((lib) => removeSong(lib, p));
               }}
             >
-              Delete
+              {L.delete}
             </button>
           </li>
         ))}
@@ -314,7 +313,8 @@ function pageCount(path: string): number {
 }
 
 function typeTitle(path: string): string {
-  if (isPhotoGroup(path)) return 'Sheet music (folder of photos)';
-  if (isImageFile(path)) return 'Sheet music (photo)';
-  return fileKind(path) === 'sheet' ? 'Sheet music (PDF)' : 'Guitar Pro tab';
+  const L = t().library.type;
+  if (isPhotoGroup(path)) return L.photoFolder;
+  if (isImageFile(path)) return L.photo;
+  return fileKind(path) === 'sheet' ? L.pdf : L.tab;
 }

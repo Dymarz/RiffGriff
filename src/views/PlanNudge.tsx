@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { today as todayKey } from '../lib/library';
 import { dayOf, itemTitle, itemsFor, planOf, toggleDone, withPlan } from '../lib/plan';
 import { library, mutate, route, songHref } from '../lib/store';
+import { t } from '../lib/i18n';
 
 /** `seconds` reads the practice time of this visit. Shown only when opened from today's plan. */
 export function PlanNudge({ path, seconds }: { path: string; seconds: () => number }) {
@@ -34,22 +35,16 @@ export function PlanNudge({ path, seconds }: { path: string; seconds: () => numb
     if (!done.includes(item.id)) mutate((l) => withPlan(l, (p) => toggleDone(p, day, item.id)));
     location.hash = next ? songHref(next.song, next.sectionId, next.id) : '#/today';
   };
+  const L = t().nudge;
   return (
     <div class="plan-nudge" role="status">
       <span>
-        ◷ <b>{minutes} min</b> on {itemTitle(lib, item)}.{' '}
-        {next ? (
-          <>
-            Next: <b>{itemTitle(lib, next)}</b>
-          </>
-        ) : (
-          'That was the last item on today’s plan.'
-        )}
+        {L.on(minutes, itemTitle(lib, item))} {next ? L.next(itemTitle(lib, next)) : L.last}
       </span>
       <button class="primary" onClick={go}>
-        {next ? 'Next ▶' : 'Done ✓'}
+        {next ? L.nextButton : L.doneButton}
       </button>
-      <button onClick={() => setState('dismissed')}>Stay a bit</button>
+      <button onClick={() => setState('dismissed')}>{L.stay}</button>
     </div>
   );
 }

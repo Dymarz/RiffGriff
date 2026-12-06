@@ -19,16 +19,18 @@ import { masteredCount } from '../lib/sections';
 import { existingPaths, songHref } from '../lib/store';
 import { PhaseTrack, StatusLegend, TempoTrack, fmtDay, niceMax, type XScale } from './charts';
 import { StatusBadge } from './common';
+import { t } from '../lib/i18n';
 
 const openRow = signal<string | null>(null);
 
 export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; from: string; todayKey: string; weeks: number }) {
   const rows = songRows(lib, from, todayKey, existingPaths.value);
+  const L = t().history;
   if (!rows.length) {
     return (
       <div class="empty">
-        <p>No songs to show for this period.</p>
-        <p>Songs appear here once you practice them or set them to Learning.</p>
+        <p>{L.noSongs}</p>
+        <p>{L.noSongsHint}</p>
       </div>
     );
   }
@@ -53,10 +55,10 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
   return (
     <section class="card timeline-card">
       <div class="card-head">
-        <h2>Songs over time</h2>
+        <h2>{L.songsOverTime}</h2>
         <StatusLegend statuses={['learning', 'refresh', 'mastered', 'wishlist']}>
           <span>
-            <b class="tick-key" /> Session
+            <b class="tick-key" /> {L.session}
           </span>
         </StatusLegend>
       </div>
@@ -71,20 +73,20 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
               </span>
             ))}
           </div>
-          <span class="num">Min</span>
-          <span>Last</span>
+          <span class="num">{L.min}</span>
+          <span>{L.last}</span>
         </div>
 
         <div class="tl-line tl-strip">
-          <span class="muted small">Minutes per week</span>
-          <div class="tl-strip-plot" role="img" aria-label={`Minutes per week, peak ${peak} min`}>
+          <span class="muted small">{L.perWeek}</span>
+          <div class="tl-strip-plot" role="img" aria-label={L.peakLabel(peak)}>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <polygon class="area" points={`${x(weekly[0].start)},100 ${strip.join(' ')} ${x(end)},100`} />
               <polyline class="line" points={strip.join(' ')} vector-effect="non-scaling-stroke" />
             </svg>
           </div>
           <span class="num small muted">{peak}′</span>
-          <span class="muted small">peak</span>
+          <span class="muted small">{L.peak}</span>
         </div>
 
         {rows.map((r) => (
@@ -92,8 +94,7 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
         ))}
       </div>
       <p class="muted small tl-note">
-        <WarnIcon /> Learning or needs refresh, but not practiced for more than {STALE_DAYS} days. Click a song to see its
-        tempo and sections.
+        <WarnIcon /> {L.staleNote(STALE_DAYS)}
       </p>
     </section>
   );
@@ -120,7 +121,7 @@ function SongLine({ lib, row, from, todayKey, x, marks }: { lib: Library; row: S
         <span class="num">{row.minutes ? `${row.minutes}′` : '–'}</span>
         <span class={stale ? 'stale' : 'muted'}>
           {stale && <WarnIcon />}
-          {idle === null ? 'never' : idle === 0 ? 'today' : `${idle} d`}
+          {idle === null ? t().time.never : idle === 0 ? t().time.today : t().time.daysShort(idle)}
         </span>
       </button>
       {open && <SongDetail lib={lib} row={row} x={x} />}
@@ -138,48 +139,45 @@ function SongDetail({ lib, row, x }: { lib: Library; row: SongRow; x: XScale }) 
   const n = (st: string) => secs.filter((s) => s.status === st).length;
   const learning = n('learning');
   const fresh = n('new');
+  const L = t().history;
   return (
     <div class="tl-line tl-detail">
       <div class="tl-facts">
         <StatusBadge status={song.status} />
         {song.artist && <span class="muted">{song.artist}</span>}
-        <span>
-          {formatMinutes(row.minutes)} in {row.sessions.length} {row.sessions.length === 1 ? 'session' : 'sessions'}
-        </span>
-        {clean > 0 ? <span>Clean up to {clean}%</span> : played > 0 && <span class="muted">Played back up to {played}%</span>}
+        <span>{L.inSessions(formatMinutes(row.minutes), row.sessions.length)}</span>
+        {clean > 0 ? <span>{L.cleanUpTo(clean)}</span> : played > 0 && <span class="muted">{L.playedUpTo(played)}</span>}
         {secs.length > 0 && (
           <div class="tl-sections">
             <div
               class="seg thin"
               role="img"
-              aria-label={`${masteredCount(secs)} mastered, ${learning} learning, ${fresh} new sections`}
+              aria-label={L.sectionsAria(masteredCount(secs), learning, fresh)}
             >
               {masteredCount(secs) > 0 && <div class="seg-part sec-mastered" style={{ flexGrow: masteredCount(secs) }} />}
               {learning > 0 && <div class="seg-part sec-learning" style={{ flexGrow: learning }} />}
               {fresh > 0 && <div class="seg-part sec-new" style={{ flexGrow: fresh }} />}
             </div>
-            <span class="small">
-              <b>{masteredCount(secs)}</b> of {secs.length} sections mastered
-            </span>
+            <span class="small">{L.sectionsMastered(masteredCount(secs), secs.length)}</span>
           </div>
         )}
         <a class="button small primary" href={songHref(row.path)}>
-          Practice ▶
+          {L.practice}
         </a>
       </div>
       <div class="tl-tempo">
         {isSheetFile(row.path) ? (
-          <p class="muted small">Sheet music: practice time only, no tempo.</p>
+          <p class="muted small">{L.sheetNoTempo}</p>
         ) : row.sessions.some((s) => s.maxTempoPercent > 0) ? (
           <>
             <p class="tempo-legend muted small">
-              <span class="tempo-dot clean" aria-hidden="true" /> clean (you confirmed it)
-              <span class="tempo-dot played" aria-hidden="true" /> played back
+              <span class="tempo-dot clean" aria-hidden="true" /> {L.cleanLegend}
+              <span class="tempo-dot played" aria-hidden="true" /> {L.playedLegend}
             </p>
             <TempoTrack sessions={row.sessions.filter((s) => s.maxTempoPercent > 0)} target={target} x={x} />
           </>
         ) : (
-          <p class="muted small">No sessions in this period{row.lastPracticed ? ` (last on ${fmtDay(row.lastPracticed)})` : ''}.</p>
+          <p class="muted small">{L.noSessions(row.lastPracticed ? fmtDay(row.lastPracticed) : null)}</p>
         )}
       </div>
       <span />
@@ -198,7 +196,7 @@ function Chevron({ open }: { open: boolean }) {
 
 export function WarnIcon() {
   return (
-    <svg class="warn-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-label="Going stale" role="img">
+    <svg class="warn-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-label={t().history.stale} role="img">
       <path d="M12 3 2 20h20L12 3z" />
       <path d="M12 10v4" />
       <circle cx="12" cy="17" r="0.6" fill="currentColor" />

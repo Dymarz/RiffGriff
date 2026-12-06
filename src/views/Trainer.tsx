@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { updateSong } from '../lib/library';
 import type { TabPlayer } from '../lib/player';
 import { library, mutate } from '../lib/store';
+import { t } from '../lib/i18n';
 import { TEMPO_MAX, TEMPO_MIN, TempoTrainer, normalizeTrainer, type TrainerSettings } from '../lib/trainer';
 
 /**
@@ -63,15 +64,14 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
 
   const tempo = p.tempo.value;
   const progress = new TempoTrainer(settings).progress(tempo);
-  const loopLabel = p.loop.value
-    ? `bars ${p.loop.value.fromBar + 1}–${p.loop.value.toBar + 1}`
-    : 'the whole song (no loop set)';
+  const L = t().trainer;
+  const loopLabel = p.loop.value ? L.bars(p.loop.value.fromBar + 1, p.loop.value.toBar + 1) : L.wholeSong;
 
   return (
-    <div class="trainer" role="group" aria-label="Tempo trainer">
-      <span class="trainer-title">Tempo trainer</span>
+    <div class="trainer" role="group" aria-label={L.title}>
+      <span class="trainer-title">{L.title}</span>
       <label class="inline">
-        From
+        {L.from}
         <input
           type="number"
           min={TEMPO_MIN}
@@ -84,7 +84,7 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
         %
       </label>
       <label class="inline">
-        to
+        {L.to}
         <input
           type="number"
           min={TEMPO_MIN}
@@ -107,7 +107,7 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
           onInput={(e) => update({ step: Number((e.target as HTMLInputElement).value) })}
           onChange={field('step')}
         />
-        % every
+        {L.every}
       </label>
       <label class="inline">
         <input
@@ -119,16 +119,16 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
           onInput={(e) => update({ reps: Number((e.target as HTMLInputElement).value) })}
           onChange={field('reps')}
         />
-        {settings.reps === 1 ? 'loop' : 'loops'}
+        {L.loops(settings.reps)}
       </label>
 
       {running ? (
         <button class="active" onClick={stop}>
-          Stop trainer
+          {L.stop}
         </button>
       ) : (
-        <button class="primary" disabled={!p.ready.value} onClick={start} title={`Loops ${loopLabel}`}>
-          Start trainer
+        <button class="primary" disabled={!p.ready.value} onClick={start} title={L.loopsWhat(loopLabel)}>
+          {L.start}
         </button>
       )}
 
@@ -143,11 +143,7 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
           <div style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
         <span class="small">
-          {running
-            ? `Repetition ${reps + 1} of ${settings.reps} at ${tempo}%`
-            : done
-              ? `Target reached: ${tempo}%`
-              : `Loops ${loopLabel}`}
+          {running ? L.repetition(reps + 1, settings.reps, tempo) : done ? L.reached(tempo) : L.loopsWhat(loopLabel)}
         </span>
       </div>
     </div>

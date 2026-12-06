@@ -203,6 +203,8 @@ label.inline {
   margin-top: auto;
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 .side-toggle {
   color: var(--muted);
@@ -1759,6 +1761,12 @@ table.sessions {
 }
 .theme-select:hover {
   color: var(--fg);
+}
+/* Narrow windows: the language and theme pickers lose their icons, so the top bar still fits at 1024 px. */
+@media (max-width: 1100px) {
+  .topbar .theme-select svg {
+    display: none;
+  }
 }
 .brand-name {
   white-space: nowrap;

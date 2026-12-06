@@ -11,6 +11,7 @@ import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';
 import { TrainerPanel } from './Trainer';
 import { PlanNudge } from './PlanNudge';
+import { t } from '../lib/i18n';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
   const song = library.value.songs[path];
@@ -52,7 +53,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         });
         p.setMix(normalizeMix(library.value.songs[path]?.mix, Number.MAX_SAFE_INTEGER));
       })
-      .catch((e) => (p.error.value = `Could not read file: ${(e as Error).message}`));
+      .catch((e) => (p.error.value = t().song.readError((e as Error).message)));
 
     // Remember loop, tempo and track as "next spot" for the Heute view.
     const disposeLast = effect(() => {
@@ -134,9 +135,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     const covered = loop ? list.filter((s) => sectionsInLoop(list, loop).includes(s.id)) : [];
     if (loop && covered.length) setSections(path, (l) => confirmClean(l, loop, tempo, localIso(new Date())));
     showToast(
-      covered.length
-        ? `✓ Clean at ${tempo}%: ${covered.map(sectionLabel).join(', ')}`
-        : `✓ Clean at ${tempo}%, saved with this practice session`,
+      covered.length ? t().song.cleanSections(tempo, covered.map(sectionLabel).join(', ')) : t().song.cleanSession(tempo),
       'info',
       3000,
     );
@@ -145,13 +144,14 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const keys = useMemo(() => ({ toggleTimer: () => (manual.value = !manual.value) }), [manual]);
   useKeyboard(player, keys.toggleTimer, onClean);
   const sections = song?.sections ?? [];
+  const L = t().song;
 
   if (!song || !handle) {
     return (
       <div class="page narrow">
-        <h1>Song not found</h1>
+        <h1>{L.notFound}</h1>
         <p>
-          <code>{path}</code> is not in the folder (anymore). <a href="#/library">Back to the library</a>
+          <code>{path}</code> {L.notInFolder} <a href="#/library">{L.backToLibrary}</a>
         </p>
       </div>
     );
@@ -161,7 +161,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     <div class="song">
       <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
-        <a href="#/library" class="back" title="Back to the library">
+        <a href="#/library" class="back" title={L.backToLibrary}>
           ←
         </a>
         <div class="song-title">
@@ -171,8 +171,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         </div>
         {player && <PracticeClock p={player} manual={manual} timer={timerRef} />}
         <StatusSelect path={path} status={song.status} />
-        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title="Show or hide the side panel">
-          Panel
+        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.panelTitle}>
+          {L.panel}
         </button>
       </div>
 
@@ -191,8 +191,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
-          {player?.loading.value && <div class="overlay">Loading tab…</div>}
-          {player?.error.value && <div class="notice error">Error: {player.error.value}</div>}
+          {player?.loading.value && <div class="overlay">{L.loadingTab}</div>}
+          {player?.error.value && <div class="notice error">{L.error(player.error.value)}</div>}
           <div ref={hostRef} class="score" />
         </div>
         {showPanel && (
@@ -200,30 +200,26 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
             <div class="tabs" role="tablist">
               <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
                 <ChordIcon size={17} />
-                Sections{sections.length > 0 && <span class="count">{sections.length}</span>}
+                {L.sections}{sections.length > 0 && <span class="count">{sections.length}</span>}
               </button>
               <button role="tab" aria-selected={panelTab === 'notes'} class={panelTab === 'notes' ? 'active' : ''} onClick={() => setPanelTab('notes')}>
-                Notes
+                {L.notes}
               </button>
             </div>
             {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
             {panelTab === 'notes' && (
             <label class="notes-field">
-              <span class="sr-only">Notes</span>
+              <span class="sr-only">{L.notes}</span>
               <textarea
                 value={song.notes}
-                placeholder="Fingerings, tricky spots, goals…"
+                placeholder={L.notesPlaceholder}
                 onChange={(e) =>
                   mutate((lib) => updateSong(lib, path, { notes: (e.target as HTMLTextAreaElement).value }))
                 }
               />
             </label>
             )}
-            <div class="help muted small">
-              <b>Loop:</b> drag across bars, Shift-click to extend.
-              <br />
-              <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean
-            </div>
+            <div class="help muted small">{L.help}</div>
           </aside>
         )}
       </div>
@@ -251,31 +247,30 @@ function Controls({
   const loop = p.loop.value;
   const bars = p.barCount.value;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value) - 1;
+  const L = t().song;
   return (
     <div class="controls" ref={barRef}>
-      <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title="Space">
-        {p.active.value ? '❚❚ Pause' : '▶ Play'}
+      <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
+        {p.active.value ? L.pause : L.play}
       </button>
       <button onClick={() => p.stop()} title="Esc">
         ■
       </button>
       {trackInBar && <TrackPicker p={p} path={path} inBar />}
-      <span class="pos muted">
-        Bar {p.currentBar.value + 1} / {bars}
-      </span>
-      {!p.ready.value && !p.loading.value && <span class="muted small">Loading sounds…</span>}
+      <span class="pos muted">{L.barOf(p.currentBar.value + 1, bars)}</span>
+      {!p.ready.value && !p.loading.value && <span class="muted small">{L.loadingSounds}</span>}
 
       <div class="group">
         <button
           class={`${p.loopEnabled.value ? 'active' : ''} ${p.resting.value ? 'resting' : ''}`}
           disabled={!loop}
           onClick={() => p.setLoopEnabled(!p.loopEnabled.value)}
-          title={loop ? 'Loop on/off (L)' : 'Select bars in the tab first'}
+          title={loop ? L.loopTitle : L.selectBarsFirst}
         >
-          ⟳ Loop
+          {L.loop}
         </button>
         <label class="inline">
-          Bars
+          {L.bars}
           <input
             type="number"
             min={1}
@@ -284,7 +279,7 @@ function Controls({
             placeholder="–"
             onChange={(e) => p.setLoop({ fromBar: num(e), toBar: Math.max(num(e), loop?.toBar ?? num(e)) })}
           />
-          to
+          {L.to}
           <input
             type="number"
             min={1}
@@ -295,16 +290,16 @@ function Controls({
           />
         </label>
         {loop && (
-          <button class="icon" onClick={() => p.clearLoop()} title="Remove loop">
+          <button class="icon" onClick={() => p.clearLoop()} title={L.removeLoop}>
             ✕
           </button>
         )}
-        <label class="loop-gap" title="Bars of silence before the loop starts again">
-          <span class="sr-only">Rest between repetitions</span>
+        <label class="loop-gap" title={L.restTitle}>
+          <span class="sr-only">{L.restLabel}</span>
           <select value={p.loopGap.value} onChange={(e) => p.setLoopGap(normalizeLoopGap(Number((e.target as HTMLSelectElement).value)))}>
             {LOOP_GAPS.map((g) => (
               <option key={g} value={g}>
-                {g === 0 ? 'No rest' : `Rest ${g} bar${g > 1 ? 's' : ''}`}
+                {g === 0 ? L.noRest : L.rest(g)}
               </option>
             ))}
           </select>
@@ -312,7 +307,7 @@ function Controls({
       </div>
 
       <div class="group tempo">
-        <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} title="Slower (−)">
+        <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} title={L.slower}>
           −
         </button>
         <input
@@ -323,23 +318,23 @@ function Controls({
           value={p.tempo.value}
           onInput={(e) => p.setTempo(Number((e.target as HTMLInputElement).value))}
         />
-        <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} title="Faster (+)">
+        <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} title={L.faster}>
           +
         </button>
-        <span class="tempo-value" onDblClick={() => p.setTempo(100)} title="Double-click to reset to 100%">
+        <span class="tempo-value" onDblClick={() => p.setTempo(100)} title={L.resetTempo}>
           {p.tempo.value}%<span class="muted"> · {Math.round((p.baseBpm.value * p.tempo.value) / 100)} BPM</span>
         </span>
       </div>
 
       <div class="group">
         <button class={p.metronome.value ? 'active' : ''} onClick={() => p.setMetronome(!p.metronome.value)}>
-          Metronome
+          {L.metronome}
         </button>
         <button class={p.countIn.value ? 'active' : ''} onClick={() => p.setCountIn(!p.countIn.value)}>
-          Count-in
+          {L.countIn}
         </button>
-        <button class={trainerOpen ? 'active' : ''} onClick={toggleTrainer} title="Raise the tempo step by step">
-          Tempo trainer
+        <button class={trainerOpen ? 'active' : ''} onClick={toggleTrainer} title={L.trainerTitle} aria-label={L.trainer}>
+          {L.trainerButton}
         </button>
       </div>
     </div>
@@ -432,11 +427,12 @@ function TrackPicker({ p, path, inBar }: { p: TabPlayer; path: string; inBar: bo
   const kinds = p.trackKinds.value;
   if (tracks.length < 2) return null;
   const current = p.trackIndex.value;
+  const L = t().song;
   return (
     <div class={`track-picker ${inBar ? 'in-bar' : 'in-title'}`}>
-    <label title={kinds[current] ? `Track: ${kinds[current]}` : 'Track'}>
+    <label title={kinds[current] ? L.trackTitle(kinds[current]) : L.track}>
       <GuitarIcon />
-      <span class={inBar ? 'sr-only' : 'muted'}>Track</span>
+      <span class={inBar ? 'sr-only' : 'muted'}>{L.track}</span>
       <select value={current} onChange={(e) => p.setTrack(Number((e.target as HTMLSelectElement).value))}>
         {tracks.map((t, i) => (
           <option key={i} value={i}>
@@ -509,13 +505,14 @@ function MixButton({ p, path }: { p: TabPlayer; path: string }) {
   };
   const shown = p.trackIndex.value;
   const active = !isEmptyMix(mix);
+  const L = t().song;
   return (
     <div class="mix" ref={ref}>
-      <button class={active ? 'active' : ''} onClick={() => setOpen(!open)} aria-expanded={open} title="Mute or solo tracks">
-        Mix
+      <button class={active ? 'active' : ''} onClick={() => setOpen(!open)} aria-expanded={open} title={L.mixTitle}>
+        {L.mix}
       </button>
       {open && (
-        <div class="mix-popover" role="dialog" aria-label="Track mix">
+        <div class="mix-popover" role="dialog" aria-label={L.mixLabel}>
           <table>
             <tbody>
               {tracks.map((t, i) => (
@@ -523,14 +520,14 @@ function MixButton({ p, path }: { p: TabPlayer; path: string }) {
                   <td>
                     {t}
                     {kinds[i] && <span class="muted small"> · {kinds[i]}</span>}
-                    {i === shown && <span class="muted small"> · shown</span>}
+                    {i === shown && <span class="muted small"> · {L.shown}</span>}
                   </td>
                   <td>
                     <button
                       class={`ms ${mix.mute.includes(i) ? 'active' : ''}`}
                       aria-pressed={mix.mute.includes(i)}
                       onClick={() => set({ ...mix, mute: toggleIn(mix.mute, i) })}
-                      title="Mute"
+                      title={L.mute}
                     >
                       M
                     </button>
@@ -538,7 +535,7 @@ function MixButton({ p, path }: { p: TabPlayer; path: string }) {
                       class={`ms ${mix.solo.includes(i) ? 'active' : ''}`}
                       aria-pressed={mix.solo.includes(i)}
                       onClick={() => set({ ...mix, solo: toggleIn(mix.solo, i) })}
-                      title="Solo"
+                      title={L.solo}
                     >
                       S
                     </button>
@@ -548,12 +545,12 @@ function MixButton({ p, path }: { p: TabPlayer; path: string }) {
             </tbody>
           </table>
           <div class="mix-actions">
-            <button onClick={() => set({ mute: [shown], solo: [] })} title="Play along: everything but the track you see">
-              Play along
+            <button onClick={() => set({ mute: [shown], solo: [] })} title={L.playAlongTitle}>
+              {L.playAlong}
             </button>
-            <button onClick={() => set({ mute: [], solo: [shown] })}>Only this track</button>
+            <button onClick={() => set({ mute: [], solo: [shown] })}>{L.onlyThis}</button>
             <button disabled={!active} onClick={() => set({ mute: [], solo: [] })}>
-              Reset
+              {L.reset}
             </button>
           </div>
         </div>
@@ -576,9 +573,8 @@ function PracticeClock({ p, manual, timer }: { p: TabPlayer; manual: { value: bo
     return () => clearInterval(id);
   }, [counting]);
   const seconds = timer.current?.seconds ?? 0;
-  const title = on
-    ? 'Practice time counts even without playback. Click to stop (T).'
-    : 'Practice time counts while the tab plays. Click to also count without playback, e.g. when you play along without pressing Play (T).';
+  const L = t().song;
+  const title = on ? L.timerOnTitle : L.timerOffTitle;
   return (
     <button
       class={`practice-timer compact ${on ? 'running' : counting ? 'counting' : ''}`}
@@ -592,7 +588,7 @@ function PracticeClock({ p, manual, timer }: { p: TabPlayer; manual: { value: bo
       <span class="timer-icon" aria-hidden="true">
         {on ? '❚❚' : '▶'}
       </span>
-      {on ? 'Timer on' : 'Timer'}
+      {on ? L.timerOn : L.timer}
       <span class="timer-time">{formatClock(seconds)}</span>
     </button>
   );

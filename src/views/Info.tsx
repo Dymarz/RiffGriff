@@ -3,98 +3,41 @@
 
 import { useRef, useState } from 'preact/hooks';
 import type { InfoPage } from '../lib/store';
+import { lang, t } from '../lib/i18n';
+import { HeartIcon, KOFI, LicenseTable, Mail, Shot, Support } from './InfoParts';
+import { GuideDe, ImprintDe, PrivacyDe } from './InfoDe';
 
-export const INFO_TABS: { id: InfoPage; label: string }[] = [
-  { id: 'why', label: 'Why Riff ’n’ Griff' },
-  { id: 'guide', label: 'Guide' },
-  { id: 'imprint', label: 'Imprint' },
-  { id: 'privacy', label: 'Privacy' },
-];
+const INFO_PAGES: InfoPage[] = ['why', 'guide', 'imprint', 'privacy'];
 
-/** Contact address, assembled at runtime so simple scrapers don't pick it up from the HTML. */
-const CONTACT = ['info', 'riffgriff.com'].join('@');
-
-function Mail() {
-  return <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
-}
-
-/** Donations go to Ko-fi. A plain link, no widget: Ko-fi learns nothing until someone clicks. */
-export const KOFI = 'https://ko-fi.com/dymi42';
-
-export function HeartIcon() {
-  return (
-    <svg class="heart-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path
-        d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
-/** A donation, not a sale: supporters get nothing that others don't, so keep any perks out of this text. */
-function Support() {
-  return (
-    <section class="support" id="support">
-      <h3>
-        <HeartIcon /> Support Riff ’n’ Griff
-      </h3>
-      <p>
-        Riff ’n’ Griff is free and stays free: no ads, no account, no tracking. If it helps your practice, you can chip
-        in for hosting and new features. Any amount helps, and so does a bug report or an idea on GitHub.
-      </p>
-      <a class="button primary" href={KOFI} target="_blank" rel="noopener">
-        Buy me a coffee on Ko-fi
-      </a>
-    </section>
-  );
-}
-
-function Shot({ name, alt, caption }: { name: string; alt: string; caption?: string }) {
-  const src = `screenshots/${name}.webp`;
-  return (
-    <figure class="shot">
-      <a href={src} target="_blank" rel="noopener" title="Open full size">
-        <img src={src} alt={alt} width={1440} height={900} loading="lazy" />
-      </a>
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
-  );
-}
+export { HeartIcon, KOFI };
 
 export function InfoTabs({ page }: { page: InfoPage }) {
+  const L = t().info;
   return (
-    <nav class="tabs info-tabs" aria-label="About Riff ’n’ Griff">
-      {INFO_TABS.map((t) => (
-        <a key={t.id} href={`#/${t.id}`} class={page === t.id ? 'active' : ''} aria-current={page === t.id ? 'page' : undefined}>
-          {t.label}
+    <nav class="tabs info-tabs" aria-label={L.about}>
+      {INFO_PAGES.map((id) => (
+        <a key={id} href={`#/${id}`} class={page === id ? 'active' : ''} aria-current={page === id ? 'page' : undefined}>
+          {L.tabs[id]}
         </a>
       ))}
     </nav>
   );
 }
 
-/** Why, Guide or Imprint. */
+/** Why, Guide, Imprint or Privacy in the current language. */
 export function InfoContent({ page }: { page: InfoPage }) {
-  if (page === 'guide') return <GuidePage />;
-  if (page === 'imprint') return <ImprintPage />;
-  if (page === 'privacy') return <PrivacyPage />;
+  const de = lang.value === 'de';
+  if (page === 'guide') return de ? <GuideDe /> : <GuidePage />;
+  if (page === 'imprint') return de ? <ImprintDe /> : <ImprintPage />;
+  if (page === 'privacy') return de ? <PrivacyDe /> : <PrivacyPage />;
   return <WhyPage />;
 }
 
-const TOUR = [
-  { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25\u00a0%, metronome and count-in.' },
-  { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the fastest tempo you have confirmed as clean.' },
-  { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
-  { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
-  { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal, weekly goals and a plan: your own routine, or suggestions from the songs you are learning, each at its next section.' },
-  { shot: 'library', label: 'Library', title: 'A library that stays in order', text: 'Status, tags from your folders, source and notes. Tabs, PDFs and photos of sheet music side by side.' },
-  { shot: 'history', label: 'Calendar', title: 'Every minute counted', text: 'Practice time is logged while you play: calendar, streak, minutes per week, time per song.' },
-  { shot: 'history-songs', label: 'Progress', title: 'Progress per song', text: 'From wishlist to mastered: status phases, sessions and the tempo you reached, song by song.' },
-];
 
 /** Swipeable screenshots of the main features: a native scroll-snap row with buttons, chips and arrow keys. */
 export function FeatureTour() {
+  const L = t().info;
+  const TOUR = L.tour;
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const go = (i: number) => {
@@ -113,29 +56,29 @@ export function FeatureTour() {
     <section
       class="tour"
       aria-roledescription="carousel"
-      aria-label="Features"
+      aria-label={L.features}
       onKeyDown={(e) => {
         if (e.key === 'ArrowLeft') go(index - 1);
         if (e.key === 'ArrowRight') go(index + 1);
       }}
     >
-      <div class="tour-chips" role="tablist" aria-label="Feature">
-        {TOUR.map((t, i) => (
-          <button key={t.shot} role="tab" aria-selected={i === index} class={i === index ? 'active' : ''} onClick={() => go(i)}>
-            {t.label}
+      <div class="tour-chips" role="tablist" aria-label={L.feature}>
+        {TOUR.map((s, i) => (
+          <button key={s.shot} role="tab" aria-selected={i === index} class={i === index ? 'active' : ''} onClick={() => go(i)}>
+            {s.label}
           </button>
         ))}
       </div>
       <div class="tour-frame">
         <div class="tour-track" ref={track} onScroll={onScroll} tabIndex={0}>
-          {TOUR.map((t, i) => (
-            <figure key={t.shot} class="tour-slide" aria-label={`${i + 1} of ${TOUR.length}: ${t.title}`}>
-              <img src={`screenshots/${t.shot}.webp`} alt={t.title} width={1440} height={900} loading={i ? 'lazy' : 'eager'} />
+          {TOUR.map((s, i) => (
+            <figure key={s.shot} class="tour-slide" aria-label={L.slideOf(i + 1, TOUR.length, s.title)}>
+              <img src={`screenshots/${s.shot}.webp`} alt={s.title} width={1440} height={900} loading={i ? 'lazy' : 'eager'} />
             </figure>
           ))}
         </div>
-        <button class="tour-prev" aria-label="Previous" onClick={() => go(index - 1)}>‹</button>
-        <button class="tour-next" aria-label="Next" onClick={() => go(index + 1)}>›</button>
+        <button class="tour-prev" aria-label={L.previous} onClick={() => go(index - 1)}>‹</button>
+        <button class="tour-next" aria-label={L.next} onClick={() => go(index + 1)}>›</button>
       </div>
       <div class="tour-caption" aria-live="polite">
         <strong>{slide.title}</strong> <span>{slide.text}</span>
@@ -144,37 +87,11 @@ export function FeatureTour() {
   );
 }
 
-const ADVANTAGES = [
-  {
-    title: 'You always know what you are learning',
-    text: 'Every piece has a status: wishlist, learning, mastered or needs refresh. A nudge keeps you to five songs in progress, and Today plans your practice around a daily goal and your weekly goals.',
-  },
-  {
-    title: 'Sections with their own tempo',
-    text: 'Split a song into intro, verse or solo. Each section shows how well it sits, the tempo you aim for and the fastest tempo you played cleanly. You confirm that yourself, so listening along never counts.',
-  },
-  {
-    title: 'A tempo trainer that ramps up',
-    text: 'Set start tempo, target, step and repetitions. The trainer loops the passage and speeds up after each round, so you never jump to full speed too early.',
-  },
-  {
-    title: 'A library that stays in order',
-    text: 'Folders become tags. Filter by status, tag or type, hide tags you don’t want to see, and keep the source and your notes with every piece.',
-  },
-  {
-    title: 'Every session in the calendar',
-    text: 'Playing time is logged on its own. See your streak, minutes per week and a timeline per song with its status and tempo.',
-  },
-  {
-    title: 'Your files stay yours',
-    text: 'No account, no upload. Everything lives in one library.json in your folder, so you can back it up and it works offline.',
-  },
-];
 
 export function WhyCards() {
   return (
     <div class="why-grid">
-      {ADVANTAGES.map((a) => (
+      {t().info.advantages.map((a) => (
         <section key={a.title}>
           <h3>{a.title}</h3>
           <p>{a.text}</p>
@@ -184,40 +101,29 @@ export function WhyCards() {
   );
 }
 
-const COMPARE: [string, string, string][] = [
-  ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
-  ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
-  ['Progress within a song', '–', 'Sections with status, target and confirmed clean tempo'],
-  ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
-  ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
-  ['Your data', 'An account on their servers', 'One library.json in your own folder'],
-];
 
 export function WhyPage() {
+  const L = t().info;
   return (
     <article class="info">
-      <h2 class="info-title">Bring your own tabs. Riff ’n’ Griff keeps track of the learning.</h2>
-      <p class="info-lead">
-        Tab sites give you songs. What they don’t give you is an overview: which pieces you are working on, which
-        parts already sit, how fast you can play them and when you last practiced. Riff ’n’ Griff brings no tabs of
-        its own. It takes the tabs and sheet music you already have and puts your practice in order.
-      </p>
+      <h2 class="info-title">{L.whyTitle}</h2>
+      <p class="info-lead">{L.whyLead}</p>
 
       <FeatureTour />
 
       <WhyCards />
 
-      <h3>Compared with tab sites</h3>
+      <h3>{L.compareTitle}</h3>
       <table class="compare">
         <thead>
           <tr>
             <th />
-            <th>Typical tab site</th>
+            <th>{L.typicalSite}</th>
             <th>Riff ’n’ Griff</th>
           </tr>
         </thead>
         <tbody>
-          {COMPARE.map(([what, site, ours]) => (
+          {L.compare.map(([what, site, ours]) => (
             <tr key={what}>
               <th>{what}</th>
               <td>{site}</td>
@@ -321,7 +227,10 @@ export function GuidePage() {
             </tr>
           </tbody>
         </table>
-        <p class="muted small">The browser only remembers your theme and which folder you opened last.</p>
+        <p class="muted small">
+          The browser only remembers your theme, your language, the rest between loop repetitions and which folder you
+          opened last.
+        </p>
       </section>
 
       <section id="guide-practice">
@@ -363,18 +272,6 @@ export function GuidePage() {
   );
 }
 
-/** Short list for the Imprint page; licenses.txt (vite.config.ts) has the full texts. */
-const THIRD_PARTY: [string, string, string][] = [
-  ['alphaTab: tab rendering and playback', 'MPL-2.0', 'https://github.com/CoderLine/alphaTab'],
-  ['Sonivox soundfont', 'Apache-2.0', 'https://github.com/CoderLine/alphaTab'],
-  ['Bravura music font', 'SIL OFL 1.1', 'https://github.com/steinbergmedia/bravura'],
-  ['PDF.js: sheet music PDFs, with its fonts and decoders', 'Apache-2.0; BSD, MIT, OFL for parts', 'https://github.com/mozilla/pdf.js'],
-  ['Preact and Preact Signals', 'MIT', 'https://preactjs.com'],
-  ['idb-keyval', 'Apache-2.0', 'https://github.com/jakearchibald/idb-keyval'],
-  ['Workbox: offline support', 'MIT', 'https://github.com/GoogleChrome/workbox'],
-  ['Fonts: Young Serif, Figtree, Oswald, Barlow', 'SIL OFL 1.1', 'https://fonts.google.com'],
-  ['Font: Yellowtail', 'Apache-2.0', 'https://fonts.google.com/specimen/Yellowtail'],
-];
 
 export function ImprintPage() {
   return (
@@ -410,20 +307,7 @@ export function ImprintPage() {
         .
       </p>
       <p>It is built on these open source projects and fonts:</p>
-      <table class="compare licenses">
-        <tbody>
-          {THIRD_PARTY.map(([name, license, url]) => (
-            <tr key={name}>
-              <th>
-                <a href={url} target="_blank" rel="noopener">
-                  {name}
-                </a>
-              </th>
-              <td>{license}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <LicenseTable />
       <p>
         The full license texts are in{' '}
         <a href="licenses.txt" target="_blank" rel="noopener">
@@ -478,7 +362,7 @@ export function PrivacyPage() {
       <h3>Stored in your browser</h3>
       <p>The app keeps three things on your own device, and sends none of them anywhere:</p>
       <ul>
-        <li>your theme (local storage),</li>
+        <li>your theme, your language and the rest between loop repetitions (local storage),</li>
         <li>which folder you opened last, so one click opens it again (IndexedDB),</li>
         <li>an offline copy of the app itself (service worker cache).</li>
       </ul>
@@ -523,7 +407,7 @@ export function PrivacyPage() {
         (Art. 15–18, 20, 21 GDPR). Write to <Mail />. You may also complain to a data protection supervisory authority
         (Art. 77 GDPR).
       </p>
-      <p class="muted small">As of 5 December 2026.</p>
+      <p class="muted small">As of 6 December 2026.</p>
     </article>
   );
 }

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import * as fsx from '../lib/fs';
 import { openDirectory, route, type InfoPage } from '../lib/store';
 import { Logo } from './Logo';
-import { FolderIcon, ThemeSelect } from './Chrome';
+import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
+import { t } from '../lib/i18n';
 import { InfoContent, InfoTabs } from './Info';
 
 function useOpenFolder() {
@@ -34,7 +35,7 @@ function useOpenFolder() {
   const reopen = () =>
     run(async () => {
       if (!remembered) return null;
-      if (!(await fsx.ensurePermission(remembered))) throw new Error('Access to the folder was not granted.');
+      if (!(await fsx.ensurePermission(remembered))) throw new Error(t().start.accessDenied);
       return remembered;
     });
   const pick = () => run(fsx.pickDirectory);
@@ -55,23 +56,20 @@ function Unsupported() {
       /* clipboard blocked: the address is shown as text anyway */
     }
   };
+  const L = t().start;
   return (
     <div class="notice unsupported">
-      <strong>Open it on your computer</strong>
-      <p>
-        Riff ’n’ Griff works with the tab folder on your computer, and only Chrome and Edge on a desktop let a web app
-        open a folder. Firefox, Safari, phones and tablets can’t do that yet.
-      </p>
-      <p>
-        Have a look around, then open <strong>{location.host}</strong> in Chrome or Edge.
-      </p>
-      <button onClick={() => void copy()}>{copied ? 'Link copied' : 'Copy link'}</button>
+      <strong>{L.unsupportedTitle}</strong>
+      <p>{L.unsupportedText}</p>
+      <p>{L.unsupportedOpen(location.host)}</p>
+      <button onClick={() => void copy()}>{copied ? L.copied : L.copyLink}</button>
     </div>
   );
 }
 
 function OpenPanel({ open }: { open: Open }) {
   const { supported, remembered, busy, error, reopen, pick } = open;
+  const L = t().start;
   return (
     <div class="open-panel">
       {!supported ? (
@@ -80,33 +78,29 @@ function OpenPanel({ open }: { open: Open }) {
         <div class="start-actions">
           {remembered && (
             <button class="primary big" disabled={busy} onClick={reopen}>
-              Open “{remembered.name}”
+              {L.openNamed(remembered.name)}
             </button>
           )}
           <button class={remembered ? 'big' : 'primary big'} disabled={busy} onClick={pick}>
-            {remembered ? 'Choose another folder' : 'Choose your tab folder'}
+            {remembered ? L.chooseAnother : L.choose}
           </button>
           <p class="hint">
-            Pick the folder with your Guitar Pro files, PDFs and photos of sheet music; subfolders are included.
-            Riff ’n’ Griff keeps tags, status and your practice log in a <code>library.json</code> inside that folder.{' '}
-            <a href="#/guide">How to set it up</a>
+            {L.hint} <a href="#/guide">{L.howTo}</a>
           </p>
         </div>
       )}
-      {busy && <p class="muted">Reading folder…</p>}
+      {busy && <p class="muted">{L.reading}</p>}
       {error && <div class="notice error">{error}</div>}
     </div>
   );
 }
-
-const TAGLINE = 'Your own tabs and sheet music, with a clear plan for learning them.';
 
 function Hero({ size = 84 }: { size?: number }) {
   return (
     <div class="start-hero">
       <Logo size={size} />
       <h1 class="brand-name">Riff ’n’ Griff</h1>
-      <p class="lead">{TAGLINE}</p>
+      <p class="lead">{t().start.tagline}</p>
     </div>
   );
 }
@@ -145,6 +139,7 @@ export function Start() {
   useEffect(() => window.scrollTo(0, 0), [page]);
   const side = useSidePanel();
   const phone = useMedia(PHONE);
+  const L = t().start;
 
   if (phone) {
     return (
@@ -153,13 +148,14 @@ export function Start() {
           <Logo size={44} />
           <div>
             <h1 class="brand-name">Riff ’n’ Griff</h1>
-            <p class="lead">{TAGLINE}</p>
+            <p class="lead">{L.tagline}</p>
           </div>
         </header>
         <OpenPanel open={open} />
         <InfoTabs page={page} />
         <InfoContent page={page} />
         <div class="start-side-foot">
+          <LangSelect long />
           <ThemeSelect />
         </div>
       </div>
@@ -169,35 +165,36 @@ export function Start() {
   // Side panel with the open button, always at hand; it collapses to a rail on narrow screens.
   return (
     <div class={`start ${side.open ? 'side-open' : 'side-closed'} ${side.overlay ? 'side-overlay' : ''}`}>
-      <aside class="start-side" aria-label="Open your folder">
+      <aside class="start-side" aria-label={L.sideLabel}>
         {side.open ? (
           <>
-            <button class="icon side-toggle" title="Collapse" aria-label="Collapse panel" onClick={() => side.setOpen(false)}>
+            <button class="icon side-toggle" title={L.collapse} aria-label={L.collapsePanel} onClick={() => side.setOpen(false)}>
               «
             </button>
             <Hero />
             <OpenPanel open={open} />
             <div class="start-side-foot">
+              <LangSelect long />
               <ThemeSelect />
             </div>
           </>
         ) : (
           <div class="side-rail">
-            <button class="icon rail-logo" title="Show panel" aria-label="Show panel" onClick={() => side.setOpen(true)}>
+            <button class="icon rail-logo" title={L.showPanel} aria-label={L.showPanel} onClick={() => side.setOpen(true)}>
               <Logo size={30} />
             </button>
             {open.supported && (
               <button
                 class="primary rail-open"
-                title={open.remembered ? `Open “${open.remembered.name}”` : 'Choose your tab folder'}
-                aria-label="Open folder"
+                title={open.remembered ? L.openNamed(open.remembered.name) : L.choose}
+                aria-label={L.openFolder}
                 disabled={open.busy}
                 onClick={open.remembered ? open.reopen : open.pick}
               >
                 <FolderIcon />
               </button>
             )}
-            <button class="icon side-toggle" title="Show panel" aria-label="Show panel" onClick={() => side.setOpen(true)}>
+            <button class="icon side-toggle" title={L.showPanel} aria-label={L.showPanel} onClick={() => side.setOpen(true)}>
               »
             </button>
           </div>
@@ -208,7 +205,7 @@ export function Start() {
         {!side.open && (
           <div class="start-main-brand">
             <span class="brand-name">Riff ’n’ Griff</span>
-            <span class="muted">{TAGLINE}</span>
+            <span class="muted">{L.tagline}</span>
           </div>
         )}
         <InfoTabs page={page} />

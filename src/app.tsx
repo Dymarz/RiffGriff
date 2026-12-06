@@ -7,12 +7,14 @@ import { HistoryView } from './views/History';
 import { SheetView } from './views/SheetView';
 import { isSheetFile } from './lib/library';
 import { Logo } from './views/Logo';
-import { FolderIcon, ThemeSelect } from './views/Chrome';
+import { FolderIcon, LangSelect, ThemeSelect } from './views/Chrome';
+import { t } from './lib/i18n';
 import { HeartIcon, InfoContent, InfoTabs, KOFI } from './views/Info';
 
 export function App() {
   if (!dir.value) return <Start />;
   const r = route.value;
+  const L = t();
   return (
     <div class="shell">
       <header class="topbar">
@@ -22,25 +24,26 @@ export function App() {
         </a>
         <nav>
           <a href="#/today" class={r.name === 'today' ? 'active' : ''}>
-            Today
+            {L.nav.today}
           </a>
           <a href="#/library" class={r.name === 'library' ? 'active' : ''}>
-            Library
+            {L.nav.library}
           </a>
           <a href="#/history" class={r.name === 'history' ? 'active' : ''}>
-            History
+            {L.nav.history}
           </a>
         </nav>
         <div class="spacer" />
         <SaveIndicator />
-        <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title="Support Riff ’n’ Griff on Ko-fi">
+        <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
           <HeartIcon />
         </a>
-        <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title="Guide, imprint and privacy">
+        <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help}>
           ?
         </a>
+        <LangSelect />
         <ThemeSelect />
-        <button class="folder" onClick={() => void closeDirectory()} title="Switch to another folder">
+        <button class="folder" onClick={() => void closeDirectory()} title={L.top.switchFolder}>
           <FolderIcon />
           {dir.value.name}
         </button>
@@ -69,10 +72,10 @@ export function App() {
 
 function SaveIndicator() {
   const s = saveState.value;
-  const label = { saved: 'Saved', pending: 'Unsaved changes', saving: 'Saving…', error: 'Saving failed – retry' }[s];
+  const L = t().top;
   return (
-    <button class={`save save-${s}`} onClick={() => void flush()} title="Save library.json now">
-      {label}
+    <button class={`save save-${s}`} onClick={() => void flush()} title={L.saveTitle}>
+      {L.save[s]}
     </button>
   );
 }

@@ -4,6 +4,7 @@ import { Metronome } from '../lib/click';
 import { updateSong } from '../lib/library';
 import { BEAT_CHOICES, BPM_MAX, BPM_MIN, clampBpm, currentTaps, normalizeMetronome, tapTempo } from '../lib/metronome';
 import { library, mutate } from '../lib/store';
+import { t } from '../lib/i18n';
 
 /** `onStart` runs when the metronome is switched on (the view starts its practice timer then). */
 export function SheetMetronome({ path, onStart }: { path: string; onStart: () => void }) {
@@ -43,13 +44,14 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
 
   const on = m.running.value;
   const beat = m.beat.value;
+  const L = t().metronome;
   return (
     <div class="group sheet-metronome">
-      <button class={on ? 'active' : ''} aria-pressed={on} onClick={toggle} title="Metronome on/off (M)">
+      <button class={on ? 'active' : ''} aria-pressed={on} onClick={toggle} title={L.title}>
         <span class={`beat-led ${beat >= 0 ? (beat === 0 && settings.beats > 1 ? 'accent' : 'on') : ''}`} key={m.pulse.value} aria-hidden="true" />
-        Metronome
+        {L.label}
       </button>
-      <button class="icon" onClick={() => save({ bpm: settings.bpm - 1 })} aria-label="Slower" title="Slower">
+      <button class="icon" onClick={() => save({ bpm: settings.bpm - 1 })} aria-label={L.slower} title={L.slower}>
         −
       </button>
       <label class="inline bpm">
@@ -58,23 +60,23 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
           min={BPM_MIN}
           max={BPM_MAX}
           value={settings.bpm}
-          aria-label="Beats per minute"
+          aria-label={L.bpm}
           onChange={(e) => save({ bpm: clampBpm(Number((e.target as HTMLInputElement).value) || settings.bpm) })}
         />
         <span class="muted">BPM</span>
       </label>
-      <button class="icon" onClick={() => save({ bpm: settings.bpm + 1 })} aria-label="Faster" title="Faster">
+      <button class="icon" onClick={() => save({ bpm: settings.bpm + 1 })} aria-label={L.faster} title={L.faster}>
         +
       </button>
-      <select value={settings.beats} aria-label="Beats per bar" title="Beats per bar; the first one is accented" onChange={(e) => save({ beats: Number((e.target as HTMLSelectElement).value) })}>
+      <select value={settings.beats} aria-label={L.beatsLabel} title={L.beatsTitle} onChange={(e) => save({ beats: Number((e.target as HTMLSelectElement).value) })}>
         {BEAT_CHOICES.map((b) => (
           <option key={b} value={b}>
-            {b === 1 ? 'No accent' : `${b} per bar`}
+            {b === 1 ? L.noAccent : L.perBar(b)}
           </option>
         ))}
       </select>
-      <button onClick={tap} title="Tap the beat a few times to set the tempo">
-        Tap
+      <button onClick={tap} title={L.tapTitle}>
+        {L.tap}
       </button>
     </div>
   );

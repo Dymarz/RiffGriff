@@ -1,6 +1,7 @@
 // Global app state (Preact signals) and the debounced library.json writer.
 import { computed, signal } from '@preact/signals';
 import * as fsx from './fs';
+import { t } from './i18n';
 import {
   emptyLibrary,
   isSheetFile,
@@ -108,7 +109,7 @@ export function flush(): Promise<void> {
     .catch((e) => {
       console.error(e);
       saveState.value = 'error';
-      showToast(`Saving failed: ${(e as Error).message}`, 'error', 10000);
+      showToast(t().store.saveFailed((e as Error).message), 'error', 10000);
     });
   return writeChain;
 }
@@ -127,10 +128,7 @@ export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void>
   try {
     lib = parseLibrary(text);
   } catch (e) {
-    throw new Error(
-      `${fsx.LIBRARY_FILE} is damaged and was left untouched (${(e as Error).message}). ` +
-        'Please repair or rename it.',
-    );
+    throw new Error(t().store.damaged(fsx.LIBRARY_FILE, (e as Error).message));
   }
   const items = applyScan(scanned);
   const { library: synced, added } = syncWithFiles(lib, items);
@@ -157,7 +155,7 @@ function applyScan(scanned: Map<string, FileSystemFileHandle>): string[] {
 }
 
 function foundMessage(n: number): string {
-  return `Found ${n} new file${n === 1 ? '' : 's'}`;
+  return t().store.found(n);
 }
 
 export async function rescan(): Promise<void> {
@@ -169,7 +167,7 @@ export async function rescan(): Promise<void> {
     mutate(() => synced);
     showToast(foundMessage(added.length));
   } else {
-    showToast('No new files');
+    showToast(t().store.noNew);
   }
   void fillMissingMetadata();
 }

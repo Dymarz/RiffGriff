@@ -2,7 +2,7 @@ import { updateSong } from '../lib/library';
 import type { TabPlayer } from '../lib/player';
 import {
   SECTION_STATUSES,
-  SECTION_STATUS_LABEL,
+  sectionStatusLabel,
   addSection,
   barsLabel,
   chain,
@@ -18,6 +18,7 @@ import {
 import { TEMPO_MAX, TEMPO_MIN } from '../lib/trainer';
 import { ChordIcon } from './Logo';
 import { mutate } from '../lib/store';
+import { t } from '../lib/i18n';
 
 export function setSections(path: string, fn: (list: Section[]) => Section[]) {
   mutate((lib) => {
@@ -50,13 +51,14 @@ export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: S
   const loop = p.loopEnabled.value ? p.loop.value : null;
   if (!sections.length && !loop) return null;
   const active = new Set(sectionsInLoop(sections, loop));
+  const L = t().sections;
   return (
-    <div class="section-bar" role="toolbar" aria-label="Sections">
+    <div class="section-bar" role="toolbar" aria-label={L.label}>
       {sections.map((s) => (
         <button
           key={s.id}
           class={`chip sec-${s.status} ${active.has(s.id) ? 'active' : ''}`}
-          title={`${barsLabel(s)} · ${SECTION_STATUS_LABEL[s.status]}. Click to loop, Shift-click to chain.`}
+          title={L.chipTitle(barsLabel(s), sectionStatusLabel(s.status))}
           onClick={(e) => playSection(p, s, e.shiftKey)}
         >
           <span class="dot" aria-hidden="true" />
@@ -72,9 +74,9 @@ export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: S
           onClean();
           (e.currentTarget as HTMLButtonElement).blur();
         }}
-        title={`Played it cleanly at ${p.tempo.value}%? Confirm it (C). Only confirmed tempos count as your best.`}
+        title={L.cleanTitle(p.tempo.value)}
       >
-        ✓ Clean at {p.tempo.value}%
+        {L.cleanAt(p.tempo.value)}
       </button>
     </div>
   );
@@ -89,6 +91,7 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
 
   const bar = (e: Event) => Math.min(bars, Math.max(1, Number((e.target as HTMLInputElement).value) || 1)) - 1;
   const set = (id: string, patch: Partial<Section>) => setSections(path, (l) => updateSection(l, id, patch));
+  const L = t().sections;
 
   return (
     <div class="sections-panel">
@@ -96,14 +99,14 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
         <button
           class="primary"
           disabled={!loop}
-          title={loop ? `Add ${barsLabel(loop)} as a section` : 'Select bars in the tab first'}
+          title={loop ? L.addTitle(barsLabel(loop)) : t().song.selectBarsFirst}
           onClick={() => loop && setSections(path, (l) => addSection(l, loop))}
         >
-          + Add loop as section
+          {L.add}
         </button>
         {sections.length === 0 && markers.length > 0 && (
           <button onClick={() => setSections(path, () => sectionsFromMarkers(markers, bars))}>
-            Import {markers.length} {markers.length === 1 ? 'marker' : 'markers'}
+            {L.importMarkers(markers.length)}
           </button>
         )}
       </div>
@@ -111,35 +114,34 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
       {sections.length === 0 ? (
         <p class="muted small sections-empty">
           <ChordIcon size={44} />
-          Split the song into parts like Intro, Verse or Solo and track each one separately. Select bars in the tab,
-          then add the loop as a section.
+          {L.empty}
         </p>
       ) : (
         <ul class="section-list">
           {sections.map((s) => (
             <li key={s.id} class={`section-row sec-${s.status} ${active.has(s.id) ? 'active' : ''}`}>
               <div class="section-row-head">
-                <button class="icon play-section" title="Loop this section" onClick={(e) => playSection(p, s, e.shiftKey)}>
+                <button class="icon play-section" title={L.loopThis} onClick={(e) => playSection(p, s, e.shiftKey)}>
                   ▶
                 </button>
                 <input
                   class="section-name"
                   value={s.name}
                   placeholder={barsLabel(s)}
-                  aria-label="Section name"
+                  aria-label={L.name}
                   onChange={(e) => set(s.id, { name: (e.target as HTMLInputElement).value.trim() })}
                 />
                 <button
                   class="icon danger"
-                  title="Delete section"
-                  onClick={() => confirm(`Delete section “${sectionLabel(s)}”?`) && setSections(path, (l) => removeSection(l, s.id))}
+                  title={L.delete}
+                  onClick={() => confirm(L.confirmDelete(sectionLabel(s))) && setSections(path, (l) => removeSection(l, s.id))}
                 >
                   ✕
                 </button>
               </div>
               <div class="section-row-fields">
                 <label class="inline">
-                  Bars
+                  {L.bars}
                   <input
                     type="number"
                     min={1}
@@ -165,17 +167,17 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
                 <select
                   class={`section-status sec-${s.status}`}
                   value={s.status}
-                  aria-label="Section status"
+                  aria-label={L.status}
                   onChange={(e) => set(s.id, { status: (e.target as HTMLSelectElement).value as SectionStatus })}
                 >
                   {SECTION_STATUSES.map((st) => (
-                    <option value={st}>{SECTION_STATUS_LABEL[st]}</option>
+                    <option value={st}>{sectionStatusLabel(st)}</option>
                   ))}
                 </select>
               </div>
               <div class="section-row-fields">
                 <label class="inline">
-                  Target
+                  {L.target}
                   <input
                     type="number"
                     min={TEMPO_MIN}
@@ -193,9 +195,9 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
                 </label>
                 <span
                   class={`best ${targetReached(s) ? 'reached' : ''}`}
-                  title={`Highest tempo you confirmed with “✓ Clean”${s.lastTempo ? `. Last played back at ${s.lastTempo}%.` : '.'}`}
+                  title={L.bestTitle(s.lastTempo)}
                 >
-                  {s.cleanTempo !== undefined ? `Clean ${s.cleanTempo}%` : s.lastTempo ? `Played ${s.lastTempo}%` : 'Not played yet'}
+                  {s.cleanTempo !== undefined ? L.clean(s.cleanTempo) : s.lastTempo ? L.played(s.lastTempo) : L.notPlayed}
                   {targetReached(s) && ' ✓'}
                 </span>
               </div>
@@ -204,10 +206,7 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
         </ul>
       )}
       {sections.length > 0 && (
-        <p class="muted small">
-          Played a loop cleanly? Press “✓ Clean” (C): it counts for every section the loop covers. Shift-click to
-          chain sections.
-        </p>
+        <p class="muted small">{L.footer}</p>
       )}
     </div>
   );

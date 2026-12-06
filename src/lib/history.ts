@@ -131,10 +131,10 @@ export function minutesBySong(sessions: Session[], from: string, to: string): { 
 
 /** Selectable time ranges, as a number of weeks ending with the current one. */
 export const RANGES = [
-  { id: '4w', label: '4 weeks', weeks: 4 },
-  { id: '3m', label: '3 months', weeks: 13 },
-  { id: '6m', label: '6 months', weeks: 26 },
-  { id: '12m', label: '12 months', weeks: 52 },
+  { id: '4w', weeks: 4 },
+  { id: '3m', weeks: 13 },
+  { id: '6m', weeks: 26 },
+  { id: '12m', weeks: 52 },
 ] as const;
 export type RangeId = (typeof RANGES)[number]['id'];
 
