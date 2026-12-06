@@ -154,6 +154,14 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 6. [x] **Spenden:** Ko-fi-Link (ko-fi.com/dymi42) auf Why-Seite, im Impressum, als ♥ in der Kopfleiste und als Sponsor-Button im Repo; ohne Gegenleistung, ohne Werbung.
 7. [x] **Bei Cloudflare (Handarbeit, nicht im Repo):** Weiterleitung www.riffgriff.com → riffgriff.com eingerichtet. Web Analytics (Skript) bleibt aus; Besucherzahlen unter *Workers & Pages → riffgriff → Metrics*. Wer es doch einschaltet, muss die Datenschutzerklärung anpassen.
 
+## Planung: Today als Übungsplaner (umgesetzt, Layout B „Überblick oben“)
+- [x] **Tagesziel** in Minuten (Standard 30), als Ring; zählt nur echte Übungszeit (Sessions). Angezeigt wird, an wie vielen Tagen der Woche es erreicht wurde.
+- [x] **Tagesplan** als Checkliste. Er startet aus der **Routine** („My routine“) oder aus Vorschlägen („Suggest for me“: Learning- und Refresh-Songs am nächsten offenen Abschnitt, zuerst was einem offenen Wochenziel hilft, bis das Tagesziel gefüllt ist). „Fill up with suggestions“ ergänzt, „Save as my routine“ übernimmt die Liste. Einträge: Stück, optional Abschnitt, Notiz (z. B. Warm-up) und **Richtzeit**.
+- [x] **Richtzeit:** Ist sie im Player erreicht, kommt ein Hinweis „Next ▶ / Stay a bit“. Weitergeschaltet wird nie von selbst. Links aus dem Plan tragen `?plan=<id>`.
+- [x] **Wochenziele** (Woche ab Montag): „Songs practiced“ (Songs mit Tag, ab 5 min in der Woche), „Sections confirmed ✓ Clean“ (mit Tag und/oder Namensteil wie „Solo“) oder „I tick it off myself“.
+- [x] **Stimmung:** Ist das Tagesziel erreicht, fragt Today einmal „Wie lief’s?“ (Tough / Okay / Went great, eine Zeile Notiz); jederzeit über „Rate today“. Die Woche zeigt die Gesichter.
+- Gespeichert in `library.json` unter `plan`: `dailyGoal`, `routine`, `weekGoals`, `days` (je Tag `items`, `done`, `mood`, `note`, `asked`), `ticks` (Wochenbeginn → Ziel → Anzahl).
+
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
 3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export

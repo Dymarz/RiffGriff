@@ -10,6 +10,7 @@ import { StatusSelect, formatClock } from './common';
 import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';
 import { TrainerPanel } from './Trainer';
+import { PlanNudge } from './PlanNudge';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
   const song = library.value.songs[path];
@@ -140,6 +141,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       3000,
     );
   };
+  const planSeconds = useMemo(() => () => timerRef.current?.seconds ?? 0, []);
   const keys = useMemo(() => ({ toggleTimer: () => (manual.value = !manual.value) }), [manual]);
   useKeyboard(player, keys.toggleTimer, onClean);
   const sections = song?.sections ?? [];
@@ -157,6 +159,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
 
   return (
     <div class="song">
+      <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
         <a href="#/library" class="back" title="Back to the library">
           ←

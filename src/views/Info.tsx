@@ -87,7 +87,7 @@ const TOUR = [
   { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the fastest tempo you have confirmed as clean.' },
   { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
   { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
-  { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'The songs you are learning, longest-neglected first, each with the next section and tempo.' },
+  { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal, weekly goals and a plan: your own routine, or suggestions from the songs you are learning, each at its next section.' },
   { shot: 'library', label: 'Library', title: 'A library that stays in order', text: 'Status, tags from your folders, source and notes. Tabs, PDFs and photos of sheet music side by side.' },
   { shot: 'history', label: 'Calendar', title: 'Every minute counted', text: 'Practice time is logged while you play: calendar, streak, minutes per week, time per song.' },
   { shot: 'history-songs', label: 'Progress', title: 'Progress per song', text: 'From wishlist to mastered: status phases, sessions and the tempo you reached, song by song.' },
@@ -147,7 +147,7 @@ export function FeatureTour() {
 const ADVANTAGES = [
   {
     title: 'You always know what you are learning',
-    text: 'Every piece has a status: wishlist, learning, mastered or needs refresh. A nudge keeps you to five songs in progress, and Today puts the longest-neglected first.',
+    text: 'Every piece has a status: wishlist, learning, mastered or needs refresh. A nudge keeps you to five songs in progress, and Today plans your practice around a daily goal and your weekly goals.',
   },
   {
     title: 'Sections with their own tempo',
@@ -300,6 +300,10 @@ export function GuidePage() {
               <td>The highest tempo played back in each session, and the tempos you confirmed with “✓ Clean” per session and per section.</td>
             </tr>
             <tr>
+              <th>Plan</th>
+              <td>Daily goal, your routine, weekly goals, today’s checklist and how each day went (with your note).</td>
+            </tr>
+            <tr>
               <th>Status</th>
               <td>Wishlist, learning, mastered or needs refresh, with the date of every change.</td>
             </tr>
@@ -324,8 +328,11 @@ export function GuidePage() {
         <h3>3 · How to practice</h3>
         <ul>
           <li>
-            <strong>Today</strong> lists the songs you are learning or need to refresh, longest-neglected first. One
-            click opens a song at its next section and tempo.
+            <strong>Today</strong> is your plan: a daily goal in minutes, weekly goals such as “Classical: 2 songs” (they
+            count by themselves, or you tick them off) and a checklist for today. Start from your own routine or let it
+            suggest songs you are learning, longest-neglected first. One click opens a piece at its next section. Give
+            an item a time and the player reminds you when it is up. When you reach your goal, rate the day: tough,
+            okay or great.
           </li>
           <li>
             <strong>Loop:</strong> drag across bars or click one bar and Shift-click another. <kbd>L</kbd> turns the

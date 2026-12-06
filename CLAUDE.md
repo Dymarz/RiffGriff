@@ -79,7 +79,7 @@ npm run preview    # serve dist/ on :4173
 - UI text and code in English. SPEC.md and README.md are in German for now.
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
   mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
   library.json debounced.
@@ -114,6 +114,11 @@ npm run preview    # serve dist/ on :4173
 - Logo: `src/views/Logo.tsx`. `<Logo>` (pick with strings and three dots) is the one app mark in every
   theme; themes only recolour it via `--logo-pick` / `--logo-dot`. `<ChordIcon>` (chord box) is the
   secondary icon for sections. `public/icon.svg` (favicon, PWA icon) is the Amp colouring (default theme).
+- Today is the planner (`Today.tsx`, logic in `plan.ts`, stored as `lib.plan`). A day without its own
+  `items` follows the routine; the first edit copies the routine into the day (`editToday`), keeping item
+  ids so checks survive switching back. Change the plan only via `withPlan` inside `mutate`. Plan links
+  carry `?plan=<item id>`; `PlanNudge` (tab and sheet view) shows the time hint from the visit's practice
+  timer. Goals and stats count real practice only (sessions, ✓ Clean, own ticks), never playback alone.
 - Status changes go through `changeStatus()` (library.ts), never `updateSong(..., { status })`: it keeps
   `statusLog` (one entry per day, the first entry notes the status before the first change). Songs
   without a log count as "current status since addedAt".

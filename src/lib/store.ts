@@ -33,7 +33,7 @@ export type Route =
   | { name: 'today' }
   | { name: 'library' }
   | { name: 'history' }
-  | { name: 'song'; path: string; section?: string }
+  | { name: 'song'; path: string; section?: string; plan?: string }
   | { name: 'info'; page: InfoPage };
 
 /** About pages: on the start screen, and reachable as #/why etc. with a folder open too. */
@@ -45,8 +45,8 @@ function parseHash(hash: string): Route {
   if (h.startsWith('song/')) {
     // The path is URI-encoded, so a literal '?' only ever starts the query.
     const [encPath, query = ''] = h.slice(5).split('?');
-    const section = new URLSearchParams(query).get('section') ?? undefined;
-    return { name: 'song', path: decodeURIComponent(encPath), section };
+    const q = new URLSearchParams(query);
+    return { name: 'song', path: decodeURIComponent(encPath), section: q.get('section') ?? undefined, plan: q.get('plan') ?? undefined };
   }
   if (h === 'library') return { name: 'library' };
   if (h === 'history') return { name: 'history' };
@@ -57,9 +57,13 @@ function parseHash(hash: string): Route {
 export const route = signal<Route>(parseHash(location.hash));
 window.addEventListener('hashchange', () => (route.value = parseHash(location.hash)));
 
-export function songHref(path: string, sectionId?: string): string {
-  const base = `#/song/${encodeURIComponent(path)}`;
-  return sectionId ? `${base}?section=${encodeURIComponent(sectionId)}` : base;
+/** Link to a song, optionally at a section and as an item of today's plan (for its time hint). */
+export function songHref(path: string, sectionId?: string, planItem?: string): string {
+  const q = new URLSearchParams();
+  if (sectionId) q.set('section', sectionId);
+  if (planItem) q.set('plan', planItem);
+  const query = q.toString();
+  return `#/song/${encodeURIComponent(path)}${query ? `?${query}` : ''}`;
 }
 
 // ---------------------------------------------------------------- toast

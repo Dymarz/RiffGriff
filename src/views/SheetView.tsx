@@ -2,13 +2,14 @@
 // manual timer.
 // Two views: "music stand" (two pages side by side, turned together) and "scroll" (one long
 // column). Zoom fits the page, fits the width or uses a fixed scale; larger pages scroll.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, isImageFile, isPhotoGroup, updateSong, upsertSession, type PdfViewSettings } from '../lib/library';
 import { openSheet, type SheetDoc } from '../lib/sheet';
 import { PracticeTimer } from '../lib/practice';
 import { files, flush, library, mutate, pageFiles } from '../lib/store';
 import { StatusSelect, formatClock } from './common';
 import { SheetMetronome } from './SheetMetronome';
+import { PlanNudge } from './PlanNudge';
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const STAND_GAP = 16;
@@ -34,6 +35,7 @@ export function SheetView({ path }: { path: string }) {
   const [showPanel, setShowPanel] = useState(true);
   const [pageSize, setPageSize] = useState({ width: 595, height: 842 }); // page 1 at 100 %, in CSS px
   const timerRef = useRef<PracticeTimer | null>(null);
+  const planSeconds = useMemo(() => () => timerRef.current?.seconds ?? 0, []);
   const [, tick] = useState(0);
   const [bodyRef, body] = useSize<HTMLDivElement>();
   const view = normalizeView(song?.pdfView ?? DEFAULT_VIEW);
@@ -148,6 +150,7 @@ export function SheetView({ path }: { path: string }) {
 
   return (
     <div class="song pdf-song">
+      <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
         <a href="#/library" class="back" title="Back to the library">
           ←
