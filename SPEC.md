@@ -81,7 +81,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 
 ### 2. Bibliothek
 - Tabelle aller Songs mit Titel, Interpret, Tags, Status und „zuletzt geübt“
-- Suche über Titel, Interpret und Tags. Filter nach Status und Tag.
+- Suche über Titel, Interpret und Tags. Filter nach Status und Tag. Tags ausblenden („Hide tag…“ oder Alt+Klick auf einen Tag): Songs mit einem ausgeblendeten Tag fallen aus der Liste; kombinierbar mit dem Tag-Filter (z. B. Metal, aber nicht Solo).
 - Bearbeiten direkt in der Liste oder im Detailbereich: Tags, Status, Herkunft
 - Limit für „Learning“: höchstens 5. Beim sechsten Song erscheint ein Hinweis, gesperrt wird nichts.
 

@@ -159,7 +159,7 @@ const ADVANTAGES = [
   },
   {
     title: 'A library that stays in order',
-    text: 'Folders become tags. Filter by status, tag or type, and keep the source and your notes with every piece.',
+    text: 'Folders become tags. Filter by status, tag or type, hide tags you don’t want to see, and keep the source and your notes with every piece.',
   },
   {
     title: 'Every session in the calendar',
@@ -281,7 +281,7 @@ export function GuidePage() {
             Next time one click opens it again.
           </li>
         </ul>
-        <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag." />
+        <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag. “Hide tag…” (or Alt+click on a tag) leaves songs with that tag out." />
       </section>
 
       <section id="guide-tracked">

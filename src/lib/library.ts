@@ -370,12 +370,17 @@ export interface Filter {
   query: string;
   status: Status | '';
   tag: string;
+  /** Tags to leave out: songs with any of them are hidden. */
+  exclude: string[];
   kind: FileKind | '';
 }
+
+export const EMPTY_FILTER: Filter = { query: '', status: '', tag: '', exclude: [], kind: '' };
 
 export function matchesFilter(path: string, song: SongEntry, f: Filter): boolean {
   if (f.status && song.status !== f.status) return false;
   if (f.tag && !song.tags.includes(f.tag)) return false;
+  if (f.exclude.length && song.tags.some((t) => f.exclude.includes(t))) return false;
   if (f.kind && fileKind(path) !== f.kind) return false;
   const q = f.query.trim().toLowerCase();
   if (!q) return true;
