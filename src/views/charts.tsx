@@ -1,7 +1,7 @@
 // Small chart components for the History dashboards. Marks follow the dataviz rules:
 // one accent hue, thin marks, recessive grid, text in text colours, a tooltip per mark.
 import type { ComponentChildren } from 'preact';
-import { formatMinutes, minutesBySong, type Phase } from '../lib/history';
+import { addDays, formatMinutes, minutesBySong, type Phase } from '../lib/history';
 import { STATUS_LABEL, STATUSES, displayTitle, type Library, type Session, type Status } from '../lib/library';
 import { songHref } from '../lib/store';
 
@@ -31,6 +31,11 @@ function colPath(x: number, y: number, w: number, h: number): string {
 
 const CHART_W = 780;
 
+/** "30 Nov – 6 Dec": a week from its Monday to its Sunday. */
+export function weekSpan(start: string): string {
+  return `${fmtDay(start)} – ${fmtDay(addDays(start, 6))}`;
+}
+
 /** Minutes per week. The current week is solid, the rest lighter; the peak and the current week are labelled. */
 export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string; minutes: number }[]; height?: number }) {
   const padL = 40, padB = 22, padT = 18;
@@ -53,7 +58,7 @@ export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string;
       ))}
       {weeks.map((w, i) => {
         const x = padL + i * band + (band - bw) / 2;
-        const tip = `Week of ${fmtDay(w.start)}: ${w.minutes ? formatMinutes(w.minutes) : 'no practice'}`;
+        const tip = `${i === last ? 'This week, ' : ''}${weekSpan(w.start)}: ${w.minutes ? formatMinutes(w.minutes) : 'no practice'}`;
         return (
           <g key={w.start} class="hit" tabIndex={0} aria-label={tip}>
             <rect x={padL + i * band} y={padT} width={band} height={height - padT - padB} fill="transparent" />
@@ -64,8 +69,8 @@ export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string;
               </text>
             )}
             {(last - i) % stride === 0 && (
-              <text class="axis" x={x + bw / 2} y={height - 5} text-anchor="middle">
-                {fmtDay(w.start)}
+              <text class="axis" x={i === last ? x + bw + 4 : x + bw / 2} y={height - 5} text-anchor={i === last ? 'end' : 'middle'}>
+                {i === last ? 'This week' : fmtDay(w.start)}
               </text>
             )}
             <title>{tip}</title>
@@ -179,20 +184,25 @@ export function PhaseTrack({ phases, sessions, x, months }: { phases: Phase[]; s
 }
 
 /**
- * Highest tempo per session on the same time axis as the timeline, with the target
- * tempo as a reference line. Lines are SVG stretched to the box; dots and labels are
- * HTML so they keep their shape at any width.
+ * Tempo per session on the same time axis as the timeline, with the target tempo as a reference
+ * line: the highest tempo played back (thin line, hollow dots) and the highest tempo you confirmed
+ * as clean (solid dots). Lines are SVG stretched to the box; dots and labels are HTML so they keep
+ * their shape at any width.
  */
 export function TempoTrack({ sessions, target, x }: { sessions: Session[]; target: number; x: XScale }) {
-  const pts = sessions.map((s) => ({ d: s.date.slice(0, 10), v: s.maxTempoPercent }));
-  const vals = pts.map((p) => p.v);
+  const pts = sessions.map((s) => ({ d: s.date.slice(0, 10), v: s.maxTempoPercent, c: s.cleanTempoPercent ?? 0 }));
+  const vals = pts.flatMap((p) => (p.c ? [p.v, p.c] : [p.v]));
   const lo = Math.max(0, Math.floor((Math.min(50, ...vals) - 10) / 10) * 10);
   const hi = Math.max(target + 10, ...vals.map((v) => v + 10));
   const y = (v: number) => ((hi - v) / (hi - lo)) * 100; // percent from the top
-  const best = Math.max(0, ...vals);
+  const best = Math.max(0, ...pts.map((p) => p.c));
   const lastPt = pts[pts.length - 1];
   return (
-    <div class="tempo-track" role="img" aria-label={`Highest tempo per session, best ${best}%, target ${target}%`}>
+    <div
+      class="tempo-track"
+      role="img"
+      aria-label={`Tempo per session: played back and confirmed clean${best ? `, clean up to ${best}%` : ''}, target ${target}%`}
+    >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {[50, 100].filter((v) => v > lo && v < hi && v !== target).map((v) => (
           <line key={v} class="grid" x1={0} x2={100} y1={y(v)} y2={y(v)} vector-effect="non-scaling-stroke" />
@@ -213,14 +223,24 @@ export function TempoTrack({ sessions, target, x }: { sessions: Session[]; targe
       {pts.map((p, i) => (
         <span
           key={sessions[i].date}
-          class={`tempo-dot ${i === pts.length - 1 ? 'end' : ''}`}
+          class="tempo-dot played"
           style={{ left: `${x(p.d)}%`, top: `${y(p.v)}%` }}
-          title={`${fmtDay(p.d)}: up to ${p.v}%`}
+          title={`${fmtDay(p.d)}: played back up to ${p.v}%`}
         />
       ))}
+      {pts.map((p, i) =>
+        p.c ? (
+          <span
+            key={`c${sessions[i].date}`}
+            class="tempo-dot clean"
+            style={{ left: `${x(p.d)}%`, top: `${y(p.c)}%` }}
+            title={`${fmtDay(p.d)}: clean at ${p.c}%`}
+          />
+        ) : null,
+      )}
       {lastPt && (
-        <span class="tempo-val" style={{ left: `${x(lastPt.d)}%`, top: `${y(lastPt.v)}%` }}>
-          {lastPt.v}%
+        <span class="tempo-val" style={{ left: `${x(lastPt.d)}%`, top: `${y(lastPt.c || lastPt.v)}%` }}>
+          {lastPt.c ? `✓${lastPt.c}%` : `${lastPt.v}%`}
         </span>
       )}
     </div>

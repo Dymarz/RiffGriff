@@ -3,6 +3,7 @@ import { parseLibrary } from './library';
 import {
   addSection,
   chain,
+  confirmClean,
   creditLoop,
   nextSection,
   normalizeSections,
@@ -88,7 +89,7 @@ describe('sectionsFromMarkers', () => {
 });
 
 describe('loops and progress', () => {
-  const list = [sec('intro', 0, 3), sec('verse', 4, 7, { status: 'learning', bestTempo: 90 }), sec('chorus', 8, 11)];
+  const list = [sec('intro', 0, 3), sec('verse', 4, 7, { status: 'learning', cleanTempo: 90 }), sec('chorus', 8, 11)];
 
   it('finds sections fully covered by a loop', () => {
     expect(sectionsInLoop(list, { fromBar: 4, toBar: 11 })).toEqual(['verse', 'chorus']);
@@ -98,9 +99,25 @@ describe('loops and progress', () => {
 
   it('credits a repetition to covered sections only', () => {
     const out = creditLoop(list, { fromBar: 0, toBar: 7 }, 80, 'T');
-    expect(out[0]).toMatchObject({ status: 'learning', bestTempo: 80, lastTempo: 80, lastPracticed: 'T' });
-    expect(out[1]).toMatchObject({ status: 'learning', bestTempo: 90, lastTempo: 80 }); // best stays
+    expect(out[0]).toMatchObject({ status: 'learning', lastTempo: 80, lastPracticed: 'T' });
+    expect(out[0].cleanTempo).toBeUndefined(); // playing back proves nothing
+    expect(out[1]).toMatchObject({ status: 'learning', cleanTempo: 90, lastTempo: 80 });
     expect(out[2]).toBe(list[2]);
+  });
+
+  it('keeps the highest confirmed clean tempo', () => {
+    const out = confirmClean(list, { fromBar: 0, toBar: 7 }, 85, 'T');
+    expect(out[0]).toMatchObject({ status: 'learning', cleanTempo: 85, cleanAt: 'T', lastPracticed: 'T' });
+    expect(out[1]).toMatchObject({ cleanTempo: 90 }); // 90 was confirmed before
+    expect(out[2]).toBe(list[2]);
+    expect(confirmClean(list, { fromBar: 1, toBar: 2 }, 80, 'T')).toBe(list);
+  });
+
+  it('drops the old auto-recorded best tempo', () => {
+    const [s] = normalizeSections([{ id: 'a', name: 'A', fromBar: 0, toBar: 3, status: 'learning', bestTempo: 100, lastTempo: 100 }]);
+    expect(s).not.toHaveProperty('bestTempo');
+    expect(s.lastTempo).toBe(100);
+    expect(targetReached({ ...s, targetTempo: 100 })).toBe(false);
   });
 
   it('returns the same list if nothing is covered', () => {
@@ -113,9 +130,10 @@ describe('loops and progress', () => {
   });
 
   it('knows when the target tempo is reached', () => {
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, bestTempo: 100 }))).toBe(true);
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, bestTempo: 95 }))).toBe(false);
-    expect(targetReached(sec('a', 0, 1, { bestTempo: 95 }))).toBe(false);
+    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, cleanTempo: 100 }))).toBe(true);
+    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, cleanTempo: 95 }))).toBe(false);
+    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, lastTempo: 100 }))).toBe(false);
+    expect(targetReached(sec('a', 0, 1, { cleanTempo: 95 }))).toBe(false);
   });
 });
 
@@ -132,7 +150,7 @@ describe('nextSection', () => {
     expect(nextSection([sec('b', 4, 5), sec('a', 0, 1)])?.id).toBe('a');
     expect(
       nextSection([
-        sec('reached', 0, 1, { status: 'learning', targetTempo: 100, bestTempo: 100 }),
+        sec('reached', 0, 1, { status: 'learning', targetTempo: 100, cleanTempo: 100 }),
         sec('fresh', 2, 3),
       ])?.id,
     ).toBe('fresh');

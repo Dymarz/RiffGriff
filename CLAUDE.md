@@ -86,11 +86,13 @@ npm run preview    # serve dist/ on :4173
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
   Ranges are applied via `highlightPlaybackRange` + `applyPlaybackRangeFromHighlight`, which need the
   MIDI tick cache (after `midiLoaded`). With `isLooping`, `playerFinished` fires at the end of every
-  loop repetition (the tempo trainer counts these via `TabPlayer.loopCount`; sections are credited the
-  same way). Score markers are `masterBar.section` (`text`, `marker`).
+  loop repetition (the tempo trainer counts these via `TabPlayer.loopCount`; sections get `lastTempo`
+  the same way). A played repetition is not an achievement: only "✓ Clean" (`confirmClean`, key C)
+  sets `cleanTempo`, and only that counts as best / target reached. Never derive a "best" from playback. Score markers are `masterBar.section` (`text`, `marker`).
   Loop rest (`loopGap` > 0): `isLooping` is off, alphaTab stops at the range end (and seeks back to its
   start), `TabPlayer` counts the repetition, waits (`resting`) and calls `play()` again. Use `p.active`
-  (playing or resting) for "is the player on", not `p.playing`. Mute/solo: `changeTrackMute/Solo` on the
+  (playing or resting) for "is the player on", not `p.playing`. With metronome or count-in on, `playClicks`
+  (click.ts) keeps the beat during the rest, and alphaTab's count-in is skipped on the restart. Mute/solo: `changeTrackMute/Solo` on the
   score's tracks, re-applied on every `scoreLoaded` (`applyMix`).
 - Practice time in the tab player: `PracticeTimer` runs while `p.active` or the manual timer
   (`PracticeClock` in the song head, key T) is on. Manual-only time passes tempo 0, so it never raises
@@ -115,6 +117,9 @@ npm run preview    # serve dist/ on :4173
 - Status changes go through `changeStatus()` (library.ts), never `updateSong(..., { status })`: it keeps
   `statusLog` (one entry per day, the first entry notes the status before the first change). Songs
   without a log count as "current status since addedAt".
+- History: weeks start on Monday and are keyed by their Monday (`weekStart`). Never draw a week as a
+  point on its Monday (it reads as practice on that day): label the current week "This week", show
+  spans in tooltips (`weekSpan`), draw weekly curves as steps over the 7 days.
 - History dashboards: chart components in `src/views/charts.tsx`, aggregations in `history.ts`. The
   Songs timeline uses one CSS grid for every line (`.tl-line`), so the time axis, rows and the opened
   tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs

@@ -38,14 +38,18 @@ function playSection(p: TabPlayer, s: Section, shift: boolean) {
 }
 
 function tempoText(s: Section): string {
-  if (s.bestTempo === undefined) return s.targetTempo ? `→ ${s.targetTempo}%` : '';
-  return s.targetTempo ? `${s.bestTempo}/${s.targetTempo}%` : `${s.bestTempo}%`;
+  if (s.cleanTempo === undefined) return s.targetTempo ? `→ ${s.targetTempo}%` : '';
+  return s.targetTempo ? `✓${s.cleanTempo}/${s.targetTempo}%` : `✓${s.cleanTempo}%`;
 }
 
-/** Quick access above the score: one chip per section. */
-export function SectionBar({ p, sections }: { p: TabPlayer; sections: Section[] }) {
-  if (!sections.length) return null;
-  const active = new Set(sectionsInLoop(sections, p.loopEnabled.value ? p.loop.value : null));
+/**
+ * Quick access above the score: one chip per section, and "✓ Clean" to confirm that you just
+ * played the loop cleanly at the current tempo.
+ */
+export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: Section[]; onClean: () => void }) {
+  const loop = p.loopEnabled.value ? p.loop.value : null;
+  if (!sections.length && !loop) return null;
+  const active = new Set(sectionsInLoop(sections, loop));
   return (
     <div class="section-bar" role="toolbar" aria-label="Sections">
       {sections.map((s) => (
@@ -62,6 +66,16 @@ export function SectionBar({ p, sections }: { p: TabPlayer; sections: Section[] 
           )}
         </button>
       ))}
+      <button
+        class="clean-button"
+        onClick={(e) => {
+          onClean();
+          (e.currentTarget as HTMLButtonElement).blur();
+        }}
+        title={`Played it cleanly at ${p.tempo.value}%? Confirm it (C). Only confirmed tempos count as your best.`}
+      >
+        ✓ Clean at {p.tempo.value}%
+      </button>
     </div>
   );
 }
@@ -177,8 +191,11 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
                   />
                   %
                 </label>
-                <span class={`best ${targetReached(s) ? 'reached' : ''}`} title="Highest tempo of a completed repetition">
-                  {s.bestTempo !== undefined ? `Best ${s.bestTempo}%` : 'Not played yet'}
+                <span
+                  class={`best ${targetReached(s) ? 'reached' : ''}`}
+                  title={`Highest tempo you confirmed with “✓ Clean”${s.lastTempo ? `. Last played back at ${s.lastTempo}%.` : '.'}`}
+                >
+                  {s.cleanTempo !== undefined ? `Clean ${s.cleanTempo}%` : s.lastTempo ? `Played ${s.lastTempo}%` : 'Not played yet'}
                   {targetReached(s) && ' ✓'}
                 </span>
               </div>
@@ -188,7 +205,8 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
       )}
       {sections.length > 0 && (
         <p class="muted small">
-          A full repetition of a loop that covers a section records its tempo. Shift-click to chain sections.
+          Played a loop cleanly? Press “✓ Clean” (C): it counts for every section the loop covers. Shift-click to
+          chain sections.
         </p>
       )}
     </div>

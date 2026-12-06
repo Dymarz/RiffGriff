@@ -84,7 +84,7 @@ export function InfoContent({ page }: { page: InfoPage }) {
 
 const TOUR = [
   { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25\u00a0%, metronome and count-in.' },
-  { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the best tempo you have reached.' },
+  { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the fastest tempo you have confirmed as clean.' },
   { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
   { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
   { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'The songs you are learning, longest-neglected first, each with the next section and tempo.' },
@@ -151,7 +151,7 @@ const ADVANTAGES = [
   },
   {
     title: 'Sections with their own tempo',
-    text: 'Split a song into intro, verse or solo. Each section shows how well it sits, the tempo you aim for and the best tempo you have played.',
+    text: 'Split a song into intro, verse or solo. Each section shows how well it sits, the tempo you aim for and the fastest tempo you played cleanly. You confirm that yourself, so listening along never counts.',
   },
   {
     title: 'A tempo trainer that ramps up',
@@ -187,7 +187,7 @@ export function WhyCards() {
 const COMPARE: [string, string, string][] = [
   ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
   ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
-  ['Progress within a song', '–', 'Sections with status, target and best tempo'],
+  ['Progress within a song', '–', 'Sections with status, target and confirmed clean tempo'],
   ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
   ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
   ['Your data', 'An account on their servers', 'One library.json in your own folder'],
@@ -293,11 +293,11 @@ export function GuidePage() {
           <tbody>
             <tr>
               <th>Sessions</th>
-              <td>Playing time per piece, counted only while playback (or the timer for sheet music) runs. Saved from 1 minute on.</td>
+              <td>Playing time per piece, counted while playback or the practice timer runs (start the timer by hand to count playing along without playback). Saved from 1 minute on.</td>
             </tr>
             <tr>
               <th>Tempo</th>
-              <td>The highest tempo of each session, and the best tempo of each section.</td>
+              <td>The highest tempo played back in each session, and the tempos you confirmed with “✓ Clean” per session and per section.</td>
             </tr>
             <tr>
               <th>Status</th>
@@ -305,7 +305,7 @@ export function GuidePage() {
             </tr>
             <tr>
               <th>Sections</th>
-              <td>Name, bars, status, target and best tempo.</td>
+              <td>Name, bars, status, target tempo and your fastest clean tempo.</td>
             </tr>
             <tr>
               <th>Where you left off</th>
@@ -337,17 +337,19 @@ export function GuidePage() {
           </li>
           <li>
             <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,
-            Shift-click to chain several.
+            Shift-click to chain several. Played the loop cleanly? Press <strong>✓ Clean</strong> (<kbd>C</kbd>): only
+            tempos you confirm count as your best.
           </li>
           <li>
             <strong>Sheet music:</strong> two pages side by side like a music stand, or one scrolling column. Turn pages
             with the arrow keys or Page Up/Down, which is what most foot switches send.
           </li>
           <li>
-            <strong>Keys:</strong> <kbd>Space</kbd> play/pause, <kbd>Esc</kbd> stop.
+            <strong>Keys:</strong> <kbd>Space</kbd> play/pause, <kbd>Esc</kbd> stop, <kbd>T</kbd> practice timer,{' '}
+            <kbd>C</kbd> clean, <kbd>M</kbd> metronome for sheet music.
           </li>
         </ul>
-        <Shot name="song-sections" alt="Song with intro, verse and chorus sections and their tempos" caption="Sections with status, target and best tempo." />
+        <Shot name="song-sections" alt="Song with intro, verse and chorus sections and their tempos" caption="Sections with status, target and the tempo you confirmed as clean." />
         <Shot name="history-songs" alt="Timeline per song with status phases and sessions" caption="History per song: status phases, sessions and tempo." />
       </section>
     </article>

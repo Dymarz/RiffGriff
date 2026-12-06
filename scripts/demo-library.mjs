@@ -239,14 +239,16 @@ const day = (offset) => {
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-const sec = (id, name, fromBar, toBar, status, targetTempo, bestTempo, lastDays) => ({
+const sec = (id, name, fromBar, toBar, status, targetTempo, cleanTempo, lastDays) => ({
   id,
   name,
   fromBar,
   toBar,
   status,
   targetTempo,
-  ...(bestTempo ? { bestTempo, lastTempo: bestTempo - 5, lastPracticed: `${day(lastDays)}T19:30:00` } : {}),
+  ...(cleanTempo
+    ? { cleanTempo, cleanAt: `${day(lastDays)}T19:30:00`, lastTempo: cleanTempo + 5, lastPracticed: `${day(lastDays)}T19:30:00` }
+    : {}),
 });
 
 const songs = {
@@ -383,6 +385,9 @@ for (let d = 175; d >= 1; d--) {
       minutes: Math.max(3, Math.round(minutes * (0.5 + rand()))),
       maxTempoPercent: tempo ? Math.min(100, Math.round((tempo - 25 + 25 * progress) / 5) * 5 + 5) : 0, // sheet music: no tempo
     });
+    // Most tab sessions end with a confirmed clean repetition a little below the highest played-back tempo.
+    const last = sessions[sessions.length - 1];
+    if (tempo && rand() < 0.75) last.cleanTempoPercent = Math.max(25, last.maxTempoPercent - 5 - Math.floor(rand() * 2) * 5);
   }
 }
 sessions.sort((a, b) => a.date.localeCompare(b.date));

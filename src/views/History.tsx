@@ -185,7 +185,7 @@ function Overview({ from, todayKey, weeks, byDay }: { from: string; todayKey: st
         <div class="card-head">
           <h2>Minutes per week</h2>
           <span class="muted small">
-            avg {formatMinutes(Math.round(sum / weeks))} · practiced in {active} of {weeks} weeks
+            avg {formatMinutes(Math.round(sum / weeks))} · practiced in {active} of {weeks} weeks · weeks start on Monday
           </span>
         </div>
         <WeeklyColumns weeks={totals} />
