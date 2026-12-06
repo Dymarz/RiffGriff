@@ -1133,7 +1133,9 @@ select.status {
   padding-left: 3.25rem;
 }
 .toolbar input[type='search'] {
-  width: 22rem;
+  /* grows up to 22rem, but gives way to hidden-tag chips before Rescan wraps */
+  flex: 1 1 12rem;
+  max-width: 22rem;
 }
 table.songs {
   width: 100%;
@@ -1195,6 +1197,20 @@ table.songs {
 }
 .tag:hover {
   color: var(--accent);
+}
+button.tag.excluded {
+  margin: 0;
+  padding: 0.1rem 0.45rem;
+  border: 1px dashed var(--muted);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.tag.excluded .tag-not {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .detail {
   width: 22rem;

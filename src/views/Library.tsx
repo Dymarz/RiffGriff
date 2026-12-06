@@ -1,5 +1,6 @@
 import { signal } from '@preact/signals';
 import {
+  EMPTY_FILTER,
   FILE_KIND_LABEL,
   STATUSES,
   STATUS_LABEL,
@@ -27,7 +28,7 @@ import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 
 // Module-level so the filter survives switching views.
-const filter = signal<Filter>({ query: '', status: '', tag: '', kind: '' });
+const filter = signal<Filter>(EMPTY_FILTER);
 const sortKey = signal<'title' | 'artist' | 'status' | 'last'>('title');
 const selected = signal<string | null>(null);
 
@@ -67,6 +68,11 @@ export function LibraryView() {
   const kindCount = (k: FileKind | '') => (k ? others.filter((p) => fileKind(p) === k).length : others.length);
   const sel = selected.value && lib.songs[selected.value] ? selected.value : null;
   const setF = (patch: Partial<Filter>) => (filter.value = { ...filter.value, ...patch });
+  // A tag is either shown only or left out, never both.
+  const onlyTag = (t: string) => setF({ tag: t, exclude: f.exclude.filter((x) => x !== t) });
+  const excludeTag = (t: string) =>
+    setF({ exclude: f.exclude.includes(t) ? f.exclude : [...f.exclude, t], tag: f.tag === t ? '' : f.tag });
+  const includeAgain = (t: string) => setF({ exclude: f.exclude.filter((x) => x !== t) });
 
   const th = (key: typeof sortKey.value, label: string) => (
     <th class={`sortable ${sortKey.value === key ? 'sorted' : ''}`} onClick={() => (sortKey.value = key)}>
@@ -99,12 +105,34 @@ export function LibraryView() {
               <option value={s}>{STATUS_LABEL[s]}</option>
             ))}
           </select>
-          <select value={f.tag} onChange={(e) => setF({ tag: (e.target as HTMLSelectElement).value })}>
+          <select value={f.tag} onChange={(e) => onlyTag((e.target as HTMLSelectElement).value)}>
             <option value="">All tags</option>
             {tags.map((t) => (
               <option value={t}>{t}</option>
             ))}
           </select>
+          <select
+            value=""
+            aria-label="Hide songs with this tag"
+            title="Hide songs with this tag (or Alt+click a tag in the list)"
+            onChange={(e) => {
+              const el = e.target as HTMLSelectElement;
+              if (el.value) excludeTag(el.value);
+              el.value = '';
+            }}
+          >
+            <option value="">{f.exclude.length ? 'Hide another tag…' : 'Hide tag…'}</option>
+            {tags
+              .filter((t) => !f.exclude.includes(t))
+              .map((t) => (
+                <option value={t}>{t}</option>
+              ))}
+          </select>
+          {f.exclude.map((t) => (
+            <button key={t} class="tag excluded" onClick={() => includeAgain(t)} title={`Show songs tagged “${t}” again`}>
+              <span class="tag-not">not</span> {t} <span aria-hidden="true">✕</span>
+            </button>
+          ))}
           <div class="spacer" />
           <span class="muted">
             {rows.length} of {files.value.size}
@@ -156,9 +184,11 @@ export function LibraryView() {
                     {song.tags.map((t) => (
                       <span
                         class="tag"
+                        title="Click: show only this tag · Alt+click: hide this tag"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setF({ tag: t });
+                          if (e.altKey) excludeTag(t);
+                          else onlyTag(t);
                         }}
                       >
                         {t}

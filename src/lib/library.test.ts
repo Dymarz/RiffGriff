@@ -12,6 +12,7 @@ import {
   formatLoop,
   isTabFile,
   matchesFilter,
+  EMPTY_FILTER,
   newSong,
   parseLibrary,
   parseTags,
@@ -157,9 +158,9 @@ describe('helpers', () => {
 
   it('matchesFilter combines query, status and tag', () => {
     const s = { ...newSong(), title: 'Master of Puppets', artist: 'Metallica', tags: ['Metal'], status: 'learning' as const };
-    expect(matchesFilter('m.gp5', s, { query: 'puppets metallica', status: '', tag: '', kind: '' })).toBe(true);
-    expect(matchesFilter('m.gp5', s, { query: '', status: 'mastered', tag: '', kind: '' })).toBe(false);
-    expect(matchesFilter('m.gp5', s, { query: '', status: '', tag: 'Klassik', kind: '' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { query: 'puppets metallica', status: '', tag: '', exclude: [], kind: '' })).toBe(true);
+    expect(matchesFilter('m.gp5', s, { query: '', status: 'mastered', tag: '', exclude: [], kind: '' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { query: '', status: '', tag: 'Klassik', exclude: [], kind: '' })).toBe(false);
   });
 
   it('formatLoop shows 1-based bars', () => {
@@ -251,9 +252,20 @@ describe('file kinds', () => {
     expect(fileTypeLabel('x/Danza.jpeg')).toBe('JPEG');
   });
 
+  it('hides songs with an excluded tag', () => {
+    const s = { ...newSong(), tags: ['Metal', 'Solo'] };
+    const f = { ...EMPTY_FILTER, exclude: ['Solo'] };
+    expect(matchesFilter('m.gp5', s, f)).toBe(false);
+    expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, f)).toBe(true);
+    expect(matchesFilter('m.gp5', { ...s, tags: [] }, f)).toBe(true);
+    // combines with the tag filter: Metal, but without Solo
+    expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, { ...f, tag: 'Metal' })).toBe(true);
+    expect(matchesFilter('m.gp5', s, { ...f, tag: 'Metal' })).toBe(false);
+  });
+
   it('filters by file kind', () => {
     const s = newSong();
-    const f = { query: '', status: '', tag: '', kind: 'sheet' } as const;
+    const f = { ...EMPTY_FILTER, kind: 'sheet' as const };
     expect(matchesFilter('x/Etude.pdf', s, f)).toBe(true);
     expect(matchesFilter('x/Danza.jpg', s, f)).toBe(true);
     expect(matchesFilter('x/Song.gp5', s, f)).toBe(false);
