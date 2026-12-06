@@ -187,7 +187,7 @@ export function GuidePage() {
             Next time one click opens it again.
           </li>
         </ul>
-        <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag. “Hide tag…” (or Alt+click on a tag) leaves songs with that tag out." />
+        <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag. Under “Tags”, ✓ shows only songs with a tag and ✕ leaves them out (or Alt+click a tag). At the bottom you clear old tags and orphaned entries in one go." />
       </section>
 
       <section id="guide-tracked">

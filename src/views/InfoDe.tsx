@@ -54,7 +54,7 @@ export function GuideDe() {
         <Shot
           name="library"
           alt="Bibliothek mit Tags, Status und geübten Minuten"
-          caption="Die Bibliothek: Suche, Filter nach Typ, Status und Tag. „Tag ausblenden…“ (oder Alt+Klick auf einen Tag) lässt Songs mit diesem Tag weg."
+          caption="Die Bibliothek: Suche, Filter nach Typ, Status und Tag. Unter „Tags“ zeigt ✓ nur Songs mit einem Tag, ✕ lässt sie weg (oder Alt+Klick auf einen Tag). Ganz unten räumst du alte Tags und verwaiste Einträge in einem Rutsch auf."
         />
       </section>
 

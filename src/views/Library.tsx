@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   EMPTY_FILTER,
   STATUSES,
@@ -14,7 +15,9 @@ import {
   formatRelativeDay,
   matchesFilter,
   parseTags,
-  removeSong,
+  removeSongs,
+  removeTags,
+  tagUsage,
   songStats,
   updateSong,
   type FileKind,
@@ -23,7 +26,7 @@ import {
   type SongStats,
   type Status,
 } from '../lib/library';
-import { files, library, mutate, orphans, pageFiles, rescan, songHref } from '../lib/store';
+import { existingPaths, files, library, mutate, orphans, pageFiles, rescan, songHref } from '../lib/store';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 import { t } from '../lib/i18n';
@@ -32,6 +35,22 @@ import { t } from '../lib/i18n';
 const filter = signal<Filter>(EMPTY_FILTER);
 const sortKey = signal<'title' | 'artist' | 'status' | 'last'>('title');
 const selected = signal<string | null>(null);
+const managerOpen = signal(false);
+
+const setF = (patch: Partial<Filter>) => (filter.value = { ...filter.value, ...patch });
+/** A tag is either shown or left out, never both. Picking the active state again clears it. */
+function includeTag(tag: string) {
+  const f = filter.value;
+  setF({ tags: f.tags.includes(tag) ? f.tags.filter((x) => x !== tag) : [...f.tags, tag], exclude: f.exclude.filter((x) => x !== tag) });
+}
+function excludeTag(tag: string) {
+  const f = filter.value;
+  setF({ exclude: f.exclude.includes(tag) ? f.exclude.filter((x) => x !== tag) : [...f.exclude, tag], tags: f.tags.filter((x) => x !== tag) });
+}
+function dropFromFilter(tags: string[]) {
+  const f = filter.value;
+  setF({ tags: f.tags.filter((x) => !tags.includes(x)), exclude: f.exclude.filter((x) => !tags.includes(x)) });
+}
 
 type Row = { path: string; song: SongEntry; stats?: SongStats };
 
@@ -63,18 +82,12 @@ export function LibraryView() {
     .filter((p) => lib.songs[p] && matchesFilter(p, lib.songs[p], f))
     .map((p) => ({ path: p, song: lib.songs[p], stats: stats.get(p) }))
     .sort(compare);
-  const tags = allTags(lib);
+  const tags = allTags(lib, existingPaths.value);
   // Counts per file type for the type switch, after the other filters.
   const others = [...files.value.keys()].filter((p) => lib.songs[p] && matchesFilter(p, lib.songs[p], { ...f, kind: '' }));
   const kindCount = (k: FileKind | '') => (k ? others.filter((p) => fileKind(p) === k).length : others.length);
   const sel = selected.value && lib.songs[selected.value] ? selected.value : null;
-  const setF = (patch: Partial<Filter>) => (filter.value = { ...filter.value, ...patch });
   const L = t().library;
-  // A tag is either shown only or left out, never both.
-  const onlyTag = (t: string) => setF({ tag: t, exclude: f.exclude.filter((x) => x !== t) });
-  const excludeTag = (t: string) =>
-    setF({ exclude: f.exclude.includes(t) ? f.exclude : [...f.exclude, t], tag: f.tag === t ? '' : f.tag });
-  const includeAgain = (t: string) => setF({ exclude: f.exclude.filter((x) => x !== t) });
 
   const th = (key: typeof sortKey.value, label: string) => (
     <th class={`sortable ${sortKey.value === key ? 'sorted' : ''}`} onClick={() => (sortKey.value = key)}>
@@ -107,31 +120,23 @@ export function LibraryView() {
               <option value={s}>{statusLabel(s)}</option>
             ))}
           </select>
-          <select value={f.tag} onChange={(e) => onlyTag((e.target as HTMLSelectElement).value)}>
-            <option value="">{L.allTags}</option>
-            {tags.map((t) => (
-              <option value={t}>{t}</option>
-            ))}
-          </select>
-          <select
-            value=""
-            aria-label={L.hideLabel}
-            title={L.hideTitle}
-            onChange={(e) => {
-              const el = e.target as HTMLSelectElement;
-              if (el.value) excludeTag(el.value);
-              el.value = '';
-            }}
-          >
-            <option value="">{f.exclude.length ? L.hideAnother : L.hideTag}</option>
-            {tags
-              .filter((t) => !f.exclude.includes(t))
-              .map((t) => (
-                <option value={t}>{t}</option>
-              ))}
-          </select>
+          <TagFilter />
+          {f.tags.length > 1 && (
+            <button
+              class="tag-mode"
+              onClick={() => setF({ tagMode: f.tagMode === 'all' ? 'any' : 'all' })}
+              title={L.tagModeTitle}
+            >
+              {f.tagMode === 'all' ? L.tagModeAll : L.tagModeAny}
+            </button>
+          )}
+          {f.tags.map((t) => (
+            <button key={t} class="tag included" onClick={() => includeTag(t)} title={L.removeFromFilter(t)}>
+              <span aria-hidden="true">✓</span> {t} <span aria-hidden="true">✕</span>
+            </button>
+          ))}
           {f.exclude.map((t) => (
-            <button key={t} class="tag excluded" onClick={() => includeAgain(t)} title={L.showAgain(t)}>
+            <button key={t} class="tag excluded" onClick={() => excludeTag(t)} title={L.showAgain(t)}>
               <span class="tag-not">{L.not}</span> {t} <span aria-hidden="true">✕</span>
             </button>
           ))}
@@ -188,7 +193,7 @@ export function LibraryView() {
                         onClick={(e) => {
                           e.stopPropagation();
                           if (e.altKey) excludeTag(t);
-                          else onlyTag(t);
+                          else if (!f.tags.includes(t)) includeTag(t);
                         }}
                       >
                         {t}
@@ -209,6 +214,7 @@ export function LibraryView() {
           </table>
         )}
 
+        <TagManager />
         <Orphans />
       </div>
       {sel && <Detail key={sel} path={sel} song={lib.songs[sel]} tags={tags} />}
@@ -279,28 +285,197 @@ function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: str
   );
 }
 
+/** Selection that forgets keys which are no longer in `keys`. */
+function useSelection(keys: string[]) {
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const live = new Set(keys.filter((k) => sel.has(k)));
+  const toggle = (k: string) => {
+    const next = new Set(live);
+    if (next.has(k)) next.delete(k);
+    else next.add(k);
+    setSel(next);
+  };
+  return { sel: live, set: (ks: string[]) => setSel(new Set(ks)), toggle };
+}
+
+function SelectAll({ keys, sel, set }: { keys: string[]; sel: Set<string>; set: (ks: string[]) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const some = keys.some((k) => sel.has(k));
+  const all = keys.length > 0 && keys.every((k) => sel.has(k));
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = some && !all;
+  });
+  return (
+    <label class="select-all">
+      <input
+        ref={ref}
+        type="checkbox"
+        checked={all}
+        onChange={() => set(all ? [...sel].filter((k) => !keys.includes(k)) : [...new Set([...sel, ...keys])])}
+      />
+      {t().library.selectAll}
+    </label>
+  );
+}
+
+/** One button with a list of all tags: ✓ shows only songs with the tag, ✕ hides them. */
+function TagFilter() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+
+  const f = filter.value;
+  const L = t().library;
+  const usage = tagUsage(library.value, existingPaths.value).filter((u) => u.songs > 0);
+  const q = query.trim().toLowerCase();
+  const shown = q ? usage.filter((u) => u.tag.toLowerCase().includes(q)) : usage;
+  const active = f.tags.length + f.exclude.length;
+  return (
+    <div class="tag-filter" ref={ref}>
+      <button class={active ? 'active' : ''} onClick={() => setOpen(!open)} aria-expanded={open} title={L.tagFilterTitle}>
+        {L.tagFilter}
+        {active > 0 && <span class="count">{active}</span>} ▾
+      </button>
+      {open && (
+        <div class="tag-popover" role="dialog" aria-label={L.tagFilterTitle}>
+          <input
+            type="search"
+            placeholder={L.findTag}
+            value={query}
+            onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+            autoFocus
+          />
+          <ul class="tag-list">
+            {shown.map(({ tag, songs }) => {
+              const inc = f.tags.includes(tag);
+              const exc = f.exclude.includes(tag);
+              return (
+                <li key={tag} class={inc ? 'inc' : exc ? 'exc' : ''}>
+                  <span class="tag-name">{tag}</span>
+                  <span class="muted small">{songs}</span>
+                  <button class={`tri inc ${inc ? 'on' : ''}`} aria-pressed={inc} onClick={() => includeTag(tag)} title={L.onlyWith(tag)}>
+                    ✓
+                  </button>
+                  <button class={`tri exc ${exc ? 'on' : ''}`} aria-pressed={exc} onClick={() => excludeTag(tag)} title={L.hideWith(tag)}>
+                    ✕
+                  </button>
+                </li>
+              );
+            })}
+            {shown.length === 0 && <li class="muted">{L.noTags}</li>}
+          </ul>
+          <div class="tag-popover-actions">
+            <button disabled={!active} onClick={() => setF({ tags: [], exclude: [] })}>
+              {L.clearTags}
+            </button>
+            <button
+              onClick={() => {
+                setOpen(false);
+                managerOpen.value = true;
+                requestAnimationFrame(() => document.querySelector('.tag-manager')?.scrollIntoView({ behavior: 'smooth' }));
+              }}
+            >
+              {L.manageTags}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Remove tags from every entry, e.g. old folder names after reorganising. */
+function TagManager() {
+  const usage = tagUsage(library.value, existingPaths.value);
+  const [query, setQuery] = useState('');
+  const { sel, set, toggle } = useSelection(usage.map((u) => u.tag));
+  if (usage.length === 0) return null;
+  const L = t().library;
+  const unused = usage.filter((u) => u.songs === 0).map((u) => u.tag);
+  const q = query.trim().toLowerCase();
+  const shown = q ? usage.filter((u) => u.tag.toLowerCase().includes(q)) : usage;
+  const remove = () => {
+    const tags = [...sel];
+    if (!confirm(L.confirmRemoveTags(tags.length))) return;
+    mutate((lib) => removeTags(lib, tags));
+    dropFromFilter(tags);
+    set([]);
+  };
+  return (
+    <details
+      class="tag-manager cleanup"
+      open={managerOpen.value}
+      onToggle={(e) => (managerOpen.value = (e.target as HTMLDetailsElement).open)}
+    >
+      <summary>{L.tagManager(usage.length, unused.length)}</summary>
+      <p class="muted">{L.tagManagerText}</p>
+      <div class="cleanup-bar">
+        <SelectAll keys={shown.map((u) => u.tag)} sel={sel} set={set} />
+        <button disabled={unused.length === 0} onClick={() => set(unused)}>
+          {L.selectUnused(unused.length)}
+        </button>
+        <input type="search" placeholder={L.findTag} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} />
+        <div class="spacer" />
+        <button class="danger" disabled={sel.size === 0} onClick={remove}>
+          {L.removeTags(sel.size)}
+        </button>
+      </div>
+      <ul class="tag-check-list">
+        {shown.map((u) => (
+          <li key={u.tag}>
+            <label>
+              <input type="checkbox" checked={sel.has(u.tag)} onChange={() => toggle(u.tag)} />
+              <span class={`tag ${u.songs === 0 ? 'unused' : ''}`}>{u.tag}</span>
+              <span class="muted small">{u.songs === 0 ? L.unused : L.songCount(u.songs)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function Orphans() {
   const list = orphans.value;
+  const { sel, set, toggle } = useSelection(list);
   if (list.length === 0) return null;
   const L = t().library;
+  const remove = () => {
+    const paths = [...sel];
+    const ok = paths.length === 1 ? confirm(L.confirmDelete(paths[0])) : confirm(L.confirmDeleteMany(paths.length));
+    if (!ok) return;
+    mutate((lib) => removeSongs(lib, paths));
+    set([]);
+  };
   return (
-    <details class="orphans">
-      <summary>
-        {L.orphans(list.length)}
-      </summary>
+    <details class="orphans cleanup">
+      <summary>{L.orphans(list.length)}</summary>
       <p class="muted">{L.orphansText}</p>
+      <div class="cleanup-bar">
+        <SelectAll keys={list} sel={sel} set={set} />
+        <div class="spacer" />
+        <button class="danger" disabled={sel.size === 0} onClick={remove}>
+          {L.deleteSelected(sel.size)}
+        </button>
+      </div>
       <ul>
         {list.map((p) => (
           <li key={p}>
-            <code>{p}</code>{' '}
-            <button
-              class="danger small"
-              onClick={() => {
-                if (confirm(L.confirmDelete(p))) mutate((lib) => removeSong(lib, p));
-              }}
-            >
-              {L.delete}
-            </button>
+            <label>
+              <input type="checkbox" checked={sel.has(p)} onChange={() => toggle(p)} />
+              <code>{p}</code>
+            </label>
           </li>
         ))}
       </ul>
