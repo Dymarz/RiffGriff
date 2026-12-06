@@ -132,6 +132,10 @@ npm run preview    # serve dist/ on :4173
   ids so checks survive switching back. Change the plan only via `withPlan` inside `mutate`. Plan links
   carry `?plan=<item id>`; `PlanNudge` (tab and sheet view) shows the time hint from the visit's practice
   timer. Goals and stats count real practice only (sessions, ✓ Clean, own ticks), never playback alone.
+- Library filter: `Filter.tags` (✓, `tagMode` all/any) and `Filter.exclude` (✕) come from one `TagFilter` popover;
+  a tag is never in both. Filter and goal tag lists use `allTags(lib, existingPaths)`, so tags that only sit on
+  orphaned entries don't show up there; `TagManager` (`tagUsage`, `removeTags`) and `Orphans` (`removeSongs`)
+  at the bottom of the library clean up in bulk.
 - Status changes go through `changeStatus()` (library.ts), never `updateSong(..., { status })`: it keeps
   `statusLog` (one entry per day, the first entry notes the status before the first change). Songs
   without a log count as "current status since addedAt".

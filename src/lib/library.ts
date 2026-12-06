@@ -285,9 +285,15 @@ export function changeStatus(lib: Library, path: string, status: Status, now = n
 }
 
 export function removeSong(lib: Library, path: string): Library {
+  return removeSongs(lib, [path]);
+}
+
+/** Removes several entries and their practice log in one go (e.g. orphans of moved files). */
+export function removeSongs(lib: Library, paths: string[]): Library {
+  const gone = new Set(paths);
   const songs = { ...lib.songs };
-  delete songs[path];
-  return { ...lib, songs, sessions: lib.sessions.filter((s) => s.song !== path) };
+  for (const p of gone) delete songs[p];
+  return { ...lib, songs, sessions: lib.sessions.filter((s) => !gone.has(s.song)) };
 }
 
 export function countLearning(lib: Library): number {
@@ -348,10 +354,42 @@ export function displayTitle(path: string, song?: SongEntry): string {
   return name.replace(/\.[^.]+$/, '');
 }
 
-export function allTags(lib: Library): string[] {
+/** All tags, sorted. With `existing`, only tags of entries whose file is still there (orphans' tags left out). */
+export function allTags(lib: Library, existing?: Set<string>): string[] {
   const set = new Set<string>();
-  for (const s of Object.values(lib.songs)) s.tags.forEach((t) => set.add(t));
+  for (const [p, s] of Object.entries(lib.songs)) if (!existing || existing.has(p)) s.tags.forEach((t) => set.add(t));
   return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+export interface TagUse {
+  tag: string;
+  /** Entries whose file exists. 0 means the tag is unused (only orphans carry it). */
+  songs: number;
+  orphans: number;
+}
+
+/** How often each tag is used, split into entries with and without a file. Sorted by tag. */
+export function tagUsage(lib: Library, existing: Set<string>): TagUse[] {
+  const map = new Map<string, TagUse>();
+  for (const [p, s] of Object.entries(lib.songs)) {
+    for (const tag of s.tags) {
+      const u = map.get(tag) ?? { tag, songs: 0, orphans: 0 };
+      if (existing.has(p)) u.songs++;
+      else u.orphans++;
+      map.set(tag, u);
+    }
+  }
+  return [...map.values()].sort((a, b) => a.tag.localeCompare(b.tag));
+}
+
+/** Removes the given tags from every entry. Entries without those tags stay the same object. */
+export function removeTags(lib: Library, tags: string[]): Library {
+  const gone = new Set(tags);
+  const songs: Library['songs'] = {};
+  for (const [p, s] of Object.entries(lib.songs)) {
+    songs[p] = s.tags.some((t) => gone.has(t)) ? { ...s, tags: s.tags.filter((t) => !gone.has(t)) } : s;
+  }
+  return { ...lib, songs };
 }
 
 export function parseTags(input: string): string[] {
@@ -370,17 +408,22 @@ export function parseTags(input: string): string[] {
 export interface Filter {
   query: string;
   status: Status | '';
-  tag: string;
+  /** Tags to show: songs need all of them (`tagMode` "all") or at least one ("any"). */
+  tags: string[];
+  tagMode: 'all' | 'any';
   /** Tags to leave out: songs with any of them are hidden. */
   exclude: string[];
   kind: FileKind | '';
 }
 
-export const EMPTY_FILTER: Filter = { query: '', status: '', tag: '', exclude: [], kind: '' };
+export const EMPTY_FILTER: Filter = { query: '', status: '', tags: [], tagMode: 'all', exclude: [], kind: '' };
 
 export function matchesFilter(path: string, song: SongEntry, f: Filter): boolean {
   if (f.status && song.status !== f.status) return false;
-  if (f.tag && !song.tags.includes(f.tag)) return false;
+  if (f.tags.length) {
+    const has = (t: string) => song.tags.includes(t);
+    if (f.tagMode === 'any' ? !f.tags.some(has) : !f.tags.every(has)) return false;
+  }
   if (f.exclude.length && song.tags.some((t) => f.exclude.includes(t))) return false;
   if (f.kind && fileKind(path) !== f.kind) return false;
   const q = f.query.trim().toLowerCase();

@@ -188,7 +188,7 @@ function WeekCard({ plan, day }: { plan: Plan; day: string }) {
 }
 
 function GoalForm() {
-  const tags = allTags(library.value);
+  const tags = allTags(library.value, existingPaths.value);
   const [kind, setKind] = useState<WeekGoalKind>('songs');
   const [tag, setTag] = useState('');
   const [match, setMatch] = useState('');

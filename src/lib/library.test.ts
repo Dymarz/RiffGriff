@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   changeStatus,
   emptyLibrary,
+  allTags,
+  removeSongs,
+  removeTags,
+  tagUsage,
   fileKind,
   displayTitle,
   folderTags,
@@ -158,9 +162,9 @@ describe('helpers', () => {
 
   it('matchesFilter combines query, status and tag', () => {
     const s = { ...newSong(), title: 'Master of Puppets', artist: 'Metallica', tags: ['Metal'], status: 'learning' as const };
-    expect(matchesFilter('m.gp5', s, { query: 'puppets metallica', status: '', tag: '', exclude: [], kind: '' })).toBe(true);
-    expect(matchesFilter('m.gp5', s, { query: '', status: 'mastered', tag: '', exclude: [], kind: '' })).toBe(false);
-    expect(matchesFilter('m.gp5', s, { query: '', status: '', tag: 'Klassik', exclude: [], kind: '' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { ...EMPTY_FILTER, query: 'puppets metallica' })).toBe(true);
+    expect(matchesFilter('m.gp5', s, { ...EMPTY_FILTER, status: 'mastered' })).toBe(false);
+    expect(matchesFilter('m.gp5', s, { ...EMPTY_FILTER, tags: ['Klassik'] })).toBe(false);
   });
 
   it('formatLoop shows 1-based bars', () => {
@@ -259,8 +263,47 @@ describe('file kinds', () => {
     expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, f)).toBe(true);
     expect(matchesFilter('m.gp5', { ...s, tags: [] }, f)).toBe(true);
     // combines with the tag filter: Metal, but without Solo
-    expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, { ...f, tag: 'Metal' })).toBe(true);
-    expect(matchesFilter('m.gp5', s, { ...f, tag: 'Metal' })).toBe(false);
+    expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, { ...f, tags: ['Metal'] })).toBe(true);
+    expect(matchesFilter('m.gp5', s, { ...f, tags: ['Metal'] })).toBe(false);
+  });
+
+  it('shows songs with all or any of several tags', () => {
+    const s = { ...newSong(), tags: ['Metal', 'Deathcore'] };
+    const all = { ...EMPTY_FILTER, tags: ['Metal', 'Deathcore'] };
+    expect(matchesFilter('m.gp5', s, all)).toBe(true);
+    expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, all)).toBe(false);
+    const any = { ...all, tags: ['Deathcore', 'Thrash'], tagMode: 'any' as const };
+    expect(matchesFilter('m.gp5', s, any)).toBe(true);
+    expect(matchesFilter('m.gp5', { ...s, tags: ['Metal'] }, any)).toBe(false);
+    // and still leaves out excluded tags
+    expect(matchesFilter('m.gp5', s, { ...any, exclude: ['Metal'] })).toBe(false);
+  });
+
+  it('counts tag use with and without a file, and removes tags everywhere', () => {
+    const lib = emptyLibrary();
+    lib.songs['a.gp'] = { ...newSong(), tags: ['Metal', 'Old'] };
+    lib.songs['b.gp'] = { ...newSong(), tags: ['Metal'] };
+    lib.songs['gone.gp'] = { ...newSong(), tags: ['Old', 'Gone'] };
+    const existing = new Set(['a.gp', 'b.gp']);
+    expect(tagUsage(lib, existing)).toEqual([
+      { tag: 'Gone', songs: 0, orphans: 1 },
+      { tag: 'Metal', songs: 2, orphans: 0 },
+      { tag: 'Old', songs: 1, orphans: 1 },
+    ]);
+    expect(allTags(lib, existing)).toEqual(['Metal', 'Old']);
+    expect(allTags(lib)).toEqual(['Gone', 'Metal', 'Old']);
+    const next = removeTags(lib, ['Old', 'Gone']);
+    expect(allTags(next)).toEqual(['Metal']);
+    expect(next.songs['b.gp']).toBe(lib.songs['b.gp']);
+  });
+
+  it('removes several entries and their sessions', () => {
+    const lib = emptyLibrary();
+    for (const p of ['a.gp', 'b.gp', 'c.gp']) lib.songs[p] = newSong();
+    lib.sessions = ['a.gp', 'b.gp', 'c.gp'].map((song) => ({ song, start: '2026-12-01T10:00:00Z', end: '2026-12-01T10:05:00Z', maxTempoPercent: 100 }) as never);
+    const next = removeSongs(lib, ['a.gp', 'c.gp']);
+    expect(Object.keys(next.songs)).toEqual(['b.gp']);
+    expect(next.sessions.map((s) => s.song)).toEqual(['b.gp']);
   });
 
   it('filters by file kind', () => {
