@@ -4,8 +4,8 @@ import { displayTitle, updateSong, upsertSession, type LastPractice } from '../l
 import { LOOP_GAPS, audible, isEmptyMix, normalizeLoopGap, normalizeMix, toggleIn, type TrackMix } from '../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
-import { creditLoop } from '../lib/sections';
-import { files, flush, library, mutate } from '../lib/store';
+import { confirmClean, creditLoop, sectionLabel, sectionsInLoop } from '../lib/sections';
+import { files, flush, library, mutate, showToast } from '../lib/store';
 import { StatusSelect, formatClock } from './common';
 import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';
@@ -123,7 +123,25 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     };
   }, [path, handle, sectionId, manual]);
 
-  useKeyboard(player, useMemo(() => () => (manual.value = !manual.value), [manual]));
+  // "✓ Clean": you played the loop (or the song) cleanly at the current tempo.
+  const onClean = () => {
+    if (!player) return;
+    const tempo = player.tempo.peek();
+    const loop = player.loopEnabled.peek() ? player.loop.peek() : null;
+    timerRef.current?.noteClean(tempo);
+    const list = library.peek().songs[path]?.sections ?? [];
+    const covered = loop ? list.filter((s) => sectionsInLoop(list, loop).includes(s.id)) : [];
+    if (loop && covered.length) setSections(path, (l) => confirmClean(l, loop, tempo, localIso(new Date())));
+    showToast(
+      covered.length
+        ? `✓ Clean at ${tempo}%: ${covered.map(sectionLabel).join(', ')}`
+        : `✓ Clean at ${tempo}%, saved with this practice session`,
+      'info',
+      3000,
+    );
+  };
+  const keys = useMemo(() => ({ toggleTimer: () => (manual.value = !manual.value) }), [manual]);
+  useKeyboard(player, keys.toggleTimer, onClean);
   const sections = song?.sections ?? [];
 
   if (!song || !handle) {
@@ -166,7 +184,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
-      {player && <SectionBar p={player} sections={sections} />}
+      {player && <SectionBar p={player} sections={sections} onClean={onClean} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
@@ -201,7 +219,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
             <div class="help muted small">
               <b>Loop:</b> drag across bars, Shift-click to extend.
               <br />
-              <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer
+              <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean
             </div>
           </aside>
         )}
@@ -325,7 +343,7 @@ function Controls({
   );
 }
 
-function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void) {
+function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void, onCleanKey?: () => void) {
   useEffect(() => {
     if (!p) return;
     const onKey = (e: KeyboardEvent) => {
@@ -352,6 +370,10 @@ function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void) {
         case 'T':
           onTimerKey?.();
           break;
+        case 'c':
+        case 'C':
+          onCleanKey?.();
+          break;
         default:
           return;
       }
@@ -361,7 +383,7 @@ function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [p, onTimerKey]);
+  }, [p, onTimerKey, onCleanKey]);
 }
 
 /**

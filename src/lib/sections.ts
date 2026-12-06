@@ -17,8 +17,9 @@ export interface Section {
   toBar: number;
   status: SectionStatus;
   targetTempo?: number; // percent
-  bestTempo?: number; // highest tempo of a completed repetition
-  lastTempo?: number; // tempo of the last completed repetition
+  cleanTempo?: number; // highest tempo you confirmed as played cleanly ("✓ Clean")
+  cleanAt?: string; // local ISO date-time of the last confirmation
+  lastTempo?: number; // tempo of the last completed repetition (played back, not necessarily by you)
   lastPracticed?: string; // local ISO date-time
   [unknown: string]: unknown;
 }
@@ -28,11 +29,14 @@ export function newSectionId(): string {
 }
 
 /** Repairs sections read from library.json; drops entries that are not usable. */
-export function normalizeSections(raw: unknown): Section[] {
-  if (!Array.isArray(raw)) return [];
+export function normalizeSections(input: unknown): Section[] {
+  if (!Array.isArray(input)) return [];
   const out: Section[] = [];
-  for (const r of raw as Record<string, unknown>[]) {
-    if (!r || typeof r !== 'object') continue;
+  for (const entry of input as Record<string, unknown>[]) {
+    if (!entry || typeof entry !== 'object') continue;
+    // `bestTempo` (until 2026-12) counted every repetition that played, listened to or not. It said
+    // nothing about what you can play, so it is dropped; `cleanTempo` replaces it.
+    const { bestTempo: _dropped, ...r } = entry;
     const from = Number(r.fromBar);
     const to = Number(r.toBar);
     if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from) continue;
@@ -99,8 +103,9 @@ export function sectionsInLoop(list: Section[], loop: BarRange | null): string[]
 }
 
 /**
- * Credits a completed loop repetition to every section it fully covers: records
- * tempo and time, and moves "new" sections to "learning".
+ * Credits a completed loop repetition to every section it fully covers: records the tempo it
+ * played at and the time, and moves "new" sections to "learning". This says nothing about how
+ * well you played; that is `confirmClean`.
  */
 export function creditLoop(list: Section[], loop: BarRange, tempo: number, now: string): Section[] {
   let changed = false;
@@ -110,7 +115,6 @@ export function creditLoop(list: Section[], loop: BarRange, tempo: number, now: 
     return {
       ...s,
       status: s.status === 'new' ? ('learning' as const) : s.status,
-      bestTempo: Math.max(s.bestTempo ?? 0, tempo),
       lastTempo: tempo,
       lastPracticed: now,
     };
@@ -118,8 +122,28 @@ export function creditLoop(list: Section[], loop: BarRange, tempo: number, now: 
   return changed ? next : list;
 }
 
+/**
+ * You confirmed that you played `loop` cleanly at `tempo`: every section it fully covers keeps
+ * the highest confirmed tempo. "New" sections move to "learning".
+ */
+export function confirmClean(list: Section[], loop: BarRange, tempo: number, now: string): Section[] {
+  let changed = false;
+  const next = list.map((s) => {
+    if (!contains(loop, s)) return s;
+    changed = true;
+    return {
+      ...s,
+      status: s.status === 'new' ? ('learning' as const) : s.status,
+      cleanTempo: Math.max(s.cleanTempo ?? 0, tempo),
+      cleanAt: now,
+      lastPracticed: now,
+    };
+  });
+  return changed ? next : list;
+}
+
 export function targetReached(s: Section): boolean {
-  return s.targetTempo !== undefined && (s.bestTempo ?? 0) >= s.targetTempo;
+  return s.targetTempo !== undefined && (s.cleanTempo ?? 0) >= s.targetTempo;
 }
 
 /**

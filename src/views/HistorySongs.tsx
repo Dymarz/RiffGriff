@@ -44,7 +44,11 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
   const weekly = weeklyTotals(minutesByDay(lib.sessions), todayKey, weeks);
   const max = niceMax(Math.max(0, ...weekly.map((w) => w.minutes)));
   const peak = Math.max(0, ...weekly.map((w) => w.minutes));
-  const strip = weekly.map((w) => `${x(addDays(w.start, 3))},${100 - (w.minutes / max) * 92}`);
+  // Steps: each week is one level across its seven days, so a week's minutes never seem to fall on its Monday.
+  const strip = weekly.flatMap((w) => {
+    const y = 100 - (w.minutes / max) * 92;
+    return [`${x(w.start)},${y}`, `${x(addDays(w.start, 7))},${y}`];
+  });
 
   return (
     <section class="card timeline-card">
@@ -75,7 +79,7 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
           <span class="muted small">Minutes per week</span>
           <div class="tl-strip-plot" role="img" aria-label={`Minutes per week, peak ${peak} min`}>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <polygon class="area" points={`${x(addDays(weekly[0].start, 3))},100 ${strip.join(' ')} ${x(addDays(weekly[weekly.length - 1].start, 3))},100`} />
+              <polygon class="area" points={`${x(weekly[0].start)},100 ${strip.join(' ')} ${x(end)},100`} />
               <polyline class="line" points={strip.join(' ')} vector-effect="non-scaling-stroke" />
             </svg>
           </div>
@@ -128,7 +132,9 @@ function SongDetail({ lib, row, x }: { lib: Library; row: SongRow; x: XScale }) 
   const song = lib.songs[row.path];
   const secs = song.sections ?? [];
   const target = Math.max(100, ...secs.map((s) => s.targetTempo ?? 0));
-  const best = Math.max(0, ...row.sessions.map((s) => s.maxTempoPercent));
+  // Only tempos you confirmed with "✓ Clean" count as your best; played-back tempos are shown as such.
+  const clean = Math.max(0, ...row.sessions.map((s) => s.cleanTempoPercent ?? 0), ...secs.map((s) => s.cleanTempo ?? 0));
+  const played = Math.max(0, ...row.sessions.map((s) => s.maxTempoPercent));
   const n = (st: string) => secs.filter((s) => s.status === st).length;
   const learning = n('learning');
   const fresh = n('new');
@@ -140,7 +146,7 @@ function SongDetail({ lib, row, x }: { lib: Library; row: SongRow; x: XScale }) 
         <span>
           {formatMinutes(row.minutes)} in {row.sessions.length} {row.sessions.length === 1 ? 'session' : 'sessions'}
         </span>
-        {best > 0 && <span>Best tempo {best}%</span>}
+        {clean > 0 ? <span>Clean up to {clean}%</span> : played > 0 && <span class="muted">Played back up to {played}%</span>}
         {secs.length > 0 && (
           <div class="tl-sections">
             <div
@@ -165,7 +171,13 @@ function SongDetail({ lib, row, x }: { lib: Library; row: SongRow; x: XScale }) 
         {isSheetFile(row.path) ? (
           <p class="muted small">Sheet music: practice time only, no tempo.</p>
         ) : row.sessions.some((s) => s.maxTempoPercent > 0) ? (
-          <TempoTrack sessions={row.sessions.filter((s) => s.maxTempoPercent > 0)} target={target} x={x} />
+          <>
+            <p class="tempo-legend muted small">
+              <span class="tempo-dot clean" aria-hidden="true" /> clean (you confirmed it)
+              <span class="tempo-dot played" aria-hidden="true" /> played back
+            </p>
+            <TempoTrack sessions={row.sessions.filter((s) => s.maxTempoPercent > 0)} target={target} x={x} />
+          </>
         ) : (
           <p class="muted small">No sessions in this period{row.lastPracticed ? ` (last on ${fmtDay(row.lastPracticed)})` : ''}.</p>
         )}

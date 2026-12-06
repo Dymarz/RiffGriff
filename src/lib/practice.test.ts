@@ -50,4 +50,14 @@ describe('PracticeTimer', () => {
     p.setPlaying(false, 100);
     expect(p.seconds).toBe(60);
   });
+  it('stores the highest clean tempo only when one was confirmed', () => {
+    const c = clock();
+    const p = new PracticeTimer('a.gp4', c.now);
+    p.setPlaying(true, 90);
+    c.advance(120);
+    expect(p.session()).not.toHaveProperty('cleanTempoPercent');
+    p.noteClean(75);
+    p.noteClean(70);
+    expect(p.session()).toMatchObject({ maxTempoPercent: 90, cleanTempoPercent: 75 });
+  });
 });

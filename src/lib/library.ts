@@ -72,6 +72,7 @@ export interface Session {
   date: string; // ISO start of the visit; (song, date) identifies a session
   minutes: number;
   maxTempoPercent: number; // 0 for PDFs (no playback, no tempo)
+  cleanTempoPercent?: number; // highest tempo confirmed as clean ("✓ Clean") in this session
   [unknown: string]: unknown;
 }
 

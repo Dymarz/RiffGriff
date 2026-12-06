@@ -84,17 +84,41 @@ export class Metronome {
     }
   }
 
-  /** A short, woody click: a sine burst with a fast decay. The accent is higher and louder. */
   private click(at: number, accent: boolean) {
-    const ctx = this.ctx!;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = accent ? 1600 : 1000;
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(accent ? 0.9 : 0.55, at + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(at);
-    osc.stop(at + 0.06);
+    scheduleClick(this.ctx!, this.ctx!.destination, at, accent);
   }
+}
+
+/** A short, woody click: a sine burst with a fast decay. The accent is higher and louder. */
+function scheduleClick(ctx: AudioContext, dest: AudioNode, at: number, accent: boolean) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.frequency.value = accent ? 1600 : 1000;
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(accent ? 0.9 : 0.55, at + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+  osc.connect(gain).connect(dest);
+  osc.start(at);
+  osc.stop(at + 0.06);
+}
+
+let shared: AudioContext | null = null;
+
+/**
+ * Plays `count` clicks `interval` seconds apart, starting now; the first of every `beats` is
+ * accented. Keeps the beat going during the rest between loop repetitions. Returns a function
+ * that silences the clicks not played yet.
+ */
+export function playClicks(count: number, interval: number, beats: number): () => void {
+  shared ??= new AudioContext();
+  const ctx = shared;
+  void ctx.resume();
+  const out = ctx.createGain();
+  out.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.01;
+  for (let n = 0; n < count; n++) scheduleClick(ctx, out, t0 + n * interval, isAccent(n, beats));
+  return () => {
+    out.gain.setValueAtTime(0, ctx.currentTime);
+    setTimeout(() => out.disconnect(), 100);
+  };
 }

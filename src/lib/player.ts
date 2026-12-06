@@ -3,6 +3,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
 import { type LoopGap, type TrackMix, normalizeMix, restMs, tempoAtBar } from './mix';
+import { playClicks } from './click';
 import { clampTempo } from './trainer';
 
 export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
@@ -47,6 +48,7 @@ export class TabPlayer {
   private shiftDown = false;
   private midiReady = false;
   private restTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopRestClicks: (() => void) | null = null;
   private readonly onPointerDown = (e: PointerEvent) => (this.shiftDown = e.shiftKey);
 
   constructor(
@@ -256,16 +258,32 @@ export class TabPlayer {
     const ms = restMs(this.loopGap.value, bar.calculateDuration(), tempoAtBar(score.tempo, changes, range.fromBar), this.tempo.value);
     this.cancelRest();
     this.resting.value = true;
+    // With metronome or count-in on, the beat goes on through the rest: one click per beat of the
+    // loop's first bar (as alphaTab's metronome does), the first of each bar accented.
+    const clicking = this.metronome.value || this.countIn.value;
+    if (clicking && ms > 0) {
+      const beats = Math.max(1, bar.timeSignatureNumerator);
+      const count = this.loopGap.value * beats;
+      this.stopRestClicks = playClicks(count, ms / count / 1000, beats);
+    }
     this.restTimer = setTimeout(() => {
       this.restTimer = null;
+      this.stopRestClicks = null; // all clicks have sounded
       this.resting.value = false;
-      if (this.gapActive()) this.api.play();
+      if (!this.gapActive()) return;
+      // The rest already counted in; skip alphaTab's count-in bar on the restart. The worker
+      // handles these messages in order, so the count-in is back on right after play().
+      if (this.countIn.value) this.api.countInVolume = 0;
+      this.api.play();
+      if (this.countIn.value) this.api.countInVolume = 1;
     }, ms);
   }
 
   private cancelRest() {
     if (this.restTimer) clearTimeout(this.restTimer);
     this.restTimer = null;
+    this.stopRestClicks?.();
+    this.stopRestClicks = null;
     this.resting.value = false;
   }
 

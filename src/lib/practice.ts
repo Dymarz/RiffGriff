@@ -10,6 +10,7 @@ export class PracticeTimer {
   private playingSince: number | null = null;
   private accumulatedMs = 0;
   private maxTempo = 0;
+  private cleanTempo = 0;
 
   constructor(
     readonly song: string,
@@ -33,6 +34,11 @@ export class PracticeTimer {
     if (this.playingSince !== null) this.maxTempo = Math.max(this.maxTempo, tempoPercent);
   }
 
+  /** You confirmed a clean repetition at this tempo. */
+  noteClean(tempoPercent: number) {
+    this.cleanTempo = Math.max(this.cleanTempo, tempoPercent);
+  }
+
   get seconds(): number {
     const running = this.playingSince !== null ? this.now() - this.playingSince : 0;
     return Math.floor((this.accumulatedMs + running) / 1000);
@@ -42,7 +48,9 @@ export class PracticeTimer {
   session(): Session | null {
     const s = this.seconds;
     if (s < MIN_SESSION_SECONDS) return null;
-    return { song: this.song, date: this.visitStart, minutes: Math.round(s / 60), maxTempoPercent: this.maxTempo };
+    const session: Session = { song: this.song, date: this.visitStart, minutes: Math.round(s / 60), maxTempoPercent: this.maxTempo };
+    if (this.cleanTempo) session.cleanTempoPercent = this.cleanTempo;
+    return session;
   }
 }
 
