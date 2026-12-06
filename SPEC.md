@@ -20,7 +20,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 | Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` oder Foto (`.jpg`, `.jpeg`, `.png`; ohne Player). HEIC geht nicht: Browser können es nicht lesen |
 | MVP-Umfang | Stufe 1, schlank (siehe unten) |
 | Lizenz | AGPL-3.0-or-later (`LICENSE`); Lizenzhinweise der Drittanbieter in `licenses.txt` und im Impressum |
-| Sprache der Oberfläche | Englisch |
+| Sprache der Oberfläche | Englisch und Deutsch (du-Form). Beim ersten Besuch nach Browsersprache, umschaltbar in der Kopfleiste und auf der Startseite, Wahl pro Gerät. Screenshots bleiben englisch. |
 | Limit „Learning“ | 5, nur als Hinweis |
 | Protokoll | Automatisch: Es zählt nur die Zeit mit laufender Wiedergabe, gespeichert wird ab 1 Minute |
 | Verwaiste Einträge | Im MVP nur anzeigen und löschen |
@@ -153,6 +153,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 5. [x] **Erster Eindruck:** Handy-Layout der Startseite (eine Spalte unter 700 px), freundlicher Hinweis mit „Link kopieren“ für Browser ohne Ordnerzugriff; Demo-Bibliothek mit einem gemeinfreien Noten-PDF (Petzold, Menuett in G) und Notenständer-Folie in der Tour.
 6. [x] **Spenden:** Ko-fi-Link (ko-fi.com/dymi42) auf Why-Seite, im Impressum, als ♥ in der Kopfleiste und als Sponsor-Button im Repo; ohne Gegenleistung, ohne Werbung.
 7. [x] **Bei Cloudflare (Handarbeit, nicht im Repo):** Weiterleitung www.riffgriff.com → riffgriff.com eingerichtet. Web Analytics (Skript) bleibt aus; Besucherzahlen unter *Workers & Pages → riffgriff → Metrics*. Wer es doch einschaltet, muss die Datenschutzerklärung anpassen.
+8. [x] **Sprachumschaltung Englisch/Deutsch:** alle Texte der App und der Info-Seiten (Anleitung, Impressum, Datenschutz) auf Deutsch; Status heißen Merkliste · In Arbeit · Sitzt · Auffrischen. Erste Wahl nach Browsersprache, Umschalter EN/DE neben dem Design, gespeichert in Local Storage (`riffgriff.lang`).
 
 ## Planung: Today als Übungsplaner (umgesetzt, Layout B „Überblick oben“)
 - [x] **Tagesziel** in Minuten (Standard 30), als Ring; zählt nur echte Übungszeit (Sessions). Angezeigt wird, an wie vielen Tagen der Woche es erreicht wurde.

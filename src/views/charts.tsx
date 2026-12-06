@@ -2,12 +2,13 @@
 // one accent hue, thin marks, recessive grid, text in text colours, a tooltip per mark.
 import type { ComponentChildren } from 'preact';
 import { addDays, formatMinutes, minutesBySong, type Phase } from '../lib/history';
-import { STATUS_LABEL, STATUSES, displayTitle, type Library, type Session, type Status } from '../lib/library';
+import { STATUSES, displayTitle, statusLabel, type Library, type Session, type Status } from '../lib/library';
+import { locale, t } from '../lib/i18n';
 import { songHref } from '../lib/store';
 
 export function fmtDay(day: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }): string {
   const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', opts);
+  return new Date(y, m - 1, d).toLocaleDateString(locale(), opts);
 }
 
 /** A clean axis maximum in minutes: multiples of 30 min, 1 h, 2 h or 4 h. */
@@ -46,8 +47,9 @@ export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string;
   const last = weeks.length - 1;
   const peak = weeks.reduce((bi, w, i) => (w.minutes > weeks[bi].minutes ? i : bi), 0);
   const stride = Math.ceil(weeks.length / 7);
+  const L = t().charts;
   return (
-    <svg class="chart" viewBox={`0 0 ${CHART_W} ${height}`} role="img" aria-label="Practice minutes per week">
+    <svg class="chart" viewBox={`0 0 ${CHART_W} ${height}`} role="img" aria-label={L.weeklyLabel}>
       {[0, max / 2, max].map((t) => (
         <g key={t}>
           <line class="grid" x1={padL} x2={CHART_W} y1={y(t)} y2={y(t)} />
@@ -58,7 +60,7 @@ export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string;
       ))}
       {weeks.map((w, i) => {
         const x = padL + i * band + (band - bw) / 2;
-        const tip = `${i === last ? 'This week, ' : ''}${weekSpan(w.start)}: ${w.minutes ? formatMinutes(w.minutes) : 'no practice'}`;
+        const tip = `${i === last ? L.thisWeekPrefix : ''}${weekSpan(w.start)}: ${w.minutes ? formatMinutes(w.minutes) : L.noPractice}`;
         return (
           <g key={w.start} class="hit" tabIndex={0} aria-label={tip}>
             <rect x={padL + i * band} y={padT} width={band} height={height - padT - padB} fill="transparent" />
@@ -70,7 +72,7 @@ export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string;
             )}
             {(last - i) % stride === 0 && (
               <text class="axis" x={i === last ? x + bw + 4 : x + bw / 2} y={height - 5} text-anchor={i === last ? 'end' : 'middle'}>
-                {i === last ? 'This week' : fmtDay(w.start)}
+                {i === last ? L.thisWeek : fmtDay(w.start)}
               </text>
             )}
             <title>{tip}</title>
@@ -84,7 +86,7 @@ export function WeeklyColumns({ weeks, height = 170 }: { weeks: { start: string;
 /** Ranked bars: minutes per song in [from, to]; the tail folds into "other songs". */
 export function SongMeters({ lib, from, to, limit = 7 }: { lib: Library; from: string; to: string; limit?: number }) {
   const rows = minutesBySong(lib.sessions, from, to);
-  if (!rows.length) return <p class="muted">No practice in this period.</p>;
+  if (!rows.length) return <p class="muted">{t().charts.noPracticePeriod}</p>;
   const top = rows.slice(0, limit);
   const tail = rows.slice(limit);
   const rest = tail.reduce((s, r) => s + r.minutes, 0);
@@ -105,7 +107,7 @@ export function SongMeters({ lib, from, to, limit = 7 }: { lib: Library; from: s
       {rest > 0 && (
         <div class="meter-row other">
           <span class="meter-name muted">
-            {tail.length} other {tail.length === 1 ? 'song' : 'songs'}
+            {t().charts.otherSongs(tail.length)}
           </span>
           <div class="meter-track">
             <div class="meter-bar" style={{ width: `${(rest / max) * 100}%` }} />
@@ -123,13 +125,13 @@ const SPLIT_ORDER: Status[] = ['mastered', 'learning', 'refresh', 'wishlist'];
 export function StatusSplit({ lib }: { lib: Library }) {
   const counts = SPLIT_ORDER.map((s) => ({ s, n: Object.values(lib.songs).filter((x) => x.status === s).length }));
   const total = counts.reduce((a, c) => a + c.n, 0);
-  if (!total) return <p class="muted">No songs yet.</p>;
+  if (!total) return <p class="muted">{t().charts.noSongs}</p>;
   return (
     <>
-      <div class="seg tall" role="img" aria-label={counts.map((c) => `${STATUS_LABEL[c.s]}: ${c.n}`).join(', ')}>
+      <div class="seg tall" role="img" aria-label={counts.map((c) => `${statusLabel(c.s)}: ${c.n}`).join(', ')}>
         {counts.map((c) =>
           c.n ? (
-            <div key={c.s} class={`seg-part status-${c.s}`} style={{ flexGrow: c.n }} title={`${STATUS_LABEL[c.s]}: ${c.n}`}>
+            <div key={c.s} class={`seg-part status-${c.s}`} style={{ flexGrow: c.n }} title={`${statusLabel(c.s)}: ${c.n}`}>
               {c.n}
             </div>
           ) : null,
@@ -145,7 +147,7 @@ export function StatusLegend({ statuses = [...STATUSES], children }: { statuses?
     <div class="seg-legend">
       {statuses.map((s) => (
         <span key={s} class={`status-${s}`}>
-          <i /> {STATUS_LABEL[s]}
+          <i /> {statusLabel(s)}
         </span>
       ))}
       {children}
@@ -168,7 +170,7 @@ export function PhaseTrack({ phases, sessions, x, months }: { phases: Phase[]; s
           key={p.since}
           class={`tl-band status-${p.status}`}
           style={{ left: `${x(p.from)}%`, width: `${Math.max(0.4, x(p.to) - x(p.from))}%` }}
-          title={`${STATUS_LABEL[p.status]} since ${fmtDay(p.since, { day: 'numeric', month: 'short', year: 'numeric' })}`}
+          title={t().charts.since(statusLabel(p.status), fmtDay(p.since, { day: 'numeric', month: 'short', year: 'numeric' }))}
         />
       ))}
       {sessions.map((s) => (
@@ -176,7 +178,7 @@ export function PhaseTrack({ phases, sessions, x, months }: { phases: Phase[]; s
           key={s.date}
           class="tl-tick"
           style={{ left: `${x(s.date.slice(0, 10))}%` }}
-          title={`${fmtDay(s.date.slice(0, 10))}: ${s.minutes} min${s.maxTempoPercent ? `, up to ${s.maxTempoPercent}%` : ''}`}
+          title={t().charts.tick(fmtDay(s.date.slice(0, 10)), s.minutes, s.maxTempoPercent)}
         />
       ))}
     </div>
@@ -197,11 +199,12 @@ export function TempoTrack({ sessions, target, x }: { sessions: Session[]; targe
   const y = (v: number) => ((hi - v) / (hi - lo)) * 100; // percent from the top
   const best = Math.max(0, ...pts.map((p) => p.c));
   const lastPt = pts[pts.length - 1];
+  const L = t().charts;
   return (
     <div
       class="tempo-track"
       role="img"
-      aria-label={`Tempo per session: played back and confirmed clean${best ? `, clean up to ${best}%` : ''}, target ${target}%`}
+      aria-label={L.tempoLabel(best, target)}
     >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {[50, 100].filter((v) => v > lo && v < hi && v !== target).map((v) => (
@@ -218,14 +221,14 @@ export function TempoTrack({ sessions, target, x }: { sessions: Session[]; targe
         </span>
       ))}
       <span class="tempo-tick target-tick" style={{ top: `${y(target)}%` }}>
-        target {target}%
+        {L.target(target)}
       </span>
       {pts.map((p, i) => (
         <span
           key={sessions[i].date}
           class="tempo-dot played"
           style={{ left: `${x(p.d)}%`, top: `${y(p.v)}%` }}
-          title={`${fmtDay(p.d)}: played back up to ${p.v}%`}
+          title={L.playedDot(fmtDay(p.d), p.v)}
         />
       ))}
       {pts.map((p, i) =>
@@ -234,7 +237,7 @@ export function TempoTrack({ sessions, target, x }: { sessions: Session[]; targe
             key={`c${sessions[i].date}`}
             class="tempo-dot clean"
             style={{ left: `${x(p.d)}%`, top: `${y(p.c)}%` }}
-            title={`${fmtDay(p.d)}: clean at ${p.c}%`}
+            title={L.cleanDot(fmtDay(p.d), p.c)}
           />
         ) : null,
       )}

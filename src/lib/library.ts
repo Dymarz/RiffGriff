@@ -5,16 +5,15 @@ import type { TrainerSettings } from './trainer';
 import type { TrackMix } from './mix';
 import type { MetronomeSettings } from './metronome';
 import { normalizePlan, type Plan } from './plan';
+import { locale, t } from './i18n';
 
 export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
 export type Status = (typeof STATUSES)[number];
 
-export const STATUS_LABEL: Record<Status, string> = {
-  wishlist: 'Wishlist',
-  learning: 'Learning',
-  mastered: 'Mastered',
-  refresh: 'Needs refresh',
-};
+/** Status name in the current UI language. */
+export function statusLabel(s: Status): string {
+  return t().status[s];
+}
 
 /** Status values used by early development versions (German). */
 const LEGACY_STATUS: Record<string, Status> = {
@@ -158,7 +157,9 @@ export function isLibraryFile(name: string): boolean {
 }
 
 export type FileKind = 'tab' | 'sheet';
-export const FILE_KIND_LABEL: Record<FileKind, string> = { tab: 'Tabs', sheet: 'Sheet music' };
+export function fileKindLabel(k: FileKind): string {
+  return t().fileKind[k];
+}
 
 export function fileKind(path: string): FileKind {
   return isSheetFile(path) ? 'sheet' : 'tab';
@@ -166,7 +167,7 @@ export function fileKind(path: string): FileKind {
 
 /** Short file type label shown next to a title, e.g. "GP5" or "PDF". */
 export function fileTypeLabel(path: string): string {
-  if (isPhotoGroup(path)) return 'PHOTOS';
+  if (isPhotoGroup(path)) return t().photosLabel;
   const ext = path.slice(path.lastIndexOf('.') + 1);
   return ext.toUpperCase();
 }
@@ -390,25 +391,27 @@ export function matchesFilter(path: string, song: SongEntry, f: Filter): boolean
 
 export function formatLoop(lp?: LastPractice): string {
   if (!lp) return '';
+  const m = t().loop;
   const loop = lp.loop
     ? lp.loop.fromBar === lp.loop.toBar
-      ? `Bar ${lp.loop.fromBar + 1}`
-      : `Bars ${lp.loop.fromBar + 1}–${lp.loop.toBar + 1}`
-    : 'Whole song';
+      ? m.bar(lp.loop.fromBar + 1)
+      : m.bars(lp.loop.fromBar + 1, lp.loop.toBar + 1)
+    : m.wholeSong;
   return `${loop} · ${lp.tempoPercent}%`;
 }
 
 export function formatRelativeDay(iso: string | null, now = new Date()): string {
-  if (!iso) return 'never';
+  const m = t().time;
+  if (!iso) return m.never;
   const d = new Date(iso);
   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((startOf(now) - startOf(d)) / 86_400_000);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 14) return `${days} days ago`;
+  if (days <= 0) return m.today;
+  if (days === 1) return m.yesterday;
+  if (days < 14) return m.daysAgo(days);
   return formatDate(d);
 }
 
 export function formatDate(d: Date): string {
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }

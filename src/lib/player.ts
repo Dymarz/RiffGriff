@@ -5,6 +5,7 @@ import { computed, signal } from '@preact/signals';
 import { type LoopGap, type TrackMix, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
 import { clampTempo } from './trainer';
+import { t } from './i18n';
 
 export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
 
@@ -81,13 +82,13 @@ export class TabPlayer {
   private wireEvents() {
     const api = this.api;
     api.scoreLoaded.on((score) => {
-      this.tracks.value = score.tracks.map((t, i) => t.name.trim() || `Track ${i + 1}`);
+      this.tracks.value = score.tracks.map((tr, i) => tr.name.trim() || t().player.track(i + 1));
       this.trackKinds.value = score.tracks.map((t) => trackKind(t));
       this.barCount.value = score.masterBars.length;
       this.baseBpm.value = score.tempo;
       this.markers.value = score.masterBars
         .filter((mb) => mb.section)
-        .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || `Bar ${mb.index + 1}` }));
+        .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || t().loop.bar(mb.index + 1) }));
       this.loading.value = false;
       this.applyMix();
     });
@@ -153,7 +154,7 @@ export class TabPlayer {
     this.loopEnabled.value = !!initial?.loop;
     try {
       const ok = this.api.load(bytes, [track]);
-      if (!ok) throw new Error('Unsupported file format');
+      if (!ok) throw new Error(t().player.unsupported);
     } catch (e) {
       // Fall back to the first track if the stored index no longer exists.
       if (track !== 0) return this.load(bytes, { ...initial, trackIndex: 0 });
@@ -362,12 +363,13 @@ export class TabPlayer {
 }
 
 /** "8-string guitar", "5-string bass", "Drums", … from the track's tuning and MIDI program. */
-export function trackKind(t: alphaTab.model.Track): string {
-  const staff = t.staves[0];
-  if (staff?.isPercussion) return 'Drums';
-  const program = t.playbackInfo.program;
+export function trackKind(track: alphaTab.model.Track): string {
+  const staff = track.staves[0];
+  const m = t().player;
+  if (staff?.isPercussion) return m.drums;
+  const program = track.playbackInfo.program;
   const strings = staff?.tuning?.length ?? 0;
-  const instrument = program >= 32 && program <= 39 ? 'bass' : program >= 24 && program <= 31 ? 'guitar' : '';
-  if (strings && instrument) return `${strings}-string ${instrument}`;
-  return instrument ? instrument[0].toUpperCase() + instrument.slice(1) : strings ? `${strings} strings` : '';
+  const instrument = program >= 32 && program <= 39 ? m.bass : program >= 24 && program <= 31 ? m.guitar : '';
+  if (strings && instrument) return m.nString(strings, instrument);
+  return instrument ? instrument[0].toUpperCase() + instrument.slice(1) : strings ? m.nStrings(strings) : '';
 }

@@ -18,6 +18,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **History:** Streak, Woche/Monat/Gesamt; Reiter „Overview“ (Minuten pro Woche, Zeit pro Song, Status der Bibliothek, Monatskalender mit Sessions je Tag) und „Songs“ (Zeitleiste je Song mit Status-Phasen, Warnung bei liegengebliebenen Songs, aufklappbarer Tempo-Verlauf); Zeitraum 4 Wochen bis 12 Monate
 - **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
 - **Themes:** Amp (Standard, Röhrenverstärker), Manuscript (Notenpapier), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
+- **Sprache:** Englisch oder Deutsch, beim ersten Besuch nach Browsersprache; Umschalter in der Kopfleiste und auf der Startseite
 - **Startseite** mit Feature-Tour, Anleitung und Impressum (auch in der App über „?“)
 - **Offline nutzbar** (PWA)
 

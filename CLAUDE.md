@@ -63,7 +63,8 @@ npm run preview    # serve dist/ on :4173
 - Browser testing: Chromium is at `/usr/bin/chromium`, Playwright (Python) works. `showDirectoryPicker`
   can't be automated: stub it via an init script that returns an OPFS directory
   (`navigator.storage.getDirectory()`), then write test files into it.
-  Pick a theme before load with an init script: `localStorage.setItem('riffgriff.theme', '<id>')`.
+  Pick a theme before load with an init script: `localStorage.setItem('riffgriff.theme', '<id>')`; the
+  language likewise with `riffgriff.lang` (`en`/`de`), or leave it unset and pass `locale="de-DE"` to the context.
 - Don't put `pkill -f <pattern>` in the same Bash call that also contains that pattern (e.g. the
   `vite.js preview` start command): it matches and kills its own shell (exit 144). Start and stop the
   preview server in separate calls.
@@ -76,7 +77,19 @@ npm run preview    # serve dist/ on :4173
   to `src/themes/fonts.css` and the fonts README (license!).
 
 ## Conventions
-- UI text and code in English. SPEC.md and README.md are in German for now.
+- Code in English. SPEC.md and README.md are in German for now.
+- UI texts: never hard-code them. English source in `src/i18n/en.tsx`, German in `src/i18n/de.tsx` (typed
+  `Messages`, so tsc reports a missing German key). Read them with `t()` from `src/lib/i18n.ts`, usually
+  `const L = t().<area>` inside a component (not module level, or a language switch won't re-render); `L`
+  because `t`/`m` are common loop variables. Texts with numbers or markup are functions (may return JSX).
+  Lib functions that return UI text (`statusLabel`, `formatRelativeDay`, `itemDetail`, `defaultGoalLabel`, …)
+  call `t()` too; tests run in English (node env, no window), `lang.value = 'de'` switches in a test.
+  Dates via `locale()`, never a fixed `'en-GB'`. German: "du", statuses Merkliste · In Arbeit · Sitzt ·
+  Auffrischen, "✓ Sauber" for "✓ Clean". German about pages are separate components in `InfoDe.tsx`
+  (Guide, Imprint, Privacy): change them together with the English ones in `Info.tsx`. Language: first visit
+  from the browser (`detectLang`), then localStorage `riffgriff.lang`; `<html lang>` follows. German labels are
+  longer: check the song control bar (must stay one line at 1440 px in every theme) and the top bar (fits at
+  1024 px) after adding texts. Screenshots stay English (`screenshots.py` sets `riffgriff.lang`).
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
   mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and

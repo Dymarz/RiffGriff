@@ -4,10 +4,13 @@
 import { addDays, dayKey, minutesByDay, weekStart } from './history';
 import { displayTitle, isSheetFile, songStats, todayList, type Library } from './library';
 import { nextSection, type Section } from './sections';
+import { t } from './i18n';
 
 export const MOODS = ['tough', 'ok', 'good'] as const;
 export type Mood = (typeof MOODS)[number];
-export const MOOD_LABEL: Record<Mood, string> = { tough: 'Tough', ok: 'Okay', good: 'Went great' };
+export function moodLabel(m: Mood): string {
+  return t().mood[m];
+}
 
 export const GOAL_CHOICES = [10, 15, 20, 30, 45, 60, 90, 120] as const;
 export const ITEM_MINUTES = [5, 10, 15, 20, 30, 45] as const;
@@ -250,21 +253,19 @@ export function tick(plan: Plan, goalId: string, today: string, delta: 1 | -1): 
 
 /** "counts by itself: …" / "tick it off yourself": how a goal is counted, for the UI. */
 export function goalHow(goal: WeekGoal): string {
-  if (goal.kind === 'manual') return 'tick it off yourself';
-  if (goal.kind === 'songs') return `counts by itself: songs${goal.tag ? ` tagged ${goal.tag}` : ''}, ${SONG_GOAL_MINUTES}+ min this week`;
-  const what = goal.match ? `sections named “${goal.match}”` : 'sections';
-  return `counts by itself: ${what}${goal.tag ? ` in ${goal.tag} songs` : ''} confirmed ✓ Clean this week`;
+  const m = t().plan;
+  if (goal.kind === 'manual') return m.howManual;
+  if (goal.kind === 'songs') return m.howSongs(goal.tag, SONG_GOAL_MINUTES);
+  return m.howSections(goal.match, goal.tag);
 }
 
 /** A label from the goal's settings, e.g. "Classical: 2 songs", "1 solo". */
 export function defaultGoalLabel(g: Omit<WeekGoal, 'id' | 'label'>): string {
-  const noun = (one: string, many: string) => (g.count === 1 ? one : many);
-  if (g.kind === 'songs') return `${g.tag ? `${g.tag}: ` : ''}${g.count} ${noun('song', 'songs')}`;
-  if (g.kind === 'sections') {
-    const name = g.match ? g.match.toLowerCase() : 'section';
-    return `${g.tag ? `${g.tag}: ` : ''}${g.count} ${g.count === 1 ? name : `${name}s`}`;
-  }
-  return `${g.count}× practice goal`;
+  const m = t().plan;
+  const tag = g.tag ? `${g.tag}: ` : '';
+  if (g.kind === 'songs') return tag + m.labelSongs(g.count);
+  if (g.kind === 'sections') return tag + m.labelSections(g.count, g.match);
+  return m.labelManual(g.count);
 }
 
 // ---------------------------------------------------------------- suggestions
@@ -300,23 +301,24 @@ export function suggestItems(lib: Library, plan: Plan, today: string, existing: 
 /** Text under an item: section and tempo, the page of sheet music, or why it was suggested. */
 export function itemDetail(lib: Library, item: PlanItem, today: string): string {
   const song = lib.songs[item.song];
-  if (!song) return 'File not found';
+  const m = t().plan;
+  if (!song) return m.fileNotFound;
   const parts: string[] = [];
   if (item.note) parts.push(item.note);
   const sec = item.sectionId ? song.sections?.find((s) => s.id === item.sectionId) : undefined;
   if (sec) {
-    const bars = sec.fromBar === sec.toBar ? `bar ${sec.fromBar + 1}` : `bars ${sec.fromBar + 1}–${sec.toBar + 1}`;
-    const tempo = sec.cleanTempo ? `clean ${sec.cleanTempo}%` : sec.lastTempo ? `played ${sec.lastTempo}%` : '';
-    parts.push(`Section ${sec.name || bars} · ${bars}${tempo ? ` · ${tempo}` : ''}${sec.targetTempo ? ` → ${sec.targetTempo}%` : ''}`);
+    const bars = sec.fromBar === sec.toBar ? m.bar(sec.fromBar + 1) : m.bars(sec.fromBar + 1, sec.toBar + 1);
+    const tempo = sec.cleanTempo ? m.clean(sec.cleanTempo) : sec.lastTempo ? m.played(sec.lastTempo) : '';
+    parts.push(`${m.section(sec.name || bars)} · ${bars}${tempo ? ` · ${tempo}` : ''}${sec.targetTempo ? ` → ${sec.targetTempo}%` : ''}`);
   } else if (isSheetFile(item.song)) {
-    parts.push(song.lastPage && song.lastPage > 1 ? `Sheet music · page ${song.lastPage}` : 'Sheet music · from the start');
+    parts.push(song.lastPage && song.lastPage > 1 ? m.sheetPage(song.lastPage) : m.sheetStart);
   } else if (!item.note) {
-    parts.push('From where you left off');
+    parts.push(m.leftOff);
   }
   if (song.status === 'refresh') {
     const last = songStats(lib).get(item.song)?.lastPracticed;
     const days = last ? Math.round((Date.parse(today) - Date.parse(dayKey(last))) / 86_400_000) : null;
-    parts.push(days === null ? 'Needs refresh' : `Needs refresh · not practiced for ${days} days`);
+    parts.push(days === null ? m.needsRefresh : m.notPracticedFor(days));
   }
   return parts.join(' · ');
 }

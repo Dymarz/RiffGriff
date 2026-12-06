@@ -1,14 +1,13 @@
 // Song sections: named bar ranges with their own practice progress. Pure, unit-tested.
 import type { BarRange } from './library';
+import { t } from './i18n';
 
 export const SECTION_STATUSES = ['new', 'learning', 'mastered'] as const;
 export type SectionStatus = (typeof SECTION_STATUSES)[number];
 
-export const SECTION_STATUS_LABEL: Record<SectionStatus, string> = {
-  new: 'New',
-  learning: 'Learning',
-  mastered: 'Mastered',
-};
+export function sectionStatusLabel(s: SectionStatus): string {
+  return t().sectionStatus[s];
+}
 
 export interface Section {
   id: string;
@@ -61,7 +60,7 @@ export function sectionLabel(s: Section): string {
 }
 
 export function barsLabel(r: BarRange): string {
-  return r.fromBar === r.toBar ? `Bar ${r.fromBar + 1}` : `Bars ${r.fromBar + 1}–${r.toBar + 1}`;
+  return r.fromBar === r.toBar ? t().loop.bar(r.fromBar + 1) : t().loop.bars(r.fromBar + 1, r.toBar + 1);
 }
 
 export function addSection(list: Section[], range: BarRange, name = ''): Section[] {

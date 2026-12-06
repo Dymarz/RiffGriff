@@ -10,6 +10,7 @@ import { files, flush, library, mutate, pageFiles } from '../lib/store';
 import { StatusSelect, formatClock } from './common';
 import { SheetMetronome } from './SheetMetronome';
 import { PlanNudge } from './PlanNudge';
+import { t } from '../lib/i18n';
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const STAND_GAP = 16;
@@ -55,7 +56,7 @@ export function SheetView({ path }: { path: string }) {
         setDoc(d);
         setPage((p) => Math.min(Math.max(1, p), d.numPages));
       })
-      .catch((e) => setError(`Could not open ${isImageFile(path) || isPhotoGroup(path) ? 'the photos' : 'the PDF'}: ${(e as Error).message}`));
+      .catch((e) => setError(t().sheet.openError(isImageFile(path) || isPhotoGroup(path), (e as Error).message)));
     return () => {
       cancelled = true;
       loaded?.destroy();
@@ -129,9 +130,9 @@ export function SheetView({ path }: { path: string }) {
   if (!song || !handle) {
     return (
       <div class="page narrow">
-        <h1>Sheet music not found</h1>
+        <h1>{t().sheet.notFound}</h1>
         <p>
-          <code>{path}</code> is not in the folder (anymore). <a href="#/library">Back to the library</a>
+          <code>{path}</code> {t().song.notInFolder} <a href="#/library">{t().song.backToLibrary}</a>
         </p>
       </div>
     );
@@ -139,11 +140,12 @@ export function SheetView({ path }: { path: string }) {
 
   const seconds = timerRef.current?.seconds ?? 0;
   const photo = isImageFile(path) || isPhotoGroup(path);
-  const shown = two && page + 1 <= pages ? `Pages ${page}–${page + 1}` : `Page ${page}`;
+  const L = t().sheet;
+  const shown = two && page + 1 <= pages ? L.pages(page, page + 1) : L.page(page);
   const zoomValue = typeof view.zoom === 'number' ? String(view.zoom) : view.zoom;
   const zoomOptions: [string, string][] = [
-    ['page', 'Fit page'],
-    ['width', 'Fit width'],
+    ['page', L.fitPage],
+    ['width', L.fitWidth],
     ...ZOOM_STEPS.map((z) => [String(z), `${Math.round(z * 100)} %`] as [string, string]),
   ];
   if (typeof view.zoom === 'number' && !ZOOM_STEPS.includes(view.zoom)) zoomOptions.push([zoomValue, `${Math.round(view.zoom * 100)} %`]);
@@ -152,36 +154,36 @@ export function SheetView({ path }: { path: string }) {
     <div class="song pdf-song">
       <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
-        <a href="#/library" class="back" title="Back to the library">
+        <a href="#/library" class="back" title={t().song.backToLibrary}>
           ←
         </a>
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
-          <span class="muted">{song.artist || (isPhotoGroup(path) ? 'Sheet music (photos)' : photo ? 'Sheet music (photo)' : 'Sheet music (PDF)')}</span>
+          <span class="muted">{song.artist || (isPhotoGroup(path) ? L.kindPhotos : photo ? L.kindPhoto : L.kindPdf)}</span>
         </div>
         <StatusSelect path={path} status={song.status} />
-        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title="Show or hide the notes">
-          Notes
+        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.notesTitle}>
+          {L.notes}
         </button>
       </div>
 
       <div class="controls pdf-controls">
-        <button class={`practice-timer ${running ? 'running' : ''}`} onClick={() => setRunning(!running)} title="Space">
+        <button class={`practice-timer ${running ? 'running' : ''}`} onClick={() => setRunning(!running)} title={t().song.keySpace}>
           <span class="timer-icon" aria-hidden="true">
             {running ? '❚❚' : '▶'}
           </span>
-          {running ? 'Pause' : seconds ? 'Resume' : 'Start practice'}
+          {running ? L.pause : seconds ? L.resume : L.startPractice}
           <span class="timer-time">{formatClock(seconds)}</span>
         </button>
         {pages > 1 && (
         <div class="pager">
-          <button class="icon" onClick={() => go(-step)} disabled={page <= 1} aria-label="Previous page" title="← or Page Up">
+          <button class="icon" onClick={() => go(-step)} disabled={page <= 1} aria-label={L.prevPage} title={L.prevTitle}>
             ‹
           </button>
           <span>
             {shown} <span class="muted">/ {pages || '…'}</span>
           </span>
-          <button class="icon" onClick={() => go(step)} disabled={page + step > pages} aria-label="Next page" title="→ or Page Down">
+          <button class="icon" onClick={() => go(step)} disabled={page + step > pages} aria-label={L.nextPage} title={L.nextTitle}>
             ›
           </button>
         </div>
@@ -193,28 +195,28 @@ export function SheetView({ path }: { path: string }) {
             class={view.clean ? 'active' : ''}
             aria-pressed={!!view.clean}
             onClick={() => setView({ clean: !view.clean })}
-            title="Greyscale with more contrast, so the paper turns white"
+            title={L.cleanTitle}
           >
-            Clean up
+            {L.cleanUp}
           </button>
         )}
         {pages > 1 && (
-        <div class="segmented" role="group" aria-label="View">
-          <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title="Pages side by side, turned together">
-            Music stand
+        <div class="segmented" role="group" aria-label={L.view}>
+          <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title={L.standTitle}>
+            {L.stand}
           </button>
-          <button class={view.mode === 'scroll' ? 'active' : ''} aria-pressed={view.mode === 'scroll'} onClick={() => setView({ mode: 'scroll' })} title="All pages in one column">
-            Scroll
+          <button class={view.mode === 'scroll' ? 'active' : ''} aria-pressed={view.mode === 'scroll'} onClick={() => setView({ mode: 'scroll' })} title={L.scrollTitle}>
+            {L.scroll}
           </button>
         </div>
         )}
         <div class="group zoom">
-          <button class="icon" onClick={() => zoomBy(-1)} aria-label="Zoom out" title="Zoom out (−)">
+          <button class="icon" onClick={() => zoomBy(-1)} aria-label={L.zoomOut} title={L.zoomOutTitle}>
             −
           </button>
           <select
             value={zoomValue}
-            aria-label="Zoom"
+            aria-label={L.zoom}
             onChange={(e) => {
               const v = (e.target as HTMLSelectElement).value;
               setView({ zoom: v === 'page' || v === 'width' ? v : Number(v) });
@@ -226,7 +228,7 @@ export function SheetView({ path }: { path: string }) {
               </option>
             ))}
           </select>
-          <button class="icon" onClick={() => zoomBy(1)} aria-label="Zoom in" title="Zoom in (+)">
+          <button class="icon" onClick={() => zoomBy(1)} aria-label={L.zoomIn} title={L.zoomInTitle}>
             +
           </button>
         </div>
@@ -235,24 +237,22 @@ export function SheetView({ path }: { path: string }) {
       <div class="song-body">
         <div class={`pdf-area ${view.clean ? 'clean' : ''}`} ref={bodyRef}>
           {error && <div class="notice error">{error}</div>}
-          {!doc && !error && <div class="overlay">Loading…</div>}
+          {!doc && !error && <div class="overlay">{L.loading}</div>}
           {doc && view.mode === 'stand' && <Stand doc={doc} page={page} two={two} width={pageWidth} go={go} />}
           {doc && view.mode === 'scroll' && <Scroll doc={doc} page={page} width={pageWidth} setPage={setPage} />}
         </div>
         {showPanel && (
           <aside class="notes pdf-notes">
-            <h2 class="small">Notes</h2>
+            <h2 class="small">{L.notes}</h2>
             <label class="notes-field">
-              <span class="sr-only">Notes</span>
+              <span class="sr-only">{L.notes}</span>
               <textarea
                 value={song.notes}
-                placeholder="Fingerings, tricky spots, goals…"
+                placeholder={t().song.notesPlaceholder}
                 onChange={(e) => mutate((lib) => updateSong(lib, path, { notes: (e.target as HTMLTextAreaElement).value }))}
               />
             </label>
-            <div class="help muted small">
-              <b>Keys:</b> {pages > 1 && '← → or Page Up/Down turn pages · '}Space starts/pauses the timer · M metronome · +/− zoom
-            </div>
+            <div class="help muted small">{L.keys(pages > 1)}</div>
           </aside>
         )}
       </div>
@@ -306,7 +306,7 @@ function PdfPage({ doc, page, width, onClick }: { doc: SheetDoc; page: number; w
   }, [doc, page, width]);
   return (
     <div class="pdf-page" style={{ width: `${width}px` }} onClick={onClick} data-page={page}>
-      <canvas ref={ref} aria-label={`Page ${page}`} role="img" />
+      <canvas ref={ref} aria-label={t().sheet.page(page)} role="img" />
     </div>
   );
 }

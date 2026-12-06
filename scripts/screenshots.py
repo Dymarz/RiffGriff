@@ -150,7 +150,8 @@ def main() -> None:
             out.mkdir(parents=True, exist_ok=True)
             print(f"{theme} -> {out}")
             ctx = browser.new_context(viewport=SIZE, device_scale_factor=1, service_workers="block")
-            ctx.add_init_script(INIT + CLOCK + f"localStorage.setItem('riffgriff.theme', '{theme}');")
+            # Screenshots are English in every language of the app.
+            ctx.add_init_script(INIT + CLOCK + f"localStorage.setItem('riffgriff.theme', '{theme}'); localStorage.setItem('riffgriff.lang', 'en');")
             page = ctx.new_page()
             page.goto(args.url)
             page.evaluate(WRITE_FILES, files)
