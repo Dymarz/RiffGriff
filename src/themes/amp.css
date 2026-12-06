@@ -107,6 +107,9 @@
   .section-row.active { border-color: var(--piping); }
   .tabs button, .tabs a { font-weight: 500; font-size: 1rem; }
   .tabs button.active::before, .tabs a.active::before { display: none; }
+  /* the metronome's beat LED replaces the theme's on-LED */
+  .sheet-metronome button.active::before { display: none; }
+  .beat-led.accent { --flash: var(--led); box-shadow: 0 0 6px 1px rgb(255 59 59 / 0.6); }
   .at-selection div { background: rgb(224 38 47 / 0.16); }
   .at-cursor-bar { background: rgb(224 38 47 / 0.06); }
   .at-cursor-beat { background: var(--red); }

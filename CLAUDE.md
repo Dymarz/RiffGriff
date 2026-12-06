@@ -79,8 +79,8 @@ npm run preview    # serve dist/ on :4173
 - UI text and code in English. SPEC.md and README.md are in German for now.
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
   mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`). DOM, file system and
-  alphaTab/pdf.js stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts` and `src/views/`.
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`). DOM, file system and
+  alphaTab/pdf.js/Web Audio stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
   library.json debounced.
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
@@ -88,6 +88,14 @@ npm run preview    # serve dist/ on :4173
   MIDI tick cache (after `midiLoaded`). With `isLooping`, `playerFinished` fires at the end of every
   loop repetition (the tempo trainer counts these via `TabPlayer.loopCount`; sections are credited the
   same way). Score markers are `masterBar.section` (`text`, `marker`).
+  Loop rest (`loopGap` > 0): `isLooping` is off, alphaTab stops at the range end (and seeks back to its
+  start), `TabPlayer` counts the repetition, waits (`resting`) and calls `play()` again. Use `p.active`
+  (playing or resting) for "is the player on", not `p.playing`. Mute/solo: `changeTrackMute/Solo` on the
+  score's tracks, re-applied on every `scoreLoaded` (`applyMix`).
+- Practice time in the tab player: `PracticeTimer` runs while `p.active` or the manual timer
+  (`PracticeClock` in the song head, key T) is on. Manual-only time passes tempo 0, so it never raises
+  `maxTempoPercent`. Sheet music: the metronome (`click.ts`, Web Audio look-ahead scheduling) is separate
+  from alphaTab's; switching it on also starts the practice timer.
 - Routes are hash-based: `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

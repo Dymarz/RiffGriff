@@ -54,7 +54,9 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
         { "date": "2026-12-10", "status": "learning" }
       ],
       "lastPage": 3,           // nur PDFs: zuletzt gezeigte Seite
+      "metronome": { "bpm": 80, "beats": 4 }, // nur Noten: Metronom
       "pdfView": { "mode": "stand", "zoom": "page" }, // nur PDFs: stand | scroll; page | width | Faktor
+      "mix": { "mute": [0], "solo": [] }, // Spuren stumm/solo (Index im Score)
       "lastPractice": {        // „nächste Stelle“ für die Heute-Ansicht
         "trackIndex": 0,
         "loop": { "fromBar": 17, "toBar": 24 },
@@ -123,12 +125,16 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] Abschnitte: benannte Taktbereiche mit Status (new/learning/mastered), Zieltempo und automatisch erfasstem Bestwert, Import von GP-Markern, Verketten per Shift-Klick; Today schlägt den nächsten Abschnitt vor (`sections` je Song in `library.json`)
 - [x] Timeline/Dashboard über längere Zeiträume: History mit zwei Reitern und Zeitraum-Filter (4 Wochen bis 12 Monate). „Overview“: Minuten pro Woche, Zeit pro Song, Status der Bibliothek, zuletzt gemeistert. „Songs“: Zeitleiste je Song mit Status-Phasen und Sessions, Warnung nach 14 Tagen ohne Übung; aufklappbar mit Tempo-Verlauf und Stand der Abschnitte (`statusLog` je Song in `library.json`)
 - [x] Look and Feel: Themes mit eigenem Charakter, umschaltbar in der Kopfleiste (Amp als Standard, Manuscript, Studio; Spruce wieder entfernt)
+- [x] Loop-Pause: wählbar keine / 1 / 2 / 4 Takte Stille zwischen zwei Loop-Durchläufen (Takt und Tempo des Loop-Anfangs); gilt pro Gerät (localStorage), die Pause zählt als Übungszeit
+- [x] Mute/Solo je Spur über „Mix“ neben der Spurauswahl, mit „Play along“ (gezeigte Spur stumm) und „Only this track“; gespeichert je Song (`mix` in `library.json`)
+- [x] Übungs-Timer im Tab-Player (Kopfzeile, Taste `T`): Er zählt automatisch bei laufender Wiedergabe und lässt sich von Hand starten, damit auch Üben ohne Play zählt. Von Hand gezählte Zeit hat kein Tempo.
 
 ## Noten ohne Player (PDFs und Fotos)
 - [x] PDFs und Fotos im Ordner werden mit eingelesen und stehen in der Bibliothek neben den Tabs (Typ-Label, Filter All / Tabs / Sheet music). Titel aus dem Dateinamen.
 - [x] Ansicht „Notenständer“ (zwei Seiten nebeneinander, bei schmalem Fenster eine) oder „Scrollen“ (alle Seiten untereinander); Zoom: Seite einpassen, Breite einpassen oder 50–300 %, größere Seiten werden gescrollt. Ansicht und Zoom gelten je PDF.
 - [x] Blättern mit ← → / Bild auf/ab (Fußschalter) oder Klick auf die Seite; die zuletzt gezeigte Seite ist die „nächste Stelle“ für Today.
 - [x] Übungszeit per Start/Pause-Timer (Leertaste); ab 1 Minute wird eine Session gespeichert (ohne Tempo).
+- [x] Metronom (Taste `M`): BPM 30–250, Schläge pro Takt mit Betonung der Eins (oder ohne Betonung), Tap-Tempo; Einstellungen je Stück (`metronome` in `library.json`). Einschalten startet auch den Übungs-Timer.
 - [x] Fotos: eine Seite, Drehung aus den EXIF-Daten; „Clean up“ macht das Bild grau und kontrastreicher (Papier wird weiß), gespeichert in `pdfView.clean`.
 - [x] Ein Ordner, der nur Fotos enthält, ist ein Stück: Titel = Ordnername, Seiten = Fotos sortiert nach Dateiname (Zahlen numerisch). Schlüssel in library.json ist der Ordnerpfad mit `/` am Ende. Fotos neben PDFs/Tabs bleiben einzelne Einträge; PDFs und Tabs sind immer einzeln.
 - [x] Neue Einträge bekommen die Ordnernamen ihres Pfads als Tags (z. B. `Klassik/Tarrega/Lagrima.gp5` → Klassik, Tarrega). Bestehende Tags werden nicht verändert.

@@ -2,6 +2,8 @@
 // so everything in this module is unit-testable.
 import { normalizeSections, type Section } from './sections';
 import type { TrainerSettings } from './trainer';
+import type { TrackMix } from './mix';
+import type { MetronomeSettings } from './metronome';
 
 export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -58,6 +60,8 @@ export interface SongEntry {
   lastPage?: number; // PDFs: page shown last (1-based), the "next spot" for Today
   pdfView?: PdfViewSettings; // PDFs: last used view
   trainer?: TrainerSettings; // last used tempo trainer settings
+  mix?: TrackMix; // mute/solo per track index of the score
+  metronome?: MetronomeSettings; // sheet music: metronome tempo and beats per bar
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first
   [unknown: string]: unknown; // fields written by newer versions are preserved

@@ -38,3 +38,8 @@ export function StatusSelect({ path, status }: { path: string; status: Status })
 export function StatusBadge({ status }: { status: Status }) {
   return <span class={`badge status-${status}`}>{STATUS_LABEL[status]}</span>;
 }
+
+export function formatClock(s: number): string {
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}

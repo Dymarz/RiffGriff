@@ -7,7 +7,8 @@ import { displayTitle, isImageFile, isPhotoGroup, updateSong, upsertSession, typ
 import { openSheet, type SheetDoc } from '../lib/sheet';
 import { PracticeTimer } from '../lib/practice';
 import { files, flush, library, mutate, pageFiles } from '../lib/store';
-import { StatusSelect } from './common';
+import { StatusSelect, formatClock } from './common';
+import { SheetMetronome } from './SheetMetronome';
 
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const STAND_GAP = 16;
@@ -182,6 +183,7 @@ export function SheetView({ path }: { path: string }) {
           </button>
         </div>
         )}
+        <SheetMetronome path={path} onStart={() => setRunning(true)} />
         <div class="spacer" />
         {photo && (
           <button
@@ -246,7 +248,7 @@ export function SheetView({ path }: { path: string }) {
               />
             </label>
             <div class="help muted small">
-              <b>Keys:</b> {pages > 1 && '← → or Page Up/Down turn pages · '}Space starts/pauses the timer · +/− zoom
+              <b>Keys:</b> {pages > 1 && '← → or Page Up/Down turn pages · '}Space starts/pauses the timer · M metronome · +/− zoom
             </div>
           </aside>
         )}
@@ -277,11 +279,6 @@ function fitWidth(
 function clampPage(p: number, pages: number, two: boolean): number {
   const last = two ? Math.max(1, pages - 1) : Math.max(1, pages);
   return Math.min(Math.max(1, p), last);
-}
-
-function formatClock(s: number): string {
-  const m = Math.floor(s / 60);
-  return `${m}:${String(s % 60).padStart(2, '0')}`;
 }
 
 /** Size of an element, kept up to date. */

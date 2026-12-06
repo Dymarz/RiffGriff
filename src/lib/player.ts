@@ -1,7 +1,8 @@
 // Thin wrapper around alphaTab: bar-based loops, tempo, track switching and
 // observable state for the UI. Knows nothing about the library.
 import * as alphaTab from '@coderline/alphatab';
-import { signal } from '@preact/signals';
+import { computed, signal } from '@preact/signals';
+import { type LoopGap, type TrackMix, normalizeMix, restMs, tempoAtBar } from './mix';
 import { clampTempo } from './trainer';
 
 export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
@@ -30,6 +31,14 @@ export class TabPlayer {
   readonly countIn = signal(false);
   /** Increments each time a loop repetition finishes. */
   readonly loopCount = signal(0);
+  /** Bars of silence between two loop repetitions. */
+  readonly loopGap = signal<LoopGap>(0);
+  /** True during the rest between two loop repetitions. */
+  readonly resting = signal(false);
+  /** Playing or resting between repetitions: the player is "on". */
+  readonly active = computed(() => this.playing.value || this.resting.value);
+  /** Mute and solo per track (indices of the score's tracks). */
+  readonly mix = signal<TrackMix>({ mute: [], solo: [] });
   /** Section markers of the score (Guitar Pro "sections"). */
   readonly markers = signal<{ bar: number; name: string }[]>([]);
 
@@ -37,6 +46,7 @@ export class TabPlayer {
   private dragged = false;
   private shiftDown = false;
   private midiReady = false;
+  private restTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onPointerDown = (e: PointerEvent) => (this.shiftDown = e.shiftKey);
 
   constructor(
@@ -77,6 +87,7 @@ export class TabPlayer {
         .filter((mb) => mb.section)
         .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || `Bar ${mb.index + 1}` }));
       this.loading.value = false;
+      this.applyMix();
     });
     api.renderFinished.on(() => this.refreshHighlight());
     api.midiLoaded.on(() => {
@@ -85,8 +96,14 @@ export class TabPlayer {
     });
     api.playerReady.on(() => (this.ready.value = true));
     // With looping enabled, alphaTab fires `finished` at the end of every repetition.
+    // With a rest between repetitions we loop ourselves: alphaTab stops at the range end
+    // (and seeks back to its start), we wait, then play again.
     api.playerFinished.on(() => {
       if (api.isLooping) this.loopCount.value += 1;
+      else if (this.gapActive()) {
+        this.loopCount.value += 1;
+        this.startRest();
+      }
     });
     api.playerStateChanged.on((e) => (this.playing.value = e.state === alphaTab.synth.PlayerState.Playing));
     api.playedBeatChanged.on((beat) => (this.currentBar.value = beat.voice.bar.index));
@@ -151,11 +168,25 @@ export class TabPlayer {
   }
 
   playPause() {
-    if (this.ready.value) this.api.playPause();
+    if (!this.ready.value) return;
+    if (this.resting.value) return this.cancelRest(); // pausing during the rest
+    this.api.playPause();
   }
 
   stop() {
+    this.cancelRest();
     this.api.stop();
+  }
+
+  setLoopGap(bars: LoopGap) {
+    this.loopGap.value = bars;
+    if (!bars) this.cancelRest();
+    this.applyLoopToPlayer(false);
+  }
+
+  setMix(mix: TrackMix) {
+    this.mix.value = mix;
+    this.applyMix();
   }
 
   setTempo(percent: number) {
@@ -186,6 +217,7 @@ export class TabPlayer {
 
   setLoopEnabled(on: boolean) {
     if (on && !this.loop.value) return;
+    if (!on) this.cancelRest();
     this.loopEnabled.value = on;
     this.applyLoopToPlayer(on);
   }
@@ -195,17 +227,58 @@ export class TabPlayer {
   }
 
   clearLoop() {
+    this.cancelRest();
     this.loop.value = null;
     this.loopEnabled.value = false;
     this.applyLoopToPlayer(false);
   }
 
   destroy() {
+    this.cancelRest();
     this.container.removeEventListener('pointerdown', this.onPointerDown, true);
     this.api.destroy();
   }
 
   // ------------------------------------------------------------ internals
+
+  private gapActive(): boolean {
+    return this.loopGap.value > 0 && this.loopEnabled.value && !!this.loop.value;
+  }
+
+  private startRest() {
+    const score = this.api.score;
+    const range = this.loop.value;
+    if (!score || !range) return;
+    const bar = score.masterBars[range.fromBar];
+    const changes = score.masterBars.flatMap((mb) =>
+      mb.tempoAutomations.filter((a) => a.ratioPosition === 0).map((a) => ({ bar: mb.index, bpm: a.value })),
+    );
+    const ms = restMs(this.loopGap.value, bar.calculateDuration(), tempoAtBar(score.tempo, changes, range.fromBar), this.tempo.value);
+    this.cancelRest();
+    this.resting.value = true;
+    this.restTimer = setTimeout(() => {
+      this.restTimer = null;
+      this.resting.value = false;
+      if (this.gapActive()) this.api.play();
+    }, ms);
+  }
+
+  private cancelRest() {
+    if (this.restTimer) clearTimeout(this.restTimer);
+    this.restTimer = null;
+    this.resting.value = false;
+  }
+
+  private applyMix() {
+    const score = this.api.score;
+    if (!score) return;
+    // Drop indices of tracks this file doesn't have (e.g. after the file was replaced).
+    const { mute, solo } = (this.mix.value = normalizeMix(this.mix.value, score.tracks.length));
+    score.tracks.forEach((t, i) => {
+      this.api.changeTrackMute([t], mute.includes(i));
+      this.api.changeTrackSolo([t], solo.includes(i));
+    });
+  }
 
   private applyLoopToPlayer(seekToStart: boolean) {
     const api = this.api;
@@ -237,7 +310,8 @@ export class TabPlayer {
       api.playbackRange = r;
       if (seekToStart) api.tickPosition = r.startTick;
     }
-    api.isLooping = true;
+    // With a rest between repetitions, alphaTab stops at the end and we restart it after the rest.
+    api.isLooping = this.loopGap.value === 0;
     if (seekToStart) this.currentBar.value = range.fromBar;
   }
 
