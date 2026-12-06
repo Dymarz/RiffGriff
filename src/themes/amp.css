@@ -26,7 +26,7 @@
   body {
     background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.035) 1px, transparent 1.5px) 0 0 / 4px 4px, var(--bg);
   }
-  h1, h2, .today-title, .stat-value, .stat-label, .trainer-title, .tabs button, .tabs a {
+  h1, h2, .stat-value, .stat-label, .trainer-title, .tabs button, .tabs a {
     font-family: 'Oswald', sans-serif;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -115,15 +115,11 @@
   .at-cursor-beat { background: var(--red); }
   .at-highlight * { fill: #b3161e; stroke: #b3161e; }
 
-  /* today: preset cards with knob numbers */
-  .today-item { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }
-  .today-item:hover { border-color: var(--piping); }
-  .today-rank {
-    display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #4a4642, #0d0c0b); color: #f4efe6;
-    font-family: 'Oswald', sans-serif; font-size: 1rem; box-shadow: 0 2px 3px rgb(0 0 0 / 0.6);
-  }
-  .today-go { font-family: 'Oswald', sans-serif; }
+  /* today: plan items as preset cards */
+  .tp-item { background: #161514; border: 2px solid var(--line); border-radius: 10px; }
+  .tp-item.now { border-color: var(--piping); box-shadow: none; }
+  .tp-title { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 1.05rem; }
+  .ring-label b { font-family: 'Oswald', sans-serif; font-weight: 500; }
   .stat, .calendar-card, .day-details, .card { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }
   .stat-label { font-weight: 500; }
   .level-0 { --cell: #2c2a27; --cell-fg: var(--fg); }

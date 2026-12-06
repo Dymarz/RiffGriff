@@ -4,6 +4,7 @@ import { normalizeSections, type Section } from './sections';
 import type { TrainerSettings } from './trainer';
 import type { TrackMix } from './mix';
 import type { MetronomeSettings } from './metronome';
+import { normalizePlan, type Plan } from './plan';
 
 export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -80,6 +81,7 @@ export interface Library {
   version: 1;
   songs: Record<string, SongEntry>;
   sessions: Session[];
+  plan?: Plan; // Today: daily goal, routine, weekly goals, days
   [unknown: string]: unknown;
 }
 
@@ -220,7 +222,9 @@ export function parseLibrary(text: string | null): Library {
         (x) => x && typeof x.song === 'string' && typeof x.date === 'string' && typeof x.minutes === 'number',
       )
     : [];
-  return { ...raw, version: 1, songs, sessions };
+  const lib: Library = { ...raw, version: 1, songs, sessions };
+  if (raw.plan !== undefined) lib.plan = normalizePlan(raw.plan);
+  return lib;
 }
 
 export function serializeLibrary(lib: Library): string {

@@ -390,7 +390,43 @@ for (let d = 175; d >= 1; d--) {
     if (tempo && rand() < 0.75) last.cleanTempoPercent = Math.max(25, last.maxTempoPercent - 5 - Math.floor(rand() * 2) * 5);
   }
 }
+// Today so far: the warm-up and a bit of Iron Gallop (18 of 30 minutes).
+sessions.push(
+  { song: 'Exercises/Chromatic 1-2-3-4.gp', date: `${day(0)}T17:40:00`, minutes: 5, maxTempoPercent: 100, cleanTempoPercent: 95 },
+  { song: 'Metal/Iron Gallop.gp', date: `${day(0)}T17:50:00`, minutes: 13, maxTempoPercent: 85, cleanTempoPercent: 75 },
+);
 sessions.sort((a, b) => a.date.localeCompare(b.date));
+
+// Today's planner: a routine, weekly goals, and how the last days went.
+const planner = {
+  dailyGoal: 30,
+  routine: [
+    { id: 'p1', song: 'Exercises/Chromatic 1-2-3-4.gp', note: 'Warm-up', minutes: 5 },
+    { id: 'p2', song: 'Metal/Iron Gallop.gp', sectionId: 's2', minutes: 10 },
+    { id: 'p3', song: 'Classical/Romance.gp', sectionId: 's2' },
+  ],
+  weekGoals: [
+    { id: 'w1', label: 'Classical: 2 songs', kind: 'songs', tag: 'Classical', count: 2 },
+    { id: 'w2', label: 'Metal: 2 riffs', kind: 'sections', tag: 'Metal', count: 2 },
+    { id: 'w3', label: '1 solo', kind: 'manual', count: 1 },
+  ],
+  days: {
+    [day(4)]: { mood: 'ok', asked: true },
+    [day(3)]: { mood: 'good', note: 'Romance: the climb finally flows', asked: true },
+    [day(1)]: { mood: 'tough', note: 'Tired, short session', asked: true },
+    [day(0)]: {
+      items: [
+        { id: 'p1', song: 'Exercises/Chromatic 1-2-3-4.gp', note: 'Warm-up', minutes: 5 },
+        { id: 'p2', song: 'Metal/Iron Gallop.gp', sectionId: 's2', minutes: 10 },
+        { id: 'p3', song: 'Classical/Romance.gp', sectionId: 's2' },
+        { id: 'p4', song: 'Folk/Greensleeves.gp', suggested: true },
+        { id: 'p5', song: 'Classical/Petzold/Minuet in G.pdf', suggested: true },
+      ],
+      done: ['p1'],
+    },
+  },
+  ticks: {},
+};
 
 // ---------------------------------------------------------------- write
 rmSync(out, { recursive: true, force: true });
@@ -403,5 +439,5 @@ for (const piece of SHEETS) {
   const score = writeSheetHtml(piece);
   console.log(`${piece.path}: ${score.masterBars.length} bars (HTML in .render/, printed to PDF by screenshots.py)`);
 }
-writeFileSync(join(out, 'library.json'), JSON.stringify({ version: 1, songs, sessions }, null, 2));
+writeFileSync(join(out, 'library.json'), JSON.stringify({ version: 1, songs, sessions, plan: planner }, null, 2));
 console.log(`library.json: ${Object.keys(songs).length} songs, ${sessions.length} sessions`);

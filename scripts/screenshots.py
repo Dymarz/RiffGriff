@@ -102,7 +102,7 @@ def shoot(page: Page, url: str, out: Path) -> None:
     page.goto(url)
     page.wait_for_selector(".start")
     page.get_by_role("button", name="Choose your tab folder").click()
-    page.wait_for_selector(".today-list")
+    page.wait_for_selector(".today-plan")
     save(page, out, "today")
 
     page.goto(url + "#/library")
