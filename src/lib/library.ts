@@ -125,7 +125,11 @@ export interface LibraryItems {
  * photos becomes one item whose pages are those photos. Photos next to tabs or PDFs stay single
  * items; tabs and PDFs are always single items.
  */
-export function libraryItems(paths: string[]): LibraryItems {
+/**
+ * `groups`: photo folder keys the library already has. Such a folder keeps its photos as one piece even
+ * after other files (a PDF, a GP file) are added to it; those become entries of their own.
+ */
+export function libraryItems(paths: string[], groups: ReadonlySet<string> = new Set()): LibraryItems {
   const byDir = new Map<string, string[]>();
   for (const p of paths) {
     const dir = p.slice(0, p.lastIndexOf('/') + 1);
@@ -135,9 +139,10 @@ export function libraryItems(paths: string[]): LibraryItems {
   const pages = new Map<string, string[]>();
   const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
   for (const [dir, inDir] of byDir) {
-    if (dir && inDir.every(isImageFile)) {
-      items.push(dir);
-      pages.set(dir, [...inDir].sort(natural));
+    const photos = inDir.filter(isImageFile);
+    if (dir && photos.length && (photos.length === inDir.length || groups.has(dir))) {
+      items.push(dir, ...inDir.filter((p) => !isImageFile(p)));
+      pages.set(dir, photos.sort(natural));
     } else {
       items.push(...inDir);
     }

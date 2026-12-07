@@ -389,6 +389,12 @@ describe('photo folders and folder tags', () => {
   });
 
   it('keeps PDFs and tabs in a folder as single items', () => {
+    const { items: mixed, pages: mixedPages } = libraryItems(['Etude/1.jpg', 'Etude/2.jpg', 'Etude/Etude.pdf'], new Set(['Etude/']));
+    // a known photo folder stays one piece when a PDF is added; the PDF is an entry of its own
+    expect(mixed).toEqual(['Etude/', 'Etude/Etude.pdf']);
+    expect(mixedPages.get('Etude/')).toEqual(['Etude/1.jpg', 'Etude/2.jpg']);
+    // unknown: a mixed folder lists every file
+    expect(libraryItems(['Etude/1.jpg', 'Etude/Etude.pdf']).items).toEqual(['Etude/1.jpg', 'Etude/Etude.pdf']);
     const { items, pages } = libraryItems(['Workouts/a.pdf', 'Workouts/b.pdf', 'Metal/x.gp', 'Metal/y.gp5']);
     expect(items).toEqual(['Metal/x.gp', 'Metal/y.gp5', 'Workouts/a.pdf', 'Workouts/b.pdf']);
     expect(pages.size).toBe(0);

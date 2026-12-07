@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { closeDirectory, flush, folder, route, saveState, toast } from './lib/store';
 import { Start } from './views/Start';
 import { Today } from './views/Today';
@@ -11,10 +12,25 @@ import { FolderIcon, LangSelect, ThemeSelect } from './views/Chrome';
 import { t } from './lib/i18n';
 import { HeartIcon, InfoContent, InfoTabs, KOFI } from './views/Info';
 
+/** After switching views, move the focus to the new view's heading (screen readers announce it). */
+function useFocusOnRouteChange(key: string) {
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) return void (first.current = false);
+    requestAnimationFrame(() => {
+      const h = document.querySelector<HTMLElement>('main h1, main .info-title, .start .info-title, .start h1');
+      if (!h) return;
+      if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: true });
+    });
+  }, [key]);
+}
+
 export function App() {
   const f = folder.value;
-  if (!f) return <Start />;
   const r = route.value;
+  useFocusOnRouteChange(`${f ? 'open' : 'start'}:${r.name}:${r.name === 'song' ? r.path : r.name === 'info' ? r.page : ''}`);
+  if (!f) return <Start />;
   const L = t();
   return (
     <div class="shell">

@@ -114,7 +114,11 @@ function OpenPanel({ open }: { open: Open }) {
         </div>
       )}
       {busy && <p class="muted">{L.reading}</p>}
-      {error && <div class="notice error">{error}</div>}
+      {error && (
+        <div class="notice error" role="alert">
+          {error}
+        </div>
+      )}
     </div>
   );
 }
