@@ -16,6 +16,7 @@ function setup(opts: { fail?: () => boolean; noTarget?: boolean } = {}) {
     setState: (s) => env.states.push(s),
     onError: () => env.errors++,
     delayMs: 600,
+    maxWaitMs: 3000,
     retryMs: 5000,
   });
   const change = () => {
@@ -38,6 +39,16 @@ describe('createSaver', () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(env.writes).toEqual([2]);
     expect(state()).toBe('saved');
+  });
+
+  it('steady changes postpone the write at most maxWaitMs (D9)', async () => {
+    const { env, change } = setup();
+    for (let i = 0; i < 10; i++) {
+      change();
+      await vi.advanceTimersByTimeAsync(400); // always inside the 600 ms debounce
+    }
+    expect(env.writes.length).toBeGreaterThan(0);
+    expect(env.writes[0]).toBeLessThanOrEqual(8);
   });
 
   it('does nothing when the value is what was written last', async () => {
