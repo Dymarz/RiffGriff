@@ -131,7 +131,13 @@ npm run preview    # serve dist/ on :4173
 - Practice time in the tab player: `PracticeTimer` runs while `p.active` or the manual timer
   (`PracticeClock` in the song head, key T) is on. Manual-only time passes tempo 0, so it never raises
   `maxTempoPercent`. Sheet music: the metronome (`click.ts`, Web Audio look-ahead scheduling) is separate
-  from alphaTab's; switching it on also starts the practice timer.
+  from alphaTab's; switching it on also starts the practice timer. Its settings (`MetronomeSettings` in
+  metronome.ts): tempo always in quarter notes (also in x/8), `meter` "n/4"|"n/8", `grouping`, one accent level
+  per beat (0 silent … 3 accented), `subdivision` (x/4), `sound`, `volume`; old `{ bpm, beats }` is read as
+  "beats/4". `barClicks()` is the schedule of one bar and keeps silent beats (level 0), so the running
+  `Metronome` can take new settings without losing its place (`clickLayout` decides when a new bar starts).
+- alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
+  one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
 - Routes are hash-based: `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

@@ -273,7 +273,10 @@ export function GuidePage() {
           </li>
           <li>
             <strong>Sheet music:</strong> two pages side by side like a music stand, or one scrolling column. Turn pages
-            with the arrow keys or Page Up/Down, which is what most foot switches send.
+            with the arrow keys or Page Up/Down, which is what most foot switches send. The <strong>metronome</strong>{' '}
+            there knows time signatures such as 6/8 or 7/8 (tempo always in quarter notes); under{' '}
+            <strong>Sound &amp; accents</strong> you accent or silence single beats, add subdivisions and pick the click
+            sound.
           </li>
           <li>
             <strong>Keys:</strong> <kbd>Space</kbd> play/pause, <kbd>Esc</kbd> stop, <kbd>T</kbd> practice timer,{' '}

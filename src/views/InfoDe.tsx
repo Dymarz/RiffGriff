@@ -146,7 +146,10 @@ export function GuideDe() {
           </li>
           <li>
             <strong>Noten:</strong> zwei Seiten nebeneinander wie auf dem Notenständer oder eine scrollende Spalte.
-            Umblättern mit den Pfeiltasten oder Bild auf/ab, das senden die meisten Fußschalter.
+            Umblättern mit den Pfeiltasten oder Bild auf/ab, das senden die meisten Fußschalter. Das{' '}
+            <strong>Metronom</strong> dort kennt Taktarten wie 6/8 oder 7/8 (Tempo immer in Vierteln); unter{' '}
+            <strong>Klang &amp; Akzente</strong> betonst oder stummst du einzelne Schläge, ergänzt Unterteilungen und
+            wählst den Klang.
           </li>
           <li>
             <strong>Tasten:</strong> <kbd>Leertaste</kbd> Play/Pause, <kbd>Esc</kbd> Stopp, <kbd>T</kbd> Übungstimer,{' '}
