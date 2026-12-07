@@ -48,8 +48,8 @@ function tempoText(s: Section): string {
  * played the loop cleanly at the current tempo.
  */
 export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: Section[]; onClean: () => void }) {
+  // Always shown (✓ Clean works for the whole song too), so the score doesn't jump when a loop is set.
   const loop = p.loopEnabled.value ? p.loop.value : null;
-  if (!sections.length && !loop) return null;
   const active = new Set(sectionsInLoop(sections, loop));
   const L = t().sections;
   return (

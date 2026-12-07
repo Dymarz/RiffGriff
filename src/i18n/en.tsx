@@ -9,6 +9,10 @@ const s = (n: number) => (n === 1 ? '' : 's');
 
 export const en = {
   nav: { today: 'Today', library: 'Library', history: 'History' },
+  duration: {
+    min: (n: number) => `${n} min`,
+    hours: (h: number, m: number) => (m ? `${h} h ${m} min` : `${h} h`),
+  },
   top: {
     save: { saved: 'Saved', pending: 'Unsaved changes', saving: 'Saving…', error: 'Saving failed – retry' },
     saveTitle: 'Save library.json now',
@@ -195,7 +199,7 @@ export const en = {
     kindLabel: 'Kind of goal',
     kind: { songs: 'Songs practiced (5+ min)', sections: 'Sections confirmed ✓ Clean', manual: 'I tick it off myself' },
     onlyTag: 'Only songs with tag',
-    anyTag: 'Any tag',
+    anyTag: 'All songs',
     matchPlaceholder: 'Name contains, e.g. Solo',
     matchLabel: 'Section name contains',
     howMany: 'How many',
@@ -268,7 +272,7 @@ export const en = {
     bar: (n: number) => `bar ${n}`,
     bars: (a: number, b: number) => `bars ${a}–${b}`,
     clean: (n: number) => `clean ${n}%`,
-    played: (n: number) => `played ${n}%`,
+    played: (n: number) => `played back ${n}%`,
     section: (name: string) => `Section ${name}`,
     sheetPage: (n: number) => `Sheet music · page ${n}`,
     sheetStart: 'Sheet music · from the start',
@@ -335,6 +339,10 @@ export const en = {
     bars: 'Bars',
     to: 'to',
     removeLoop: 'Remove loop',
+    stop: 'Stop (Esc)',
+    loopFrom: 'Loop from bar',
+    loopTo: 'Loop to bar',
+    tempo: 'Tempo',
     restTitle: 'Bars of silence before the loop starts again',
     restLabel: 'Rest between repetitions',
     noRest: 'No rest',
@@ -386,8 +394,8 @@ export const en = {
     bestTitle: (last: number | undefined) =>
       `Highest tempo you confirmed with “✓ Clean”${last ? `. Last played back at ${last}%.` : '.'}`,
     clean: (n: number) => `Clean ${n}%`,
-    played: (n: number) => `Played ${n}%`,
-    notPlayed: 'Not played yet',
+    played: (n: number) => `Played back ${n}%`,
+    notPlayed: 'Not confirmed yet',
     footer: 'Played a loop cleanly? Press “✓ Clean” (C): it counts for every section the loop covers. Shift-click to chain sections.',
   },
   trainer: {

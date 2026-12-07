@@ -153,8 +153,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     <div class="song">
       <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
-        <a href="#/library" class="back" title={L.backToLibrary}>
-          ←
+        <a href="#/library" class="back" title={L.backToLibrary} aria-label={L.backToLibrary}>
+          <span aria-hidden="true">←</span>
         </a>
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
@@ -245,8 +245,8 @@ function Controls({
       <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
         {p.active.value ? L.pause : L.play}
       </button>
-      <button onClick={() => p.stop()} title="Esc">
-        ■
+      <button onClick={() => p.stop()} title={L.stop} aria-label={L.stop}>
+        <span aria-hidden="true">■</span>
       </button>
       {trackInBar && <TrackPicker p={p} path={path} inBar />}
       <span class="pos muted">{L.barOf(p.currentBar.value + 1, bars)}</span>
@@ -255,6 +255,7 @@ function Controls({
       <div class="group">
         <button
           class={`${p.loopEnabled.value ? 'active' : ''} ${p.resting.value ? 'resting' : ''}`}
+          aria-pressed={p.loopEnabled.value}
           disabled={!loop}
           onClick={() => p.setLoopEnabled(!p.loopEnabled.value)}
           title={loop ? L.loopTitle : L.selectBarsFirst}
@@ -268,6 +269,7 @@ function Controls({
             min={1}
             max={bars}
             value={loop ? loop.fromBar + 1 : ''}
+            aria-label={L.loopFrom}
             placeholder="–"
             onChange={(e) => p.setLoop({ fromBar: num(e), toBar: Math.max(num(e), loop?.toBar ?? num(e)) })}
           />
@@ -277,13 +279,14 @@ function Controls({
             min={1}
             max={bars}
             value={loop ? loop.toBar + 1 : ''}
+            aria-label={L.loopTo}
             placeholder="–"
             onChange={(e) => p.setLoop({ fromBar: Math.min(num(e), loop?.fromBar ?? num(e)), toBar: num(e) })}
           />
         </label>
         {loop && (
-          <button class="icon" onClick={() => p.clearLoop()} title={L.removeLoop}>
-            ✕
+          <button class="icon" onClick={() => p.clearLoop()} title={L.removeLoop} aria-label={L.removeLoop}>
+            <span aria-hidden="true">✕</span>
           </button>
         )}
         <label class="loop-gap" title={L.restTitle}>
@@ -299,7 +302,7 @@ function Controls({
       </div>
 
       <div class="group tempo">
-        <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} title={L.slower}>
+        <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} title={L.slower} aria-label={L.slower}>
           −
         </button>
         <input
@@ -308,9 +311,11 @@ function Controls({
           max={TEMPO_MAX}
           step={TEMPO_STEP}
           value={p.tempo.value}
+          aria-label={L.tempo}
+          aria-valuetext={`${p.tempo.value}%`}
           onInput={(e) => p.setTempo(Number((e.target as HTMLInputElement).value))}
         />
-        <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} title={L.faster}>
+        <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} title={L.faster} aria-label={L.faster}>
           +
         </button>
         <span class="tempo-value" onDblClick={() => p.setTempo(100)} title={L.resetTempo}>
@@ -319,13 +324,13 @@ function Controls({
       </div>
 
       <div class="group">
-        <button class={p.metronome.value ? 'active' : ''} onClick={() => p.setMetronome(!p.metronome.value)}>
+        <button class={p.metronome.value ? 'active' : ''} aria-pressed={p.metronome.value} onClick={() => p.setMetronome(!p.metronome.value)}>
           {L.metronome}
         </button>
-        <button class={p.countIn.value ? 'active' : ''} onClick={() => p.setCountIn(!p.countIn.value)}>
+        <button class={p.countIn.value ? 'active' : ''} aria-pressed={p.countIn.value} onClick={() => p.setCountIn(!p.countIn.value)}>
           {L.countIn}
         </button>
-        <button class={trainerOpen ? 'active' : ''} onClick={toggleTrainer} title={L.trainerTitle} aria-label={L.trainer}>
+        <button class={trainerOpen ? 'active' : ''} aria-pressed={trainerOpen} onClick={toggleTrainer} title={L.trainerTitle} aria-label={L.trainer}>
           {L.trainerButton}
         </button>
       </div>
@@ -339,6 +344,8 @@ function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void, onCleanKey?: 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Space on a focused button or link presses that button (keyboard users rely on it).
+      if (e.key === ' ' && t.closest('button, a, summary, [role="button"]')) return;
       switch (e.key) {
         case ' ':
           p.playPause();
@@ -368,8 +375,6 @@ function useKeyboard(p: TabPlayer | null, onTimerKey?: () => void, onCleanKey?: 
           return;
       }
       e.preventDefault();
-      // A focused button would otherwise also be "clicked" by the space key on keyup.
-      if (t instanceof HTMLButtonElement) t.blur();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

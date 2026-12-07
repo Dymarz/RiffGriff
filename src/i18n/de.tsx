@@ -5,6 +5,10 @@ const n1 = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const de: Messages = {
   nav: { today: 'Heute', library: 'Bibliothek', history: 'Verlauf' },
+  duration: {
+    min: (n) => `${n} Min.`,
+    hours: (h, m) => (m ? `${h} Std. ${m} Min.` : `${h} Std.`),
+  },
   top: {
     save: { saved: 'Gespeichert', pending: 'Ungespeichert', saving: 'Speichert…', error: 'Speichern fehlgeschlagen – erneut' },
     saveTitle: 'library.json jetzt speichern',
@@ -192,7 +196,7 @@ export const de: Messages = {
     kindLabel: 'Art des Ziels',
     kind: { songs: 'Geübte Songs (ab 5 Min.)', sections: 'Abschnitte mit ✓ Sauber bestätigt', manual: 'Ich hake selbst ab' },
     onlyTag: 'Nur Songs mit Tag',
-    anyTag: 'Jeder Tag',
+    anyTag: 'Alle Songs',
     matchPlaceholder: 'Name enthält, z. B. Solo',
     matchLabel: 'Abschnittsname enthält',
     howMany: 'Wie viele',
@@ -265,7 +269,7 @@ export const de: Messages = {
     bar: (n) => `Takt ${n}`,
     bars: (a, b) => `Takte ${a}–${b}`,
     clean: (n) => `sauber ${n}%`,
-    played: (n) => `gespielt ${n}%`,
+    played: (n) => `abgespielt ${n}%`,
     section: (name) => `Abschnitt ${name}`,
     sheetPage: (n) => `Noten · Seite ${n}`,
     sheetStart: 'Noten · von vorn',
@@ -329,6 +333,10 @@ export const de: Messages = {
     bars: 'Takte',
     to: 'bis',
     removeLoop: 'Loop entfernen',
+    stop: 'Stopp (Esc)',
+    loopFrom: 'Loop ab Takt',
+    loopTo: 'Loop bis Takt',
+    tempo: 'Tempo',
     restTitle: 'Takte Pause, bevor der Loop von vorn beginnt',
     restLabel: 'Pause zwischen Wiederholungen',
     noRest: 'Keine Pause',
@@ -379,8 +387,8 @@ export const de: Messages = {
     bestTitle: (last) =>
       `Höchstes Tempo, das du mit „✓ Sauber“ bestätigt hast${last ? `. Zuletzt abgespielt bei ${last}%.` : '.'}`,
     clean: (n) => `Sauber ${n}%`,
-    played: (n) => `Gespielt ${n}%`,
-    notPlayed: 'Noch nicht gespielt',
+    played: (n) => `Abgespielt ${n}%`,
+    notPlayed: 'Noch nicht bestätigt',
     footer: 'Einen Loop sauber gespielt? Drück „✓ Sauber“ (C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
   },
   trainer: {

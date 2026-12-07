@@ -305,8 +305,10 @@ export function changeStatus(lib: Library, path: string, status: Status, now = n
   const song = lib.songs[path];
   if (!song || song.status === status) return lib;
   const day = today(now);
-  const log = song.statusLog?.length ? [...song.statusLog] : [{ date: song.addedAt < day ? song.addedAt : day, status: song.status }];
-  if (log[log.length - 1].date === day) log.pop();
+  const fresh = !song.statusLog?.length;
+  const log = fresh ? [{ date: song.addedAt < day ? song.addedAt : day, status: song.status }] : [...song.statusLog!];
+  // Several changes on one day keep only the last; the first entry (the status before) always stays.
+  if (log.length > 1 && log[log.length - 1].date === day) log.pop();
   if (log[log.length - 1]?.status !== status) log.push({ date: day, status });
   return updateSong(lib, path, { status, statusLog: log });
 }

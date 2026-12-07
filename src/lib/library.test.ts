@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { statusChanges } from './history';
 import {
   NewerLibraryError,
   changeStatus,
@@ -240,8 +241,19 @@ describe('changeStatus', () => {
   });
 
   it('handles a change on the day the song was added', () => {
-    const lib = changeStatus(base(), 'a.gp5', 'learning', at('2026-01-10'));
-    expect(lib.songs['a.gp5'].statusLog).toEqual([{ date: '2026-01-10', status: 'learning' }]);
+    // The status before stays as first entry, so the change itself is a real log entry (D12).
+    let lib = changeStatus(base(), 'a.gp5', 'learning', at('2026-01-10'));
+    expect(lib.songs['a.gp5'].statusLog).toEqual([
+      { date: '2026-01-10', status: 'wishlist' },
+      { date: '2026-01-10', status: 'learning' },
+    ]);
+    expect(statusChanges(lib, 'learning')).toEqual([{ song: 'a.gp5', date: '2026-01-10' }]);
+    // a second change that day replaces the first one, not the "before" entry
+    lib = changeStatus(lib, 'a.gp5', 'mastered', at('2026-01-10'));
+    expect(lib.songs['a.gp5'].statusLog).toEqual([
+      { date: '2026-01-10', status: 'wishlist' },
+      { date: '2026-01-10', status: 'mastered' },
+    ]);
   });
 
   it('ignores unchanged status and unknown songs', () => {
