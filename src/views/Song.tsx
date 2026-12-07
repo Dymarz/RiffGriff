@@ -52,6 +52,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           loop: section ? { fromBar: section.fromBar, toBar: section.toBar } : initial?.loop,
         });
         p.setMix(normalizeMix(library.value.songs[path]?.mix, Number.MAX_SAFE_INTEGER));
+        const playCapo = library.value.songs[path]?.playCapo;
+        p.setPlayCapo(typeof playCapo === 'number' ? playCapo : null);
       })
       .catch((e) => (p.error.value = t().song.readError((e as Error).message)));
 
@@ -160,6 +162,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
           {player && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
+          {player && <CapoSelect p={player} path={path} />}
         </div>
         {player && <PracticeClock p={player} manual={manual} timer={timerRef} />}
         <StatusSelect path={path} status={song.status} />
@@ -472,6 +475,38 @@ function saveLoopGap(g: number) {
   } catch {
     /* storage unavailable: keep it for this visit only */
   }
+}
+
+/**
+ * Tabs written with a capo: choose the capo fret to *hear* (e.g. none when practising without capo).
+ * The notation and fret numbers stay as written; stored per song.
+ */
+function CapoSelect({ p, path }: { p: TabPlayer; path: string }) {
+  const capo = p.capo.value;
+  if (!capo) return null;
+  const play = p.playCapo.value;
+  const L = t().song;
+  const set = (v: string) => {
+    const fret = v === '' ? null : Number(v);
+    p.setPlayCapo(fret === capo ? null : fret);
+    mutate((lib) => updateSong(lib, path, { playCapo: fret === null || fret === capo ? undefined : fret }));
+  };
+  const frets = Array.from({ length: Math.max(capo, 7) + 1 }, (_, i) => i);
+  return (
+    <label class={`capo-select ${play !== null ? 'changed' : ''}`} title={L.capoTitle(capo)}>
+      <span class="muted">{L.capoSound}</span>
+      <select value={play === null ? '' : String(play)} onChange={(e) => set((e.target as HTMLSelectElement).value)}>
+        <option value="">{L.capoAsWritten(capo)}</option>
+        {frets
+          .filter((f) => f !== capo)
+          .map((f) => (
+            <option key={f} value={f}>
+              {f === 0 ? L.capoNone : L.capoAt(f)}
+            </option>
+          ))}
+      </select>
+    </label>
+  );
 }
 
 /** Mute and solo per track, stored per song. Only for files with more than one track. */

@@ -56,3 +56,8 @@ export function audible(mix: TrackMix, i: number): boolean {
 export function isEmptyMix(mix: TrackMix): boolean {
   return mix.mute.length === 0 && mix.solo.length === 0;
 }
+
+/** Semitones to shift the sound by to play with the capo on `playCapo` instead of the written `capo`. */
+export function capoShift(capo: number, playCapo: number | null): number {
+  return playCapo === null || capo <= 0 ? 0 : Math.max(0, Math.min(24, Math.round(playCapo))) - capo;
+}

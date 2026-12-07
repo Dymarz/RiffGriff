@@ -140,6 +140,11 @@ export function GuideDe() {
             Tempo schneller.
           </li>
           <li>
+            <strong>Capo:</strong> Tabs, die mit Capo notiert sind, haben neben dem Titel die Auswahl{' '}
+            <strong>Klang</strong>. Wähle „Ohne Capo“ (oder einen anderen Bund), um das Stück so zu hören, wie du es
+            spielst; der Tab selbst bleibt unverändert.
+          </li>
+          <li>
             <strong>Abschnitte:</strong> Speichere einen Loop als Abschnitt oder übernimm die Marker des Songs. Klick
             auf einen Abschnitt loopt ihn, Shift-Klick verkettet mehrere. Den Loop sauber gespielt? Drück{' '}
             <strong>✓ Sauber</strong> (<kbd>C</kbd>): Nur Tempi, die du bestätigst, zählen als deine Bestmarke.

@@ -267,6 +267,10 @@ export function GuidePage() {
             <strong>tempo trainer</strong> starts slow and speeds up after a set number of repetitions at each tempo.
           </li>
           <li>
+            <strong>Capo:</strong> tabs written with a capo get a <strong>Sound</strong> choice next to the title. Pick
+            “Without capo” (or another fret) to hear the piece as you play it; the tab itself stays as written.
+          </li>
+          <li>
             <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,
             Shift-click to chain several. Played the loop cleanly? Press <strong>✓ Clean</strong> (<kbd>C</kbd>): only
             tempos you confirm count as your best.

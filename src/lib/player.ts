@@ -2,7 +2,7 @@
 // observable state for the UI. Knows nothing about the library.
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
-import { type LoopGap, type TrackMix, normalizeMix, restMs, tempoAtBar } from './mix';
+import { type LoopGap, type TrackMix, capoShift, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
 import { clampTempo } from './trainer';
 import { t } from './i18n';
@@ -41,6 +41,10 @@ export class TabPlayer {
   readonly active = computed(() => this.playing.value || this.resting.value);
   /** Mute and solo per track (indices of the score's tracks). */
   readonly mix = signal<TrackMix>({ mute: [], solo: [] });
+  /** Capo fret written in the file (highest of the fretted tracks), 0 = none. */
+  readonly capo = signal(0);
+  /** Capo fret to sound like; null = as written. Only the sound changes, not the notation. */
+  readonly playCapo = signal<number | null>(null);
   /** Section markers of the score (Guitar Pro "sections"). */
   readonly markers = signal<{ bar: number; name: string }[]>([]);
 
@@ -89,15 +93,21 @@ export class TabPlayer {
       this.markers.value = score.masterBars
         .filter((mb) => mb.section)
         .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || t().loop.bar(mb.index + 1) }));
+      this.capo.value = Math.max(0, ...score.tracks.filter((tr) => !tr.staves[0]?.isPercussion).flatMap((tr) => tr.staves.map((s) => s.capo)));
       this.loading.value = false;
       this.applyMix();
+      this.applyCapo();
     });
     api.renderFinished.on(() => this.refreshHighlight());
     api.midiLoaded.on(() => {
       this.midiReady = true;
+      this.applyCapo();
       this.applyLoopToPlayer(true); // resume at the start of a stored loop
     });
-    api.playerReady.on(() => (this.ready.value = true));
+    api.playerReady.on(() => {
+      this.ready.value = true;
+      this.applyCapo();
+    });
     // With looping enabled, alphaTab fires `finished` at the end of every repetition.
     // With a rest between repetitions we loop ourselves: alphaTab stops at the range end
     // (and seeks back to its start), we wait, then play again.
@@ -190,6 +200,12 @@ export class TabPlayer {
   setMix(mix: TrackMix) {
     this.mix.value = mix;
     this.applyMix();
+  }
+
+  /** Sound as if the capo were on `fret` (null = as written). */
+  setPlayCapo(fret: number | null) {
+    this.playCapo.value = fret;
+    this.applyCapo();
   }
 
   setTempo(percent: number) {
@@ -297,6 +313,14 @@ export class TabPlayer {
       this.api.changeTrackMute([t], mute.includes(i));
       this.api.changeTrackSolo([t], solo.includes(i));
     });
+  }
+
+  /** Shifts the sound of all pitched tracks (bass too, so the parts stay in tune with each other). */
+  private applyCapo() {
+    const score = this.api.score;
+    if (!score) return;
+    const shift = capoShift(this.capo.value, this.playCapo.value);
+    for (const tr of score.tracks) if (!tr.staves[0]?.isPercussion) this.api.changeTrackTranspositionPitch([tr], shift);
   }
 
   private applyLoopToPlayer(seekToStart: boolean) {
