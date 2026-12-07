@@ -72,6 +72,7 @@ export const de: Messages = {
     copyLink: 'Link kopieren',
     copied: 'Link kopiert',
     openNamed: (name) => `„${name}“ öffnen`,
+    chooseAgain: (name) => `„${name}“ erneut wählen`,
     chooseAnother: 'Anderen Ordner wählen',
     choose: 'Tab-Ordner wählen',
     hint: (
@@ -217,6 +218,15 @@ export const de: Messages = {
     suggestTitle: 'Ein neuer Plan aus den Songs, die du lernst oder auffrischst',
     routineEmpty: 'Deine Routine ist leer. Füge die Stücke und Übungen hinzu, die du jeden Tag spielen willst.',
     nothingPlanned: 'Noch nichts geplant.',
+    firstSteps: (
+      <>
+        Für Vorschläge setz in der <a href="#/library">Bibliothek</a> ein paar Songs auf „In Arbeit“ und klick dann auf
+        „Vorschlagen“. Oder stell einmal <b>deine Routine</b> zusammen und starte jeden Tag damit.
+      </>
+    ),
+    noFiles:
+      'In diesem Ordner gibt es keine Guitar-Pro-Dateien, PDFs oder Fotos von Noten (auch nicht in Unterordnern). Wähle oben rechts über den Ordner-Knopf einen anderen Ordner.',
+    nothingToSuggest: 'Nichts vorzuschlagen: Setz zuerst in der Bibliothek Songs auf „In Arbeit“ oder „Auffrischen“.',
     nothingHint: (
       <>
         Lass dir einen Plan aus den Songs vorschlagen, die du gerade lernst, oder stell einmal <b>deine Routine</b> zusammen
@@ -570,6 +580,12 @@ export const de: Messages = {
       ['Übungsverlauf', '–', 'Jede Session erfasst: Kalender, Serie, Zeitleiste pro Song'],
       ['Deine Daten', 'Ein Konto auf ihren Servern', 'Auf deinem Computer: library.json in deinem Ordner (Firefox: im Browser)'],
     ],
+    ready: (
+      <>
+        <b>Bereit?</b> Öffne deinen Tab-Ordner, setz ein paar Songs auf „In Arbeit“, und „Heute“ plant dein Üben.{' '}
+        <a href="#/guide">Anleitung</a>
+      </>
+    ),
     whyTitle: 'Bring deine eigenen Tabs mit. Riff ’n’ Griff behält das Lernen im Blick.',
     whyLead:
       'Tab-Seiten geben dir Songs. Was sie dir nicht geben, ist ein Überblick: an welchen Stücken du arbeitest, welche Teile schon sitzen, wie schnell du sie spielen kannst und wann du zuletzt geübt hast. Riff ’n’ Griff bringt keine eigenen Tabs mit. Es nimmt die Tabs und Noten, die du schon hast, und bringt Ordnung in dein Üben.',

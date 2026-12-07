@@ -77,6 +77,7 @@ export const en = {
     copied: 'Link copied',
     openNamed: (name: string) => `Open “${name}”`,
     chooseAnother: 'Choose another folder',
+    chooseAgain: (name: string) => `Choose “${name}” again`,
     choose: 'Choose your tab folder',
     hint: (
       <>
@@ -220,6 +221,15 @@ export const en = {
     suggestTitle: 'A fresh plan from songs you are learning or refreshing',
     routineEmpty: 'Your routine is empty. Add the pieces and exercises you want to play every day.',
     nothingPlanned: 'Nothing planned yet.',
+    firstSteps: (
+      <>
+        To get suggestions, set a few songs to “Learning” in the <a href="#/library">library</a>, then click “Suggest
+        for me”. Or build <b>your routine</b> once and start from it every day.
+      </>
+    ),
+    noFiles:
+      'This folder has no Guitar Pro files, PDFs or photos of sheet music (subfolders included). Choose another folder with the folder button at the top right.',
+    nothingToSuggest: 'Nothing to suggest: set songs to “Learning” or “Refresh” in the library first.',
     nothingHint: (
       <>
         Let the app suggest a plan from the songs you are learning, or build <b>your routine</b> once and start from it
@@ -579,6 +589,12 @@ export const en = {
       ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
       ['Your data', 'An account on their servers', 'On your computer: library.json in your folder (Firefox: in the browser)'],
     ] as [string, string, string][],
+    ready: (
+      <>
+        <b>Ready?</b> Open your tab folder, set a few songs to “Learning”, and Today plans your practice.{' '}
+        <a href="#/guide">Guide</a>
+      </>
+    ),
     whyTitle: 'Bring your own tabs. Riff ’n’ Griff keeps track of the learning.',
     whyLead:
       'Tab sites give you songs. What they don’t give you is an overview: which pieces you are working on, which parts already sit, how fast you can play them and when you last practiced. Riff ’n’ Griff brings no tabs of its own. It takes the tabs and sheet music you already have and puts your practice in order.',

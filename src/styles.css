@@ -268,6 +268,17 @@ label.inline {
   font-size: 1.6rem;
   font-weight: 700;
 }
+.start-main-brand .start-main-open {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.info-ready {
+  margin: 2rem 0 1.5rem;
+  font-size: 1.1rem;
+}
 
 /* phones and very narrow windows: one column, no side panel */
 .start-phone {

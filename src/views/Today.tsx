@@ -1,7 +1,7 @@
 // Today: the practice planner. Overview on top (daily goal, this week's goals, how the last days
 // went), today's plan below: a checklist that starts from your routine or from suggestions.
 import { useState } from 'preact/hooks';
-import { allTags, displayTitle, today as todayKey } from '../lib/library';
+import { allTags, displayTitle, todayList, today as todayKey } from '../lib/library';
 import {
   GOAL_CHOICES,
   ITEM_MINUTES,
@@ -33,7 +33,7 @@ import {
   type WeekGoal,
   type WeekGoalKind,
 } from '../lib/plan';
-import { existingPaths, library, mutate, songHref } from '../lib/store';
+import { existingPaths, files, library, mutate, showToast, songHref } from '../lib/store';
 import { fmtDay } from './charts';
 import { t } from '../lib/i18n';
 
@@ -330,13 +330,17 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
 
   const edit = (fn: (l: PlanItem[]) => PlanItem[]) =>
     updatePlan((p) => (editRoutine ? { ...p, routine: fn(p.routine) } : editToday(p, day, fn)));
-  const suggest = (replace: boolean) =>
+  // Suggestions come only from songs that are "learning" or "refresh"; on a fresh library there are none.
+  const candidates = todayList(library.value, existingPaths.value).length;
+  const suggest = (replace: boolean) => {
+    if (!candidates) return showToast(L.nothingToSuggest, 'warn', 8000);
     updatePlan((p) =>
       editToday(p, day, (l) => {
         const base = replace ? [] : l;
         return [...base, ...suggestItems(library.value, p, day, existingPaths.value, base)];
       }),
     );
+  };
 
   return (
     <section class="card tp-plan">
@@ -368,7 +372,7 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
           ) : (
             <>
               <p>{L.nothingPlanned}</p>
-              <p>{L.nothingHint}</p>
+              <p>{files.value.size === 0 ? L.noFiles : candidates ? L.nothingHint : L.firstSteps}</p>
             </>
           )}
         </div>

@@ -133,6 +133,8 @@ export function WhyPage() {
         </tbody>
       </table>
 
+      <p class="info-ready">{L.ready}</p>
+
       <Support />
     </article>
   );
