@@ -20,6 +20,10 @@ npm run preview    # serve dist/ on :4173
   `main` only via pull request.
 - Before starting new work, check the current branch; create a new branch from an up-to-date `main` if
   needed.
+- Chained PRs (each branch built on the previous one): squash merging breaks the chain (a file created in
+  PR 1 and changed in PR 2 conflicts add/add). Merge them in order with "Create a merge commit" or
+  "Rebase and merge", or merge the last one with a merge commit (GitHub then marks the earlier ones as merged).
+  If they get squashed anyway, rebase the next branch onto main before merging it.
 
 ## CI / deployment
 - `.github/workflows/ci.yml` runs `npm ci`, tests and build on every PR and push to `main`, and uploads
