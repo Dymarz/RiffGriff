@@ -34,6 +34,10 @@ npm run preview    # serve dist/ on :4173
   (also riffgriff.pages.dev, which `public/_headers` marks noindex). `wrangler pages project create` failed
   on the new account (API error 8000000); the project was created once by hand in the dashboard (Direct
   Upload). Response headers (security, caching of `sw.js` and `assets/`) live in `public/_headers`.
+- CSP (in `public/_headers`): `style-src 'unsafe-inline'` is needed (alphaTab sets inline styles),
+  `'wasm-unsafe-eval'` for pdf.js decoders of scanned PDFs (JBIG2/JPEG 2000), `blob:` for photos and the
+  library.json download. A new external origin (CDN, font, API such as a cloud connector) must be added
+  there, or it is blocked in production while `vite dev` still works.
 - Mail: `info@riffgriff.com` is Cloudflare Email Routing (forwarding only, set up in the dashboard).
   In the app the address is assembled at runtime (`CONTACT` in Info.tsx), never written out in the HTML.
 - Privacy policy (`PrivacyPage`, Info.tsx) must match reality: anything new that sends data elsewhere
