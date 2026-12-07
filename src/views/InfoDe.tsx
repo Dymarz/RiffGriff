@@ -47,13 +47,19 @@ export function GuideDe() {
             erscheint ihr Eintrag in der Bibliothek als verwaist.
           </li>
           <li>
-            In <strong>Chrome oder Edge</strong> auf dem Computer erlaubst du Lesen und Schreiben: Die library.json
-            bleibt in deinem Ordner, und beim nächsten Mal öffnet ihn ein Klick wieder. <strong>Firefox</strong> und
-            andere Browser können den Ordner nur lesen: Wähle ihn bei jedem Besuch neu. Deine Tabs bleiben auf der
-            Festplatte, nur deine Übungsdaten speichert der Browser. Löschst du seine Website-Daten (von Hand oder
-            automatisch beim Schließen von Firefox), sind sie weg; sichere sie deshalb mit „library.json herunterladen“
-            unten in der Bibliothek und lies sie dort auf einem anderen Computer ein. Liegt dein Tab-Ordner in einem Cloud-Ordner (OneDrive, Dropbox, Nextcloud…), wandert
-            die library.json mit Chrome oder Edge auf jeden Computer mit.
+            <strong>Chrome oder Edge:</strong> Erlaube Lesen und Schreiben. Deine Daten landen in der library.json in
+            deinem Ordner, und beim nächsten Mal öffnet ihn ein Klick wieder.
+          </li>
+          <li>
+            <strong>Firefox</strong> und andere Browser können den Ordner nur lesen: Wähle ihn bei jedem Besuch neu.
+            Deine Tabs bleiben auf der Festplatte, deine Übungsdaten aber nur im Browser. Löschst du seine
+            Website-Daten (von Hand oder automatisch beim Schließen von Firefox), sind sie weg; sichere sie deshalb ab
+            und zu mit „library.json herunterladen“ unten in der Bibliothek.
+          </li>
+          <li>
+            <strong>Mehrere Computer:</strong> Leg deinen Tab-Ordner in einen Cloud-Ordner (OneDrive, Dropbox,
+            Nextcloud…); mit Chrome oder Edge wandert die library.json mit. Mit Firefox nimmst du sie per
+            „library.json herunterladen“ und „library.json einlesen“ mit.
           </li>
         </ul>
         <Shot
@@ -66,7 +72,8 @@ export function GuideDe() {
       <section id="guide-tracked">
         <h3>2 · Was erfasst wird</h3>
         <p>
-          Alles landet in der <code>library.json</code> in deinem Ordner. Nichts verlässt deinen Computer.
+          Mit Chrome oder Edge landet alles in der <code>library.json</code> in deinem Ordner, mit Firefox im Browser
+          (sichern mit „library.json herunterladen“). Nichts verlässt deinen Computer.
         </p>
         <table class="compare">
           <tbody>
@@ -107,8 +114,8 @@ export function GuideDe() {
           </tbody>
         </table>
         <p class="muted small">
-          Der Browser merkt sich nur dein Design, deine Sprache, die Pause zwischen Loop-Wiederholungen und welchen
-          Ordner du zuletzt geöffnet hast.
+          Außerdem merkt sich der Browser dein Design, deine Sprache, die Pause zwischen Loop-Wiederholungen und
+          welchen Ordner du zuletzt geöffnet hast.
         </p>
       </section>
 
@@ -201,8 +208,8 @@ export function ImprintDe() {
           licenses.txt
         </a>
         . Der Quellcode von alphaTab, dem einzigen Fremdbestandteil unter einer Copyleft-Lizenz (MPL-2.0), ist unter{' '}
-        <a href="https://github.com/CoderLine/alphaTab" target="_blank" rel="noopener">
-          github.com/CoderLine/alphaTab
+        <a href="https://github.com/CoderLine/alphaTab/tree/v1.9.0" target="_blank" rel="noopener">
+          github.com/CoderLine/alphaTab (Version 1.9.0)
         </a>{' '}
         verfügbar.
       </p>
@@ -240,7 +247,8 @@ export function PrivacyDe() {
         (Art. 6 Abs. 1 lit. f DSGVO). Aus diesen Anfragen zeigt uns Cloudflare nur zusammengefasste Zahlen (Anfragen,
         Besucher, Länder); ein Tracking-Skript gibt es auf der Seite nicht. Cloudflare verarbeitet die Daten in unserem
         Auftrag nach seinem Data Processing Addendum; Übermittlungen in die USA sind durch das EU-U.S. Data Privacy
-        Framework abgedeckt, unter dem Cloudflare zertifiziert ist. Siehe{' '}
+        Framework abgedeckt, unter dem Cloudflare zertifiziert ist. Wir selbst speichern keine Logs; Cloudflare
+        bewahrt die Anfragedaten nur so lange auf, wie es seine eigene Datenschutzerklärung angibt. Siehe{' '}
         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">
           Datenschutzerklärung von Cloudflare
         </a>
@@ -251,7 +259,7 @@ export function PrivacyDe() {
       <p>Die App legt diese Dinge auf deinem eigenen Gerät ab und sendet keines davon irgendwohin:</p>
       <ul>
         <li>dein Design, deine Sprache und die Pause zwischen Loop-Wiederholungen (Local Storage),</li>
-        <li>welchen Ordner du zuletzt geöffnet hast, damit ein Klick ihn wieder öffnet (IndexedDB),</li>
+        <li>welchen Ordner du zuletzt geöffnet hast, damit ein Klick ihn wieder öffnet (in Firefox nur sein Name) (IndexedDB),</li>
         <li>
           in Browsern, die nicht in deinen Ordner schreiben können (etwa Firefox): deine Bibliotheksdaten, also Tags,
           Status, Notizen und Übungsprotokoll (IndexedDB),
@@ -260,12 +268,14 @@ export function PrivacyDe() {
       </ul>
       <p>
         Sie sind für Funktionen nötig, die du nutzt (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit in den
-        Website-Einstellungen deines Browsers löschen.
+        Website-Einstellungen deines Browsers löschen. In Firefox löschst du damit auch deine Bibliotheksdaten: Lade
+        vorher unten in der Bibliothek die library.json herunter.
       </p>
 
       <h3>Deine Dateien</h3>
       <p>
-        Wenn du einen Ordner öffnest, erlaubt der Browser der App, darin Dateien zu lesen und zu schreiben. Alles bleibt
+        Wenn du in Chrome oder Edge einen Ordner öffnest, erlaubt der Browser der App, darin Dateien zu lesen und zu
+        schreiben. Alles bleibt
         auf deinem Computer: Tags, Status, Abschnitte und dein Übungsprotokoll werden in die <code>library.json</code> in
         diesem Ordner geschrieben. Wir sehen weder deine Dateien noch deine Übungsdaten.
       </p>

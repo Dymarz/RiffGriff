@@ -559,7 +559,7 @@ export const de: Messages = {
       },
       {
         title: 'Deine Dateien bleiben deine',
-        text: 'Kein Konto, kein Upload. Alles steht in einer library.json in deinem Ordner, du kannst sie sichern, und alles funktioniert offline.',
+        text: 'Kein Konto, kein Upload. Deine Daten bleiben auf deinem Computer: in einer library.json in deinem Ordner (Firefox: im Browser), du kannst sie sichern, und alles funktioniert offline.',
       },
     ],
     compare: [
@@ -568,7 +568,7 @@ export const de: Messages = {
       ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status, Ziel und bestätigtem sauberen Tempo'],
       ['Schneller werden', 'Ein Tempo-Regler', 'Tempo-Trainer, der Schritt für Schritt steigert'],
       ['Übungsverlauf', '–', 'Jede Session erfasst: Kalender, Serie, Zeitleiste pro Song'],
-      ['Deine Daten', 'Ein Konto auf ihren Servern', 'Eine library.json in deinem eigenen Ordner'],
+      ['Deine Daten', 'Ein Konto auf ihren Servern', 'Auf deinem Computer: library.json in deinem Ordner (Firefox: im Browser)'],
     ],
     whyTitle: 'Bring deine eigenen Tabs mit. Riff ’n’ Griff behält das Lernen im Blick.',
     whyLead:
