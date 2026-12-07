@@ -149,10 +149,10 @@ export const en = {
     added: 'Added:',
     orphans: (n: number) => `${n} orphaned ${n === 1 ? 'entry' : 'entries'} (file not found)`,
     orphansText:
-      'These entries in library.json belong to files that were moved, renamed or deleted. Their practice log is kept until you delete them.',
+      'These entries in library.json belong to files that were moved, renamed or deleted. Deleting them keeps the practice time in your history.',
     selectAll: 'Select all',
     deleteSelected: (n: number) => `Delete selected (${n})`,
-    confirmDeleteMany: (n: number) => `Delete ${n} entries and their practice log?`,
+    confirmDeleteMany: (n: number) => `Delete ${n} entries? Their practice time stays in your history.`,
     tagManager: (n: number, unused: number) => `Manage tags (${n}${unused ? `, ${unused} unused` : ''})`,
     tagManagerText:
       'Removes tags from every entry. “Unused” tags only sit on orphaned entries below; deleting those entries removes them too.',
@@ -169,7 +169,7 @@ export const en = {
     confirmLoad: (name: string, next: LibCount, cur: LibCount, browser: boolean) =>
       `Load “${name}” (${next.songs} ${next.songs === 1 ? 'entry' : 'entries'}, ${next.sessions} practice session${s(next.sessions)})?\n\nIt replaces all tags, statuses and the practice log you have now (${cur.songs} ${cur.songs === 1 ? 'entry' : 'entries'}, ${cur.sessions} session${s(cur.sessions)}). ${browser ? 'A copy of the current data is kept in the browser.' : 'A copy of the current data is kept as library.backup.json in your folder.'}`,
     loaded: 'library.json loaded',
-    confirmDelete: (p: string) => `Delete “${p}” and its practice log?`,
+    confirmDelete: (p: string) => `Delete “${p}”? Its practice time stays in your history.`,
     type: {
       photoFolder: 'Sheet music (folder of photos)',
       photo: 'Sheet music (photo)',

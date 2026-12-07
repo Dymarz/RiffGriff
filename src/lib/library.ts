@@ -317,12 +317,15 @@ export function removeSong(lib: Library, path: string): Library {
   return removeSongs(lib, [path]);
 }
 
-/** Removes several entries and their practice log in one go (e.g. orphans of moved files). */
+/**
+ * Removes several entries in one go (e.g. orphans of moved files). Their sessions stay: they are
+ * history, so calendar, streak and weekly goals don't shrink afterwards.
+ */
 export function removeSongs(lib: Library, paths: string[]): Library {
   const gone = new Set(paths);
   const songs = { ...lib.songs };
   for (const p of gone) delete songs[p];
-  return { ...lib, songs, sessions: lib.sessions.filter((s) => !gone.has(s.song)) };
+  return { ...lib, songs };
 }
 
 export function countLearning(lib: Library): number {

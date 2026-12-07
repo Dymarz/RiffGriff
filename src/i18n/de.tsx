@@ -146,10 +146,10 @@ export const de: Messages = {
     added: 'Hinzugefügt:',
     orphans: (n) => `${n} ${n1(n, 'verwaister Eintrag', 'verwaiste Einträge')} (Datei nicht gefunden)`,
     orphansText:
-      'Diese Einträge in library.json gehören zu Dateien, die verschoben, umbenannt oder gelöscht wurden. Ihr Übungsprotokoll bleibt erhalten, bis du sie löschst.',
+      'Diese Einträge in library.json gehören zu Dateien, die verschoben, umbenannt oder gelöscht wurden. Löschst du sie, bleibt die Übungszeit im Verlauf erhalten.',
     selectAll: 'Alle auswählen',
     deleteSelected: (n) => `Ausgewählte löschen (${n})`,
-    confirmDeleteMany: (n) => `${n} Einträge und ihr Übungsprotokoll löschen?`,
+    confirmDeleteMany: (n) => `${n} Einträge löschen? Ihre Übungszeit bleibt im Verlauf.`,
     tagManager: (n, unused) => `Tags verwalten (${n}${unused ? `, ${unused} ungenutzt` : ''})`,
     tagManagerText:
       'Entfernt Tags aus allen Einträgen. „Ungenutzte“ Tags hängen nur noch an verwaisten Einträgen (unten); wenn du diese löschst, verschwinden sie ebenfalls.',
@@ -166,7 +166,7 @@ export const de: Messages = {
     confirmLoad: (name, next, cur, browser) =>
       `„${name}“ einlesen (${next.songs} ${n1(next.songs, 'Eintrag', 'Einträge')}, ${next.sessions} ${n1(next.sessions, 'Übungseinheit', 'Übungseinheiten')})?\n\nDas ersetzt alle Tags, Status und das Übungsprotokoll, die du jetzt hast (${cur.songs} ${n1(cur.songs, 'Eintrag', 'Einträge')}, ${cur.sessions} ${n1(cur.sessions, 'Übungseinheit', 'Übungseinheiten')}). ${browser ? 'Eine Kopie der jetzigen Daten bleibt im Browser.' : 'Eine Kopie der jetzigen Daten bleibt als library.backup.json in deinem Ordner.'}`,
     loaded: 'library.json eingelesen',
-    confirmDelete: (p) => `„${p}“ und sein Übungsprotokoll löschen?`,
+    confirmDelete: (p) => `„${p}“ löschen? Die Übungszeit bleibt im Verlauf.`,
     type: {
       photoFolder: 'Noten (Ordner mit Fotos)',
       photo: 'Noten (Foto)',
