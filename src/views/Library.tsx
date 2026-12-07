@@ -26,7 +26,21 @@ import {
   type SongStats,
   type Status,
 } from '../lib/library';
-import { existingPaths, files, library, mutate, orphans, pageFiles, rescan, songHref } from '../lib/store';
+import {
+  existingPaths,
+  exportLibrary,
+  files,
+  folder,
+  importLibrary,
+  library,
+  mutate,
+  orphans,
+  pageFiles,
+  rescan,
+  showToast,
+  songHref,
+} from '../lib/store';
+import { chooseJsonFile } from '../lib/fs';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 import { t } from '../lib/i18n';
@@ -142,7 +156,7 @@ export function LibraryView() {
           ))}
           <div class="spacer" />
           <span class="muted">{L.count(rows.length, files.value.size)}</span>
-          <button onClick={() => void rescan()} title={L.rescanTitle}>
+          <button onClick={() => rescan()} title={L.rescanTitle}>
             {L.rescan}
           </button>
         </div>
@@ -216,6 +230,7 @@ export function LibraryView() {
 
         <TagManager />
         <Orphans />
+        <DataBackup />
       </div>
       {sel && <Detail key={sel} path={sel} song={lib.songs[sel]} tags={tags} />}
     </div>
@@ -480,6 +495,32 @@ function Orphans() {
         ))}
       </ul>
     </details>
+  );
+}
+
+/** Where the data lives, with download and load of library.json (the only backup for a browser folder). */
+function DataBackup() {
+  const f = folder.value;
+  if (!f) return null;
+  const L = t().library;
+  const load = () =>
+    chooseJsonFile(async (file) => {
+      if (!confirm(L.confirmLoad(file.name))) return;
+      try {
+        await importLibrary(file);
+        showToast(L.loaded);
+      } catch (e) {
+        showToast((e as Error).message, 'error', 10000);
+      }
+    });
+  return (
+    <section class="data-backup">
+      <p class="muted">{f.kind === 'browser' ? L.dataBrowser : L.dataFolder}</p>
+      <div class="cleanup-bar">
+        <button onClick={() => void exportLibrary()}>{L.download}</button>
+        <button onClick={load}>{L.load}</button>
+      </div>
+    </section>
   );
 }
 

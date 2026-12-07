@@ -1,4 +1,4 @@
-import { closeDirectory, dir, flush, route, saveState, toast } from './lib/store';
+import { closeDirectory, flush, folder, route, saveState, toast } from './lib/store';
 import { Start } from './views/Start';
 import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
@@ -12,7 +12,8 @@ import { t } from './lib/i18n';
 import { HeartIcon, InfoContent, InfoTabs, KOFI } from './views/Info';
 
 export function App() {
-  if (!dir.value) return <Start />;
+  const f = folder.value;
+  if (!f) return <Start />;
   const r = route.value;
   const L = t();
   return (
@@ -34,7 +35,7 @@ export function App() {
           </a>
         </nav>
         <div class="spacer" />
-        <SaveIndicator />
+        <SaveIndicator browser={f.kind === 'browser'} />
         <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
           <HeartIcon />
         </a>
@@ -45,7 +46,7 @@ export function App() {
         <ThemeSelect />
         <button class="folder" onClick={() => void closeDirectory()} title={L.top.switchFolder}>
           <FolderIcon />
-          {dir.value.name}
+          {f.name}
         </button>
       </header>
       <main>
@@ -70,11 +71,11 @@ export function App() {
   );
 }
 
-function SaveIndicator() {
+function SaveIndicator({ browser }: { browser: boolean }) {
   const s = saveState.value;
   const L = t().top;
   return (
-    <button class={`save save-${s}`} onClick={() => void flush()} title={L.saveTitle}>
+    <button class={`save save-${s}`} onClick={() => void flush()} title={browser ? L.saveTitleBrowser : L.saveTitle}>
       {L.save[s]}
     </button>
   );

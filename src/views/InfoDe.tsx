@@ -47,8 +47,13 @@ export function GuideDe() {
             erscheint ihr Eintrag in der Bibliothek als verwaist.
           </li>
           <li>
-            Öffne den Ordner in <strong>Chrome oder Edge</strong> auf einem Desktop-Computer und erlaube Lesen und
-            Schreiben. Beim nächsten Mal öffnet ihn ein Klick wieder.
+            In <strong>Chrome oder Edge</strong> auf dem Computer erlaubst du Lesen und Schreiben: Die library.json
+            bleibt in deinem Ordner, und beim nächsten Mal öffnet ihn ein Klick wieder. <strong>Firefox</strong> und
+            andere Browser können den Ordner nur lesen: Wähle ihn bei jedem Besuch neu. Deine Tabs bleiben auf der
+            Festplatte, nur deine Übungsdaten speichert der Browser. Löschst du seine Website-Daten (von Hand oder
+            automatisch beim Schließen von Firefox), sind sie weg; sichere sie deshalb mit „library.json herunterladen“
+            unten in der Bibliothek und lies sie dort auf einem anderen Computer ein. Liegt dein Tab-Ordner in einem Cloud-Ordner (OneDrive, Dropbox, Nextcloud…), wandert
+            die library.json mit Chrome oder Edge auf jeden Computer mit.
           </li>
         </ul>
         <Shot
@@ -243,10 +248,14 @@ export function PrivacyDe() {
       </p>
 
       <h3>In deinem Browser gespeichert</h3>
-      <p>Die App legt drei Dinge auf deinem eigenen Gerät ab und sendet keines davon irgendwohin:</p>
+      <p>Die App legt diese Dinge auf deinem eigenen Gerät ab und sendet keines davon irgendwohin:</p>
       <ul>
         <li>dein Design, deine Sprache und die Pause zwischen Loop-Wiederholungen (Local Storage),</li>
         <li>welchen Ordner du zuletzt geöffnet hast, damit ein Klick ihn wieder öffnet (IndexedDB),</li>
+        <li>
+          in Browsern, die nicht in deinen Ordner schreiben können (etwa Firefox): deine Bibliotheksdaten, also Tags,
+          Status, Notizen und Übungsprotokoll (IndexedDB),
+        </li>
         <li>eine Offline-Kopie der App selbst (Service-Worker-Cache).</li>
       </ul>
       <p>
@@ -259,6 +268,10 @@ export function PrivacyDe() {
         Wenn du einen Ordner öffnest, erlaubt der Browser der App, darin Dateien zu lesen und zu schreiben. Alles bleibt
         auf deinem Computer: Tags, Status, Abschnitte und dein Übungsprotokoll werden in die <code>library.json</code> in
         diesem Ordner geschrieben. Wir sehen weder deine Dateien noch deine Übungsdaten.
+      </p>
+      <p>
+        Browser, die den Ordner nur lesen können (etwa Firefox), fragen, ob du die Dateien „hochladen“ willst. Gesendet
+        wird nichts: Die App liest sie auf deinem Computer und speichert deine Bibliotheksdaten stattdessen im Browser.
       </p>
 
       <h3>E-Mail</h3>
@@ -292,7 +305,7 @@ export function PrivacyDe() {
         Widerspruch (Art. 15–18, 20, 21 DSGVO). Schreib an <Mail />. Außerdem kannst du dich bei einer
         Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).
       </p>
-      <p class="muted small">Stand: 6. Dezember 2026.</p>
+      <p class="muted small">Stand: 7. Dezember 2026.</p>
     </article>
   );
 }

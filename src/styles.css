@@ -2656,3 +2656,12 @@ button.tag-mode {
   border: 1px dashed var(--muted);
   color: var(--muted);
 }
+.data-backup {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.data-backup p {
+  margin: 0;
+  max-width: 60rem;
+}

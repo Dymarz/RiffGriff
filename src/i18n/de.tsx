@@ -8,6 +8,7 @@ export const de: Messages = {
   top: {
     save: { saved: 'Gespeichert', pending: 'Ungespeichert', saving: 'Speichert…', error: 'Speichern fehlgeschlagen – erneut' },
     saveTitle: 'library.json jetzt speichern',
+    saveTitleBrowser: 'Deine Daten sind in diesem Browser gespeichert. Sichere sie in der Bibliothek: „library.json herunterladen“.',
     support: 'Riff ’n’ Griff auf Ko-fi unterstützen',
     help: 'Anleitung, Impressum und Datenschutz',
     theme: 'Design',
@@ -42,6 +43,7 @@ export const de: Messages = {
     damaged: (file, msg) => `${file} ist beschädigt und wurde nicht angefasst (${msg}). Bitte repariere oder benenne die Datei um.`,
     found: (n) => `${n} ${n1(n, 'neue Datei', 'neue Dateien')} gefunden`,
     noNew: 'Keine neuen Dateien',
+    otherFolder: (open, picked) => `Das war „${picked}“, geöffnet ist aber „${open}“. Wähle „${open}“, um nach neuen Dateien zu suchen.`,
   },
   player: {
     track: (n) => `Spur ${n}`,
@@ -58,10 +60,10 @@ export const de: Messages = {
     accessDenied: 'Der Zugriff auf den Ordner wurde nicht erlaubt.',
     unsupportedTitle: 'Öffne es auf deinem Computer',
     unsupportedText:
-      'Riff ’n’ Griff arbeitet mit dem Tab-Ordner auf deinem Computer, und nur Chrome und Edge auf dem Desktop lassen eine Web-App einen Ordner öffnen. Firefox, Safari, Handys und Tablets können das noch nicht.',
+      'Riff ’n’ Griff arbeitet mit dem Tab-Ordner auf deinem Computer. Handys und Tablets können im Browser noch keinen Ordner öffnen.',
     unsupportedOpen: (host) => (
       <>
-        Schau dich gern um und öffne dann <strong>{host}</strong> in Chrome oder Edge.
+        Schau dich gern um und öffne dann <strong>{host}</strong> auf deinem Computer.
       </>
     ),
     copyLink: 'Link kopieren',
@@ -75,6 +77,16 @@ export const de: Messages = {
         Griff speichert Tags, Status und dein Übungsprotokoll in einer <code>library.json</code> in diesem Ordner.
       </>
     ),
+    hintBrowser: (
+      <>
+        Wähle den Ordner mit deinen Guitar-Pro-Dateien, PDFs und Fotos von Noten; Unterordner gehören dazu. Dieser
+        Browser kann den Ordner nur lesen, deshalb speichert Riff ’n’ Griff Tags, Status und dein Übungsprotokoll im
+        Browser. Wähle den Ordner bei jedem Besuch neu; sichere deine Daten in der Bibliothek mit „library.json
+        herunterladen“.
+      </>
+    ),
+    uploadNote:
+      'Dein Browser fragt, ob du die Dateien „hochladen“ willst. Nichts verlässt deinen Computer: Riff ’n’ Griff liest sie direkt hier.',
     howTo: 'So richtest du ihn ein',
     reading: 'Ordner wird gelesen…',
     sideLabel: 'Ordner öffnen',
@@ -137,6 +149,13 @@ export const de: Messages = {
     songCount: (n) => `${n} ${n1(n, 'Song', 'Songs')}`,
     removeTags: (n) => `Ausgewählte entfernen (${n})`,
     confirmRemoveTags: (n) => `${n} ${n1(n, 'Tag', 'Tags')} aus allen Einträgen entfernen?`,
+    dataFolder: 'Deine Tags, Status und dein Übungsprotokoll stehen in der library.json in deinem Ordner.',
+    dataBrowser:
+      'Dieser Browser kann nicht in deinen Ordner schreiben, deshalb sind Tags, Status und Übungsprotokoll im Browser gespeichert (deine Tabs bleiben auf der Festplatte). Löschst du die Website-Daten des Browsers, von Hand oder automatisch beim Schließen, sind sie weg: Lade ab und zu die library.json als Sicherung herunter. Mit „library.json einlesen“ holst du sie zurück oder übernimmst Daten von einem anderen Computer.',
+    download: '⤓ library.json herunterladen',
+    load: 'library.json einlesen…',
+    confirmLoad: (name) => `Alle Tags, Status und das Übungsprotokoll durch „${name}“ ersetzen?`,
+    loaded: 'library.json eingelesen',
     confirmDelete: (p) => `„${p}“ und sein Übungsprotokoll löschen?`,
     type: {
       photoFolder: 'Noten (Ordner mit Fotos)',

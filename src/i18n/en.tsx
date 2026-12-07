@@ -9,6 +9,7 @@ export const en = {
   top: {
     save: { saved: 'Saved', pending: 'Unsaved changes', saving: 'Saving…', error: 'Saving failed – retry' },
     saveTitle: 'Save library.json now',
+    saveTitleBrowser: 'Your data is saved in this browser. Back it up in the library: “Download library.json”.',
     support: 'Support Riff ’n’ Griff on Ko-fi',
     help: 'Guide, imprint and privacy',
     theme: 'Theme',
@@ -43,6 +44,7 @@ export const en = {
     damaged: (file: string, msg: string) => `${file} is damaged and was left untouched (${msg}). Please repair or rename it.`,
     found: (n: number) => `Found ${n} new file${s(n)}`,
     noNew: 'No new files',
+    otherFolder: (open: string, picked: string) => `That was “${picked}”, but “${open}” is open. Choose “${open}” to look for new files.`,
   },
   player: {
     track: (n: number) => `Track ${n}`,
@@ -59,10 +61,10 @@ export const en = {
     accessDenied: 'Access to the folder was not granted.',
     unsupportedTitle: 'Open it on your computer',
     unsupportedText:
-      'Riff ’n’ Griff works with the tab folder on your computer, and only Chrome and Edge on a desktop let a web app open a folder. Firefox, Safari, phones and tablets can’t do that yet.',
+      'Riff ’n’ Griff works with the tab folder on your computer. Phones and tablets can’t open a folder in the browser yet.',
     unsupportedOpen: (host: string) => (
       <>
-        Have a look around, then open <strong>{host}</strong> in Chrome or Edge.
+        Have a look around, then open <strong>{host}</strong> on your computer.
       </>
     ),
     copyLink: 'Copy link',
@@ -76,6 +78,15 @@ export const en = {
         Griff keeps tags, status and your practice log in a <code>library.json</code> inside that folder.
       </>
     ),
+    hintBrowser: (
+      <>
+        Pick the folder with your Guitar Pro files, PDFs and photos of sheet music; subfolders are included. This
+        browser can only read the folder, so Riff ’n’ Griff keeps tags, status and your practice log in the browser.
+        Choose the folder again on each visit; back up your data in the library with “Download library.json”.
+      </>
+    ),
+    uploadNote:
+      'Your browser will ask whether to “upload” the files. Nothing leaves your computer: Riff ’n’ Griff reads them right here.',
     howTo: 'How to set it up',
     reading: 'Reading folder…',
     sideLabel: 'Open your folder',
@@ -138,6 +149,13 @@ export const en = {
     songCount: (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`,
     removeTags: (n: number) => `Remove selected (${n})`,
     confirmRemoveTags: (n: number) => `Remove ${n} ${n === 1 ? 'tag' : 'tags'} from all entries?`,
+    dataFolder: 'Your tags, status and practice log are saved in library.json in your folder.',
+    dataBrowser:
+      'This browser can’t write to your folder, so your tags, status and practice log are saved in the browser (your tabs stay on your disk). Clearing the browser’s site data, by hand or automatically when it closes, deletes them: download library.json now and then as a backup. With “Load library.json” you bring it back, or take over data from another computer.',
+    download: '⤓ Download library.json',
+    load: 'Load library.json…',
+    confirmLoad: (name: string) => `Replace all tags, statuses and the practice log with “${name}”?`,
+    loaded: 'library.json loaded',
     confirmDelete: (p: string) => `Delete “${p}” and its practice log?`,
     type: {
       photoFolder: 'Sheet music (folder of photos)',

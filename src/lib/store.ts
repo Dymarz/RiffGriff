@@ -12,11 +12,12 @@ import {
   type Library,
 } from './library';
 
-export const dir = signal<FileSystemDirectoryHandle | null>(null);
+/** The open folder: written directly (Chrome, Edge) or read only, with library.json in the browser. */
+export const folder = signal<fsx.Folder | null>(null);
 /** Library key → file. For a photo folder (key ends in "/") this is its first page. */
-export const files = signal<Map<string, FileSystemFileHandle>>(new Map());
+export const files = signal<Map<string, fsx.FileRef>>(new Map());
 /** Photo folder key → its pages in order. */
-export const pageFiles = signal<Map<string, FileSystemFileHandle[]>>(new Map());
+export const pageFiles = signal<Map<string, fsx.FileRef[]>>(new Map());
 export const library = signal<Library>(emptyLibrary());
 export const saveState = signal<'saved' | 'pending' | 'saving' | 'error'>('saved');
 export const toast = signal<{ text: string; kind: 'info' | 'warn' | 'error' } | null>(null);
@@ -95,12 +96,12 @@ export function mutate(fn: (lib: Library) => Library) {
 /** Writes pending changes now. Writes are serialized so they never interleave. */
 export function flush(): Promise<void> {
   clearTimeout(saveTimer);
-  const d = dir.value;
+  const d = folder.value;
   if (!d || saveState.value !== 'pending') return writeChain;
   saveState.value = 'saving';
   const snapshot = library.value;
   writeChain = writeChain
-    .then(() => fsx.writeLibraryText(d, serializeLibrary(snapshot)))
+    .then(() => d.writeLibrary(serializeLibrary(snapshot)))
     .then(() => {
       // Only mark saved if nothing changed meanwhile.
       if (library.value === snapshot) saveState.value = 'saved';
@@ -121,9 +122,21 @@ document.addEventListener('visibilitychange', () => {
 
 // ---------------------------------------------------------------- open folder
 
-/** Loads a folder that already has read/write permission. */
+/** Loads a folder that already has read/write permission (Chrome, Edge). */
 export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void> {
-  const [text, scanned] = await Promise.all([fsx.readLibraryText(d), fsx.scanTabs(d)]);
+  await openFolder(fsx.handleFolder(d));
+  await fsx.rememberDirectory(d);
+}
+
+/** Loads a folder picked through the file input (Firefox, Safari); its data lives in the browser. */
+export async function openPickedFolder(picked: fsx.PickedFolder): Promise<void> {
+  await openFolder(fsx.browserFolder(picked));
+  await fsx.rememberBrowserFolder(picked.name);
+  void fsx.persistStorage();
+}
+
+async function openFolder(f: fsx.Folder): Promise<void> {
+  const [text, scanned] = await Promise.all([f.readLibrary(), f.scan()]);
   let lib: Library;
   try {
     lib = parseLibrary(text);
@@ -132,11 +145,11 @@ export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void>
   }
   const items = applyScan(scanned);
   const { library: synced, added } = syncWithFiles(lib, items);
-  dir.value = d;
+  folder.value = f;
   library.value = synced;
   saveState.value = 'saved';
-  await fsx.rememberDirectory(d);
-  if (added.length > 0 || text === null) {
+  // A browser folder saves right away, so a library.json read from the folder becomes its stored copy.
+  if (added.length > 0 || text === null || f.kind === 'browser') {
     saveState.value = 'pending';
     await flush();
   }
@@ -147,7 +160,7 @@ export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void>
 }
 
 /** Sets `files` and `pageFiles` from a folder scan and returns the library keys. */
-function applyScan(scanned: Map<string, FileSystemFileHandle>): string[] {
+function applyScan(scanned: Map<string, fsx.FileRef>): string[] {
   const { items, pages } = libraryItems([...scanned.keys()]);
   files.value = new Map(items.map((k) => [k, scanned.get(pages.get(k)?.[0] ?? k)!]));
   pageFiles.value = new Map([...pages].map(([k, ps]) => [k, ps.map((p) => scanned.get(p)!)]));
@@ -158,10 +171,27 @@ function foundMessage(n: number): string {
   return t().store.found(n);
 }
 
-export async function rescan(): Promise<void> {
-  const d = dir.value;
-  if (!d) return;
-  const items = applyScan(await fsx.scanTabs(d));
+/** Looks for new files. A browser folder can't be read again silently: it opens the folder dialog (call from a click). */
+export function rescan(): void {
+  const f = folder.value;
+  if (!f) return;
+  if (!f.replaceFiles) {
+    void applyRescan(f);
+    return;
+  }
+  fsx.chooseFolderFiles((next) => {
+    if (folder.value !== f) return;
+    if (next.name !== f.name) {
+      showToast(t().store.otherFolder(f.name, next.name), 'warn', 8000);
+      return;
+    }
+    f.replaceFiles!(next);
+    void applyRescan(f);
+  });
+}
+
+async function applyRescan(f: fsx.Folder): Promise<void> {
+  const items = applyScan(await f.scan());
   const { library: synced, added } = syncWithFiles(library.value, items);
   if (added.length) {
     mutate(() => synced);
@@ -169,6 +199,29 @@ export async function rescan(): Promise<void> {
   } else {
     showToast(t().store.noNew);
   }
+  void fillMissingMetadata();
+}
+
+/** Downloads the current library.json, e.g. as a backup of the data a browser folder keeps. */
+export async function exportLibrary(): Promise<void> {
+  const f = folder.value;
+  if (!f) return;
+  await flush();
+  fsx.downloadLibrary(serializeLibrary(library.value), f.name);
+}
+
+/** Replaces the library with a library.json file. Throws if the file can't be read. */
+export async function importLibrary(file: File): Promise<void> {
+  let lib: Library;
+  try {
+    lib = parseLibrary(await file.text());
+  } catch (e) {
+    throw new Error(t().store.damaged(file.name, (e as Error).message));
+  }
+  const { library: synced } = syncWithFiles(lib, [...files.value.keys()]);
+  library.value = synced;
+  saveState.value = 'pending';
+  await flush();
   void fillMissingMetadata();
 }
 
@@ -202,7 +255,7 @@ async function fillMissingMetadata(): Promise<void> {
 /** Saves pending changes and returns to the start screen. */
 export async function closeDirectory(): Promise<void> {
   await flush();
-  dir.value = null;
+  folder.value = null;
   files.value = new Map();
   pageFiles.value = new Map();
   library.value = emptyLibrary();
