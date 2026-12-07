@@ -9,6 +9,7 @@ import {
   emptyLibrary,
   isSheetFile,
   libraryItems,
+  mostlyOrphaned,
   NewerLibraryError,
   parseLibrary,
   serializeLibrary,
@@ -262,7 +263,10 @@ async function openFolder(f: fsx.Folder): Promise<void> {
   // A browser folder saves right away, so a library.json read from the folder becomes its stored copy.
   if (added.length > 0 || text === null || f.kind === 'browser') await flush();
   else saver.markSaved(synced);
-  if (added.length > 0 && text !== null) {
+  const missing = Object.keys(lib.songs).filter((p) => !items.includes(p)).length;
+  if (mostlyOrphaned(missing, Object.keys(lib.songs).length)) {
+    showToast(t().store.mostlyOrphaned(missing, Object.keys(lib.songs).length, f.name), 'warn', 15000);
+  } else if (added.length > 0 && text !== null) {
     showToast(foundMessage(added.length));
   }
   void fillMissingMetadata();

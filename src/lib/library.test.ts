@@ -23,6 +23,7 @@ import {
   parseLibrary,
   parseTags,
   removeSong,
+  mostlyOrphaned,
   serializeLibrary,
   songStats,
   syncWithFiles,
@@ -167,6 +168,15 @@ describe('sessions', () => {
     const r = removeSong(l, 'a.gp4');
     expect(r.songs).toEqual({});
     expect(r.sessions).toEqual(l.sessions);
+  });
+});
+
+describe('mostlyOrphaned', () => {
+  it('is true when more than half of at least 4 entries have no file (D5)', () => {
+    expect(mostlyOrphaned(3, 4)).toBe(true);
+    expect(mostlyOrphaned(2, 4)).toBe(false);
+    expect(mostlyOrphaned(3, 3)).toBe(false); // too few to tell
+    expect(mostlyOrphaned(0, 0)).toBe(false);
   });
 });
 
