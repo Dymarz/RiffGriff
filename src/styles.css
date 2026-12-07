@@ -1177,6 +1177,53 @@ table.songs {
 .songs th.sortable {
   cursor: pointer;
 }
+/* sort headers are buttons (keyboard, aria-sort) that look like plain header text */
+.songs .th-sort {
+  all: unset;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.songs .th-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* edit button per row: shown on hover, on focus and for the selected row */
+.songs .row-edit {
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  color: var(--muted);
+  opacity: 0;
+}
+.songs tr:hover .row-edit,
+.songs tr.selected .row-edit,
+.songs .row-edit:focus-visible {
+  opacity: 1;
+}
+/* tag chips in the table are buttons; keep them looking like tags */
+.songs button.tag-chip {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0 0.4rem;
+  border: 0;
+  background: var(--bg3);
+  line-height: inherit;
+  cursor: pointer;
+}
+[tabindex='-1']:focus {
+  outline: none;
+}
+/* with the detail panel open on narrow windows, drop the less important columns instead of cutting them */
+@media (max-width: 1279px) {
+  .with-detail .songs .col-sections,
+  .with-detail .songs .col-minutes {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .with-detail .songs .col-last {
+    display: none;
+  }
+}
 .songs th.sorted {
   color: var(--fg);
 }

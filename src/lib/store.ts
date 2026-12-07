@@ -255,7 +255,7 @@ async function openFolder(f: fsx.Folder): Promise<void> {
     if (e instanceof NewerLibraryError) throw new Error(t().store.newer);
     throw new Error(t().store.damaged(fsx.LIBRARY_FILE, (e as Error).message));
   }
-  const items = applyScan(scanned);
+  const items = applyScan(scanned, lib);
   const { library: synced, added } = syncWithFiles(lib, items);
   stored = { text, lib };
   folder.value = f;
@@ -273,8 +273,9 @@ async function openFolder(f: fsx.Folder): Promise<void> {
 }
 
 /** Sets `files` and `pageFiles` from a folder scan and returns the library keys. */
-function applyScan(scanned: Map<string, fsx.FileRef>): string[] {
-  const { items, pages } = libraryItems([...scanned.keys()]);
+function applyScan(scanned: Map<string, fsx.FileRef>, lib: Library): string[] {
+  const groups = new Set(Object.keys(lib.songs).filter((k) => k.endsWith('/')));
+  const { items, pages } = libraryItems([...scanned.keys()], groups);
   files.value = new Map(items.map((k) => [k, scanned.get(pages.get(k)?.[0] ?? k)!]));
   pageFiles.value = new Map([...pages].map(([k, ps]) => [k, ps.map((p) => scanned.get(p)!)]));
   return items;
@@ -304,7 +305,7 @@ export function rescan(): void {
 }
 
 async function applyRescan(f: fsx.Folder): Promise<void> {
-  const items = applyScan(await f.scan());
+  const items = applyScan(await f.scan(), library.value);
   const { library: synced, added } = syncWithFiles(library.value, items);
   if (added.length) {
     mutate(() => synced);

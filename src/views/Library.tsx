@@ -112,15 +112,23 @@ export function LibraryView() {
   const sel = selected.value && lib.songs[selected.value] ? selected.value : null;
   const L = t().library;
 
-  const th = (key: typeof sortKey.value, label: string) => (
-    <th class={`sortable ${sortKey.value === key ? 'sorted' : ''}`} onClick={() => (sortKey.value = key)}>
-      {label}
-    </th>
-  );
+  const th = (key: typeof sortKey.value, label: string, cls = '') => {
+    const sorted = sortKey.value === key;
+    return (
+      <th class={`sortable ${sorted ? 'sorted' : ''} ${cls}`} aria-sort={sorted ? (key === 'last' ? 'descending' : 'ascending') : undefined}>
+        <button class="th-sort" onClick={() => (sortKey.value = key)}>
+          {label}
+        </button>
+      </th>
+    );
+  };
+  const filtered = rows.length < files.value.size;
+  const toggleRow = (path: string) => (selected.value = sel === path ? null : path);
 
   return (
     <div class={`page library ${sel ? 'with-detail' : ''}`}>
       <div class="library-main">
+        <h1 class="sr-only">{t().nav.library}</h1>
         <div class="toolbar">
           <div class="segmented" role="group" aria-label={L.fileType}>
             {(['', 'tab', 'sheet'] as const).map((k) => (
@@ -170,6 +178,11 @@ export function LibraryView() {
             </span>
           )}
           <span class="muted">{L.count(rows.length, files.value.size)}</span>
+          {filtered && (
+            <button class="small" onClick={() => (filter.value = EMPTY_FILTER)}>
+              {L.clearFilters}
+            </button>
+          )}
           <button onClick={() => rescan()} title={folder.value?.kind === 'browser' ? L.rescanTitleBrowser : L.rescanTitle}>
             {L.rescan}
           </button>
@@ -188,9 +201,9 @@ export function LibraryView() {
                 {th('artist', L.col.artist)}
                 <th>{L.col.tags}</th>
                 {th('status', L.col.status)}
-                <th>{L.col.sections}</th>
-                {th('last', L.col.last)}
-                <th class="num">{L.col.minutes}</th>
+                <th class="col-sections">{L.col.sections}</th>
+                {th('last', L.col.last, 'col-last')}
+                <th class="num col-minutes">{L.col.minutes}</th>
               </tr>
             </thead>
             <tbody>
@@ -198,7 +211,7 @@ export function LibraryView() {
                 <tr
                   key={path}
                   class={sel === path ? 'selected' : ''}
-                  onClick={() => (selected.value = sel === path ? null : path)}
+                  onClick={() => toggleRow(path)}
                 >
                   <td>
                     <span class={`file-type file-${fileKind(path)}`} title={typeTitle(path)}>
@@ -207,6 +220,19 @@ export function LibraryView() {
                     <a href={songHref(path)} onClick={(e) => e.stopPropagation()} class="song-link">
                       {displayTitle(path, song)}
                     </a>
+                    <button
+                      data-edit={path}
+                      class="icon row-edit"
+                      aria-label={L.editDetails(displayTitle(path, song))}
+                      aria-expanded={sel === path}
+                      title={L.editDetails(displayTitle(path, song))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleRow(path);
+                      }}
+                    >
+                      <span aria-hidden="true">✎</span>
+                    </button>
                     <div class="path muted">
                       {path}
                       {isPhotoGroup(path) && ` · ${L.photos(pageCount(path))}`}
@@ -215,8 +241,8 @@ export function LibraryView() {
                   <td>{song.artist}</td>
                   <td>
                     {song.tags.map((t) => (
-                      <span
-                        class="tag"
+                      <button
+                        class="tag tag-chip"
                         title={L.tagTitle}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -225,17 +251,17 @@ export function LibraryView() {
                         }}
                       >
                         {t}
-                      </span>
+                      </button>
                     ))}
                   </td>
                   <td>
                     <StatusSelect path={path} status={song.status} />
                   </td>
-                  <td class="muted">
+                  <td class="muted col-sections">
                     {song.sections?.length ? L.sectionsMastered(masteredCount(song.sections), song.sections.length) : '–'}
                   </td>
-                  <td>{formatRelativeDay(st?.lastPracticed ?? null)}</td>
-                  <td class="num">{st?.totalMinutes ?? 0}</td>
+                  <td class="col-last">{formatRelativeDay(st?.lastPracticed ?? null)}</td>
+                  <td class="num col-minutes">{st?.totalMinutes ?? 0}</td>
                 </tr>
               ))}
             </tbody>
@@ -255,12 +281,21 @@ function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: str
   const set = (patch: Partial<SongEntry>) => mutate((lib) => updateSong(lib, path, patch));
   const val = (e: Event) => (e.target as HTMLInputElement | HTMLTextAreaElement).value;
   const L = t().library;
+  const headRef = useRef<HTMLHeadingElement>(null);
+  // Keyboard users land in the panel; Esc closes it and goes back to the row's edit button.
+  useEffect(() => headRef.current?.focus({ preventScroll: true }), []);
+  const close = () => {
+    selected.value = null;
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-edit="${CSS.escape(path)}"]`)?.focus());
+  };
   return (
-    <aside class="detail">
+    <aside class="detail" aria-label={L.detailsLabel} onKeyDown={(e) => e.key === 'Escape' && close()}>
       <div class="detail-head">
-        <h2>{displayTitle(path, song)}</h2>
-        <button class="icon" onClick={() => (selected.value = null)} title={L.close}>
-          ✕
+        <h2 tabIndex={-1} ref={headRef}>
+          {displayTitle(path, song)}
+        </h2>
+        <button class="icon" onClick={close} title={L.close} aria-label={L.close}>
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
       <a class="primary button" href={songHref(path)}>
