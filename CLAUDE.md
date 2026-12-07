@@ -60,7 +60,9 @@ npm run preview    # serve dist/ on :4173
   the header and the wanted hunks, and stage them with `git apply --cached --unidiff-zero <patch>`.
 - GitHub token in the sandbox: can push (incl. workflow files) and create PRs, but can't read Actions
   runs or PR checks (`gh run list` / `gh pr checks` return 403). Ask the user for the CI result.
-- Browser testing: Chromium is at `/usr/bin/chromium`, Playwright (Python) works. `showDirectoryPicker`
+- Browser testing: Chromium is at `/usr/bin/chromium`, Playwright (Python) works. Firefox: install once with
+  `uv run --with playwright playwright install firefox`, then `pw.firefox.launch()`; pick a folder there with
+  `page.expect_file_chooser()` and `set_files(<dir>)` (real files on disk, e.g. from `scripts/demo-library.mjs`). `showDirectoryPicker`
   can't be automated: stub it via an init script that returns an OPFS directory
   (`navigator.storage.getDirectory()`), then write test files into it.
   Pick a theme before load with an init script: `localStorage.setItem('riffgriff.theme', '<id>')`; the
@@ -172,8 +174,15 @@ npm run preview    # serve dist/ on :4173
   via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
   `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.
 - Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
-  (`PHONE` in Start.tsx). Browsers without `showDirectoryPicker` (Firefox, Safari, phones) get `Unsupported`
-  with a copy-link button; test it with an init script `delete window.showDirectoryPicker`.
+  (`PHONE` in Start.tsx). Phones and tablets (no `showDirectoryPicker`, no fine pointer) get `Unsupported` with a
+  copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
+- Two kinds of folder behind `Folder` (fs.ts), held in `folder` (store.ts): `handle` (Chrome, Edge) reads and
+  writes library.json in the folder; `browser` (Firefox, desktop Safari) reads the folder via
+  `<input webkitdirectory>` on every visit and keeps library.json in IndexedDB (`library:<folder name>`), seeded
+  once from the folder's own library.json. Rescan of a browser folder = pick it again (`replaceFiles`). Backup:
+  download/load library.json at the bottom of the library (`DataBackup`). Code only needs `FileRef`
+  (`name`, `getFile()`), never a `FileSystemFileHandle`. File dialogs call back on `change` only: a `cancel`
+  event may come *before* the files (Playwright Firefox does that), so never treat it as the end.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.

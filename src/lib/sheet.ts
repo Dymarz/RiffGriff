@@ -1,5 +1,6 @@
 // Sheet music without a player: PDFs (via pdf.js) and photos/scans (JPG, PNG, …) behind one
 // interface, so the sheet view can show both the same way.
+import type { FileRef } from './fs';
 import { isPdfFile } from './library';
 import { openPdf, renderPage } from './pdf';
 
@@ -17,7 +18,7 @@ export interface SheetDoc {
 export const IMAGE_BASE_WIDTH = 595;
 
 /** Opens a PDF, or photos (one per page) — `handles` has one entry except for a photo folder. */
-export async function openSheet(handles: FileSystemFileHandle[], path: string): Promise<SheetDoc> {
+export async function openSheet(handles: FileRef[], path: string): Promise<SheetDoc> {
   if (isPdfFile(path)) {
     const doc = await openPdf(handles[0]);
     return {

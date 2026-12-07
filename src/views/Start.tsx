@@ -1,30 +1,29 @@
 import { useEffect, useState } from 'preact/hooks';
 import * as fsx from '../lib/fs';
-import { openDirectory, route, type InfoPage } from '../lib/store';
+import { openDirectory, openPickedFolder, route, type InfoPage } from '../lib/store';
 import { Logo } from './Logo';
 import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
 import { t } from '../lib/i18n';
 import { InfoContent, InfoTabs } from './Info';
 
 function useOpenFolder() {
-  const [remembered, setRemembered] = useState<FileSystemDirectoryHandle | null>(null);
+  /** Chrome, Edge: the folder handle from last time. Firefox: only the folder's name. */
+  const [remembered, setRemembered] = useState<FileSystemDirectoryHandle | string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const writable = fsx.canOpenFolder();
   const supported = fsx.isSupported();
 
   useEffect(() => {
-    if (supported) void fsx.rememberedDirectory().then((d) => setRemembered(d ?? null));
+    if (writable) void fsx.rememberedDirectory().then((d) => setRemembered(d ?? null));
+    else if (supported) void fsx.rememberedBrowserFolder().then((n) => setRemembered(n ?? null));
   }, []);
 
-  async function run(getDir: () => Promise<FileSystemDirectoryHandle | null>) {
+  async function run(open: () => Promise<boolean>) {
     setError(null);
     setBusy(true);
     try {
-      const d = await getDir();
-      if (d) {
-        await openDirectory(d);
-        if (route.value.name === 'info') location.hash = '#/today';
-      }
+      if ((await open()) && route.value.name === 'info') location.hash = '#/today';
     } catch (e) {
       if ((e as DOMException).name !== 'AbortError') setError((e as Error).message);
     } finally {
@@ -32,14 +31,30 @@ function useOpenFolder() {
     }
   }
 
-  const reopen = () =>
-    run(async () => {
-      if (!remembered) return null;
-      if (!(await fsx.ensurePermission(remembered))) throw new Error(t().start.accessDenied);
-      return remembered;
-    });
-  const pick = () => run(fsx.pickDirectory);
-  return { supported, remembered, busy, error, reopen, pick };
+  const openHandle = async (d: FileSystemDirectoryHandle | null) => {
+    if (!d) return false;
+    await openDirectory(d);
+    return true;
+  };
+  // Firefox: there is no handle to reopen, both buttons open the folder dialog.
+  const pickFiles = async () =>
+    fsx.chooseFolderFiles((picked) =>
+      run(async () => {
+        await openPickedFolder(picked);
+        return true;
+      }),
+    );
+  const reopen = writable
+    ? () =>
+        run(async () => {
+          if (!remembered || typeof remembered === 'string') return false;
+          if (!(await fsx.ensurePermission(remembered))) throw new Error(t().start.accessDenied);
+          return openHandle(remembered);
+        })
+    : pickFiles;
+  const pick = writable ? () => run(async () => openHandle(await fsx.pickDirectory())) : pickFiles;
+  const rememberedName = typeof remembered === 'string' ? remembered : remembered?.name;
+  return { supported, writable, rememberedName, busy, error, reopen, pick };
 }
 
 type Open = ReturnType<typeof useOpenFolder>;
@@ -68,7 +83,7 @@ function Unsupported() {
 }
 
 function OpenPanel({ open }: { open: Open }) {
-  const { supported, remembered, busy, error, reopen, pick } = open;
+  const { supported, writable, rememberedName: remembered, busy, error, reopen, pick } = open;
   const L = t().start;
   return (
     <div class="open-panel">
@@ -78,15 +93,16 @@ function OpenPanel({ open }: { open: Open }) {
         <div class="start-actions">
           {remembered && (
             <button class="primary big" disabled={busy} onClick={reopen}>
-              {L.openNamed(remembered.name)}
+              {L.openNamed(remembered)}
             </button>
           )}
           <button class={remembered ? 'big' : 'primary big'} disabled={busy} onClick={pick}>
             {remembered ? L.chooseAnother : L.choose}
           </button>
           <p class="hint">
-            {L.hint} <a href="#/guide">{L.howTo}</a>
+            {writable ? L.hint : L.hintBrowser} <a href="#/guide">{L.howTo}</a>
           </p>
+          {!writable && <p class="hint">{L.uploadNote}</p>}
         </div>
       )}
       {busy && <p class="muted">{L.reading}</p>}
@@ -186,10 +202,10 @@ export function Start() {
             {open.supported && (
               <button
                 class="primary rail-open"
-                title={open.remembered ? L.openNamed(open.remembered.name) : L.choose}
+                title={open.rememberedName ? L.openNamed(open.rememberedName) : L.choose}
                 aria-label={L.openFolder}
                 disabled={open.busy}
-                onClick={open.remembered ? open.reopen : open.pick}
+                onClick={open.rememberedName ? open.reopen : open.pick}
               >
                 <FolderIcon />
               </button>

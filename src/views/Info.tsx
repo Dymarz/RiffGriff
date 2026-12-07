@@ -183,8 +183,13 @@ export function GuidePage() {
             orphaned in the library.
           </li>
           <li>
-            Open the folder in <strong>Chrome or Edge</strong> on a desktop computer and allow reading and writing.
-            Next time one click opens it again.
+            In <strong>Chrome or Edge</strong> on a computer, allow reading and writing: library.json stays in your
+            folder, and next time one click opens it again. <strong>Firefox</strong> and other browsers can only read
+            the folder: choose it again on each visit. Your tabs stay on your disk, only your practice data is kept in
+            the browser. Clearing the browser’s site data (by hand or automatically when Firefox closes) deletes it,
+            so back it up with “Download library.json” at the bottom of the library; load it there on another computer. Keep your tab folder in
+            a cloud folder (OneDrive, Dropbox, Nextcloud…) and, with Chrome or Edge, your library.json travels along
+            to every computer.
           </li>
         </ul>
         <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag. Under “Tags”, ✓ shows only songs with a tag and ✕ leaves them out (or Alt+click a tag). At the bottom you clear old tags and orphaned entries in one go." />
@@ -360,10 +365,14 @@ export function PrivacyPage() {
       </p>
 
       <h3>Stored in your browser</h3>
-      <p>The app keeps three things on your own device, and sends none of them anywhere:</p>
+      <p>The app keeps these things on your own device, and sends none of them anywhere:</p>
       <ul>
         <li>your theme, your language and the rest between loop repetitions (local storage),</li>
         <li>which folder you opened last, so one click opens it again (IndexedDB),</li>
+        <li>
+          in browsers that can’t write to your folder (such as Firefox): your library data, i.e. tags, status, notes and
+          practice log (IndexedDB),
+        </li>
         <li>an offline copy of the app itself (service worker cache).</li>
       </ul>
       <p>
@@ -376,6 +385,10 @@ export function PrivacyPage() {
         When you open a folder, the browser lets the app read and write files in it. Everything stays on your computer:
         tags, status, sections and your practice log are written to <code>library.json</code> in that folder. We never
         see your files or your practice data.
+      </p>
+      <p>
+        Browsers that can only read the folder (such as Firefox) ask whether to “upload” the files. Nothing is sent:
+        the app reads them on your computer and keeps your library data in the browser instead.
       </p>
 
       <h3>Email</h3>
@@ -407,7 +420,7 @@ export function PrivacyPage() {
         (Art. 15–18, 20, 21 GDPR). Write to <Mail />. You may also complain to a data protection supervisory authority
         (Art. 77 GDPR).
       </p>
-      <p class="muted small">As of 6 December 2026.</p>
+      <p class="muted small">As of 7 December 2026.</p>
     </article>
   );
 }

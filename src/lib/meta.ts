@@ -1,3 +1,4 @@
+import type { FileRef } from './fs';
 import * as alphaTab from '@coderline/alphatab';
 
 export interface ScoreMeta {
@@ -5,7 +6,7 @@ export interface ScoreMeta {
   artist?: string;
 }
 
-export async function readScoreMeta(handle: FileSystemFileHandle): Promise<ScoreMeta> {
+export async function readScoreMeta(handle: FileRef): Promise<ScoreMeta> {
   try {
     const bytes = new Uint8Array(await (await handle.getFile()).arrayBuffer());
     const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytes);
