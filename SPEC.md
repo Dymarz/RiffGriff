@@ -16,14 +16,16 @@ Stand: 2026-12-04 – MVP umgesetzt.
 ## Entscheidungen
 | Thema | Entscheidung |
 |---|---|
-| Plattform | Desktop, Chromium-Browser (Chrome, Edge). Andere Browser zeigen einen Hinweis statt der App. |
+| Plattform | Desktop. Chrome und Edge lesen und schreiben den Ordner (`library.json` im Ordner). Firefox und Desktop-Safari lesen den Ordner nur; die Bibliotheksdaten liegen dort im Browser (IndexedDB), Sicherung per „library.json herunterladen/einlesen“. Handys und Tablets zeigen einen Hinweis statt der App. |
 | Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` oder Foto (`.jpg`, `.jpeg`, `.png`; ohne Player). HEIC geht nicht: Browser können es nicht lesen |
 | MVP-Umfang | Stufe 1, schlank (siehe unten) |
 | Lizenz | AGPL-3.0-or-later (`LICENSE`); Lizenzhinweise der Drittanbieter in `licenses.txt` und im Impressum |
 | Sprache der Oberfläche | Englisch und Deutsch (du-Form). Beim ersten Besuch nach Browsersprache, umschaltbar in der Kopfleiste und auf der Startseite, Wahl pro Gerät. Screenshots bleiben englisch. |
 | Limit „Learning“ | 5, nur als Hinweis |
-| Protokoll | Automatisch: Es zählt nur die Zeit mit laufender Wiedergabe, gespeichert wird ab 1 Minute |
-| Verwaiste Einträge | Im MVP nur anzeigen und löschen |
+| Protokoll | Es zählt die Zeit mit laufender Wiedergabe oder laufendem Übungs-Timer (von Hand startbar, Taste `T`); gespeichert ab 1 Minute, während des Übens jede Minute. Eine Session über Mitternacht wird auf die Tage aufgeteilt. |
+| Verwaiste Einträge | Anzeigen und löschen; ihre Sessions bleiben dabei als Verlauf erhalten. Sind die meisten Einträge verwaist (vermutlich falscher Ordner), warnt die App und fragt vor dem Löschen zusätzlich nach. |
+| Impressum | Bewusst unter Pseudonym (Dymi), ohne Anschrift; Entscheidung vom 7.12.2026 nach dem Review-Hinweis zu § 18 MStV / Art. 13 DSGVO, später neu abwägen. |
+| Mehrere Tabs/Rechner | Vor jedem Schreiben wird `library.json` gelesen und bei fremden Änderungen dreifach zusammengeführt (`merge.ts`); eine neuere Formatversion (`LIBRARY_VERSION`) wird nicht geöffnet. |
 
 ## Technik
 - TypeScript, Vite, alphaTab (Darstellung und Wiedergabe inkl. Soundfont)
@@ -99,7 +101,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Jeder Eintrag zeigt die nächste Stelle (Loop-Bereich und Tempo). Ein Klick öffnet das Stück direkt dort.
 
 ### 5. Übungsprotokoll (minimal)
-- Die Spielzeit pro Stück wird automatisch gemessen (nur bei laufender Wiedergabe).
+- Die Spielzeit pro Stück wird automatisch gemessen (bei laufender Wiedergabe oder laufendem Übungs-Timer).
 - Beim Verlassen des Stücks wird eine Session gespeichert, wenn mindestens 1 Minute gespielt wurde.
 - Die Bibliothek zeigt „zuletzt geübt“ und die Summe der Minuten.
 
@@ -116,8 +118,8 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - Fußschalter, Fokusmodus
 - Bearbeiten von Tabs (neue Tabs entstehen weiter in TuxGuitar)
 - MusicXML, alphaTex (PDFs und Fotos sind inzwischen umgesetzt, siehe unten)
-- Firefox, Safari, Mobilgeräte
-- Hosting, Werbung, Impressum und Datenschutz
+- Mobilgeräte (Firefox und Desktop-Safari sind inzwischen umgesetzt, Hosting, Impressum und Datenschutz auch)
+- Werbung
 
 ## Stufe 2 (in Arbeit)
 - [x] Tempo-Trainer: Start-/Zieltempo, Schritt, Wiederholungen je Stufe; Einstellungen je Song in `library.json` (`trainer`)
@@ -147,7 +149,7 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
    - **Why:** Feature-Tour (Screenshots zum Durchwischen, beginnend mit dem Player), vier Vorteile, Vergleich mit typischen Tab-Seiten.
    - **Guide:** empfohlene Ordnerstruktur, was getrackt wird, wie man übt.
    - **Screenshots** erzeugt `scripts/screenshots.py` (Playwright) mit der Demo-Bibliothek aus `scripts/demo-library.mjs`: nur gemeinfreie oder selbst geschriebene Stücke.
-2. [x] **Impressum und Datenschutz:** Privates, nicht-kommerzielles Projekt ohne Anschrift. Kontakt `info@riffgriff.com` (Cloudflare Email Routing). Datenschutzerklärung als eigener Reiter (`#/privacy`). Lizenzhinweise der Drittanbieter: Abschnitt „Licenses“ und `licenses.txt`.
+2. [x] **Impressum und Datenschutz:** Privates, nicht-kommerzielles Projekt unter Pseudonym ohne Anschrift (am 7.12.2026 bestätigt, siehe Entscheidungen). Kontakt `info@riffgriff.com` (Cloudflare Email Routing). Datenschutzerklärung als eigener Reiter (`#/privacy`). Lizenzhinweise der Drittanbieter: Abschnitt „Licenses“ und `licenses.txt`.
 3. [x] **Hosting:** Cloudflare Pages unter https://riffgriff.com. Deploy-Job in `.github/workflows/ci.yml`, Header in `public/_headers`.
 4. [x] **Lizenz:** AGPL-3.0-or-later, das Repo ist öffentlich. Keine Beiträge von außen vorerst.
 5. [x] **Erster Eindruck:** Handy-Layout der Startseite (eine Spalte unter 700 px), freundlicher Hinweis mit „Link kopieren“ für Browser ohne Ordnerzugriff; Demo-Bibliothek mit einem gemeinfreien Noten-PDF (Petzold, Menuett in G) und Notenständer-Folie in der Tour.

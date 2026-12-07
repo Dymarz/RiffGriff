@@ -97,7 +97,7 @@ export function GuideDe() {
             </tr>
             <tr>
               <th>Status</th>
-              <td>Merkliste, in Arbeit, sitzt oder auffrischen, mit dem Datum jeder Änderung.</td>
+              <td>„Merkliste“, „In Arbeit“, „Sitzt“ oder „Auffrischen“, mit dem Datum jeder Änderung.</td>
             </tr>
             <tr>
               <th>Abschnitte</th>
@@ -125,7 +125,8 @@ export function GuideDe() {
           <li>
             <strong>Heute</strong> ist dein Plan: ein Tagesziel in Minuten, Wochenziele wie „Klassik: 2 Songs“ (sie
             zählen von selbst, oder du hakst sie ab) und eine Checkliste für heute. Starte mit deiner eigenen Routine
-            oder lass dir Songs vorschlagen, die du gerade lernst, die am längsten liegengebliebenen zuerst. Ein Klick
+            oder lass dir Songs vorschlagen, die du gerade lernst oder auffrischst: zuerst die, die einem offenen
+            Wochenziel helfen, dann die am längsten liegengebliebenen. Ein Klick
             öffnet ein Stück beim nächsten Abschnitt. Gib einem Eintrag eine Zeit, dann erinnert dich der Player, wenn
             sie um ist. Hast du dein Ziel erreicht, bewerte den Tag: zäh, okay oder super.
           </li>

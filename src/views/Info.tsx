@@ -225,7 +225,7 @@ export function GuidePage() {
             </tr>
             <tr>
               <th>Status</th>
-              <td>Wishlist, learning, mastered or needs refresh, with the date of every change.</td>
+              <td>“Wishlist”, “Learning”, “Mastered” or “Needs refresh”, with the date of every change.</td>
             </tr>
             <tr>
               <th>Sections</th>
@@ -253,7 +253,8 @@ export function GuidePage() {
           <li>
             <strong>Today</strong> is your plan: a daily goal in minutes, weekly goals such as “Classical: 2 songs” (they
             count by themselves, or you tick them off) and a checklist for today. Start from your own routine or let it
-            suggest songs you are learning, longest-neglected first. One click opens a piece at its next section. Give
+            suggest songs you are learning or refreshing: first those that help an open weekly goal, then the
+            longest-neglected. One click opens a piece at its next section. Give
             an item a time and the player reminds you when it is up. When you reach your goal, rate the day: tough,
             okay or great.
           </li>
