@@ -61,6 +61,7 @@ export interface SongEntry {
   pdfView?: PdfViewSettings; // PDFs: last used view
   trainer?: TrainerSettings; // last used tempo trainer settings
   mix?: TrackMix; // mute/solo per track index of the score
+  playCapo?: number; // tabs with a capo: sound as if the capo were on this fret (0 = no capo); unset = as written
   metronome?: MetronomeSettings; // sheet music: metronome tempo and beats per bar
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first

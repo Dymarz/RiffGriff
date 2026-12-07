@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { audible, isEmptyMix, normalizeLoopGap, normalizeMix, restMs, tempoAtBar, toggleIn } from './mix';
+import { audible, capoShift, isEmptyMix, normalizeLoopGap, normalizeMix, restMs, tempoAtBar, toggleIn } from './mix';
 
 describe('restMs', () => {
   it('is one 4/4 bar at 120 BPM = 2 s', () => {
@@ -53,5 +53,16 @@ describe('track mix', () => {
     expect(audible(mix, 2)).toBe(false);
     expect(audible({ mute: [], solo: [] }, 2)).toBe(true);
     expect(isEmptyMix({ mute: [], solo: [] })).toBe(true);
+  });
+});
+
+describe('capoShift', () => {
+  it('shifts the sound from the written capo to the chosen one', () => {
+    expect(capoShift(3, null)).toBe(0); // as written
+    expect(capoShift(3, 0)).toBe(-3); // without capo
+    expect(capoShift(3, 1)).toBe(-2);
+    expect(capoShift(3, 5)).toBe(2);
+    expect(capoShift(0, 2)).toBe(0); // no capo in the file: nothing to move
+    expect(capoShift(2, -4)).toBe(-2); // clamped to fret 0
   });
 });
