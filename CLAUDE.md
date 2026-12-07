@@ -97,7 +97,10 @@ npm run preview    # serve dist/ on :4173
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
-  library.json debounced.
+  library.json debounced. The write logic is `createSaver` (`saver.ts`, tested): "dirty" = the library is not
+  the object last written successfully, so a failed write is retried (timer, Save button, leaving) without a
+  new change. Practice views register their running session with `keepSession()`; the store saves it once a
+  minute, on `pagehide`/hidden, and before closing the folder (which asks if a write still fails).
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
   Ranges are applied via `highlightPlaybackRange` + `applyPlaybackRangeFromHighlight`, which need the
   MIDI tick cache (after `midiLoaded`). With `isLooping`, `playerFinished` fires at the end of every

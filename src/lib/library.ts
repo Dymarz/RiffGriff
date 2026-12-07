@@ -309,6 +309,10 @@ export function wouldExceedLearning(lib: Library, path: string): boolean {
 /** Inserts or updates the session identified by (song, date). */
 export function upsertSession(lib: Library, session: Session): Library {
   const idx = lib.sessions.findIndex((s) => s.song === session.song && s.date === session.date);
+  if (idx >= 0) {
+    const cur = lib.sessions[idx] as unknown as Record<string, unknown>;
+    if (Object.entries(session).every(([k, v]) => cur[k] === v)) return lib; // nothing new: no write
+  }
   const sessions = [...lib.sessions];
   if (idx >= 0) sessions[idx] = { ...sessions[idx], ...session };
   else sessions.push(session);

@@ -127,6 +127,13 @@ describe('sessions', () => {
     expect(st.lastPracticed).toBe('T2');
   });
 
+  it('upsertSession returns the same library when nothing changed (no needless write)', () => {
+    const s = { song: 'a.gp4', date: 'T1', minutes: 5, maxTempoPercent: 80 };
+    const l = upsertSession(lib({ 'a.gp4': {} }), s);
+    expect(upsertSession(l, { ...s })).toBe(l);
+    expect(upsertSession(l, { ...s, minutes: 6 })).not.toBe(l);
+  });
+
   it('removeSong also drops its sessions', () => {
     const l = lib({ 'a.gp4': {} }, [{ song: 'a.gp4', date: 'T', minutes: 3, maxTempoPercent: 100 }]);
     const r = removeSong(l, 'a.gp4');
