@@ -2,7 +2,7 @@
 // so everything in this module is unit-testable.
 import { normalizeSections, type Section } from './sections';
 import type { TrainerSettings } from './trainer';
-import type { TrackMix } from './mix';
+import type { GuitarSound, TrackMix } from './mix';
 import type { MetronomeSettings } from './metronome';
 import { normalizePlan, type Plan } from './plan';
 import { locale, t } from './i18n';
@@ -61,6 +61,7 @@ export interface SongEntry {
   pdfView?: PdfViewSettings; // PDFs: last used view
   trainer?: TrainerSettings; // last used tempo trainer settings
   mix?: TrackMix; // mute/solo per track index of the score
+  guitarSound?: GuitarSound; // tabs: play guitar tracks as nylon/steel/clean/crunch/distorted; unset = as in the tab
   playCapo?: number; // tabs with a capo: sound as if the capo were on this fret (0 = no capo); unset = as written
   metronome?: MetronomeSettings; // sheet music: metronome tempo and beats per bar
   sections?: Section[];

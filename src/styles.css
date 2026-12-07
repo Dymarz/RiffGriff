@@ -2735,8 +2735,8 @@ button.tag-mode {
   max-width: 60rem;
 }
 
-/* capo: which capo fret playback sounds like (tabs written with a capo) */
-.capo-select {
+/* capo and guitar sound: how playback sounds (next to the title) */
+.sound-select {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -2744,11 +2744,12 @@ button.tag-mode {
   margin: 0 0 0 0.75rem;
   font-size: 0.85rem;
 }
-.capo-select select {
+.sound-select select {
   width: auto;
+  min-width: 0;
   padding: 0.15rem 0.4rem;
   font-size: 0.85rem;
 }
-.capo-select.changed select {
+.sound-select.changed select {
   border-color: var(--accent);
 }

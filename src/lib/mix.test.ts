@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { audible, capoShift, isEmptyMix, normalizeLoopGap, normalizeMix, restMs, tempoAtBar, toggleIn } from './mix';
+import { audible, capoShift, guitarProgram, normalizeGuitarSound, isEmptyMix, normalizeLoopGap, normalizeMix, restMs, tempoAtBar, toggleIn } from './mix';
 
 describe('restMs', () => {
   it('is one 4/4 bar at 120 BPM = 2 s', () => {
@@ -64,5 +64,20 @@ describe('capoShift', () => {
     expect(capoShift(3, 5)).toBe(2);
     expect(capoShift(0, 2)).toBe(0); // no capo in the file: nothing to move
     expect(capoShift(2, -4)).toBe(-2); // clamped to fret 0
+  });
+});
+
+describe('guitarProgram', () => {
+  it('switches guitar tracks only', () => {
+    expect(guitarProgram(25, 'tab')).toBe(25);
+    expect(guitarProgram(25, 'distorted')).toBe(30);
+    expect(guitarProgram(30, 'nylon')).toBe(24);
+    expect(guitarProgram(33, 'distorted')).toBe(33); // bass stays
+    expect(guitarProgram(0, 'clean')).toBe(0); // piano stays
+  });
+  it('reads unknown values as "as in the tab"', () => {
+    expect(normalizeGuitarSound('clean')).toBe('clean');
+    expect(normalizeGuitarSound('banjo')).toBe('tab');
+    expect(normalizeGuitarSound(undefined)).toBe('tab');
   });
 });
