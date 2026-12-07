@@ -651,6 +651,9 @@ main {
 .toast-warn {
   border-color: var(--accent);
 }
+.toast-action {
+  margin-left: 1rem;
+}
 .toast-error {
   border-color: var(--danger);
 }

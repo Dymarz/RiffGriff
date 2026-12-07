@@ -24,7 +24,12 @@ export const files = signal<Map<string, fsx.FileRef>>(new Map());
 export const pageFiles = signal<Map<string, fsx.FileRef[]>>(new Map());
 export const library = signal<Library>(emptyLibrary());
 export const saveState = signal<SaveState>('saved');
-export const toast = signal<{ text: string; kind: 'info' | 'warn' | 'error' } | null>(null);
+/** A short message at the bottom; `action` adds a button to it, e.g. Undo. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+export const toast = signal<{ text: string; kind: 'info' | 'warn' | 'error'; action?: ToastAction } | null>(null);
 
 export const existingPaths = computed(() => new Set(files.value.keys()));
 export const orphans = computed(() =>
@@ -75,8 +80,8 @@ export function songHref(path: string, sectionId?: string, planItem?: string): s
 // ---------------------------------------------------------------- toast
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-export function showToast(text: string, kind: 'info' | 'warn' | 'error' = 'info', ms = 5000) {
-  toast.value = { text, kind };
+export function showToast(text: string, kind: 'info' | 'warn' | 'error' = 'info', ms = 5000, action?: ToastAction) {
+  toast.value = { text, kind, action };
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (toast.value = null), ms);
 }

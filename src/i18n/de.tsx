@@ -230,6 +230,10 @@ export const de: Messages = {
     ),
     noFiles:
       'In diesem Ordner gibt es keine Guitar-Pro-Dateien, PDFs oder Fotos von Noten (auch nicht in Unterordnern). Wähle oben rechts über den Ordner-Knopf einen anderen Ordner.',
+    undo: 'Rückgängig',
+    removed: (name) => `„${name}“ entfernt`,
+    replacedByRoutine: 'Der eigene Plan für heute wurde durch deine Routine ersetzt.',
+    replacedBySuggest: 'Der Plan für heute wurde durch Vorschläge ersetzt.',
     nothingToSuggest: 'Nichts vorzuschlagen: Setz zuerst in der Bibliothek Songs auf „In Arbeit“ oder „Auffrischen“.',
     nothingHint: (
       <>

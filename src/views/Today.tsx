@@ -39,6 +39,13 @@ import { t } from '../lib/i18n';
 
 const updatePlan = (fn: (p: Plan) => Plan) => mutate((lib) => withPlan(lib, fn));
 
+/** Changes the plan and offers to undo it for a few seconds (for changes that throw something away). */
+function undoable(text: string, fn: (p: Plan) => Plan) {
+  const before = planOf(library.value);
+  updatePlan(fn);
+  showToast(text, 'info', 8000, { label: t().today.undo, run: () => updatePlan(() => before) });
+}
+
 export function Today() {
   const lib = library.value;
   const plan = planOf(lib);
@@ -173,7 +180,7 @@ function WeekCard({ plan, day }: { plan: Plan; day: string }) {
               {editing && (
                 <span class="tp-goal-edit">
                   <span class="muted small">{goalHow(g)}</span>
-                  <button class="icon danger" aria-label={L.removeGoal(g.label)} onClick={() => updatePlan((p) => ({ ...p, weekGoals: p.weekGoals.filter((x) => x.id !== g.id) }))}>
+                  <button class="icon danger" aria-label={L.removeGoal(g.label)} onClick={() => undoable(L.removed(g.label), (p) => ({ ...p, weekGoals: p.weekGoals.filter((x) => x.id !== g.id) }))}>
                     ✕
                   </button>
                 </span>
@@ -334,7 +341,8 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
   const candidates = todayList(library.value, existingPaths.value).length;
   const suggest = (replace: boolean) => {
     if (!candidates) return showToast(L.nothingToSuggest, 'warn', 8000);
-    updatePlan((p) =>
+    const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => undoable(L.replacedBySuggest, fn) : updatePlan;
+    change((p) =>
       editToday(p, day, (l) => {
         const base = replace ? [] : l;
         return [...base, ...suggestItems(library.value, p, day, existingPaths.value, base)];
@@ -353,7 +361,11 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
             <button
               class={!ownList ? 'active' : ''}
               aria-pressed={!ownList}
-              onClick={() => updatePlan((p) => setDay(p, day, { items: undefined }))}
+              onClick={() =>
+                ownList
+                  ? undoable(L.replacedByRoutine, (p) => setDay(p, day, { items: undefined }))
+                  : updatePlan((p) => setDay(p, day, { items: undefined }))
+              }
               title={L.routineTitle}
             >
               {L.myRoutine}
@@ -500,7 +512,12 @@ function PlanRow({
           {done ? L.again : L.practice}
         </a>
       )}
-      <button class="icon tp-remove" aria-label={L.remove(itemTitle(lib, item))} onClick={() => edit((l) => l.filter((x) => x.id !== item.id))}>
+      <button class="icon tp-remove" aria-label={L.remove(itemTitle(lib, item))} onClick={() => {
+          const title = itemTitle(lib, item);
+          const before = planOf(library.value);
+          edit((l) => l.filter((x) => x.id !== item.id));
+          showToast(t().today.removed(title), 'info', 8000, { label: t().today.undo, run: () => updatePlan(() => before) });
+        }}>
         ✕
       </button>
     </li>

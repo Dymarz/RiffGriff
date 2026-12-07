@@ -87,6 +87,18 @@ function Toast() {
   return (
     <div class={`toast toast-${t.kind}`} role="status" onClick={() => (toast.value = null)}>
       {t.text}
+      {t.action && (
+        <button
+          class="toast-action"
+          onClick={(e) => {
+            e.stopPropagation();
+            t.action!.run();
+            toast.value = null;
+          }}
+        >
+          {t.action.label}
+        </button>
+      )}
     </div>
   );
 }
