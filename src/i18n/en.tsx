@@ -2,6 +2,9 @@
 // Values are strings, or functions for texts with numbers, names or markup.
 import type { ComponentChildren } from 'preact';
 
+/** Entries and practice sessions in a library, for the "load library.json" question. */
+type LibCount = { songs: number; sessions: number };
+
 const s = (n: number) => (n === 1 ? '' : 's');
 
 export const en = {
@@ -41,6 +44,8 @@ export const en = {
 
   store: {
     saveFailed: (msg: string) => `Saving failed: ${msg}`,
+    newer: 'library.json was saved by a newer version of Riff ’n’ Griff and was not touched. Reload the page (Ctrl+Shift+R) to get the newest version.',
+    notLibrary: (file: string, msg: string) => `“${file}” is not a library.json (${msg}). Nothing was changed.`,
     closeUnsaved: 'The last changes could not be saved. Close the folder anyway and lose them?',
     damaged: (file: string, msg: string) => `${file} is damaged and was left untouched (${msg}). Please repair or rename it.`,
     found: (n: number) => `Found ${n} new file${s(n)}`,
@@ -156,7 +161,8 @@ export const en = {
       'This browser can’t write to your folder, so your tags, status and practice log are saved in the browser (your tabs stay on your disk). Clearing the browser’s site data, by hand or automatically when it closes, deletes them: download library.json now and then as a backup. With “Load library.json” you bring it back, or take over data from another computer.',
     download: '⤓ Download library.json',
     load: 'Load library.json…',
-    confirmLoad: (name: string) => `Replace all tags, statuses and the practice log with “${name}”?`,
+    confirmLoad: (name: string, next: LibCount, cur: LibCount, browser: boolean) =>
+      `Load “${name}” (${next.songs} ${next.songs === 1 ? 'entry' : 'entries'}, ${next.sessions} practice session${s(next.sessions)})?\n\nIt replaces all tags, statuses and the practice log you have now (${cur.songs} ${cur.songs === 1 ? 'entry' : 'entries'}, ${cur.sessions} session${s(cur.sessions)}). ${browser ? 'A copy of the current data is kept in the browser.' : 'A copy of the current data is kept as library.backup.json in your folder.'}`,
     loaded: 'library.json loaded',
     confirmDelete: (p: string) => `Delete “${p}” and its practice log?`,
     type: {

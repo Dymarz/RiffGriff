@@ -93,7 +93,11 @@ npm run preview    # serve dist/ on :4173
   longer: check the song control bar (must stay one line at 1440 px in every theme) and the top bar (fits at
   1024 px) after adding texts. Screenshots stay English (`screenshots.py` sets `riffgriff.lang`).
 - Status values in library.json: `wishlist | learning | mastered | refresh`. Old German values are
-  mapped in `parseLibrary`. Unknown fields in library.json must survive a save.
+  mapped in `parseLibrary` (also inside `statusLog`). Unknown fields in library.json must survive a save.
+  Unknown *values* (a new status, goal kind, …) don't: an older app maps or drops them. So bump
+  `LIBRARY_VERSION` for such a change; older apps then refuse the file (`NewerLibraryError`) instead of saving
+  it back damaged. "Load library.json" uses `parseLibrary(…, { requireSongs: true })` and writes the old data
+  to `Folder.writeBackup` (`library.backup.json` / IndexedDB `…:backup`) first.
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes

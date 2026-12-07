@@ -7,6 +7,7 @@ import { del, get, set } from 'idb-keyval';
 import { isLibraryFile } from './library';
 
 export const LIBRARY_FILE = 'library.json';
+export const BACKUP_FILE = 'library.backup.json';
 const HANDLE_KEY = 'rootDir';
 const BROWSER_FOLDER_KEY = 'browserFolder';
 const browserLibraryKey = (name: string) => `library:${name}`;
@@ -24,6 +25,8 @@ export interface Folder {
   scan(): Promise<Map<string, FileRef>>;
   readLibrary(): Promise<string | null>;
   writeLibrary(text: string): Promise<void>;
+  /** Keeps a copy of the library before it is replaced (library.backup.json, or next to it in the browser). */
+  writeBackup(text: string): Promise<void>;
   /** Browser folders only: they are rescanned by picking them again, which hands in the new files. */
   replaceFiles?(next: PickedFolder): void;
 }
@@ -95,8 +98,8 @@ export async function readLibraryText(dir: FileSystemDirectoryHandle): Promise<s
   }
 }
 
-export async function writeLibraryText(dir: FileSystemDirectoryHandle, text: string): Promise<void> {
-  const fh = await dir.getFileHandle(LIBRARY_FILE, { create: true });
+export async function writeLibraryText(dir: FileSystemDirectoryHandle, text: string, name = LIBRARY_FILE): Promise<void> {
+  const fh = await dir.getFileHandle(name, { create: true });
   const w = await fh.createWritable();
   await w.write(text);
   await w.close();
@@ -109,6 +112,7 @@ export function handleFolder(dir: FileSystemDirectoryHandle): Folder {
     scan: () => scanTabs(dir),
     readLibrary: () => readLibraryText(dir),
     writeLibrary: (text) => writeLibraryText(dir, text),
+    writeBackup: (text) => writeLibraryText(dir, text, BACKUP_FILE),
   };
 }
 
@@ -173,6 +177,7 @@ export function browserFolder(picked: PickedFolder): Folder {
       return libraryFile ? libraryFile.text() : null;
     },
     writeLibrary: (text) => set(key, text),
+    writeBackup: (text) => set(`${key}:backup`, text),
     replaceFiles(next) {
       files = next.files;
       libraryFile = next.libraryFile;

@@ -194,13 +194,39 @@ export function newSong(now = new Date()): SongEntry {
   return { tags: [], status: 'wishlist', source: '', notes: '', addedAt: today(now) };
 }
 
-/** Parses library.json text leniently: missing or broken fields get defaults, unknown fields stay. */
-export function parseLibrary(text: string | null): Library {
-  if (!text || !text.trim()) return emptyLibrary();
-  const raw = JSON.parse(text) as Record<string, unknown>;
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    throw new Error('library.json does not contain a JSON object');
+/**
+ * The data format this app writes. Bump it when a change would be misread by older versions (a new
+ * status, goal kind, …): older versions then refuse to open the file instead of saving it back damaged.
+ */
+export const LIBRARY_VERSION = 1;
+
+/** library.json was written by a newer version of the app; it must not be saved by this one. */
+export class NewerLibraryError extends Error {
+  constructor(readonly version: number) {
+    super(`library.json has format version ${version}, this app knows ${LIBRARY_VERSION}`);
   }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Parses library.json text leniently: missing or broken fields get defaults, unknown fields stay.
+ * Throws if the text isn't a library at all, and NewerLibraryError for a newer format.
+ * `requireSongs`: also throw if there is no `songs` object (for loading a file the user picked, so a
+ * random JSON file doesn't become an empty library).
+ */
+export function parseLibrary(text: string | null, { requireSongs = false } = {}): Library {
+  if (!text || !text.trim()) {
+    if (requireSongs) throw new Error('the file is empty');
+    return emptyLibrary();
+  }
+  const raw = JSON.parse(text) as Record<string, unknown>;
+  if (!isObject(raw)) throw new Error('library.json does not contain a JSON object');
+  if (typeof raw.version === 'number' && raw.version > LIBRARY_VERSION) throw new NewerLibraryError(raw.version);
+  if (raw.songs !== undefined ? !isObject(raw.songs) : requireSongs) {
+    throw new Error('no "songs" object');
+  }
+  if (raw.sessions !== undefined && !Array.isArray(raw.sessions)) throw new Error('"sessions" is not a list');
   const songs: Record<string, SongEntry> = {};
   const rawSongs = (raw.songs ?? {}) as Record<string, Record<string, unknown>>;
   for (const [path, s] of Object.entries(rawSongs)) {
@@ -262,6 +288,7 @@ export function updateSong(lib: Library, path: string, patch: Partial<SongEntry>
 function normalizeStatusLog(raw: unknown): StatusChange[] {
   if (!Array.isArray(raw)) return [];
   return raw
+    .map((c) => (c && typeof c.status === 'string' && LEGACY_STATUS[c.status] ? { ...c, status: LEGACY_STATUS[c.status] } : c))
     .filter(
       (c): c is StatusChange =>
         !!c && typeof c.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.date) && STATUSES.includes(c.status),

@@ -8,6 +8,7 @@ import {
   emptyLibrary,
   isSheetFile,
   libraryItems,
+  NewerLibraryError,
   parseLibrary,
   serializeLibrary,
   syncWithFiles,
@@ -175,6 +176,7 @@ async function openFolder(f: fsx.Folder): Promise<void> {
   try {
     lib = parseLibrary(text);
   } catch (e) {
+    if (e instanceof NewerLibraryError) throw new Error(t().store.newer);
     throw new Error(t().store.damaged(fsx.LIBRARY_FILE, (e as Error).message));
   }
   const items = applyScan(scanned);
@@ -241,14 +243,22 @@ export async function exportLibrary(): Promise<void> {
   fsx.downloadLibrary(serializeLibrary(library.value), f.name);
 }
 
-/** Replaces the library with a library.json file. Throws if the file can't be read. */
-export async function importLibrary(file: File): Promise<void> {
-  let lib: Library;
+/** Reads a library.json the user picked. Throws (with a message to show) if it isn't one. */
+export async function readLibraryFile(file: File): Promise<Library> {
   try {
-    lib = parseLibrary(await file.text());
+    return parseLibrary(await file.text(), { requireSongs: true });
   } catch (e) {
-    throw new Error(t().store.damaged(file.name, (e as Error).message));
+    if (e instanceof NewerLibraryError) throw new Error(t().store.newer);
+    throw new Error(t().store.notLibrary(file.name, (e as Error).message));
   }
+}
+
+/** Replaces the library with one read by `readLibraryFile`, after keeping a backup of the current one. */
+export async function replaceLibrary(lib: Library): Promise<void> {
+  const f = folder.value;
+  if (!f) return;
+  await flush();
+  await f.writeBackup(serializeLibrary(library.value));
   const { library: synced } = syncWithFiles(lib, [...files.value.keys()]);
   library.value = synced;
   await flush();

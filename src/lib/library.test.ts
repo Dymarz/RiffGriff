@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  NewerLibraryError,
   changeStatus,
   emptyLibrary,
   allTags,
@@ -52,6 +53,32 @@ describe('isTabFile', () => {
 });
 
 describe('parseLibrary', () => {
+  it('refuses a newer format instead of downgrading it (D6)', () => {
+    expect(() => parseLibrary(JSON.stringify({ version: 2, songs: {}, sessions: [] }))).toThrow(NewerLibraryError);
+    expect(parseLibrary(JSON.stringify({ version: 1, songs: {} })).version).toBe(1);
+  });
+
+  it('refuses JSON that is not a library (D7)', () => {
+    expect(() => parseLibrary(JSON.stringify({ songs: ['a', 'b'] }))).toThrow(/songs/);
+    expect(() => parseLibrary(JSON.stringify({ songs: {}, sessions: {} }))).toThrow(/sessions/);
+    // package.json and the like: fine as an (empty) library.json in the folder, but not as a file to load
+    expect(() => parseLibrary(JSON.stringify({ name: 'x', dependencies: {} }), { requireSongs: true })).toThrow(/songs/);
+    expect(() => parseLibrary('', { requireSongs: true })).toThrow();
+    expect(parseLibrary(JSON.stringify({ songs: {} }), { requireSongs: true }).songs).toEqual({});
+  });
+
+  it('maps old German statuses in the status log too (D13)', () => {
+    const lib = parseLibrary(
+      JSON.stringify({
+        songs: { 'a.gp': { status: 'sitzt', statusLog: [{ date: '2026-11-01', status: 'merkliste' }, { date: '2026-11-05', status: 'inArbeit' }] } },
+      }),
+    );
+    expect(lib.songs['a.gp'].statusLog).toEqual([
+      { date: '2026-11-01', status: 'wishlist' },
+      { date: '2026-11-05', status: 'learning' },
+    ]);
+  });
+
   it('returns an empty library for missing content', () => {
     expect(parseLibrary(null)).toEqual(emptyLibrary());
     expect(parseLibrary('  ')).toEqual(emptyLibrary());
