@@ -1,7 +1,7 @@
 import { effect, signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, updateSong, upsertSession, type LastPractice } from '../lib/library';
-import { LOOP_GAPS, audible, isEmptyMix, normalizeLoopGap, normalizeMix, toggleIn, type TrackMix } from '../lib/mix';
+import { GUITAR_SOUNDS, LOOP_GAPS, audible, isEmptyMix, normalizeGuitarSound, normalizeLoopGap, normalizeMix, toggleIn, type GuitarSound, type TrackMix } from '../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
 import { confirmClean, creditLoop, sectionLabel, sectionsInLoop } from '../lib/sections';
@@ -54,6 +54,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         p.setMix(normalizeMix(library.value.songs[path]?.mix, Number.MAX_SAFE_INTEGER));
         const playCapo = library.value.songs[path]?.playCapo;
         p.setPlayCapo(typeof playCapo === 'number' ? playCapo : null);
+        p.setGuitarSound(normalizeGuitarSound(library.value.songs[path]?.guitarSound));
       })
       .catch((e) => (p.error.value = t().song.readError((e as Error).message)));
 
@@ -163,6 +164,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {song.artist && <span class="muted">{song.artist}</span>}
           {player && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
           {player && <CapoSelect p={player} path={path} />}
+          {player && <GuitarSelect p={player} path={path} />}
         </div>
         {player && <PracticeClock p={player} manual={manual} timer={timerRef} />}
         <StatusSelect path={path} status={song.status} />
@@ -493,7 +495,7 @@ function CapoSelect({ p, path }: { p: TabPlayer; path: string }) {
   };
   const frets = Array.from({ length: Math.max(capo, 7) + 1 }, (_, i) => i);
   return (
-    <label class={`capo-select ${play !== null ? 'changed' : ''}`} title={L.capoTitle(capo)}>
+    <label class={`sound-select capo-select ${play !== null ? 'changed' : ''}`} title={L.capoTitle(capo)}>
       <span class="muted">{L.capoSound}</span>
       <select value={play === null ? '' : String(play)} onChange={(e) => set((e.target as HTMLSelectElement).value)}>
         <option value="">{L.capoAsWritten(capo)}</option>
@@ -504,6 +506,29 @@ function CapoSelect({ p, path }: { p: TabPlayer; path: string }) {
               {f === 0 ? L.capoNone : L.capoAt(f)}
             </option>
           ))}
+      </select>
+    </label>
+  );
+}
+
+/** Play the guitar tracks with another guitar sound (nylon, clean, distorted …); stored per song. */
+function GuitarSelect({ p, path }: { p: TabPlayer; path: string }) {
+  if (!p.hasGuitar.value) return null;
+  const sound = p.guitarSound.value;
+  const L = t().song;
+  const set = (v: GuitarSound) => {
+    p.setGuitarSound(v);
+    mutate((lib) => updateSong(lib, path, { guitarSound: v === 'tab' ? undefined : v }));
+  };
+  return (
+    <label class={`sound-select guitar-select ${sound !== 'tab' ? 'changed' : ''}`} title={L.guitarTitle}>
+      <span class="muted">{L.guitarLabel}</span>
+      <select value={sound} onChange={(e) => set(normalizeGuitarSound((e.target as HTMLSelectElement).value))}>
+        {GUITAR_SOUNDS.map((g) => (
+          <option key={g} value={g}>
+            {L.guitarSounds[g]}
+          </option>
+        ))}
       </select>
     </label>
   );

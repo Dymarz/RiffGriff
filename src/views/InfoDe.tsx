@@ -141,8 +141,12 @@ export function GuideDe() {
           </li>
           <li>
             <strong>Capo:</strong> Tabs, die mit Capo notiert sind, haben neben dem Titel die Auswahl{' '}
-            <strong>Klang</strong>. Wähle „Ohne Capo“ (oder einen anderen Bund), um das Stück so zu hören, wie du es
+            <strong>Capo</strong>. Wähle „Ohne“ (oder einen anderen Bund), um das Stück so zu hören, wie du es
             spielst; der Tab selbst bleibt unverändert.
+          </li>
+          <li>
+            <strong>Gitarrenklang:</strong> Daneben spielt <strong>Gitarre</strong> die Gitarrenspuren als Akustik,
+            Nylon, Clean, Crunch oder Verzerrt statt mit dem Instrument aus der Datei.
           </li>
           <li>
             <strong>Abschnitte:</strong> Speichere einen Loop als Abschnitt oder übernimm die Marker des Songs. Klick

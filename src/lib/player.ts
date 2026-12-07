@@ -2,7 +2,7 @@
 // observable state for the UI. Knows nothing about the library.
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
-import { type LoopGap, type TrackMix, capoShift, normalizeMix, restMs, tempoAtBar } from './mix';
+import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram, isGuitarProgram, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
 import { clampTempo } from './trainer';
 import { t } from './i18n';
@@ -45,9 +45,18 @@ export class TabPlayer {
   readonly capo = signal(0);
   /** Capo fret to sound like; null = as written. Only the sound changes, not the notation. */
   readonly playCapo = signal<number | null>(null);
+  /** Guitar sound for playback; 'tab' = the instruments of the file. */
+  readonly guitarSound = signal<GuitarSound>('tab');
+  /** The file has at least one guitar track (the guitar sound choice applies). */
+  readonly hasGuitar = signal(false);
   /** Section markers of the score (Guitar Pro "sections"). */
   readonly markers = signal<{ bar: number; name: string }[]>([]);
 
+  /** Programs as written in the file: per track, and per instrument automation. */
+  private originalPrograms = new Map<alphaTab.model.Track | alphaTab.model.Automation, number>();
+  /** Tick to return to after the MIDI was regenerated for a new guitar sound. */
+  private resumeTick: number | null = null;
+  private resumePlaying = false;
   private dragAnchor: number | null = null;
   private dragged = false;
   private shiftDown = false;
@@ -94,6 +103,13 @@ export class TabPlayer {
         .filter((mb) => mb.section)
         .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || t().loop.bar(mb.index + 1) }));
       this.capo.value = Math.max(0, ...score.tracks.filter((tr) => !tr.staves[0]?.isPercussion).flatMap((tr) => tr.staves.map((s) => s.capo)));
+      this.originalPrograms = new Map();
+      for (const tr of score.tracks) {
+        this.originalPrograms.set(tr, tr.playbackInfo.program);
+        for (const a of instrumentAutomations(tr)) this.originalPrograms.set(a, a.value);
+      }
+      this.hasGuitar.value = score.tracks.some((tr) => !tr.staves[0]?.isPercussion && isGuitarProgram(tr.playbackInfo.program));
+      this.setPrograms();
       this.loading.value = false;
       this.applyMix();
       this.applyCapo();
@@ -102,6 +118,16 @@ export class TabPlayer {
     api.midiLoaded.on(() => {
       this.midiReady = true;
       this.applyCapo();
+      const resume = this.resumeTick;
+      this.resumeTick = null;
+      if (resume !== null) {
+        // New guitar sound: same loop, same spot.
+        this.applyLoopToPlayer(false);
+        this.api.tickPosition = resume;
+        if (this.resumePlaying) this.api.play();
+        this.resumePlaying = false;
+        return;
+      }
       this.applyLoopToPlayer(true); // resume at the start of a stored loop
     });
     api.playerReady.on(() => {
@@ -208,6 +234,21 @@ export class TabPlayer {
     this.applyCapo();
   }
 
+  /** Plays guitar tracks with another instrument; regenerates the MIDI, keeps the position. */
+  setGuitarSound(sound: GuitarSound) {
+    if (sound === this.guitarSound.value) return;
+    this.guitarSound.value = sound;
+    if (!this.api.score) return; // applied when the score loads
+    const wasPlaying = this.playing.value;
+    if (wasPlaying) this.api.pause();
+    this.setPrograms();
+    if (!this.midiReady) return;
+    this.resumeTick = this.api.tickPosition;
+    this.midiReady = false;
+    this.resumePlaying = wasPlaying;
+    this.api.loadMidiForScore();
+  }
+
   setTempo(percent: number) {
     const p = clampTempo(percent);
     this.tempo.value = p;
@@ -304,6 +345,18 @@ export class TabPlayer {
     this.resting.value = false;
   }
 
+  /** Writes the program of the chosen guitar sound into the score (track and its instrument automations). */
+  private setPrograms() {
+    const score = this.api.score;
+    if (!score) return;
+    const sound = this.guitarSound.value;
+    for (const tr of score.tracks) {
+      if (tr.staves[0]?.isPercussion) continue;
+      tr.playbackInfo.program = guitarProgram(this.originalPrograms.get(tr) ?? tr.playbackInfo.program, sound);
+      for (const a of instrumentAutomations(tr)) a.value = guitarProgram(this.originalPrograms.get(a) ?? a.value, sound);
+    }
+  }
+
   private applyMix() {
     const score = this.api.score;
     if (!score) return;
@@ -384,6 +437,17 @@ export class TabPlayer {
     const end = last(range.toBar);
     return start && end ? { start, end } : null;
   }
+}
+
+/** Guitar Pro files also set the instrument by automation (usually on the first beat). */
+function instrumentAutomations(track: alphaTab.model.Track): alphaTab.model.Automation[] {
+  const out: alphaTab.model.Automation[] = [];
+  for (const staff of track.staves)
+    for (const bar of staff.bars)
+      for (const voice of bar.voices)
+        for (const beat of voice.beats)
+          for (const a of beat.automations) if (a.type === alphaTab.model.AutomationType.Instrument) out.push(a);
+  return out;
 }
 
 /** "8-string guitar", "5-string bass", "Drums", … from the track's tuning and MIDI program. */

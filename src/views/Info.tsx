@@ -267,8 +267,12 @@ export function GuidePage() {
             <strong>tempo trainer</strong> starts slow and speeds up after a set number of repetitions at each tempo.
           </li>
           <li>
-            <strong>Capo:</strong> tabs written with a capo get a <strong>Sound</strong> choice next to the title. Pick
-            “Without capo” (or another fret) to hear the piece as you play it; the tab itself stays as written.
+            <strong>Capo:</strong> tabs written with a capo get a <strong>Capo</strong> choice next to the title. Pick
+            “None” (or another fret) to hear the piece as you play it; the tab itself stays as written.
+          </li>
+          <li>
+            <strong>Guitar sound:</strong> next to it, <strong>Guitar</strong> plays the guitar tracks as acoustic,
+            nylon, clean, crunch or distorted instead of the instrument in the file.
           </li>
           <li>
             <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,

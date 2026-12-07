@@ -61,3 +61,22 @@ export function isEmptyMix(mix: TrackMix): boolean {
 export function capoShift(capo: number, playCapo: number | null): number {
   return playCapo === null || capo <= 0 ? 0 : Math.max(0, Math.min(24, Math.round(playCapo))) - capo;
 }
+
+/** Guitar sounds to choose from for playback; 'tab' keeps the instrument of the file. */
+export const GUITAR_SOUNDS = ['tab', 'steel', 'nylon', 'clean', 'crunch', 'distorted'] as const;
+export type GuitarSound = (typeof GUITAR_SOUNDS)[number];
+const GUITAR_PROGRAMS: Record<Exclude<GuitarSound, 'tab'>, number> = { nylon: 24, steel: 25, clean: 27, crunch: 29, distorted: 30 };
+
+export function normalizeGuitarSound(v: unknown): GuitarSound {
+  return (GUITAR_SOUNDS as readonly unknown[]).includes(v) ? (v as GuitarSound) : 'tab';
+}
+
+/** General MIDI guitars (programs 24–31, 0-based). */
+export function isGuitarProgram(program: number): boolean {
+  return program >= 24 && program <= 31;
+}
+
+/** MIDI program to play a guitar track with, given its program in the file. Other instruments stay. */
+export function guitarProgram(original: number, sound: GuitarSound): number {
+  return sound === 'tab' || !isGuitarProgram(original) ? original : GUITAR_PROGRAMS[sound];
+}
