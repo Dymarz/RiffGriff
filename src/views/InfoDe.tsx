@@ -135,14 +135,15 @@ export function GuideDe() {
             <kbd>L</kbd> schaltet den Loop an und aus.
           </li>
           <li>
-            <strong>Tempo:</strong> 25 bis 150 % mit <kbd>+</kbd> und <kbd>−</kbd>, mit Metronom und Einzählen. Der{' '}
+            <strong>Tempo:</strong> 25 bis 150 % mit <kbd>+</kbd> und <kbd>−</kbd>, mit Metronom und Einzählen. Mit{' '}
+            <strong>▾</strong> neben „Metronom“ wählst du Klang, Akzente und Lautstärke des Klicks. Der{' '}
             <strong>Tempo-Trainer</strong> fängt langsam an und wird nach einer festen Zahl von Wiederholungen pro
             Tempo schneller.
           </li>
           <li>
-            <strong>Capo:</strong> Tabs, die mit Capo notiert sind, haben neben dem Titel die Auswahl{' '}
-            <strong>Capo</strong>. Wähle „Ohne“ (oder einen anderen Bund), um das Stück so zu hören, wie du es
-            spielst; der Tab selbst bleibt unverändert.
+            <strong>Capo:</strong> Neben dem Titel stellst du mit <strong>Capo</strong> ein, wie die Wiedergabe
+            klingt: ohne Capo oder mit Capo in einem anderen Bund, egal wie der Tab notiert ist. Spielst du ein
+            Stück mit Capo 2, klingt es zwei Halbtöne höher; der Tab selbst bleibt unverändert.
           </li>
           <li>
             <strong>Gitarrenklang:</strong> Daneben spielt <strong>Gitarre</strong> die Gitarrenspuren als Akustik,

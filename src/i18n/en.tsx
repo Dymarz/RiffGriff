@@ -321,6 +321,16 @@ export const en = {
     stay: 'Stay a bit',
   },
 
+  tabClick: {
+    options: 'Metronome sound',
+    sound: 'Sound (click to try)',
+    sounds: { click: 'Click', wood: 'Woodblock', agogo: 'Agogo', marimba: 'Marimba', beep: 'Beep' } as Record<'click' | 'wood' | 'agogo' | 'marimba' | 'beep', string>,
+    accents: 'Accents',
+    accentModes: { none: 'None', bar: 'Bar start', beats: 'Main beats' } as Record<'none' | 'bar' | 'beats', string>,
+    accentHint: 'Bar start: the first beat higher and louder. Main beats: in 6/8 or 7/8 also the start of each group.',
+    volume: 'Volume',
+    note: 'The time signature comes from the tab. Count-in keeps its own click.',
+  },
   song: {
     readError: (msg: string) => `Could not read file: ${msg}`,
     cleanSections: (tempo: number, names: string) => `✓ Clean at ${tempo}%: ${names}`,
@@ -373,8 +383,11 @@ export const en = {
     trackTitle: (kind: string) => `Track: ${kind}`,
     track: 'Track',
     capoSound: 'Capo',
-    capoTitle: (capo: number) => `The tab is written for capo ${capo}. Choose how playback should sound, e.g. without capo. The tab itself stays as written.`,
-    capoAsWritten: (capo: number) => `${capo} (as written)`,
+    capoTitle: (capo: number) =>
+      capo
+        ? `The tab is written for capo ${capo}. Choose how playback should sound, e.g. without capo or on another fret. The tab itself stays as written.`
+        : 'Playback as with a capo on this fret: everything sounds that many semitones higher. The tab itself stays as written.',
+    capoAsWritten: (capo: number) => (capo ? `${capo} (as written)` : 'None (as written)'),
     capoAt: (fret: number) => `Fret ${fret}`,
     capoNone: 'None',
     guitarLabel: 'Guitar',

@@ -315,6 +315,16 @@ export const de: Messages = {
     stay: 'Noch etwas bleiben',
   },
 
+  tabClick: {
+    options: 'Metronom-Klang',
+    sound: 'Klang (antippen zum Anhören)',
+    sounds: { click: 'Klick', wood: 'Holzblock', agogo: 'Agogo', marimba: 'Marimba', beep: 'Piep' },
+    accents: 'Akzente',
+    accentModes: { none: 'Keine', bar: 'Taktanfang', beats: 'Hauptschläge' },
+    accentHint: 'Taktanfang: der erste Schlag höher und lauter. Hauptschläge: bei 6/8 oder 7/8 auch der Anfang jeder Gruppe.',
+    volume: 'Lautstärke',
+    note: 'Die Taktart kommt aus dem Tab. Das Einzählen behält seinen eigenen Klick.',
+  },
   song: {
     readError: (msg) => `Datei konnte nicht gelesen werden: ${msg}`,
     cleanSections: (tempo, names) => `✓ Sauber bei ${tempo}%: ${names}`,
@@ -366,8 +376,11 @@ export const de: Messages = {
     trackTitle: (kind) => `Spur: ${kind}`,
     track: 'Spur',
     capoSound: 'Capo',
-    capoTitle: (capo) => `Der Tab ist für Capo ${capo} notiert. Wähle, wie die Wiedergabe klingen soll, z. B. ohne Capo. Der Tab selbst bleibt unverändert.`,
-    capoAsWritten: (capo) => `${capo} (wie notiert)`,
+    capoTitle: (capo) =>
+      capo
+        ? `Der Tab ist für Capo ${capo} notiert. Wähle, wie die Wiedergabe klingen soll, z. B. ohne Capo oder in einem anderen Bund. Der Tab selbst bleibt unverändert.`
+        : 'Wiedergabe wie mit Capo in diesem Bund: alles klingt so viele Halbtöne höher. Der Tab selbst bleibt unverändert.',
+    capoAsWritten: (capo) => (capo ? `${capo} (wie notiert)` : 'Ohne (wie notiert)'),
     capoAt: (fret) => `Bund ${fret}`,
     capoNone: 'Ohne',
     guitarLabel: 'Gitarre',

@@ -62,7 +62,8 @@ describe('capoShift', () => {
     expect(capoShift(3, 0)).toBe(-3); // without capo
     expect(capoShift(3, 1)).toBe(-2);
     expect(capoShift(3, 5)).toBe(2);
-    expect(capoShift(0, 2)).toBe(0); // no capo in the file: nothing to move
+    expect(capoShift(0, 2)).toBe(2); // no capo in the file: put one on
+    expect(capoShift(0, null)).toBe(0);
     expect(capoShift(2, -4)).toBe(-2); // clamped to fret 0
   });
 });

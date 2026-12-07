@@ -263,12 +263,14 @@ export function GuidePage() {
             loop on and off.
           </li>
           <li>
-            <strong>Tempo:</strong> 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in. The{' '}
+            <strong>Tempo:</strong> 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in;{' '}
+            <strong>▾</strong> next to “Metronome” sets the click's sound, accents and volume. The{' '}
             <strong>tempo trainer</strong> starts slow and speeds up after a set number of repetitions at each tempo.
           </li>
           <li>
-            <strong>Capo:</strong> tabs written with a capo get a <strong>Capo</strong> choice next to the title. Pick
-            “None” (or another fret) to hear the piece as you play it; the tab itself stays as written.
+            <strong>Capo:</strong> next to the title, <strong>Capo</strong> sets how playback sounds: without a capo
+            or with one on another fret, however the tab is written. Play a piece with capo 2 and it sounds two
+            semitones higher; the tab itself stays as written.
           </li>
           <li>
             <strong>Guitar sound:</strong> next to it, <strong>Guitar</strong> plays the guitar tracks as acoustic,

@@ -4,6 +4,7 @@ import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
 import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram, isGuitarProgram, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
+import { type TabClickSettings, CLICK_PROGRAMS, beatsPerBar, clickChannel, clickNote, denominatorOf, loadTabClick, restClickSound, saveTabClick } from './tabclick';
 import { clampTempo } from './trainer';
 import { t } from './i18n';
 
@@ -31,6 +32,8 @@ export class TabPlayer {
   readonly loopEnabled = signal(false);
   readonly metronome = signal(false);
   readonly countIn = signal(false);
+  /** Sound, accents and volume of the metronome clicks (per device). */
+  readonly clickSettings = signal<TabClickSettings>(loadTabClick());
   /** Increments each time a loop repetition finishes. */
   readonly loopCount = signal(0);
   /** Bars of silence between two loop repetitions. */
@@ -43,6 +46,8 @@ export class TabPlayer {
   readonly mix = signal<TrackMix>({ mute: [], solo: [] });
   /** Capo fret written in the file (highest of the fretted tracks), 0 = none. */
   readonly capo = signal(0);
+  /** The file has a pitched (non-drum) track, so a capo can move its sound. */
+  readonly hasPitched = signal(false);
   /** Capo fret to sound like; null = as written. Only the sound changes, not the notation. */
   readonly playCapo = signal<number | null>(null);
   /** Guitar sound for playback; 'tab' = the instruments of the file. */
@@ -57,6 +62,12 @@ export class TabPlayer {
   /** Tick to return to after the MIDI was regenerated for a new guitar sound. */
   private resumeTick: number | null = null;
   private resumePlaying = false;
+  /** MIDI channel of our metronome clicks in the current MIDI (null = none written). */
+  private clickCh: number | null = null;
+  /** Play a short sample of the clicks once the MIDI with the new sound is loaded. */
+  private previewPending = false;
+  /** While a click preview sounds (alphaTab's one-time MIDI), play() is ignored by the synthesizer. */
+  private previewUntil = 0;
   private dragAnchor: number | null = null;
   private dragged = false;
   private shiftDown = false;
@@ -103,6 +114,7 @@ export class TabPlayer {
         .filter((mb) => mb.section)
         .map((mb) => ({ bar: mb.index, name: mb.section!.text || mb.section!.marker || t().loop.bar(mb.index + 1) }));
       this.capo.value = Math.max(0, ...score.tracks.filter((tr) => !tr.staves[0]?.isPercussion).flatMap((tr) => tr.staves.map((s) => s.capo)));
+      this.hasPitched.value = score.tracks.some((tr) => !tr.staves[0]?.isPercussion);
       this.originalPrograms = new Map();
       for (const tr of score.tracks) {
         this.originalPrograms.set(tr, tr.playbackInfo.program);
@@ -115,13 +127,20 @@ export class TabPlayer {
       this.applyCapo();
     });
     api.renderFinished.on(() => this.refreshHighlight());
+    // Before alphaTab hands the MIDI to the synthesizer: add our metronome clicks.
+    api.midiLoad.on((midi) => this.addClicks(midi));
     api.midiLoaded.on(() => {
       this.midiReady = true;
       this.applyCapo();
+      this.applyClicks();
+      if (this.previewPending) {
+        this.previewPending = false;
+        if (!this.resumePlaying) this.previewClicks();
+      }
       const resume = this.resumeTick;
       this.resumeTick = null;
       if (resume !== null) {
-        // New guitar sound: same loop, same spot.
+        // New guitar sound or clicks: same loop, same spot.
         this.applyLoopToPlayer(false);
         this.api.tickPosition = resume;
         if (this.resumePlaying) this.api.play();
@@ -133,6 +152,7 @@ export class TabPlayer {
     api.playerReady.on(() => {
       this.ready.value = true;
       this.applyCapo();
+      this.applyClicks();
     });
     // With looping enabled, alphaTab fires `finished` at the end of every repetition.
     // With a rest between repetitions we loop ourselves: alphaTab stops at the range end
@@ -209,6 +229,13 @@ export class TabPlayer {
   playPause() {
     if (!this.ready.value) return;
     if (this.resting.value) return this.cancelRest(); // pausing during the rest
+    if (performance.now() < this.previewUntil) {
+      // End the preview, then play: the worker handles both in order.
+      this.previewUntil = 0;
+      this.api.pause();
+      this.api.play();
+      return;
+    }
     this.api.playPause();
   }
 
@@ -239,10 +266,15 @@ export class TabPlayer {
     if (sound === this.guitarSound.value) return;
     this.guitarSound.value = sound;
     if (!this.api.score) return; // applied when the score loads
+    this.setPrograms();
+    this.reloadMidi();
+  }
+
+  /** Regenerates the MIDI (new instruments or clicks); keeps position, loop and playback. */
+  private reloadMidi() {
+    if (!this.api.score || !this.midiReady) return;
     const wasPlaying = this.playing.value;
     if (wasPlaying) this.api.pause();
-    this.setPrograms();
-    if (!this.midiReady) return;
     this.resumeTick = this.api.tickPosition;
     this.midiReady = false;
     this.resumePlaying = wasPlaying;
@@ -257,7 +289,50 @@ export class TabPlayer {
 
   setMetronome(on: boolean) {
     this.metronome.value = on;
-    this.api.metronomeVolume = on ? 1 : 0;
+    this.applyClicks();
+  }
+
+  /**
+   * New click sound, accents or volume; stored on this device. With `preview`, a stopped player plays
+   * one bar of clicks so the new sound can be heard.
+   */
+  setClickSettings(next: TabClickSettings, preview = false) {
+    const prev = this.clickSettings.value;
+    this.clickSettings.value = next;
+    saveTabClick(next);
+    // Sound and accents are written into the MIDI; the volume is the channel's.
+    if (next.sound !== prev.sound || next.accent !== prev.accent) {
+      this.previewPending = preview && !this.active.value && this.midiReady;
+      this.reloadMidi();
+    } else {
+      this.applyClicks();
+      if (preview && !this.active.value) this.previewClicks();
+    }
+  }
+
+  /** One 4/4 bar of clicks at 120 BPM with the current settings (player stopped). */
+  private previewClicks() {
+    const player = this.api.player;
+    if (!player || this.clickCh === null || this.active.value) return;
+    const { MidiFile, MidiTrack, ProgramChangeEvent, ControlChangeEvent, NoteOnEvent, NoteOffEvent, TempoChangeEvent, ControllerType } = alphaTab.midi;
+    const s = this.clickSettings.value;
+    // A channel of its own: the clicks' channel is muted while the metronome is off.
+    const ch = this.clickCh + 2;
+    const midi = new MidiFile();
+    const track = new MidiTrack();
+    track.addEvent(new TempoChangeEvent(0, 500000)); // 120 BPM
+    track.addEvent(new ProgramChangeEvent(0, 0, ch, CLICK_PROGRAMS[s.sound].program));
+    const v = s.volume / 100;
+    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.VolumeCoarse, Math.round(127 * Math.min(1, Math.cbrt(v * v * 1.5)))));
+    for (let i = 0; i < 4; i++) {
+      const { key, velocity } = clickNote(i, 4, 4, s);
+      track.addEvent(new NoteOnEvent(0, i * 960, ch, key, velocity));
+      track.addEvent(new NoteOffEvent(0, i * 960 + 120, ch, key, 0));
+    }
+    track.addEvent(new NoteOffEvent(0, 4 * 960, ch, 0, 0));
+    midi.tracks.push(track);
+    player.playOneTimeMidiFile(midi);
+    this.previewUntil = performance.now() + 2200;
   }
 
   setCountIn(on: boolean) {
@@ -322,7 +397,10 @@ export class TabPlayer {
     if (clicking && ms > 0) {
       const beats = Math.max(1, bar.timeSignatureNumerator);
       const count = this.loopGap.value * beats;
-      this.stopRestClicks = playClicks(count, ms / count / 1000, beats);
+      const c = this.clickSettings.value;
+      const sound = this.metronome.value ? restClickSound(c.sound) : 'click';
+      const volume = this.metronome.value ? c.volume : 100;
+      this.stopRestClicks = playClicks(count, ms / count / 1000, c.accent === 'none' ? 0 : beats, sound, volume);
     }
     this.restTimer = setTimeout(() => {
       this.restTimer = null;
@@ -366,6 +444,48 @@ export class TabPlayer {
       this.api.changeTrackMute([t], mute.includes(i));
       this.api.changeTrackSolo([t], solo.includes(i));
     });
+    this.applyClicks();
+  }
+
+  /**
+   * Writes the metronome as notes on a channel of its own (see tabclick.ts): one per beat, from
+   * alphaTab's metronome events, with our sound and accents.
+   */
+  private addClicks(midi: alphaTab.midi.MidiFile) {
+    const events = midi.events;
+    const beats = events.filter((e): e is alphaTab.midi.AlphaTabMetronomeEvent => e instanceof alphaTab.midi.AlphaTabMetronomeEvent);
+    const used = events.flatMap((e) => ('channel' in e && typeof e.channel === 'number' ? [e.channel] : []));
+    if (!beats.length) {
+      this.clickCh = null;
+      return;
+    }
+    const ch = (this.clickCh = clickChannel(used));
+    const s = this.clickSettings.value;
+    const { MidiTrack, ProgramChangeEvent, ControlChangeEvent, NoteOnEvent, NoteOffEvent, ControllerType } = alphaTab.midi;
+    const track = new MidiTrack();
+    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.BankSelectCoarse, 0));
+    track.addEvent(new ProgramChangeEvent(0, 0, ch, CLICK_PROGRAMS[s.sound].program));
+    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.VolumeCoarse, 127));
+    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.PanCoarse, 64));
+    const perBar = beatsPerBar(beats.map((b) => b.metronomeNumerator));
+    beats.forEach((b, i) => {
+      const { key, velocity } = clickNote(b.metronomeNumerator, perBar[i], denominatorOf(b.metronomeDurationInTicks), s);
+      track.addEvent(new NoteOnEvent(0, b.tick, ch, key, velocity));
+      track.addEvent(new NoteOffEvent(0, b.tick + Math.min(120, Math.floor(b.metronomeDurationInTicks / 2)), ch, key, 0));
+    });
+    midi.tracks.push(track);
+  }
+
+  /** Clicks on or off, their volume, and audible while another track is solo. */
+  private applyClicks() {
+    const player = this.api.player;
+    this.api.metronomeVolume = 0; // alphaTab's own click; ours replaces it
+    if (!player || this.clickCh === null) return;
+    const on = this.metronome.value;
+    const v = this.clickSettings.value.volume / 100;
+    player.setChannelVolume(this.clickCh, on ? v * v * 1.5 : 0);
+    player.setChannelMute(this.clickCh, !on);
+    player.setChannelSolo(this.clickCh, on && this.mix.value.solo.length > 0);
   }
 
   /** Shifts the sound of all pitched tracks (bass too, so the parts stay in tune with each other). */

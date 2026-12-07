@@ -1,7 +1,7 @@
 import { effect, signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, updateSong, upsertSession, type LastPractice } from '../lib/library';
-import { GUITAR_SOUNDS, LOOP_GAPS, audible, isEmptyMix, normalizeGuitarSound, normalizeLoopGap, normalizeMix, toggleIn, type GuitarSound, type TrackMix } from '../lib/mix';
+import { CAPO_MAX, GUITAR_SOUNDS, LOOP_GAPS, audible, isEmptyMix, normalizeGuitarSound, normalizeLoopGap, normalizeMix, toggleIn, type GuitarSound, type TrackMix } from '../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
 import { confirmClean, creditLoop, sectionLabel, sectionsInLoop } from '../lib/sections';
@@ -11,6 +11,7 @@ import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';
 import { TrainerPanel } from './Trainer';
 import { PlanNudge } from './PlanNudge';
+import { TabClickOptions } from './TabClickOptions';
 import { t } from '../lib/i18n';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
@@ -329,9 +330,12 @@ function Controls({
       </div>
 
       <div class="group">
-        <button class={p.metronome.value ? 'active' : ''} aria-pressed={p.metronome.value} onClick={() => p.setMetronome(!p.metronome.value)}>
-          {L.metronome}
-        </button>
+        <span class="split">
+          <button class={p.metronome.value ? 'active' : ''} aria-pressed={p.metronome.value} onClick={() => p.setMetronome(!p.metronome.value)}>
+            {L.metronome}
+          </button>
+          <TabClickOptions p={p} />
+        </span>
         <button class={p.countIn.value ? 'active' : ''} aria-pressed={p.countIn.value} onClick={() => p.setCountIn(!p.countIn.value)}>
           {L.countIn}
         </button>
@@ -485,7 +489,7 @@ function saveLoopGap(g: number) {
  */
 function CapoSelect({ p, path }: { p: TabPlayer; path: string }) {
   const capo = p.capo.value;
-  if (!capo) return null;
+  if (!p.hasPitched.value) return null;
   const play = p.playCapo.value;
   const L = t().song;
   const set = (v: string) => {
@@ -493,7 +497,7 @@ function CapoSelect({ p, path }: { p: TabPlayer; path: string }) {
     p.setPlayCapo(fret === capo ? null : fret);
     mutate((lib) => updateSong(lib, path, { playCapo: fret === null || fret === capo ? undefined : fret }));
   };
-  const frets = Array.from({ length: Math.max(capo, 7) + 1 }, (_, i) => i);
+  const frets = Array.from({ length: Math.max(capo, CAPO_MAX) + 1 }, (_, i) => i);
   return (
     <label class={`sound-select capo-select ${play !== null ? 'changed' : ''}`} title={L.capoTitle(capo)}>
       <span class="muted">{L.capoSound}</span>
