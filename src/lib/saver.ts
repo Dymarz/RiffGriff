@@ -15,6 +15,8 @@ export interface SaverOptions<T> {
   /** Called once per run of failures (not again on each retry). */
   onError(e: unknown): void;
   delayMs: number;
+  /** Changes coming in steadily postpone the write at most this long after the first one. */
+  maxWaitMs: number;
   /** After a failed write, try again this long after. */
   retryMs: number;
 }
@@ -39,12 +41,14 @@ export function createSaver<T>(o: SaverOptions<T>): Saver<T> {
   let chain: Promise<void> = Promise.resolve();
   let inFlight = 0;
   let failing = false;
+  let pendingSince: number | undefined; // first change not yet handed to a write
 
   const isDirty = () => o.get() !== saved;
 
   function flush(): Promise<void> {
     clearTimeout(timer);
     clearTimeout(retry);
+    pendingSince = undefined;
     const write = o.target();
     if (!write || !isDirty()) return chain;
     const snapshot = o.get();
@@ -74,7 +78,10 @@ export function createSaver<T>(o: SaverOptions<T>): Saver<T> {
     schedule() {
       if (inFlight === 0) o.setState(failing ? 'error' : 'pending');
       clearTimeout(timer);
-      timer = setTimeout(() => void flush(), o.delayMs);
+      const now = Date.now();
+      pendingSince ??= now;
+      const wait = Math.max(0, Math.min(o.delayMs, pendingSince + o.maxWaitMs - now));
+      timer = setTimeout(() => void flush(), wait);
     },
     flush,
     markSaved(value) {

@@ -116,6 +116,7 @@ export const en = {
     tagModeTitle: 'Songs need all of these tags or any one of them. Click to switch.',
     not: 'not',
     showAgain: (tag: string) => `Show songs tagged “${tag}” again`,
+    readingTitles: (done: number, total: number) => `Reading titles ${done}/${total}…`,
     count: (a: number, b: number) => `${a} of ${b}`,
     rescan: '↻ Rescan',
     rescanTitle: 'Scan the folder for new files',

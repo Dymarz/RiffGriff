@@ -33,6 +33,7 @@ import {
   folder,
   importLibrary,
   library,
+  metadataProgress,
   mutate,
   orphans,
   pageFiles,
@@ -155,6 +156,11 @@ export function LibraryView() {
             </button>
           ))}
           <div class="spacer" />
+          {metadataProgress.value && (
+            <span class="muted" role="status">
+              {L.readingTitles(metadataProgress.value.done, metadataProgress.value.total)}
+            </span>
+          )}
           <span class="muted">{L.count(rows.length, files.value.size)}</span>
           <button onClick={() => rescan()} title={L.rescanTitle}>
             {L.rescan}

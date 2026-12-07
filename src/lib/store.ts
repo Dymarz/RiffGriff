@@ -3,6 +3,7 @@ import { computed, signal } from '@preact/signals';
 import * as fsx from './fs';
 import { t } from './i18n';
 import { createSaver, type SaveState } from './saver';
+import type { ScoreMeta } from './meta';
 import {
   emptyLibrary,
   isSheetFile,
@@ -92,6 +93,7 @@ const saver = createSaver<Library>({
     showToast(t().store.saveFailed((e as Error).message), 'error', 10000);
   },
   delayMs: 600,
+  maxWaitMs: 5000,
   retryMs: 5000,
 });
 
@@ -253,29 +255,59 @@ export async function importLibrary(file: File): Promise<void> {
   void fillMissingMetadata();
 }
 
+/** Progress of reading titles from GP files, null while nothing is being read. */
+export const metadataProgress = signal<{ done: number; total: number } | null>(null);
 let metadataRunning = false;
+const METADATA_BATCH = 200;
+const METADATA_BATCH_MS = 2000;
 
-/** Reads title/artist from GP files once and stores them in library.json. */
+/**
+ * Reads title/artist from GP files once and stores them in library.json. Results go into the library
+ * in batches: one mutate per file re-rendered the whole library and kept postponing the save.
+ */
 async function fillMissingMetadata(): Promise<void> {
   if (metadataRunning) return;
   metadataRunning = true;
+  const f = folder.peek();
+  const todo = [...files.peek()].filter(([path]) => {
+    const song = library.peek().songs[path];
+    return song && song.title === undefined && !isSheetFile(path); // PDFs and photos keep their file name
+  });
+  let batch: [string, ScoreMeta][] = [];
+  let since = Date.now();
+  const commit = () => {
+    const found = batch;
+    batch = [];
+    since = Date.now();
+    if (!found.length || folder.peek() !== f) return;
+    mutate((lib) => {
+      let songs = lib.songs;
+      for (const [path, meta] of found) {
+        const s = songs[path];
+        if (!s || s.title !== undefined) continue;
+        if (songs === lib.songs) songs = { ...songs };
+        songs[path] = { ...s, title: meta.title, artist: s.artist ?? meta.artist };
+      }
+      return songs === lib.songs ? lib : { ...lib, songs };
+    });
+  };
   try {
+    if (!todo.length) return;
     const { readScoreMeta } = await import('./meta');
-    for (const [path, handle] of files.value) {
-      const song = library.value.songs[path];
-      if (!song || song.title !== undefined || isSheetFile(path)) continue; // PDFs and photos keep their file name
-      const meta = await readScoreMeta(handle);
-      mutate((lib) => {
-        const s = lib.songs[path];
-        if (!s || s.title !== undefined) return lib;
-        return {
-          ...lib,
-          songs: { ...lib.songs, [path]: { ...s, title: meta.title, artist: s.artist ?? meta.artist } },
-        };
-      });
+    metadataProgress.value = { done: 0, total: todo.length };
+    for (let i = 0; i < todo.length; i++) {
+      if (folder.peek() !== f) return; // folder closed or switched
+      const [path, handle] = todo[i];
+      batch.push([path, await readScoreMeta(handle)]);
+      if (batch.length >= METADATA_BATCH || Date.now() - since >= METADATA_BATCH_MS) {
+        commit();
+        metadataProgress.value = { done: i + 1, total: todo.length };
+      }
       await new Promise((r) => setTimeout(r, 0)); // keep the UI responsive
     }
   } finally {
+    commit();
+    metadataProgress.value = null;
     metadataRunning = false;
   }
 }

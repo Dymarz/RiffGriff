@@ -116,6 +116,7 @@ export const de: Messages = {
     tagModeTitle: 'Songs brauchen alle diese Tags oder mindestens einen davon. Klicken zum Umschalten.',
     not: 'nicht',
     showAgain: (tag) => `Songs mit „${tag}“ wieder zeigen`,
+    readingTitles: (done, total) => `Titel lesen ${done}/${total} …`,
     count: (a, b) => `${a} von ${b}`,
     rescan: '↻ Neu einlesen',
     rescanTitle: 'Ordner nach neuen Dateien durchsuchen',
