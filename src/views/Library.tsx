@@ -90,6 +90,12 @@ function compare(a: Row, b: Row): number {
   }
 }
 
+/** "2026-12-04" as local midnight; new Date(string) would read it as UTC (a day early west of UTC). */
+function localDay(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
 export function LibraryView() {
   const lib = library.value;
   const stats = songStats(lib);
@@ -301,7 +307,7 @@ function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: str
       <p class="muted small">
         {L.file} {path}
         <br />
-        {L.added} {formatDate(new Date(song.addedAt))}
+        {L.added} {formatDate(localDay(song.addedAt))}
       </p>
     </aside>
   );

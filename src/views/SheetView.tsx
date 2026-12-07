@@ -106,6 +106,7 @@ export function SheetView({ path }: { path: string }) {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === ' ' && t.closest('button, a, summary, [role="button"]')) return; // presses that button
       if (e.key === 'ArrowRight' || e.key === 'PageDown') go(step);
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-step);
       else if (e.key === ' ') setRunning((r) => !r);
@@ -113,7 +114,6 @@ export function SheetView({ path }: { path: string }) {
       else if (e.key === '-') zoomBy(-1);
       else return;
       e.preventDefault();
-      if (t instanceof HTMLButtonElement) t.blur();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -146,8 +146,8 @@ export function SheetView({ path }: { path: string }) {
     <div class="song pdf-song">
       <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
-        <a href="#/library" class="back" title={t().song.backToLibrary}>
-          ←
+        <a href="#/library" class="back" title={t().song.backToLibrary} aria-label={t().song.backToLibrary}>
+          <span aria-hidden="true">←</span>
         </a>
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>

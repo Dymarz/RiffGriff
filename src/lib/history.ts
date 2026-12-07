@@ -1,6 +1,7 @@
 // Aggregations of the practice log for the History view. Pure, unit-tested.
 // Days are local-date strings 'YYYY-MM-DD'; session dates are local ISO strings.
 import type { Library, Session, SongEntry, Status } from './library';
+import { t } from './i18n';
 
 export function dayKey(isoLocal: string): string {
   return isoLocal.slice(0, 10);
@@ -90,10 +91,9 @@ export function intensity(minutes: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 export function formatMinutes(min: number): string {
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  const L = t().duration;
+  if (min < 60) return L.min(min);
+  return L.hours(Math.floor(min / 60), min % 60);
 }
 
 /** Monday of the week containing `day`. */
