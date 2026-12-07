@@ -43,7 +43,7 @@ describe('mergeLibrary', () => {
     const ours = updateSong(b, 'c.gp', { notes: 'x' });
     const m = mergeLibrary(b, ours, theirs);
     expect(m.songs['a.gp']).toBeUndefined();
-    expect(m.sessions).toEqual([]);
+    expect(m.sessions).toEqual(b.sessions); // sessions are history and stay
     expect(m.songs['c.gp'].notes).toBe('x');
   });
 

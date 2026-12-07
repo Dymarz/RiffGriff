@@ -162,11 +162,11 @@ describe('sessions', () => {
     expect(upsertSession(l, { ...s, minutes: 6 })).not.toBe(l);
   });
 
-  it('removeSong also drops its sessions', () => {
+  it('removeSong keeps its sessions as history (D8)', () => {
     const l = lib({ 'a.gp4': {} }, [{ song: 'a.gp4', date: 'T', minutes: 3, maxTempoPercent: 100 }]);
     const r = removeSong(l, 'a.gp4');
     expect(r.songs).toEqual({});
-    expect(r.sessions).toEqual([]);
+    expect(r.sessions).toEqual(l.sessions);
   });
 });
 
@@ -343,13 +343,13 @@ describe('file kinds', () => {
     expect(next.songs['b.gp']).toBe(lib.songs['b.gp']);
   });
 
-  it('removes several entries and their sessions', () => {
+  it('removes several entries and keeps their sessions', () => {
     const lib = emptyLibrary();
     for (const p of ['a.gp', 'b.gp', 'c.gp']) lib.songs[p] = newSong();
     lib.sessions = ['a.gp', 'b.gp', 'c.gp'].map((song) => ({ song, start: '2026-12-01T10:00:00Z', end: '2026-12-01T10:05:00Z', maxTempoPercent: 100 }) as never);
     const next = removeSongs(lib, ['a.gp', 'c.gp']);
     expect(Object.keys(next.songs)).toEqual(['b.gp']);
-    expect(next.sessions.map((s) => s.song)).toEqual(['b.gp']);
+    expect(next.sessions.map((s) => s.song)).toEqual(['a.gp', 'b.gp', 'c.gp']);
   });
 
   it('filters by file kind', () => {

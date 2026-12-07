@@ -8,7 +8,8 @@ import { MIN_SESSION_SECONDS, type Session } from './library';
 export class PracticeTimer {
   readonly visitStart: string;
   private playingSince: number | null = null;
-  private accumulatedMs = 0;
+  /** Played milliseconds per local day ('YYYY-MM-DD'), in the order the days came. */
+  private msByDay = new Map<string, number>();
   private maxTempo = 0;
   private cleanTempo = 0;
 
@@ -24,7 +25,7 @@ export class PracticeTimer {
       this.playingSince = this.now();
       this.noteTempo(tempoPercent);
     } else if (!playing && this.playingSince !== null) {
-      this.accumulatedMs += this.now() - this.playingSince;
+      this.addPlayed(this.playingSince, this.now());
       this.playingSince = null;
     }
   }
@@ -40,17 +41,64 @@ export class PracticeTimer {
   }
 
   get seconds(): number {
-    const running = this.playingSince !== null ? this.now() - this.playingSince : 0;
-    return Math.floor((this.accumulatedMs + running) / 1000);
+    return Math.floor(this.totalMs() / 1000);
   }
 
-  /** The session to store, or null if the visit was too short to count. */
-  session(): Session | null {
-    const s = this.seconds;
-    if (s < MIN_SESSION_SECONDS) return null;
-    const session: Session = { song: this.song, date: this.visitStart, minutes: Math.round(s / 60), maxTempoPercent: this.maxTempo };
-    if (this.cleanTempo) session.cleanTempoPercent = this.cleanTempo;
-    return session;
+  /**
+   * The sessions to store: one per day the played time falls on (a visit over midnight gives two, so
+   * each day and week gets its own minutes). Empty if the visit was too short to count. The first
+   * starts at the visit start, later ones at midnight; the same visit always yields the same dates.
+   */
+  sessions(): Session[] {
+    if (this.seconds < MIN_SESSION_SECONDS) return [];
+    const days = this.byDay();
+    const out: Session[] = [];
+    let first = true;
+    for (const [day, ms] of days) {
+      const minutes = Math.round(ms / 60000);
+      const isFirst = first;
+      first = false;
+      if (minutes === 0 && !(isFirst && days.size === 1)) continue; // a few seconds on one side of midnight
+      out.push({
+        song: this.song,
+        date: isFirst ? this.visitStart : `${day}T00:00:00`,
+        minutes,
+        maxTempoPercent: this.maxTempo,
+      });
+    }
+    if (this.cleanTempo && out.length) out[out.length - 1].cleanTempoPercent = this.cleanTempo;
+    return out;
+  }
+
+  private totalMs(): number {
+    let ms = 0;
+    for (const v of this.byDay().values()) ms += v;
+    return ms;
+  }
+
+  /** Played time per day, including a run that is still going. */
+  private byDay(): Map<string, number> {
+    if (this.playingSince === null) return this.msByDay;
+    const copy = new Map(this.msByDay);
+    splitAtMidnight(this.playingSince, this.now(), copy);
+    return copy;
+  }
+
+  private addPlayed(from: number, to: number) {
+    splitAtMidnight(from, to, this.msByDay);
+  }
+}
+
+/** Adds the time from `from` to `to` (ms) to `byDay`, split at local midnights. */
+function splitAtMidnight(from: number, to: number, byDay: Map<string, number>) {
+  let t = from;
+  while (t < to) {
+    const d = new Date(t);
+    const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+    const end = Math.min(to, next);
+    const day = localIso(d).slice(0, 10);
+    byDay.set(day, (byDay.get(day) ?? 0) + (end - t));
+    t = end;
   }
 }
 

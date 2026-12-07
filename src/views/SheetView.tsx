@@ -68,8 +68,8 @@ export function SheetView({ path }: { path: string }) {
     const timer = new PracticeTimer(path);
     timerRef.current = timer;
     const endSession = keepSession(() => {
-      const s = timer.session();
-      if (s) mutate((lib) => upsertSession(lib, s));
+      const list = timer.sessions();
+      if (list.length) mutate((lib) => list.reduce(upsertSession, lib));
     });
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => {

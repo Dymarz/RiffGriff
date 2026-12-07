@@ -96,8 +96,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     });
 
     const endSession = keepSession(() => {
-      const s = timer.session();
-      if (s) mutate((lib) => upsertSession(lib, s));
+      const list = timer.sessions();
+      if (list.length) mutate((lib) => list.reduce(upsertSession, lib));
     });
 
     setPlayer(p);
