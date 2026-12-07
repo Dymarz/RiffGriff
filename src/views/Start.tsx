@@ -59,6 +59,13 @@ function useOpenFolder() {
 
 type Open = ReturnType<typeof useOpenFolder>;
 
+/** Label of the one open button when the side panel is collapsed. */
+function railLabel(open: Open): string {
+  const L = t().start;
+  if (!open.rememberedName) return L.choose;
+  return open.writable ? L.openNamed(open.rememberedName) : L.chooseAgain(open.rememberedName);
+}
+
 /** Shown instead of the open buttons where the File System Access API is missing. */
 function Unsupported() {
   const [copied, setCopied] = useState(false);
@@ -91,13 +98,14 @@ function OpenPanel({ open }: { open: Open }) {
         <Unsupported />
       ) : (
         <div class="start-actions">
-          {remembered && (
+          {remembered && writable && (
             <button class="primary big" disabled={busy} onClick={reopen}>
               {L.openNamed(remembered)}
             </button>
           )}
-          <button class={remembered ? 'big' : 'primary big'} disabled={busy} onClick={pick}>
-            {remembered ? L.chooseAnother : L.choose}
+          {/* Firefox can't reopen a folder by itself: one button, the dialog picks it again. */}
+          <button class={remembered && writable ? 'big' : 'primary big'} disabled={busy} onClick={pick}>
+            {!remembered ? L.choose : writable ? L.chooseAnother : L.chooseAgain(remembered)}
           </button>
           <p class="hint">
             {writable ? L.hint : L.hintBrowser} <a href="#/guide">{L.howTo}</a>
@@ -202,10 +210,10 @@ export function Start() {
             {open.supported && (
               <button
                 class="primary rail-open"
-                title={open.rememberedName ? L.openNamed(open.rememberedName) : L.choose}
+                title={railLabel(open)}
                 aria-label={L.openFolder}
                 disabled={open.busy}
-                onClick={open.rememberedName ? open.reopen : open.pick}
+                onClick={open.rememberedName && open.writable ? open.reopen : open.pick}
               >
                 <FolderIcon />
               </button>
@@ -222,6 +230,12 @@ export function Start() {
           <div class="start-main-brand">
             <span class="brand-name">Riff ’n’ Griff</span>
             <span class="muted">{L.tagline}</span>
+            {open.supported && (
+              <button class="primary start-main-open" disabled={open.busy} onClick={open.rememberedName && open.writable ? open.reopen : open.pick}>
+                <FolderIcon />
+                {railLabel(open)}
+              </button>
+            )}
           </div>
         )}
         <InfoTabs page={page} />
