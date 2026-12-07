@@ -40,6 +40,8 @@ export const de: Messages = {
 
   store: {
     saveFailed: (msg) => `Speichern fehlgeschlagen: ${msg}`,
+    newer: 'library.json wurde von einer neueren Version von Riff ’n’ Griff gespeichert und nicht angefasst. Lade die Seite neu (Strg+Umschalt+R), um die neueste Version zu bekommen.',
+    notLibrary: (file, msg) => `„${file}“ ist keine library.json (${msg}). Es wurde nichts geändert.`,
     closeUnsaved: 'Die letzten Änderungen konnten nicht gespeichert werden. Ordner trotzdem schließen und sie verlieren?',
     damaged: (file, msg) => `${file} ist beschädigt und wurde nicht angefasst (${msg}). Bitte repariere oder benenne die Datei um.`,
     found: (n) => `${n} ${n1(n, 'neue Datei', 'neue Dateien')} gefunden`,
@@ -156,7 +158,8 @@ export const de: Messages = {
       'Dieser Browser kann nicht in deinen Ordner schreiben, deshalb sind Tags, Status und Übungsprotokoll im Browser gespeichert (deine Tabs bleiben auf der Festplatte). Löschst du die Website-Daten des Browsers, von Hand oder automatisch beim Schließen, sind sie weg: Lade ab und zu die library.json als Sicherung herunter. Mit „library.json einlesen“ holst du sie zurück oder übernimmst Daten von einem anderen Computer.',
     download: '⤓ library.json herunterladen',
     load: 'library.json einlesen…',
-    confirmLoad: (name) => `Alle Tags, Status und das Übungsprotokoll durch „${name}“ ersetzen?`,
+    confirmLoad: (name, next, cur, browser) =>
+      `„${name}“ einlesen (${next.songs} ${n1(next.songs, 'Eintrag', 'Einträge')}, ${next.sessions} ${n1(next.sessions, 'Übungseinheit', 'Übungseinheiten')})?\n\nDas ersetzt alle Tags, Status und das Übungsprotokoll, die du jetzt hast (${cur.songs} ${n1(cur.songs, 'Eintrag', 'Einträge')}, ${cur.sessions} ${n1(cur.sessions, 'Übungseinheit', 'Übungseinheiten')}). ${browser ? 'Eine Kopie der jetzigen Daten bleibt im Browser.' : 'Eine Kopie der jetzigen Daten bleibt als library.backup.json in deinem Ordner.'}`,
     loaded: 'library.json eingelesen',
     confirmDelete: (p) => `„${p}“ und sein Übungsprotokoll löschen?`,
     type: {

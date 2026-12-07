@@ -31,12 +31,13 @@ import {
   exportLibrary,
   files,
   folder,
-  importLibrary,
   library,
   metadataProgress,
   mutate,
   orphans,
   pageFiles,
+  readLibraryFile,
+  replaceLibrary,
   rescan,
   showToast,
   songHref,
@@ -511,9 +512,12 @@ function DataBackup() {
   const L = t().library;
   const load = () =>
     chooseJsonFile(async (file) => {
-      if (!confirm(L.confirmLoad(file.name))) return;
       try {
-        await importLibrary(file);
+        const next = await readLibraryFile(file);
+        const cur = library.value;
+        const count = (l: typeof cur) => ({ songs: Object.keys(l.songs).length, sessions: l.sessions.length });
+        if (!confirm(L.confirmLoad(file.name, count(next), count(cur), f.kind === 'browser'))) return;
+        await replaceLibrary(next);
         showToast(L.loaded);
       } catch (e) {
         showToast((e as Error).message, 'error', 10000);
