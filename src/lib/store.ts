@@ -4,6 +4,7 @@ import * as fsx from './fs';
 import { t } from './i18n';
 import { createSaver, type SaveState } from './saver';
 import type { ScoreMeta } from './meta';
+import { mergeLibrary } from './merge';
 import {
   emptyLibrary,
   isSheetFile,
@@ -82,11 +83,79 @@ export function showToast(text: string, kind: 'info' | 'warn' | 'error' = 'info'
 
 // ---------------------------------------------------------------- persistence
 
+/** What this tab last read from or wrote to the folder: the base for merging others' changes. */
+let stored: { text: string | null; lib: Library } = { text: null, lib: emptyLibrary() };
+
+/** Other tabs and windows of the app: told after each write, so they pick up the change. */
+const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('riffgriff-library');
+const folderId = (f: fsx.Folder) => `${f.kind}:${f.name}`;
+
+/** Runs `fn` while no other tab of this origin reads or writes the same folder's library. */
+function withLock<R>(f: fsx.Folder, fn: () => Promise<R>): Promise<R> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  return locks ? locks.request(`riffgriff:${folderId(f)}`, fn) : fn();
+}
+
+/**
+ * Writes the library. If library.json changed since this tab last read or wrote it (another tab,
+ * window or computer), the changes are merged first instead of overwritten.
+ */
+async function writeMerged(f: fsx.Folder, lib: Library): Promise<Library> {
+  const out = await withLock(f, async () => {
+    const now = await f.readLibrary();
+    let merged = lib;
+    if (now !== null && now !== stored.text) {
+      let theirs: Library | null = null;
+      try {
+        theirs = parseLibrary(now);
+      } catch (e) {
+        if (e instanceof NewerLibraryError) throw new Error(t().store.newer);
+        // Damaged meanwhile: our copy replaces it.
+      }
+      if (theirs) merged = mergeLibrary(stored.lib, lib, theirs);
+    }
+    const text = serializeLibrary(merged);
+    await f.writeLibrary(text);
+    stored = { text, lib: merged };
+    return merged;
+  });
+  if (out !== lib && folder.peek() === f) {
+    // Changes made here while writing are put on top of the merged result.
+    library.value = library.value === lib ? out : mergeLibrary(lib, library.value, out);
+  }
+  channel?.postMessage(folderId(f));
+  return out;
+}
+
+/** Picks up library.json written by another tab or computer, if this tab has nothing unsaved. */
+async function reloadIfChanged(): Promise<void> {
+  const f = folder.peek();
+  if (!f || saver.isDirty() || saveState.peek() === 'saving') return;
+  const text = await withLock(f, () => f.readLibrary());
+  if (text === null || text === stored.text || folder.peek() !== f || saver.isDirty()) return;
+  let theirs: Library;
+  try {
+    theirs = parseLibrary(text);
+  } catch {
+    return; // newer or damaged: leave it alone until this tab writes (which then reports it)
+  }
+  stored = { text, lib: theirs };
+  const { library: synced } = syncWithFiles(theirs, [...files.peek().keys()]);
+  library.value = synced;
+  saver.markSaved(theirs);
+  if (synced !== theirs) saver.schedule();
+}
+
+channel?.addEventListener('message', (e) => {
+  const f = folder.peek();
+  if (f && e.data === folderId(f)) void reloadIfChanged();
+});
+
 const saver = createSaver<Library>({
   get: () => library.value,
   target: () => {
     const f = folder.value;
-    return f ? (lib) => f.writeLibrary(serializeLibrary(lib)) : null;
+    return f ? (lib) => writeMerged(f, lib) : null;
   },
   setState: (s) => (saveState.value = s),
   onError: (e) => {
@@ -148,6 +217,7 @@ setInterval(saveSessions, SESSION_SAVE_MS);
 window.addEventListener('pagehide', () => void saveAll());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void saveAll();
+  else void reloadIfChanged(); // e.g. written meanwhile on another computer and synced by a cloud client
 });
 // Leaving while the last write failed would lose data: let the browser ask.
 window.addEventListener('beforeunload', (e) => {
@@ -181,6 +251,7 @@ async function openFolder(f: fsx.Folder): Promise<void> {
   }
   const items = applyScan(scanned);
   const { library: synced, added } = syncWithFiles(lib, items);
+  stored = { text, lib };
   folder.value = f;
   library.value = synced;
   // A browser folder saves right away, so a library.json read from the folder becomes its stored copy.
@@ -334,6 +405,7 @@ export async function closeDirectory(): Promise<boolean> {
   files.value = new Map();
   pageFiles.value = new Map();
   library.value = emptyLibrary();
+  stored = { text: null, lib: library.value };
   saver.markSaved(library.value);
   location.hash = '#/today';
   return true;

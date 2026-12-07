@@ -105,6 +105,10 @@ npm run preview    # serve dist/ on :4173
   the object last written successfully, so a failed write is retried (timer, Save button, leaving) without a
   new change. Practice views register their running session with `keepSession()`; the store saves it once a
   minute, on `pagehide`/hidden, and before closing the folder (which asks if a write still fails).
+  Several tabs/windows/computers: every write reads library.json first (under `navigator.locks`); if it
+  changed since this tab's last read/write (`stored`), `mergeLibrary` (merge.ts, three-way, sessions by
+  song+date) merges instead of overwriting. After a write a `BroadcastChannel` message makes other tabs
+  reload it if they have nothing unsaved; so does getting visible again.
 - alphaTab: we do bar-snapped loop selection ourselves (`enablePlaybackRangeSelection: false`).
   Ranges are applied via `highlightPlaybackRange` + `applyPlaybackRangeFromHighlight`, which need the
   MIDI tick cache (after `midiLoaded`). With `isLooping`, `playerFinished` fires at the end of every
