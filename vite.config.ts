@@ -58,8 +58,10 @@ function licensesFile() {
       const parts = THIRD_PARTY.map(
         (t) => `${rule}\n${t.name} (${t.license})\n${t.url}\n${rule}\n\n${t.files.map((f) => readFileSync(f, 'utf8').trim()).join('\n\n')}\n`,
       );
-      const head = 'Riff ’n’ Griff includes the following third-party software and fonts.\n\n';
-      this.emitFile({ type: 'asset', fileName: 'licenses.txt', source: head + parts.join('\n') });
+      const rule2 = '='.repeat(78);
+      const own = `${rule2}\nRiff ’n’ Griff (AGPL-3.0)\nhttps://github.com/Dymarz/RiffGriff\n${rule2}\n\n${readFileSync('LICENSE', 'utf8').trim()}\n`;
+      const head = 'Riff ’n’ Griff itself is licensed under the AGPL-3.0 (first text below). It includes the following third-party software and fonts.\n\n';
+      this.emitFile({ type: 'asset', fileName: 'licenses.txt', source: head + [own, ...parts].join('\n') });
     },
   };
 }

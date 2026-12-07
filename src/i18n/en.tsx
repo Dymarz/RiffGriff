@@ -568,7 +568,7 @@ export const en = {
       },
       {
         title: 'Your files stay yours',
-        text: 'No account, no upload. Everything lives in one library.json in your folder, so you can back it up and it works offline.',
+        text: 'No account, no upload. Your data stays on your computer: in one library.json in your folder (Firefox: in the browser), so you can back it up and it works offline.',
       },
     ],
     compare: [
@@ -577,7 +577,7 @@ export const en = {
       ['Progress within a song', '–', 'Sections with status, target and confirmed clean tempo'],
       ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
       ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
-      ['Your data', 'An account on their servers', 'One library.json in your own folder'],
+      ['Your data', 'An account on their servers', 'On your computer: library.json in your folder (Firefox: in the browser)'],
     ] as [string, string, string][],
     whyTitle: 'Bring your own tabs. Riff ’n’ Griff keeps track of the learning.',
     whyLead:

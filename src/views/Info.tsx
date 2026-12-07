@@ -183,13 +183,19 @@ export function GuidePage() {
             orphaned in the library.
           </li>
           <li>
-            In <strong>Chrome or Edge</strong> on a computer, allow reading and writing: library.json stays in your
-            folder, and next time one click opens it again. <strong>Firefox</strong> and other browsers can only read
-            the folder: choose it again on each visit. Your tabs stay on your disk, only your practice data is kept in
-            the browser. Clearing the browser’s site data (by hand or automatically when Firefox closes) deletes it,
-            so back it up with “Download library.json” at the bottom of the library; load it there on another computer. Keep your tab folder in
-            a cloud folder (OneDrive, Dropbox, Nextcloud…) and, with Chrome or Edge, your library.json travels along
-            to every computer.
+            <strong>Chrome or Edge:</strong> allow reading and writing. Your data goes into library.json in your
+            folder, and next time one click opens it again.
+          </li>
+          <li>
+            <strong>Firefox</strong> and other browsers can only read the folder: choose it again on each visit. Your
+            tabs stay on your disk, but your practice data is kept only in the browser. Clearing the browser’s site
+            data (by hand or automatically when Firefox closes) deletes it, so back it up now and then with “Download
+            library.json” at the bottom of the library.
+          </li>
+          <li>
+            <strong>Several computers:</strong> keep your tab folder in a cloud folder (OneDrive, Dropbox,
+            Nextcloud…); with Chrome or Edge your library.json travels along. With Firefox, take it along with
+            “Download library.json” and “Load library.json”.
           </li>
         </ul>
         <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag. Under “Tags”, ✓ shows only songs with a tag and ✕ leaves them out (or Alt+click a tag). At the bottom you clear old tags and orphaned entries in one go." />
@@ -198,7 +204,8 @@ export function GuidePage() {
       <section id="guide-tracked">
         <h3>2 · What is tracked</h3>
         <p>
-          Everything goes into <code>library.json</code> in your folder. Nothing leaves your computer.
+          With Chrome or Edge everything goes into <code>library.json</code> in your folder, with Firefox into the
+          browser (back it up with “Download library.json”). Nothing leaves your computer.
         </p>
         <table class="compare">
           <tbody>
@@ -233,8 +240,8 @@ export function GuidePage() {
           </tbody>
         </table>
         <p class="muted small">
-          The browser only remembers your theme, your language, the rest between loop repetitions and which folder you
-          opened last.
+          Besides, the browser remembers your theme, your language, the rest between loop repetitions and which folder
+          you opened last.
         </p>
       </section>
 
@@ -319,8 +326,8 @@ export function ImprintPage() {
           licenses.txt
         </a>
         . The source code of alphaTab, the only third-party part under a copyleft license (MPL-2.0), is available at{' '}
-        <a href="https://github.com/CoderLine/alphaTab" target="_blank" rel="noopener">
-          github.com/CoderLine/alphaTab
+        <a href="https://github.com/CoderLine/alphaTab/tree/v1.9.0" target="_blank" rel="noopener">
+          github.com/CoderLine/alphaTab (version 1.9.0)
         </a>
         .
       </p>
@@ -357,7 +364,8 @@ export function PrivacyPage() {
         and reliable delivery (Art. 6 (1) (f) GDPR). From these requests Cloudflare shows us only aggregated
         numbers (requests, visitors, countries); there is no tracking script on the site. Cloudflare processes the data
         on our behalf under its Data Processing Addendum; transfers to the USA are covered by the EU-U.S. Data Privacy
-        Framework, under which Cloudflare is certified. See{' '}
+        Framework, under which Cloudflare is certified. We keep no logs of our own; Cloudflare keeps the request data
+        only as long as its own privacy policy states. See{' '}
         <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">
           Cloudflare’s privacy policy
         </a>
@@ -368,7 +376,7 @@ export function PrivacyPage() {
       <p>The app keeps these things on your own device, and sends none of them anywhere:</p>
       <ul>
         <li>your theme, your language and the rest between loop repetitions (local storage),</li>
-        <li>which folder you opened last, so one click opens it again (IndexedDB),</li>
+        <li>which folder you opened last, so one click opens it again (in Firefox only its name) (IndexedDB),</li>
         <li>
           in browsers that can’t write to your folder (such as Firefox): your library data, i.e. tags, status, notes and
           practice log (IndexedDB),
@@ -377,14 +385,15 @@ export function PrivacyPage() {
       </ul>
       <p>
         They are needed for features you use (§ 25 (2) no. 2 TDDDG). You can delete them at any time in your browser’s
-        site settings.
+        site settings. In Firefox that deletes your library data too: download library.json at the bottom of the
+        library first.
       </p>
 
       <h3>Your files</h3>
       <p>
-        When you open a folder, the browser lets the app read and write files in it. Everything stays on your computer:
-        tags, status, sections and your practice log are written to <code>library.json</code> in that folder. We never
-        see your files or your practice data.
+        When you open a folder in Chrome or Edge, the browser lets the app read and write files in it. Everything stays
+        on your computer: tags, status, sections and your practice log are written to <code>library.json</code> in that
+        folder. We never see your files or your practice data.
       </p>
       <p>
         Browsers that can only read the folder (such as Firefox) ask whether to “upload” the files. Nothing is sent:
