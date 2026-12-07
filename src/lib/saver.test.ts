@@ -118,6 +118,27 @@ describe('createSaver', () => {
     expect(saver.isDirty()).toBe(true);
   });
 
+  it('a write that stores a merged value marks that one as saved', async () => {
+    const env = { value: { n: 1 } as { n: number }, states: [] as SaveState[] };
+    const saver = createSaver({
+      get: () => env.value,
+      target: () => async (v) => {
+        const merged = { n: v.n + 100 };
+        env.value = merged; // the store adopts the merged library
+        return merged;
+      },
+      setState: (s) => env.states.push(s),
+      onError: () => {},
+      delayMs: 600,
+      maxWaitMs: 3000,
+      retryMs: 5000,
+    });
+    env.value = { n: 2 };
+    await saver.flush();
+    expect(saver.isDirty()).toBe(false);
+    expect(env.states.at(-1)).toBe('saved');
+  });
+
   it('markSaved takes a freshly read value as stored', async () => {
     const { env, saver, state } = setup();
     env.value = { n: 7 };

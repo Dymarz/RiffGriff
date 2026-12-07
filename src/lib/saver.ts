@@ -9,8 +9,11 @@ export type SaveState = 'saved' | 'pending' | 'saving' | 'error';
 export interface SaverOptions<T> {
   /** The current value. */
   get(): T;
-  /** Where to write right now; null means there is nowhere to write (no folder open). */
-  target(): ((value: T) => Promise<void>) | null;
+  /**
+   * Where to write right now; null means there is nowhere to write (no folder open). The write may
+   * store a different value (merged with someone else's changes) and return it.
+   */
+  target(): ((value: T) => Promise<T | void>) | null;
   setState(s: SaveState): void;
   /** Called once per run of failures (not again on each retry). */
   onError(e: unknown): void;
@@ -57,8 +60,8 @@ export function createSaver<T>(o: SaverOptions<T>): Saver<T> {
     chain = chain
       .then(() => write(snapshot))
       .then(
-        () => {
-          saved = snapshot;
+        (written) => {
+          saved = written ?? snapshot;
           failing = false;
         },
         (e) => {
