@@ -3,6 +3,8 @@
   --bg2: #25282e;
   --bg3: #2f333a;
   --line: #3a3f48;
+  /* border of text fields and selects: at least 3:1 against --bg, --bg2 and --bg3 (WCAG 1.4.11) */
+  --field-line: #7a818e;
   --fg: #e8e6e1;
   --muted: #9aa0aa;
   --accent: #f2b84b;
@@ -71,6 +73,12 @@ button,
   cursor: pointer;
   display: inline-block;
   white-space: nowrap;
+}
+/* Fields must be recognisable as fields; buttons are identified by their label. */
+select,
+input,
+textarea {
+  border-color: var(--field-line);
 }
 button:hover:not(:disabled),
 .button:hover {
@@ -971,7 +979,7 @@ select.status {
 }
 .tp-minutes select:hover,
 .tp-minutes select:focus-visible {
-  border-color: var(--line);
+  border-color: var(--field-line);
 }
 .tp-go {
   white-space: nowrap;

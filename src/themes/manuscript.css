@@ -7,6 +7,7 @@
   --bg2: #ffffff;
   --bg3: #f1f2f5;
   --line: #d6d9e0;
+  --field-line: #848a96; /* >= 3:1 on white and --bg3 */
   --fg: #15171c;
   --muted: #5b6270;
   --accent: #2337c6;
@@ -41,6 +42,7 @@
   .topbar nav a.active { background: transparent; color: var(--fg); box-shadow: inset 0 -3px 0 var(--accent); }
 
   button, .button, select, input, textarea { border: 1.5px solid #b9bec9; background: #fff; }
+  select, input, textarea { border-color: var(--field-line); }
   button:hover:not(:disabled) { border-color: var(--fg); }
   button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.active { background: var(--mark); border-color: var(--fg); color: var(--fg); }

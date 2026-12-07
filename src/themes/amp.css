@@ -6,6 +6,7 @@
   --bg2: #201e1c;
   --bg3: #2c2a27;
   --line: #3d3934;
+  --field-line: #7a7266; /* >= 3:1 on --bg3 and the control panel */
   --fg: #efe9dc;
   --muted: #aba396;
   --accent: #ff6b6f;
@@ -59,6 +60,7 @@
   .help-link { border-color: rgb(236 220 198 / 0.4); }
 
   button, .button, select, input, textarea { background: var(--bg3); border-color: #4b463f; }
+  select, input, textarea { border-color: var(--field-line); }
   button:hover:not(:disabled) { border-color: #7a7368; }
   button.primary, .button.primary { background: linear-gradient(#e0263a, var(--red)); border-color: #8c0a1f; color: #fff; }
   button.active { background: var(--bg3); border-color: #8a3a3c; color: #fff; }
@@ -82,6 +84,7 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
   .controls button, .trainer button, .controls input, .trainer input { background: #121110; border-color: #3f3b36; }
+  .controls input, .trainer input, .controls select, .trainer select { border-color: var(--field-line); }
   .trainer button.primary { background: linear-gradient(#e0263a, var(--red)); border-color: #8c0a1f; color: #fff; }
   .controls .play {
     background: linear-gradient(#ef3a44, var(--red));
