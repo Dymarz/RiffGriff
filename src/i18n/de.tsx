@@ -127,8 +127,9 @@ export const de: Messages = {
     count: (a, b) => `${a} von ${b}`,
     rescan: '↻ Neu einlesen',
     rescanTitle: 'Ordner nach neuen Dateien durchsuchen',
+    rescanTitleBrowser: 'Wähle den Ordner erneut, um neue Dateien zu finden',
     empty: 'In diesem Ordner sind noch keine Guitar-Pro-Dateien, PDFs oder Fotos von Noten.',
-    emptyHint: 'Lege .gp3/.gp4/.gp5/.gpx/.gp- oder .pdf-Dateien hinein und klicke auf „Neu einlesen“.',
+    emptyHint: 'Lege Guitar-Pro-Dateien (.gp3/.gp4/.gp5/.gpx/.gp), PDFs oder Fotos von Noten (.jpg/.png) hinein und klicke auf „Neu einlesen“.',
     col: { title: 'Titel', artist: 'Interpret', tags: 'Tags', status: 'Status', sections: 'Abschnitte', last: 'Zuletzt geübt', minutes: 'Minuten' },
     tagTitle: 'Klick: nur Songs mit diesem Tag zeigen · Alt+Klick: sie ausblenden',
     photos: (n) => `${n} ${n1(n, 'Foto', 'Fotos')}`,
@@ -376,7 +377,7 @@ export const de: Messages = {
     add: '+ Loop als Abschnitt',
     importMarkers: (n) => `${n} ${n1(n, 'Marker', 'Marker')} übernehmen`,
     empty:
-      'Teile den Song in Teile wie Intro, Strophe oder Solo und verfolge jeden einzeln. Wähle Takte im Tab und füge den Loop als Abschnitt hinzu.',
+      'Gliedere den Song in Abschnitte wie Intro, Strophe oder Solo und verfolge jeden einzeln. Wähle Takte im Tab und füge den Loop als Abschnitt hinzu.',
     loopThis: 'Diesen Abschnitt loopen',
     name: 'Name des Abschnitts',
     delete: 'Abschnitt löschen',
@@ -398,7 +399,7 @@ export const de: Messages = {
     from: 'Von',
     to: 'bis',
     every: '% alle',
-    loops: (n) => (n === 1 ? 'Durchgang' : 'Durchgänge'),
+    loops: (n) => (n === 1 ? 'Wiederholung' : 'Wiederholungen'),
     stop: 'Trainer stoppen',
     start: 'Trainer starten',
     loopsWhat: (what) => `Loopt ${what}`,
@@ -484,7 +485,7 @@ export const de: Messages = {
     perWeekSub: (avg, active, weeks) => `Ø ${avg} · geübt in ${active} von ${weeks} Wochen · Wochen beginnen am Montag`,
     perSong: 'Zeit pro Song',
     yourLibrary: 'Deine Bibliothek',
-    recentlyMastered: 'Zuletzt gemeistert',
+    recentlyMastered: 'Sitzt seit Kurzem',
     noPracticeDay: 'An diesem Tag nicht geübt.',
     col: { time: 'Uhrzeit', song: 'Song', minutes: 'Minuten', maxTempo: 'Max. Tempo' },
     fileNotFound: 'Datei nicht gefunden',
@@ -557,7 +558,7 @@ export const de: Messages = {
     advantages: [
       {
         title: 'Du weißt immer, was du gerade lernst',
-        text: 'Jedes Stück hat einen Status: Merkliste, in Arbeit, sitzt oder auffrischen. Ein Hinweis hält dich bei fünf Songs gleichzeitig, und „Heute“ plant dein Üben rund um ein Tagesziel und deine Wochenziele.',
+        text: 'Jedes Stück hat einen Status: „Merkliste“, „In Arbeit“, „Sitzt“ oder „Auffrischen“. Ein Hinweis hält dich bei fünf Songs gleichzeitig, und „Heute“ plant dein Üben rund um ein Tagesziel und deine Wochenziele.',
       },
       {
         title: 'Abschnitte mit eigenem Tempo',
@@ -565,7 +566,7 @@ export const de: Messages = {
       },
       {
         title: 'Ein Tempo-Trainer, der steigert',
-        text: 'Lege Starttempo, Ziel, Schrittweite und Wiederholungen fest. Der Trainer loopt die Stelle und wird nach jeder Runde schneller, so springst du nie zu früh aufs volle Tempo.',
+        text: 'Lege Starttempo, Ziel, Schrittweite und Wiederholungen fest. Der Trainer loopt die Stelle und wird Schritt für Schritt schneller, so springst du nie zu früh aufs volle Tempo.',
       },
       {
         title: 'Eine Bibliothek, die Ordnung hält',
@@ -581,7 +582,7 @@ export const de: Messages = {
       },
     ],
     compare: [
-      ['Musik', 'Ihr Katalog', 'Die Tabs, PDFs und Fotos, die du schon hast'],
+      ['Musik', 'Der Katalog der Seite', 'Die Tabs, PDFs und Fotos, die du schon hast'],
       ['Was du gerade lernst', 'Eine Favoritenliste', 'Status für jedes Stück, ein Hinweis bei mehr als fünf, ein Plan für heute'],
       ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status, Ziel und bestätigtem sauberen Tempo'],
       ['Schneller werden', 'Ein Tempo-Regler', 'Tempo-Trainer, der Schritt für Schritt steigert'],

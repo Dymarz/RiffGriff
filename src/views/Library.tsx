@@ -169,7 +169,7 @@ export function LibraryView() {
             </span>
           )}
           <span class="muted">{L.count(rows.length, files.value.size)}</span>
-          <button onClick={() => rescan()} title={L.rescanTitle}>
+          <button onClick={() => rescan()} title={folder.value?.kind === 'browser' ? L.rescanTitleBrowser : L.rescanTitle}>
             {L.rescan}
           </button>
         </div>

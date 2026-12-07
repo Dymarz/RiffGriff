@@ -130,8 +130,9 @@ export const en = {
     count: (a: number, b: number) => `${a} of ${b}`,
     rescan: '↻ Rescan',
     rescanTitle: 'Scan the folder for new files',
+    rescanTitleBrowser: 'Choose the folder again to find new files',
     empty: 'This folder has no Guitar Pro files, PDFs or photos of sheet music yet.',
-    emptyHint: 'Add .gp3/.gp4/.gp5/.gpx/.gp or .pdf files and click “Rescan”.',
+    emptyHint: 'Add Guitar Pro files (.gp3/.gp4/.gp5/.gpx/.gp), PDFs or photos of sheet music (.jpg/.png) and click “Rescan”.',
     col: { title: 'Title', artist: 'Artist', tags: 'Tags', status: 'Status', sections: 'Sections', last: 'Last practiced', minutes: 'Minutes' },
     tagTitle: 'Click: show only songs with this tag · Alt+click: hide them',
     photos: (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`,
@@ -405,7 +406,7 @@ export const en = {
     from: 'From',
     to: 'to',
     every: '% every',
-    loops: (n: number): string => (n === 1 ? 'loop' : 'loops'),
+    loops: (n: number): string => (n === 1 ? 'repetition' : 'repetitions'),
     stop: 'Stop trainer',
     start: 'Start trainer',
     loopsWhat: (what: string) => `Loops ${what}`,
@@ -508,7 +509,7 @@ export const en = {
     staleNote: (days: number) =>
       `Learning or needs refresh, but not practiced for more than ${days} days. Click a song to see its tempo and sections.`,
     inSessions: (time: string, n: number) => `${time} in ${n} ${n === 1 ? 'session' : 'sessions'}`,
-    cleanUpTo: (n: number) => `Clean up to ${n}%`,
+    cleanUpTo: (n: number) => `Best clean: ${n}%`,
     playedUpTo: (n: number) => `Played back up to ${n}%`,
     sectionsAria: (m: number, l: number, n: number) => `${m} mastered, ${l} learning, ${n} new sections`,
     sectionsMastered: (m: number, of: number) => (
@@ -534,7 +535,7 @@ export const en = {
     since: (status: string, date: string) => `${status} since ${date}`,
     tick: (day: string, min: number, tempo: number) => `${day}: ${min} min${tempo ? `, up to ${tempo}%` : ''}`,
     tempoLabel: (best: number, target: number) =>
-      `Tempo per session: played back and confirmed clean${best ? `, clean up to ${best}%` : ''}, target ${target}%`,
+      `Tempo per session: played back and confirmed clean${best ? `, best clean ${best}%` : ''}, target ${target}%`,
     target: (n: number) => `target ${n}%`,
     playedDot: (day: string, n: number) => `${day}: played back up to ${n}%`,
     cleanDot: (day: string, n: number) => `${day}: clean at ${n}%`,
@@ -566,7 +567,7 @@ export const en = {
     advantages: [
       {
         title: 'You always know what you are learning',
-        text: 'Every piece has a status: wishlist, learning, mastered or needs refresh. A nudge keeps you to five songs in progress, and Today plans your practice around a daily goal and your weekly goals.',
+        text: 'Every piece has a status: “Wishlist”, “Learning”, “Mastered” or “Needs refresh”. A nudge keeps you to five songs in progress, and Today plans your practice around a daily goal and your weekly goals.',
       },
       {
         title: 'Sections with their own tempo',
@@ -574,7 +575,7 @@ export const en = {
       },
       {
         title: 'A tempo trainer that ramps up',
-        text: 'Set start tempo, target, step and repetitions. The trainer loops the passage and speeds up after each round, so you never jump to full speed too early.',
+        text: 'Set start tempo, target, step and repetitions. The trainer loops the passage and speeds up step by step, so you never jump to full speed too early.',
       },
       {
         title: 'A library that stays in order',
