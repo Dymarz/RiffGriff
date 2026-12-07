@@ -2,6 +2,7 @@
 import { computed, signal } from '@preact/signals';
 import * as fsx from './fs';
 import { t } from './i18n';
+import { createSaver, type SaveState } from './saver';
 import {
   emptyLibrary,
   isSheetFile,
@@ -19,7 +20,7 @@ export const files = signal<Map<string, fsx.FileRef>>(new Map());
 /** Photo folder key → its pages in order. */
 export const pageFiles = signal<Map<string, fsx.FileRef[]>>(new Map());
 export const library = signal<Library>(emptyLibrary());
-export const saveState = signal<'saved' | 'pending' | 'saving' | 'error'>('saved');
+export const saveState = signal<SaveState>('saved');
 export const toast = signal<{ text: string; kind: 'info' | 'warn' | 'error' } | null>(null);
 
 export const existingPaths = computed(() => new Set(files.value.keys()));
@@ -79,45 +80,76 @@ export function showToast(text: string, kind: 'info' | 'warn' | 'error' = 'info'
 
 // ---------------------------------------------------------------- persistence
 
-const SAVE_DELAY_MS = 600;
-let saveTimer: ReturnType<typeof setTimeout> | undefined;
-let writeChain: Promise<void> = Promise.resolve();
+const saver = createSaver<Library>({
+  get: () => library.value,
+  target: () => {
+    const f = folder.value;
+    return f ? (lib) => f.writeLibrary(serializeLibrary(lib)) : null;
+  },
+  setState: (s) => (saveState.value = s),
+  onError: (e) => {
+    console.error(e);
+    showToast(t().store.saveFailed((e as Error).message), 'error', 10000);
+  },
+  delayMs: 600,
+  retryMs: 5000,
+});
 
 /** Applies a change to the library and schedules a write of library.json. */
 export function mutate(fn: (lib: Library) => Library) {
   const next = fn(library.value);
   if (next === library.value) return;
   library.value = next;
-  saveState.value = 'pending';
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => void flush(), SAVE_DELAY_MS);
+  saver.schedule();
 }
 
-/** Writes pending changes now. Writes are serialized so they never interleave. */
+/**
+ * Writes pending changes now; after a failed write it tries again. Writes are serialized so they
+ * never interleave.
+ */
 export function flush(): Promise<void> {
-  clearTimeout(saveTimer);
-  const d = folder.value;
-  if (!d || saveState.value !== 'pending') return writeChain;
-  saveState.value = 'saving';
-  const snapshot = library.value;
-  writeChain = writeChain
-    .then(() => d.writeLibrary(serializeLibrary(snapshot)))
-    .then(() => {
-      // Only mark saved if nothing changed meanwhile.
-      if (library.value === snapshot) saveState.value = 'saved';
-      else saveState.value = 'pending';
-    })
-    .catch((e) => {
-      console.error(e);
-      saveState.value = 'error';
-      showToast(t().store.saveFailed((e as Error).message), 'error', 10000);
-    });
-  return writeChain;
+  return saver.flush();
 }
 
-window.addEventListener('pagehide', () => void flush());
+// Open practice views put their running session into the library through these, so it's saved
+// before the page goes away or the folder is closed, and once a minute while practising.
+const sessionSavers = new Set<() => void>();
+const SESSION_SAVE_MS = 60_000;
+
+/**
+ * Registers a function that puts the running practice session into the library (via mutate).
+ * The returned function ends it: saves the session a last time (unless the folder is closed
+ * already, then it was saved before closing) and writes.
+ */
+export function keepSession(save: () => void): () => void {
+  sessionSavers.add(save);
+  return () => {
+    sessionSavers.delete(save);
+    if (!folder.peek()) return;
+    save();
+    void flush();
+  };
+}
+
+function saveSessions() {
+  for (const save of sessionSavers) save();
+}
+
+/** Puts running sessions into the library and writes everything now. */
+function saveAll(): Promise<void> {
+  saveSessions();
+  return flush();
+}
+
+setInterval(saveSessions, SESSION_SAVE_MS);
+window.addEventListener('pagehide', () => void saveAll());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') void flush();
+  if (document.visibilityState === 'hidden') void saveAll();
+});
+// Leaving while the last write failed would lose data: let the browser ask.
+window.addEventListener('beforeunload', (e) => {
+  void saveAll();
+  if (saveState.value === 'error') e.preventDefault();
 });
 
 // ---------------------------------------------------------------- open folder
@@ -147,12 +179,9 @@ async function openFolder(f: fsx.Folder): Promise<void> {
   const { library: synced, added } = syncWithFiles(lib, items);
   folder.value = f;
   library.value = synced;
-  saveState.value = 'saved';
   // A browser folder saves right away, so a library.json read from the folder becomes its stored copy.
-  if (added.length > 0 || text === null || f.kind === 'browser') {
-    saveState.value = 'pending';
-    await flush();
-  }
+  if (added.length > 0 || text === null || f.kind === 'browser') await flush();
+  else saver.markSaved(synced);
   if (added.length > 0 && text !== null) {
     showToast(foundMessage(added.length));
   }
@@ -220,7 +249,6 @@ export async function importLibrary(file: File): Promise<void> {
   }
   const { library: synced } = syncWithFiles(lib, [...files.value.keys()]);
   library.value = synced;
-  saveState.value = 'pending';
   await flush();
   void fillMissingMetadata();
 }
@@ -252,12 +280,19 @@ async function fillMissingMetadata(): Promise<void> {
   }
 }
 
-/** Saves pending changes and returns to the start screen. */
-export async function closeDirectory(): Promise<void> {
-  await flush();
+/**
+ * Saves the running session and pending changes and returns to the start screen. If saving fails,
+ * asks first; returns false if the folder stays open.
+ */
+export async function closeDirectory(): Promise<boolean> {
+  await saveAll();
+  if (saver.isDirty() && !confirm(t().store.closeUnsaved)) return false;
+  saver.cancel();
   folder.value = null;
   files.value = new Map();
   pageFiles.value = new Map();
   library.value = emptyLibrary();
+  saver.markSaved(library.value);
   location.hash = '#/today';
+  return true;
 }

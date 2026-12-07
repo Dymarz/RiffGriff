@@ -5,7 +5,7 @@ import { LOOP_GAPS, audible, isEmptyMix, normalizeLoopGap, normalizeMix, toggleI
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
 import { confirmClean, creditLoop, sectionLabel, sectionsInLoop } from '../lib/sections';
-import { files, flush, library, mutate, showToast } from '../lib/store';
+import { files, keepSession, library, mutate, showToast } from '../lib/store';
 import { StatusSelect, formatClock } from './common';
 import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';
@@ -95,24 +95,16 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       if (p.active.value) timer.noteTempo(p.tempo.value);
     });
 
-    const saveSession = () => {
+    const endSession = keepSession(() => {
       const s = timer.session();
-      if (s) {
-        mutate((lib) => upsertSession(lib, s));
-        void flush();
-      }
-    };
-    const onHidden = () => document.visibilityState === 'hidden' && saveSession();
-    document.addEventListener('visibilitychange', onHidden);
-    window.addEventListener('pagehide', saveSession);
+      if (s) mutate((lib) => upsertSession(lib, s));
+    });
 
     setPlayer(p);
     return () => {
       cancelled = true;
       timer.setPlaying(false, p.tempo.peek());
-      saveSession();
-      document.removeEventListener('visibilitychange', onHidden);
-      window.removeEventListener('pagehide', saveSession);
+      endSession();
       disposeLast();
       disposeTimer();
       disposeTempo();

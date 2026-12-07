@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, isImageFile, isPhotoGroup, updateSong, upsertSession, type PdfViewSettings } from '../lib/library';
 import { openSheet, type SheetDoc } from '../lib/sheet';
 import { PracticeTimer } from '../lib/practice';
-import { files, flush, library, mutate, pageFiles } from '../lib/store';
+import { files, keepSession, library, mutate, pageFiles } from '../lib/store';
 import { StatusSelect, formatClock } from './common';
 import { SheetMetronome } from './SheetMetronome';
 import { PlanNudge } from './PlanNudge';
@@ -67,23 +67,15 @@ export function SheetView({ path }: { path: string }) {
   useEffect(() => {
     const timer = new PracticeTimer(path);
     timerRef.current = timer;
-    const save = () => {
+    const endSession = keepSession(() => {
       const s = timer.session();
-      if (s) {
-        mutate((lib) => upsertSession(lib, s));
-        void flush();
-      }
-    };
-    const onHidden = () => document.visibilityState === 'hidden' && save();
-    document.addEventListener('visibilitychange', onHidden);
-    window.addEventListener('pagehide', save);
+      if (s) mutate((lib) => upsertSession(lib, s));
+    });
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => {
       timer.setPlaying(false, 0);
-      save();
+      endSession();
       clearInterval(id);
-      document.removeEventListener('visibilitychange', onHidden);
-      window.removeEventListener('pagehide', save);
     };
   }, [path]);
 

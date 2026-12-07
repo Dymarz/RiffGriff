@@ -41,6 +41,7 @@ export const en = {
 
   store: {
     saveFailed: (msg: string) => `Saving failed: ${msg}`,
+    closeUnsaved: 'The last changes could not be saved. Close the folder anyway and lose them?',
     damaged: (file: string, msg: string) => `${file} is damaged and was left untouched (${msg}). Please repair or rename it.`,
     found: (n: number) => `Found ${n} new file${s(n)}`,
     noNew: 'No new files',

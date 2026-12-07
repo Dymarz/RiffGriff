@@ -40,6 +40,7 @@ export const de: Messages = {
 
   store: {
     saveFailed: (msg) => `Speichern fehlgeschlagen: ${msg}`,
+    closeUnsaved: 'Die letzten Änderungen konnten nicht gespeichert werden. Ordner trotzdem schließen und sie verlieren?',
     damaged: (file, msg) => `${file} ist beschädigt und wurde nicht angefasst (${msg}). Bitte repariere oder benenne die Datei um.`,
     found: (n) => `${n} ${n1(n, 'neue Datei', 'neue Dateien')} gefunden`,
     noNew: 'Keine neuen Dateien',
