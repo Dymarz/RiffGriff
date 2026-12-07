@@ -136,6 +136,15 @@ npm run preview    # serve dist/ on :4173
   per beat (0 silent … 3 accented), `subdivision` (x/4), `sound`, `volume`; old `{ bpm, beats }` is read as
   "beats/4". `barClicks()` is the schedule of one bar and keeps silent beats (level 0), so the running
   `Metronome` can take new settings without losing its place (`clickLayout` decides when a new bar starts).
+- Tab player metronome: alphaTab's own click (one sound, no accents) stays off (`metronomeVolume` 0). On
+  `midiLoad` `TabPlayer.addClicks` writes one note per alphaTab metronome event into the MIDI, on a channel of
+  its own (`clickChannel`, after the score's highest, never 9) with a melodic percussion program (tabclick.ts).
+  Drum kit notes outside channel 9 render NaN: alphaTab only loads samples for programs and channel-9 keys
+  that occur in the MIDI. On/off and volume are channel mute/volume (`applyClicks`, also solo while a track is
+  solo, so the click stays audible); sound and accents regenerate the MIDI (`reloadMidi`). The click channel
+  is not a track channel, so capo transposition doesn't move it. Count-in is still alphaTab's.
+  Preview: `playOneTimeMidiFile`; while it sounds the synth ignores `play()`, so `playPause` pauses first.
+  Settings per device in localStorage `riffgriff.tabClick`.
 - alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
   one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
 - Routes are hash-based: `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a

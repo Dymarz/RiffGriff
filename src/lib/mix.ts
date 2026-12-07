@@ -57,10 +57,16 @@ export function isEmptyMix(mix: TrackMix): boolean {
   return mix.mute.length === 0 && mix.solo.length === 0;
 }
 
-/** Semitones to shift the sound by to play with the capo on `playCapo` instead of the written `capo`. */
+/**
+ * Semitones to shift the sound by to play with the capo on `playCapo` instead of the written `capo`
+ * (0 = written without capo).
+ */
 export function capoShift(capo: number, playCapo: number | null): number {
-  return playCapo === null || capo <= 0 ? 0 : Math.max(0, Math.min(24, Math.round(playCapo))) - capo;
+  return playCapo === null ? 0 : Math.max(0, Math.min(24, Math.round(playCapo))) - Math.max(0, capo);
 }
+
+/** Highest fret offered in the capo choice. */
+export const CAPO_MAX = 12;
 
 /** Guitar sounds to choose from for playback; 'tab' keeps the instrument of the file. */
 export const GUITAR_SOUNDS = ['tab', 'steel', 'nylon', 'clean', 'crunch', 'distorted'] as const;

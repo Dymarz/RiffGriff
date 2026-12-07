@@ -2458,6 +2458,19 @@ ul.plain .date {
   align-items: center;
   padding-inline: 0.55rem;
 }
+.split {
+  display: inline-flex;
+}
+.split > button {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.split .metro-options-button {
+  margin-left: -1px;
+  padding-inline: 0.35rem;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
 .metro-popover {
   position: absolute;
   z-index: 30;

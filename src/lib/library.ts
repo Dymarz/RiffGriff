@@ -62,7 +62,7 @@ export interface SongEntry {
   trainer?: TrainerSettings; // last used tempo trainer settings
   mix?: TrackMix; // mute/solo per track index of the score
   guitarSound?: GuitarSound; // tabs: play guitar tracks as nylon/steel/clean/crunch/distorted; unset = as in the tab
-  playCapo?: number; // tabs with a capo: sound as if the capo were on this fret (0 = no capo); unset = as written
+  playCapo?: number; // tabs: sound as if the capo were on this fret (0 = no capo); unset = as written
   metronome?: MetronomeSettings; // sheet music: metronome tempo and beats per bar
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first

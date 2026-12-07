@@ -201,17 +201,17 @@ let shared: AudioContext | null = null;
 
 /**
  * Plays `count` clicks `interval` seconds apart, starting now; the first of every `beats` is
- * accented. Keeps the beat going during the rest between loop repetitions. Returns a function
- * that silences the clicks not played yet.
+ * accented (beats 0: none). Keeps the beat going during the rest between loop repetitions. Returns a
+ * function that silences the clicks not played yet.
  */
-export function playClicks(count: number, interval: number, beats: number): () => void {
+export function playClicks(count: number, interval: number, beats: number, sound: ClickSound = 'click', volume = 100): () => void {
   shared ??= new AudioContext();
   const ctx = shared;
   void ctx.resume();
   const out = ctx.createGain();
   out.connect(ctx.destination);
   const t0 = ctx.currentTime + 0.01;
-  for (let n = 0; n < count; n++) playSound(ctx, out, t0 + n * interval, 'click', isAccent(n, beats) ? 3 : 2, 100);
+  for (let n = 0; n < count; n++) playSound(ctx, out, t0 + n * interval, sound, isAccent(n, beats) ? 3 : 2, volume);
   return () => {
     out.gain.setValueAtTime(0, ctx.currentTime);
     setTimeout(() => out.disconnect(), 100);
