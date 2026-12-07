@@ -233,6 +233,10 @@ export const en = {
     ),
     noFiles:
       'This folder has no Guitar Pro files, PDFs or photos of sheet music (subfolders included). Choose another folder with the folder button at the top right.',
+    undo: 'Undo',
+    removed: (name: string) => `“${name}” removed`,
+    replacedByRoutine: 'Today’s own plan was replaced by your routine.',
+    replacedBySuggest: 'Today’s plan was replaced by suggestions.',
     nothingToSuggest: 'Nothing to suggest: set songs to “Learning” or “Refresh” in the library first.',
     nothingHint: (
       <>
