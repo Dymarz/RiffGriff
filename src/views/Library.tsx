@@ -15,6 +15,7 @@ import {
   formatRelativeDay,
   matchesFilter,
   parseTags,
+  mostlyOrphaned,
   removeSongs,
   removeTags,
   tagUsage,
@@ -479,8 +480,11 @@ function Orphans() {
   const { sel, set, toggle } = useSelection(list);
   if (list.length === 0) return null;
   const L = t().library;
+  const suspicious = mostlyOrphaned(list.length, Object.keys(library.value.songs).length);
   const remove = () => {
     const paths = [...sel];
+    // Most entries orphaned: probably the wrong folder. Ask twice before deleting many.
+    if (suspicious && paths.length > 1 && !confirm(L.confirmWrongFolder(folder.value?.name ?? ''))) return;
     const ok = paths.length === 1 ? confirm(L.confirmDelete(paths[0])) : confirm(L.confirmDeleteMany(paths.length));
     if (!ok) return;
     mutate((lib) => removeSongs(lib, paths));
@@ -490,6 +494,7 @@ function Orphans() {
     <details class="orphans cleanup">
       <summary>{L.orphans(list.length)}</summary>
       <p class="muted">{L.orphansText}</p>
+      {suspicious && <p class="notice warn">{L.wrongFolderHint(folder.value?.name ?? '')}</p>}
       <div class="cleanup-bar">
         <SelectAll keys={list} sel={sel} set={set} />
         <div class="spacer" />

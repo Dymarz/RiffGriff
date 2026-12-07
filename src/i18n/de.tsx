@@ -46,6 +46,8 @@ export const de: Messages = {
     saveFailed: (msg) => `Speichern fehlgeschlagen: ${msg}`,
     newer: 'library.json wurde von einer neueren Version von Riff ’n’ Griff gespeichert und nicht angefasst. Lade die Seite neu (Strg+Umschalt+R), um die neueste Version zu bekommen.',
     notLibrary: (file, msg) => `„${file}“ ist keine library.json (${msg}). Es wurde nichts geändert.`,
+    mostlyOrphaned: (missing, total, folder) =>
+      `${missing} von ${total} Einträgen haben keine Datei in „${folder}“. Ist das der richtige Ordner? Lösch die verwaisten Einträge nicht, bevor du das geprüft hast.`,
     closeUnsaved: 'Die letzten Änderungen konnten nicht gespeichert werden. Ordner trotzdem schließen und sie verlieren?',
     damaged: (file, msg) => `${file} ist beschädigt und wurde nicht angefasst (${msg}). Bitte repariere oder benenne die Datei um.`,
     found: (n) => `${n} ${n1(n, 'neue Datei', 'neue Dateien')} gefunden`,
@@ -148,6 +150,10 @@ export const de: Messages = {
     orphansText:
       'Diese Einträge in library.json gehören zu Dateien, die verschoben, umbenannt oder gelöscht wurden. Ihr Übungsprotokoll bleibt erhalten, bis du sie löschst.',
     selectAll: 'Alle auswählen',
+    wrongFolderHint: (folder) =>
+      `Die meisten Einträge haben keine Datei in „${folder}“. Ist es der falsche Ordner (oder in Firefox ein anderer Ordner mit gleichem Namen), gehören diese Einträge zum richtigen: Lösch sie nicht.`,
+    confirmWrongFolder: (folder) =>
+      `Die meisten Einträge haben keine Datei in „${folder}“. Vielleicht ist das der falsche Ordner. Trotzdem löschen?`,
     deleteSelected: (n) => `Ausgewählte löschen (${n})`,
     confirmDeleteMany: (n) => `${n} Einträge und ihr Übungsprotokoll löschen?`,
     tagManager: (n, unused) => `Tags verwalten (${n}${unused ? `, ${unused} ungenutzt` : ''})`,

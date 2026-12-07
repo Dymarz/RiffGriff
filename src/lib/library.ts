@@ -325,6 +325,14 @@ export function removeSongs(lib: Library, paths: string[]): Library {
   return { ...lib, songs, sessions: lib.sessions.filter((s) => !gone.has(s.song)) };
 }
 
+/**
+ * Most entries have no file: probably the wrong folder (e.g. in Firefox, another folder with the same
+ * name shares its data) rather than files that were moved. Then don't make deleting them easy.
+ */
+export function mostlyOrphaned(orphanCount: number, total: number): boolean {
+  return total >= 4 && orphanCount * 2 > total;
+}
+
 export function countLearning(lib: Library): number {
   return Object.values(lib.songs).filter((s) => s.status === 'learning').length;
 }

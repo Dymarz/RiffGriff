@@ -50,6 +50,8 @@ export const en = {
     saveFailed: (msg: string) => `Saving failed: ${msg}`,
     newer: 'library.json was saved by a newer version of Riff ’n’ Griff and was not touched. Reload the page (Ctrl+Shift+R) to get the newest version.',
     notLibrary: (file: string, msg: string) => `“${file}” is not a library.json (${msg}). Nothing was changed.`,
+    mostlyOrphaned: (missing: number, total: number, folder: string) =>
+      `${missing} of ${total} entries have no file in “${folder}”. Is this the right folder? Don’t delete the orphaned entries before you have checked.`,
     closeUnsaved: 'The last changes could not be saved. Close the folder anyway and lose them?',
     damaged: (file: string, msg: string) => `${file} is damaged and was left untouched (${msg}). Please repair or rename it.`,
     found: (n: number) => `Found ${n} new file${s(n)}`,
@@ -151,6 +153,10 @@ export const en = {
     orphansText:
       'These entries in library.json belong to files that were moved, renamed or deleted. Their practice log is kept until you delete them.',
     selectAll: 'Select all',
+    wrongFolderHint: (folder: string) =>
+      `Most entries have no file in “${folder}”. If it is the wrong folder (or, in Firefox, another folder with the same name), these entries belong to the right one: don’t delete them.`,
+    confirmWrongFolder: (folder: string) =>
+      `Most entries have no file in “${folder}”. Maybe this is the wrong folder. Delete them anyway?`,
     deleteSelected: (n: number) => `Delete selected (${n})`,
     confirmDeleteMany: (n: number) => `Delete ${n} entries and their practice log?`,
     tagManager: (n: number, unused: number) => `Manage tags (${n}${unused ? `, ${unused} unused` : ''})`,
