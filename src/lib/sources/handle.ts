@@ -21,6 +21,11 @@ export const handleSource: FolderSource = {
     if (!(await ensurePermission(dir))) throw new Error(t().start.accessDenied);
     return handleFolder(dir);
   },
+  async reopenQuietly() {
+    const dir = await get<FileSystemDirectoryHandle>(HANDLE_KEY);
+    if (!dir || (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted') return null;
+    return handleFolder(dir);
+  },
   rememberedName: async () => (await get<FileSystemDirectoryHandle>(HANDLE_KEY))?.name ?? null,
 };
 

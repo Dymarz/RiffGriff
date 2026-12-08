@@ -23,6 +23,8 @@ export const browserSource: FolderSource = {
   pick: () => new Promise((resolve) => chooseFolderFiles((picked) => resolve(browserFolder(picked)))),
   // Only the name is remembered: the folder has to be picked again.
   reopen: () => browserSource.pick(),
+  // The browser lets a page read a folder only after the user picked it in the dialog.
+  reopenQuietly: async () => null,
   rememberedName: async () => (await get<string>(BROWSER_FOLDER_KEY)) ?? null,
 };
 

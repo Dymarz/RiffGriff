@@ -64,6 +64,22 @@ export const de: Messages = {
     nStrings: (n) => `${n} Saiten`,
   },
 
+  resume: {
+    title: 'Weiter, wo du warst',
+    where: (page) => `Du warst in: ${page}`,
+    textReopen: (name) => (
+      <>
+        Dein Browser fragt noch einmal nach dem Zugriff auf <strong>„{name}“</strong>.
+      </>
+    ),
+    textPick: (name) => (
+      <>
+        Dieser Browser kann <strong>„{name}“</strong> erst lesen, wenn du den Ordner noch einmal wählst. Danach bist du wieder
+        auf dieser Seite.
+      </>
+    ),
+    toStart: 'Zur Startseite',
+  },
   start: {
     tagline: 'Deine eigenen Tabs und Noten, mit einem klaren Plan zum Lernen.',
     accessDenied: 'Der Zugriff auf den Ordner wurde nicht erlaubt.',
