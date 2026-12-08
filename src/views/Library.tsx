@@ -43,7 +43,7 @@ import {
   showToast,
   songHref,
 } from '../lib/store';
-import { chooseJsonFile } from '../lib/fs';
+import { chooseJsonFile } from '../lib/dialogs';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
 import { t } from '../lib/i18n';

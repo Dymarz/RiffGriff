@@ -15,7 +15,7 @@ import {
   sessionsOnDay,
   weekMinutes,
 } from '../lib/history';
-import { displayTitle, today } from '../lib/library';
+import { displayTitle, todayKey } from '../lib/library';
 import { files, library, songHref } from '../lib/store';
 import { SongMeters, StatusSplit, WeeklyColumns, fmtDay } from './charts';
 import { HistorySongs } from './HistorySongs';
@@ -41,14 +41,14 @@ function bucketLabel(level: number): string {
 
 export function HistoryView() {
   const lib = library.value;
-  const todayKey = today();
-  const [ty, tm] = todayKey.split('-').map(Number);
+  const today = todayKey();
+  const [ty, tm] = today.split('-').map(Number);
   const { year, month } = shownMonth.value ?? { year: ty, month: tm };
-  const day = selectedDay.value ?? todayKey;
+  const day = selectedDay.value ?? today;
 
   const byDay = minutesByDay(lib.sessions);
   const total = lib.sessions.reduce((sum, s) => sum + s.minutes, 0);
-  const streak = currentStreak(byDay, todayKey);
+  const streak = currentStreak(byDay, today);
   const weeks = monthWeeks(year, month);
   const monthName = new Date(year, month - 1, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
   const L = t().history;
@@ -63,7 +63,7 @@ export function HistoryView() {
   };
 
   const rangeWeeks = RANGES.find((r) => r.id === range.value)!.weeks;
-  const from = rangeStart(todayKey, rangeWeeks);
+  const from = rangeStart(today, rangeWeeks);
 
   return (
     <div class="page narrow history">
@@ -71,7 +71,7 @@ export function HistoryView() {
 
       <div class="stats">
         <Stat label={L.streak} value={L.days(streak)} />
-        <Stat label={L.thisWeek} value={formatMinutes(weekMinutes(byDay, todayKey))} />
+        <Stat label={L.thisWeek} value={formatMinutes(weekMinutes(byDay, today))} />
         <Stat
           label={new Date(ty, tm - 1, 1).toLocaleDateString(locale(), { month: 'long' })}
           value={formatMinutes(monthMinutes(byDay, ty, tm))}
@@ -102,9 +102,9 @@ export function HistoryView() {
       </div>
 
       {tab.value === 'songs' ? (
-        <HistorySongs lib={lib} from={from} todayKey={todayKey} weeks={rangeWeeks} />
+        <HistorySongs lib={lib} from={from} todayKey={today} weeks={rangeWeeks} />
       ) : (
-        <Overview from={from} todayKey={todayKey} weeks={rangeWeeks} byDay={byDay} />
+        <Overview from={from} todayKey={today} weeks={rangeWeeks} byDay={byDay} />
       )}
 
       {tab.value === 'overview' && (
@@ -141,8 +141,8 @@ export function HistoryView() {
               <button
                 key={d}
                 role="gridcell"
-                class={`cell level-${level} ${d === todayKey ? 'today' : ''} ${d === day ? 'selected' : ''} ${
-                  d > todayKey ? 'future' : ''
+                class={`cell level-${level} ${d === today ? 'today' : ''} ${d === day ? 'selected' : ''} ${
+                  d > today ? 'future' : ''
                 }`}
                 title={label}
                 aria-label={label}

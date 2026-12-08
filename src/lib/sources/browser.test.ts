@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickedFolder } from './fs';
+import { pickedFolder } from './browser';
 
 const f = (path: string) => ({ file: new File(['x'], path.split('/').pop()!), path });
 

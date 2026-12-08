@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { closeDirectory, flush, folder, route, saveState, toast } from './lib/store';
+import { closeFolder, flush, folder, route, saveState, toast } from './lib/store';
 import { Start } from './views/Start';
 import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
@@ -60,7 +60,7 @@ export function App() {
         </a>
         <LangSelect />
         <ThemeSelect />
-        <button class="folder" onClick={() => void closeDirectory()} title={L.top.switchFolder}>
+        <button class="folder" onClick={() => void closeFolder()} title={L.top.switchFolder}>
           <FolderIcon />
           {f.name}
         </button>

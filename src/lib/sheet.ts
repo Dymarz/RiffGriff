@@ -1,6 +1,6 @@
 // Sheet music without a player: PDFs (via pdf.js) and photos/scans (JPG, PNG, …) behind one
 // interface, so the sheet view can show both the same way.
-import type { FileRef } from './fs';
+import type { FileRef } from './sources/folder';
 import { isPdfFile } from './library';
 import { openPdf, renderPage } from './pdf';
 
@@ -17,10 +17,10 @@ export interface SheetDoc {
 /** Photos are shown at the width of an A4 page (595 pt) at 100 %, like a PDF page. */
 export const IMAGE_BASE_WIDTH = 595;
 
-/** Opens a PDF, or photos (one per page) — `handles` has one entry except for a photo folder. */
-export async function openSheet(handles: FileRef[], path: string): Promise<SheetDoc> {
+/** Opens a PDF, or photos (one per page) — `files` has one entry except for a photo folder. */
+export async function openSheet(files: FileRef[], path: string): Promise<SheetDoc> {
   if (isPdfFile(path)) {
-    const doc = await openPdf(handles[0]);
+    const doc = await openPdf(files[0]);
     return {
       kind: 'pdf',
       numPages: doc.numPages,
@@ -34,7 +34,7 @@ export async function openSheet(handles: FileRef[], path: string): Promise<Sheet
   }
   // Phone photos carry their rotation in EXIF; 'from-image' applies it.
   const bitmaps = await Promise.all(
-    handles.map(async (h) => createImageBitmap(await h.getFile(), { imageOrientation: 'from-image' })),
+    files.map(async (h) => createImageBitmap(await h.getFile(), { imageOrientation: 'from-image' })),
   );
   return {
     kind: 'image',

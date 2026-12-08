@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
-import * as fsx from '../lib/fs';
-import { openDirectory, openPickedFolder, route, type InfoPage } from '../lib/store';
+import { canOpenFolder, ensurePermission, pickFolderHandle, rememberedFolderHandle } from '../lib/sources/handle';
+import { canReadFolder, chooseFolderFiles, rememberedBrowserFolder } from '../lib/sources/browser';
+import { openFolderHandle, openPickedFolder, route, type InfoPage } from '../lib/store';
 import { Logo } from './Logo';
 import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
 import { t } from '../lib/i18n';
@@ -11,12 +12,12 @@ function useOpenFolder() {
   const [remembered, setRemembered] = useState<FileSystemDirectoryHandle | string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const writable = fsx.canOpenFolder();
-  const supported = fsx.isSupported();
+  const writable = canOpenFolder();
+  const supported = writable || canReadFolder();
 
   useEffect(() => {
-    if (writable) void fsx.rememberedDirectory().then((d) => setRemembered(d ?? null));
-    else if (supported) void fsx.rememberedBrowserFolder().then((n) => setRemembered(n ?? null));
+    if (writable) void rememberedFolderHandle().then((d) => setRemembered(d ?? null));
+    else if (supported) void rememberedBrowserFolder().then((n) => setRemembered(n ?? null));
   }, []);
 
   async function run(open: () => Promise<boolean>) {
@@ -33,12 +34,12 @@ function useOpenFolder() {
 
   const openHandle = async (d: FileSystemDirectoryHandle | null) => {
     if (!d) return false;
-    await openDirectory(d);
+    await openFolderHandle(d);
     return true;
   };
   // Firefox: there is no handle to reopen, both buttons open the folder dialog.
   const pickFiles = async () =>
-    fsx.chooseFolderFiles((picked) =>
+    chooseFolderFiles((picked) =>
       run(async () => {
         await openPickedFolder(picked);
         return true;
@@ -48,11 +49,11 @@ function useOpenFolder() {
     ? () =>
         run(async () => {
           if (!remembered || typeof remembered === 'string') return false;
-          if (!(await fsx.ensurePermission(remembered))) throw new Error(t().start.accessDenied);
+          if (!(await ensurePermission(remembered))) throw new Error(t().start.accessDenied);
           return openHandle(remembered);
         })
     : pickFiles;
-  const pick = writable ? () => run(async () => openHandle(await fsx.pickDirectory())) : pickFiles;
+  const pick = writable ? () => run(async () => openHandle(await pickFolderHandle())) : pickFiles;
   const rememberedName = typeof remembered === 'string' ? remembered : remembered?.name;
   return { supported, writable, rememberedName, busy, error, reopen, pick };
 }

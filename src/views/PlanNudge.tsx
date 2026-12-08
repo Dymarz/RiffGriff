@@ -1,6 +1,6 @@
 // The gentle hint in the player when a plan item's target time is up. Never switches by itself.
 import { useEffect, useState } from 'preact/hooks';
-import { today as todayKey } from '../lib/library';
+import { todayKey } from '../lib/library';
 import { dayOf, itemTitle, itemsFor, planOf, toggleDone, withPlan } from '../lib/plan';
 import { library, mutate, route, songHref } from '../lib/store';
 import { t } from '../lib/i18n';

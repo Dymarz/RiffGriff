@@ -47,7 +47,10 @@ Aufbau:
 - `src/lib/library.ts` – Datenmodell und Logik für `library.json` (rein, getestet)
 - `src/lib/practice.ts` – Messung der Übungszeit (getestet)
 - `src/lib/player.ts` – alphaTab-Wrapper: Takt-Loops, Tempo, Spuren
-- `src/lib/fs.ts`, `src/lib/store.ts` – Ordnerzugriff, App-Zustand, verzögertes Speichern
+- `src/lib/plan.ts`, `src/lib/plandata.ts` – Tagesplan und Wochenziele; `plandata.ts` ist nur das Datenformat (getestet)
+- `src/lib/sources/` – Ordnerquellen: `handle.ts` (Chrome, Edge), `browser.ts` (Firefox, Safari), gemeinsame Schnittstelle in `folder.ts`
+- `src/lib/store.ts`, `src/lib/saver.ts` – App-Zustand, verzögertes Speichern
+- `src/lib/dialogs.ts` – Dateidialoge und Download
 - `src/views/` – Start, Heute, Bibliothek, Stück
 
 ## Arbeitsweise
