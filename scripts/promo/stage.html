@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Riff 'n' Griff promo stage</title>
+<!--
+  Motion-graphics stage for the promo videos. render.py opens it as
+  stage.html?style=a|b|c|d&fmt=wide|tall&lang=de|en, sets window.META (shot metadata from capture.py) and
+  window.FOOT (folder with the captured footage), then calls `await render(t)` for every frame and screenshots it.
+  Everything on screen is a pure function of t, so a frame can be rendered in any order.
+-->
+<style>
+  @font-face { font-family: 'Oswald'; font-weight: 600; src: url('../../src/assets/fonts/oswald-latin-600-normal.woff2'); }
+  @font-face { font-family: 'Oswald'; font-weight: 500; src: url('../../src/assets/fonts/oswald-latin-500-normal.woff2'); }
+  @font-face { font-family: 'Yellowtail'; src: url('../../src/assets/fonts/yellowtail-latin-400-normal.woff2'); }
+  @font-face { font-family: 'Barlow'; font-weight: 500; src: url('../../src/assets/fonts/barlow-latin-500-normal.woff2'); }
+  @font-face { font-family: 'Barlow'; font-weight: 600; src: url('../../src/assets/fonts/barlow-latin-600-normal.woff2'); }
+  :root { --accent: #ff6b6f; --cream: #f7f3ea; --brown: #4d1c19; --bg: #121110; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  #stage { position: absolute; inset: 0; overflow: hidden; color: var(--cream); font-family: 'Barlow', sans-serif; }
+  .abs { position: absolute; }
+  .center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .oswald { font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1; }
+  .script { font-family: 'Yellowtail', cursive; line-height: 1.1; }
+  .grain { position: absolute; inset: 0; background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.05) 1px, transparent 1.6px) 0 0 / 5px 5px; pointer-events: none; }
+  .window { position: absolute; border-radius: 14px; overflow: hidden; background: #1d1b1a;
+    box-shadow: 0 50px 120px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.08); }
+  .window .bar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: #2a2725; }
+  .window .bar i { width: 13px; height: 13px; border-radius: 50%; background: #5a5350; display: block; }
+  .window .bar i:first-child { background: #ff6b6f; }
+  .window .url { margin-left: 22px; padding: 5px 18px; border-radius: 8px; background: #1a1817; color: #bdb3a6; font-size: 17px; }
+  .window img { display: block; width: 100%; }
+  .phone { position: absolute; border-radius: 64px; padding: 18px; background: #0b0a0a;
+    box-shadow: 0 50px 120px rgb(0 0 0 / 0.7), 0 0 0 2px #3a3533 inset, 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .phone img { display: block; width: 100%; border-radius: 48px; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 14px 28px; border-radius: 999px;
+    background: rgb(22 21 20 / 0.86); border: 1.5px solid rgb(255 255 255 / 0.14); font-weight: 600; font-size: 34px;
+    backdrop-filter: blur(6px); white-space: nowrap; }
+  .chip b { color: var(--accent); font-size: 30px; }
+  .why-line { display: flex; align-items: center; gap: 26px; font-weight: 600; white-space: nowrap; }
+  .tick { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #1a0708; font-weight: 700; }
+  .slam { white-space: nowrap; text-align: center; }
+  .cover { position: absolute; inset: 0; overflow: hidden; }
+  .cover img { position: absolute; }
+  .lower { position: absolute; left: 0; display: flex; align-items: center; background: var(--accent); color: #1a0708; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const STYLE = Q.get('style') || 'a';
+const TALL = Q.get('fmt') === 'tall';
+const LANG = Q.get('lang') || 'de';
+const W = TALL ? 1080 : 1920, H = TALL ? 1920 : 1080;
+const FPS = 30;
+const stage = document.getElementById('stage');
+
+const TEXT = {
+  de: {
+    hook1: 'Deine Tabs.', hook2: 'endlich mit Plan.',
+    chips: [['▶', 'Mitspielen'], ['⟳', 'Loopen'], ['◷', 'Tempo-Trainer'], ['✓', 'Sauber abhaken']],
+    whyTitle: 'Warum Riff ’n’ Griff?',
+    why: ['Keine Werbung', 'Kein Konto', 'Kein Tracking: deine Daten bleiben bei dir', 'Kostenlos & Open Source'],
+    tag: 'Läuft im Browser · auch offline',
+    slam: ['Deine', 'Tabs.', 'Dein', 'Plan.'],
+    lower: ['Mitspielen.', 'Loopen.', 'Abschnitte üben.', 'Schneller werden.'],
+    stills: ['Dein Plan für heute', 'Deine Bibliothek', 'Jede Minute zählt'],
+    whySlam: [['Keine', 'Werbung.'], ['Kein', 'Konto.'], ['Kein', 'Tracking.'], ['Kostenlos.', 'Open Source.']],
+    whySub: ['', '', 'Deine Daten bleiben auf deinem Gerät.', ''],
+    scenes: [
+      ['Deine Tabs. Deine Noten.', 'Guitar Pro, PDF und Fotos aus deinem eigenen Ordner'],
+      ['Deine Bibliothek', 'Nach Status, Tags und Typ filtern'],
+      ['Abschnitte üben', 'Loopen, mit dem Tempo-Trainer steigern, sauber abhaken'],
+      ['Deine Routine', 'Einmal zusammenstellen, jeden Tag abhaken'],
+      ['Dein Verlauf', 'Jede Minute erfasst: Wochen, Kalender, Zeitleiste pro Song'],
+      ['Auch auf dem Handy', 'Die ganze App, für kleine Bildschirme gebaut'],
+    ],
+    computer: ['Auch am Computer', 'Dieselbe App im Browser, mit mehr Platz'],
+    featTitle: 'Alles an einem Ort',
+    features: ['Deine Tabs, PDFs und Fotos', 'Mitspielen, loopen, Tempo-Trainer', 'Abschnitte mit Status und sauberem Tempo',
+      'Tagesplan und Routinen', 'Verlauf mit Kalender und Serie', 'Bibliothek mit Status und Tags', 'Am Computer und auf dem Handy'],
+  },
+  en: {
+    hook1: 'Your tabs.', hook2: 'finally with a plan.',
+    chips: [['▶', 'Play along'], ['⟳', 'Loop'], ['◷', 'Tempo trainer'], ['✓', 'Mark it clean']],
+    whyTitle: 'Why Riff ’n’ Griff?',
+    why: ['No ads', 'No account', 'No tracking: your data stays with you', 'Free & open source'],
+    tag: 'Runs in your browser · works offline',
+    slam: ['Your', 'tabs.', 'Your', 'plan.'],
+    lower: ['Play along.', 'Loop it.', 'Drill sections.', 'Get faster.'],
+    stills: ['Your plan for today', 'Your library', 'Every minute counts'],
+    whySlam: [['No', 'ads.'], ['No', 'account.'], ['No', 'tracking.'], ['Free.', 'Open source.']],
+    whySub: ['', '', 'Your data stays on your device.', ''],
+    scenes: [
+      ['Your tabs. Your sheet music.', 'Guitar Pro, PDFs and photos from your own folder'],
+      ['Your library', 'Filter by status, tag and type'],
+      ['Practise sections', 'Loop them, speed up with the tempo trainer, mark them clean'],
+      ['Your routine', 'Set it up once, tick it off every day'],
+      ['Your history', 'Every minute logged: weeks, calendar, a timeline per song'],
+      ['On your phone too', 'The whole app, built for small screens'],
+    ],
+    computer: ['On your computer too', 'The same app in your browser, with more room'],
+    featTitle: 'All in one place',
+    features: ['Your tabs, PDFs and photos', 'Play along, loop, tempo trainer', 'Sections with status and clean tempo',
+      'Daily plan and routines', 'History with calendar and streak', 'Library with status and tags', 'On your computer and your phone'],
+  },
+}[LANG];
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const easeBack = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+/** 0 → 1 → 0: fades in over [a, a+fi], out over [b-fo, b]. */
+const life = (t, a, b, fi = 0.3, fo = 0.3) => Math.min(seg(t, a, a + fi), 1 - seg(t, b - fo, b));
+function el(tag, cls, html, parent = stage) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  parent.appendChild(e);
+  return e;
+}
+function css(e, o) { Object.assign(e.style, o); return e; }
+function show(e, on) { e.style.display = on ? '' : 'none'; return on; }
+const LOGO = `<svg viewBox="0 0 32 32" width="100%" height="100%"><mask id="m"><rect width="32" height="32" fill="#fff"/>
+  <path d="M10.5 9.5v15M16 9.5v17M21.5 9.5v15" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></mask>
+  <path d="M16 30.5C10.5 25 3 15.8 3 9.8 3 4.6 8.8 2 16 2s13 2.6 13 7.8c0 6-7.5 15.2-13 20.7z" fill="#f7f3ea" mask="url(#m)"/>
+  <g fill="#ff6b6f"><circle cx="10.5" cy="9.5" r="2.8"/><circle cx="16" cy="15" r="2.8"/><circle cx="21.5" cy="9.5" r="2.8"/></g></svg>`;
+
+/** Footage frame for clip time t; music starts at t = 0 at the bar where the capture started playing. */
+const pending = [];
+function frame(img, shot, t) {
+  const m = META[shot];
+  const musicStart = m.bar2 - m.barSeconds;
+  const i = clamp(Math.round((t + musicStart) * FPS), 0, m.frames - 1);
+  const src = `${FOOT}/${shot}/f${String(i).padStart(5, '0')}.jpg`;
+  if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; pending.push(img.decode().catch(() => {})); }
+}
+function still(img, name) {
+  const src = `${FOOT}/${name}.png`;
+  if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; pending.push(img.decode().catch(() => {})); }
+}
+/** Shrinks a text element's font until it fits maxW. */
+function fit(e, size, maxW) {
+  e.style.fontSize = size + 'px';
+  const w = e.scrollWidth;
+  if (w > maxW) e.style.fontSize = (size * maxW) / w + 'px';
+}
+
+// ---------- style A: calm, premium ----------
+function buildA() {
+  const s = {};
+  s.bg = el('div', 'abs');
+  css(s.bg, { inset: 0, background: 'radial-gradient(ellipse at 50% 40%, #3d1916 0%, #1c1210 45%, #0d0c0b 100%)' });
+  el('div', 'grain');
+  s.logo = el('div', 'abs', LOGO);
+  s.h1 = el('div', 'abs oswald', TEXT.hook1);
+  s.h2 = el('div', 'abs script', TEXT.hook2);
+  css(s.h2, { color: 'var(--accent)' });
+  // the app: browser window (wide) or phone (tall)
+  s.persp = el('div', 'abs');
+  css(s.persp, { inset: 0, perspective: '2200px' });
+  if (TALL) {
+    s.dev = el('div', 'phone', null, s.persp);
+    s.img = el('img', null, null, s.dev);
+  } else {
+    s.dev = el('div', 'window', '<div class="bar"><i></i><i></i><i></i><span class="url">riffgriff.com</span></div>', s.persp);
+    s.img = el('img', null, null, s.dev);
+  }
+  s.chips = TEXT.chips.map(([i, l]) => el('div', 'chip abs', `<b>${i}</b>${l}`));
+  s.whyTitle = el('div', 'abs oswald', TEXT.whyTitle);
+  s.why = TEXT.why.map((l) => el('div', 'abs why-line', `<span class="tick">✓</span><span>${l}</span>`));
+  s.endLogo = el('div', 'abs', LOGO);
+  s.endName = el('div', 'abs script', 'Riff ’n’ Griff');
+  s.endUrl = el('div', 'abs oswald', 'riffgriff.com');
+  s.endTag = el('div', 'abs', TEXT.tag);
+  s.fade = el('div', 'abs');
+  css(s.fade, { inset: 0, background: '#000' });
+  return s;
+}
+
+function renderA(s, t) {
+  const shot = TALL ? 'p_romance' : 'd_romance';
+  // 1. hook
+  const hook = 1 - seg(t, 2.0, 2.5);
+  const lk = easeBack(seg(t, 0.1, 0.8));
+  const ls = TALL ? 170 : 150;
+  css(s.logo, { width: ls + 'px', height: ls + 'px', left: W / 2 - ls / 2 + 'px', top: H / 2 - (TALL ? 360 : 300) - (1 - hook) * 80 + 'px',
+    opacity: Math.min(seg(t, 0.1, 0.5), hook), transform: `scale(${lk})` });
+  const k1 = easeOut(seg(t, 0.4, 1.1)), k2 = easeOut(seg(t, 0.9, 1.6));
+  css(s.h1, { left: '0', width: W + 'px', textAlign: 'center', top: H / 2 - (TALL ? 140 : 110) + (1 - k1) * 40 - (1 - hook) * 80 + 'px',
+    fontSize: (TALL ? 140 : 150) + 'px', opacity: Math.min(k1, hook) });
+  css(s.h2, { left: '0', width: W + 'px', textAlign: 'center', top: H / 2 + (TALL ? 30 : 60) + (1 - k2) * 40 - (1 - hook) * 80 + 'px',
+    fontSize: (TALL ? 120 : 130) + 'px', opacity: Math.min(k2, hook) });
+
+  // 2. app
+  const on = show(s.persp, t > 1.9 && t < 11);
+  if (on) {
+    frame(s.img, shot, t);
+    const k = easeOut(seg(t, 2.0, 3.2));
+    const push = easeInOut(seg(t, 3.2, 6.6));
+    const zoom = easeInOut(seg(t, 4.6, 5.6)) * (1 - easeInOut(seg(t, 6.3, 7.0)));
+    const back = seg(t, 6.6, 7.4);
+    if (TALL) {
+      const dw = 600, dh = dw * (META[shot].height / META[shot].width) + 36;
+      css(s.dev, { width: dw + 36 + 'px', left: W / 2 - (dw + 36) / 2 + 'px', top: 470 + 'px' });
+      const sc = lerp(0.8, 0.95, push) * (1 + zoom * 0.35);
+      css(s.dev, { transformOrigin: '50% 30%',
+        transform: `translateY(${(1 - k) * 300}px) rotateX(${(1 - k) * 22}deg) rotateY(${lerp(-10, 6, push) * (1 - zoom)}deg) scale(${sc})`,
+        opacity: k, filter: `blur(${back * 14}px) brightness(${1 - back * 0.7})` });
+    } else {
+      const dw = 1480;
+      css(s.dev, { width: dw + 'px', left: (W - dw) / 2 + 'px', top: '60px' });
+      const sc = lerp(0.78, 0.9, push) * (1 + zoom * 0.75);
+      css(s.dev, { transformOrigin: '30% 45%',
+        transform: `translateY(${(1 - k) * 320}px) rotateX(${(1 - k) * 24}deg) rotateY(${lerp(-12, 4, push) * (1 - zoom)}deg) scale(${sc})`,
+        opacity: k, filter: `blur(${back * 14}px) brightness(${1 - back * 0.7})` });
+    }
+  }
+  s.chips.forEach((c, i) => {
+    const a = 3.0 + i * 0.55;
+    const v = life(t, a, 6.6 + i * 0.05, 0.35, 0.35);
+    if (!show(c, v > 0)) return;
+    const k = easeBack(seg(t, a, a + 0.45));
+    if (TALL) css(c, { left: '50%', top: 150 + i * 0 + 'px', fontSize: '46px', padding: '18px 36px',
+      transform: `translateX(-50%) translateY(${(1 - k) * 40}px) scale(${0.9 + 0.1 * k})`, opacity: v,
+      display: (t >= a && (i === 3 || t < 3.0 + (i + 1) * 0.55)) ? '' : 'none' });
+    else css(c, { left: 110 + [0, 300, 590, 960][i] + 'px', top: H - 130 + 'px',
+      transform: `translateY(${(1 - k) * 50}px)`, opacity: v });
+  });
+
+  // 3. why
+  const wt = life(t, 6.9, 10.4, 0.4, 0.4);
+  show(s.whyTitle, wt > 0);
+  css(s.whyTitle, { left: 0, width: W + 'px', textAlign: 'center', top: (TALL ? 520 : 170) + 'px', fontSize: (TALL ? 92 : 84) + 'px',
+    opacity: wt, transform: `translateY(${(1 - easeOut(seg(t, 6.9, 7.4))) * 30}px)` });
+  s.why.forEach((w, i) => {
+    const a = 7.4 + i * 0.5;
+    const v = life(t, a, 10.4, 0.35, 0.4);
+    if (!show(w, v > 0)) return;
+    const k = easeOut(seg(t, a, a + 0.5));
+    const fs = TALL ? 50 : 56;
+    css(w, { fontSize: fs + 'px', left: (TALL ? 90 : 520) + 'px', top: (TALL ? 760 : 360) + i * (TALL ? 150 : 120) + 'px',
+      opacity: v, transform: `translateX(${(1 - k) * -40}px)`, whiteSpace: TALL ? 'normal' : 'nowrap', width: TALL ? '900px' : 'auto' });
+    css(w.querySelector('.tick'), { width: fs * 1.25 + 'px', height: fs * 1.25 + 'px', fontSize: fs * 0.7 + 'px',
+      transform: `scale(${easeBack(seg(t, a + 0.1, a + 0.5))})` });
+  });
+
+  // 4. end card
+  const e = seg(t, 10.3, 10.9);
+  const ek = easeBack(e);
+  for (const x of [s.endLogo, s.endName, s.endUrl, s.endTag]) show(x, e > 0);
+  const cy = H / 2 - (TALL ? 120 : 60);
+  const ls2 = TALL ? 220 : 180;
+  css(s.endLogo, { width: ls2 + 'px', height: ls2 + 'px', left: W / 2 - ls2 / 2 + 'px', top: cy - ls2 - 30 + 'px',
+    opacity: e, transform: `scale(${ek})` });
+  css(s.endName, { left: 0, width: W + 'px', textAlign: 'center', top: cy + 'px', fontSize: (TALL ? 150 : 170) + 'px',
+    opacity: easeOut(seg(t, 10.5, 11.0)) });
+  css(s.endUrl, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (TALL ? 230 : 240) + 'px', fontSize: '64px', color: 'var(--accent)',
+    letterSpacing: '0.06em', opacity: easeOut(seg(t, 10.8, 11.3)) });
+  css(s.endTag, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (TALL ? 330 : 330) + 'px', fontSize: '36px', color: '#cdbfae',
+    opacity: easeOut(seg(t, 11.0, 11.5)) });
+  css(s.fade, { opacity: Math.max(1 - seg(t, 0, 0.3), seg(t, DUR - 0.5, DUR)) });
+}
+
+// ---------- style B: punchy, cut to the beat (Iron Gallop, 150 BPM) ----------
+const BEAT = 0.4;
+function buildB() {
+  const s = {};
+  s.flash = el('div', 'abs'); css(s.flash, { inset: 0 });
+  s.cover = el('div', 'cover');
+  s.img = el('img', null, null, s.cover);
+  s.stillCover = el('div', 'cover');
+  s.still = el('img', null, null, s.stillCover);
+  s.vignette = el('div', 'abs'); css(s.vignette, { inset: 0, background: 'radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%)' });
+  s.lower = el('div', 'lower oswald');
+  s.label = el('div', 'abs oswald');
+  s.slam = el('div', 'abs oswald slam');
+  s.slam2 = el('div', 'abs oswald slam');
+  s.sub = el('div', 'abs');
+  s.logo = el('div', 'abs', LOGO);
+  s.name = el('div', 'abs script', 'Riff ’n’ Griff');
+  s.url = el('div', 'abs oswald', 'riffgriff.com');
+  s.tag = el('div', 'abs', TEXT.tag);
+  s.fade = el('div', 'abs'); css(s.fade, { inset: 0, background: '#000' });
+  return s;
+}
+
+/** Scale punch that decays after each beat. */
+const punch = (t, every = BEAT, amt = 0.035) => 1 + amt * Math.exp(-((t % every) / every) * 5);
+
+function slamText(e, text, t, a, size, y, color = 'var(--cream)') {
+  e.textContent = text;
+  const k = seg(t, a, a + 0.12);
+  css(e, { left: W / 2 + 'px', top: y + 'px', color, opacity: k,
+    transform: `translate(-50%, -50%) scale(${lerp(1.5, 1, easeOut(k)) * punch(t - a, 10, 0)})` });
+  fit(e, size, W - 120);
+}
+
+function renderB(s, t) {
+  const big = TALL ? 230 : 250;
+  const beat = Math.floor(t / BEAT);
+  // background colour per phase
+  let bg = '#0d0c0b';
+  // 1. word slams on the four beats of the first bar
+  const p1 = t < 1.6;
+  show(s.slam, false); show(s.slam2, false); show(s.sub, false);
+  if (p1) {
+    const i = Math.min(3, beat);
+    show(s.slam, true);
+    bg = i === 3 ? 'var(--accent)' : '#0d0c0b';
+    slamText(s.slam, TEXT.slam[i], t, i * BEAT, big, H / 2, i === 3 ? '#1a0708' : 'var(--cream)');
+  }
+  // 2. footage, two bars, punches on every beat
+  const p2 = show(s.cover, t >= 1.6 && t < 4.8);
+  if (p2) {
+    const shot = TALL ? 'p_gallop' : 'd_gallop';
+    frame(s.img, shot, t);
+    const m = META[shot];
+    // crop on the score; bar 2 zooms closer
+    const z = (t < 3.2 ? 1.25 : 1.6) * punch(t);
+    const iw = TALL ? W * z * 1.0 : W * z * 1.05;
+    const ih = iw * (m.height / m.width);
+    const fx = TALL ? 0.5 : (t < 3.2 ? 0.42 : 0.3), fy = TALL ? 0.42 : (t < 3.2 ? 0.45 : 0.32);
+    css(s.img, { width: iw + 'px', left: W / 2 - iw * fx + 'px', top: H / 2 - ih * fy + 'px' });
+  }
+  const lw = show(s.lower, p2);
+  if (lw) {
+    const i = clamp(Math.floor((t - 1.6) / 0.8), 0, 3);
+    s.lower.textContent = TEXT.lower[i];
+    const k = easeOut(seg(t, 1.6, 1.85));
+    const fs = TALL ? 96 : 92;
+    css(s.lower, { top: H - (TALL ? 420 : 210) + 'px', height: fs * 1.55 + 'px', fontSize: fs + 'px', padding: `0 ${TALL ? 50 : 70}px`,
+      transform: `translateX(${(1 - k) * -100}%) scale(${punch(t - 1.6, 0.8, 0.05)})`, transformOrigin: 'left center' });
+  }
+  // 3. stills, two beats each, slow push
+  const p3 = show(s.stillCover, t >= 4.8 && t < 7.2);
+  if (p3) {
+    const i = clamp(Math.floor((t - 4.8) / 0.8), 0, 2);
+    const name = (TALL ? 'p_' : 'd_') + ['today', 'library', 'history'][i];
+    still(s.still, name);
+    const local = (t - 4.8) % 0.8;
+    const z = (TALL ? 1.02 : 1.0) + local * 0.08;
+    const iw = W * z;
+    css(s.still, { width: iw + 'px', left: W / 2 - iw * 0.5 + 'px', top: TALL ? -20 + 'px' : -10 - local * 30 + 'px' });
+    s.label.textContent = TEXT.stills[i];
+    const k = easeOut(seg(local, 0, 0.15));
+    const fs = TALL ? 84 : 92;
+    css(s.label, { left: '0', top: H - (TALL ? 420 : 210) + 'px', fontSize: fs + 'px', padding: `${fs * 0.25}px ${TALL ? 50 : 70}px`,
+      background: 'var(--accent)', color: '#1a0708', whiteSpace: 'nowrap',
+      transform: `translateX(${(1 - k) * -100}%)`, lineHeight: 1.05 });
+  }
+  show(s.label, p3);
+  show(s.vignette, p2 || p3);
+  // 4. why: two beats each, alternating red / black
+  if (t >= 7.2 && t < 10.4) {
+    const i = clamp(Math.floor((t - 7.2) / 0.8), 0, 3);
+    const a = 7.2 + i * 0.8;
+    const red = i % 2 === 0;
+    bg = red ? 'var(--accent)' : '#0d0c0b';
+    const fg = red ? '#1a0708' : 'var(--cream)';
+    const [l1, l2] = TEXT.whySlam[i];
+    show(s.slam, true); show(s.slam2, true);
+    slamText(s.slam, l1, t, a, big * 0.8, H / 2 - big * 0.48, fg);
+    slamText(s.slam2, l2, t, a + BEAT, big, H / 2 + big * 0.42, i % 2 ? 'var(--accent)' : fg);
+    if (TEXT.whySub[i] && show(s.sub, t > a + 0.5)) {
+      s.sub.textContent = TEXT.whySub[i];
+      css(s.sub, { left: 0, width: W + 'px', textAlign: 'center', top: H / 2 + big * 1.05 + 'px', fontSize: (TALL ? 46 : 50) + 'px',
+        fontWeight: 600, color: 'var(--cream)', opacity: seg(t, a + 0.5, a + 0.6) });
+    }
+  }
+  // 5. end card
+  const e = t >= 10.4;
+  for (const x of [s.logo, s.name, s.url, s.tag]) show(x, e);
+  if (e) {
+    const cy = H / 2 - (TALL ? 120 : 60);
+    const ls = TALL ? 240 : 190;
+    css(s.logo, { width: ls + 'px', height: ls + 'px', left: W / 2 - ls / 2 + 'px', top: cy - ls - 30 + 'px',
+      transform: `scale(${lerp(1.6, 1, easeOut(seg(t, 10.4, 10.55))) * punch(t - 10.4, BEAT, 0.04)})` });
+    css(s.name, { left: 0, width: W + 'px', textAlign: 'center', top: cy + 'px', fontSize: (TALL ? 150 : 170) + 'px',
+      opacity: seg(t, 10.8, 10.95), transform: `scale(${lerp(1.3, 1, easeOut(seg(t, 10.8, 10.95)))})` });
+    css(s.url, { left: 0, width: W + 'px', textAlign: 'center', top: cy + 240 + 'px', fontSize: '68px', color: 'var(--accent)',
+      letterSpacing: '0.06em', opacity: seg(t, 11.2, 11.35) });
+    css(s.tag, { left: 0, width: W + 'px', textAlign: 'center', top: cy + 335 + 'px', fontSize: '38px', color: '#cdbfae',
+      fontWeight: 600, opacity: seg(t, 11.6, 11.75) });
+  }
+  css(s.flash, { background: bg });
+  css(s.fade, { opacity: seg(t, DUR - 0.6, DUR) });
+}
+
+// ---------- style C: A's calm opening, then B's cuts when the band kicks in (external track, beats from render.py) ----------
+// window.BEATS: the track's beat times in clip seconds, beat 0 at t = 0; the band kicks in on beat 12.
+const bt = (k) => BEATS[k];
+/** Time since the last beat (s), for punches. */
+const sinceBeat = (t) => { let last = 0; for (const b of BEATS) { if (b > t) break; last = b; } return t - last; };
+const beatPunch = (t, amt = 0.04) => 1 + amt * Math.exp(-(sinceBeat(t) / 0.58) * 5);
+
+function buildC() {
+  const s = buildA();
+  // B's layers on top of A's (above the device, below the fade)
+  s.flash = el('div', 'abs'); css(s.flash, { inset: 0 });
+  s.stillCover = el('div', 'cover');
+  s.still = el('img', null, null, s.stillCover);
+  s.vignette = el('div', 'abs'); css(s.vignette, { inset: 0, background: 'radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.5) 100%)' });
+  s.label = el('div', 'abs oswald');
+  s.wTitle = el('div', 'abs oswald', TEXT.whyTitle);
+  s.wLines = TEXT.why.map((l) => el('div', 'abs why-line', `<span class="tick">✓</span><span>${l}</span>`));
+  s.cLogo = el('div', 'abs', LOGO);
+  s.cName = el('div', 'abs script', 'Riff ’n’ Griff');
+  s.cUrl = el('div', 'abs oswald', 'riffgriff.com');
+  s.cTag = el('div', 'abs', TEXT.tag);
+  stage.appendChild(s.fade);
+  for (const x of [s.whyTitle, ...s.why, s.endLogo, s.endName, s.endUrl, s.endTag]) show(x, false);
+  return s;
+}
+
+function renderC(s, t) {
+  const KICK = bt(12), WHY = bt(18), END = bt(22);
+  const shot = TALL ? 'p_gallop' : 'd_gallop';
+  // 1. hook (beats 0–4), as in A
+  const hook = 1 - seg(t, bt(4) - 0.35, bt(4) + 0.1);
+  const lk = easeBack(seg(t, 0.05, 0.7));
+  const ls = TALL ? 170 : 150;
+  css(s.logo, { width: ls + 'px', height: ls + 'px', left: W / 2 - ls / 2 + 'px', top: H / 2 - (TALL ? 360 : 300) - (1 - hook) * 80 + 'px',
+    opacity: Math.min(seg(t, 0.05, 0.4), hook), transform: `scale(${lk})` });
+  const k1 = easeOut(seg(t, bt(1) - 0.1, bt(1) + 0.5)), k2 = easeOut(seg(t, bt(2) - 0.1, bt(2) + 0.5));
+  css(s.h1, { left: '0', width: W + 'px', textAlign: 'center', top: H / 2 - (TALL ? 140 : 110) + (1 - k1) * 40 - (1 - hook) * 80 + 'px',
+    fontSize: (TALL ? 140 : 150) + 'px', opacity: Math.min(k1, hook) });
+  css(s.h2, { left: '0', width: W + 'px', textAlign: 'center', top: H / 2 + (TALL ? 30 : 60) + (1 - k2) * 40 - (1 - hook) * 80 + 'px',
+    fontSize: (TALL ? 120 : 130) + 'px', opacity: Math.min(k2, hook) });
+
+  // 2. the app in its frame (beats 4–12), slow push, chips on every second beat
+  const app = show(s.persp, t > bt(4) - 0.3 && t < KICK);
+  if (app) {
+    frame(s.img, shot, t - bt(4) + 0.4);
+    const k = easeOut(seg(t, bt(4) - 0.3, bt(5) + 0.2));
+    const push = easeInOut(seg(t, bt(5), KICK));
+    const zoom = easeInOut(seg(t, bt(8), bt(10)));
+    if (TALL) {
+      const dw = 600;
+      css(s.dev, { width: dw + 36 + 'px', left: W / 2 - (dw + 36) / 2 + 'px', top: '470px', transformOrigin: '50% 30%',
+        transform: `translateY(${(1 - k) * 300}px) rotateX(${(1 - k) * 22}deg) rotateY(${lerp(-10, 6, push) * (1 - zoom)}deg) scale(${lerp(0.8, 0.95, push) * (1 + zoom * 0.3)})`,
+        opacity: k, filter: 'none' });
+    } else {
+      const dw = 1480;
+      css(s.dev, { width: dw + 'px', left: (W - dw) / 2 + 'px', top: '60px', transformOrigin: '30% 45%',
+        transform: `translateY(${(1 - k) * 320}px) rotateX(${(1 - k) * 24}deg) rotateY(${lerp(-12, 4, push) * (1 - zoom)}deg) scale(${lerp(0.78, 0.9, push) * (1 + zoom * 0.7)})`,
+        opacity: k, filter: 'none' });
+    }
+  }
+  s.chips.forEach((c, i) => {
+    const a = bt(5 + i * 2) - 0.08;
+    const v = t >= a && t < KICK ? 1 : 0;
+    if (!show(c, v > 0)) return;
+    const k = easeBack(seg(t, a, a + 0.4));
+    if (TALL) {
+      show(c, t < (i < 3 ? bt(7 + i * 2) - 0.08 : KICK));
+      css(c, { left: '50%', top: '150px', fontSize: '50px', padding: '18px 40px',
+        transform: `translateX(-50%) translateY(${(1 - k) * 40}px) scale(${0.9 + 0.1 * k})` });
+    } else css(c, { left: 110 + [0, 300, 590, 960][i] + 'px', top: H - 130 + 'px', transform: `translateY(${(1 - k) * 50}px)` });
+  });
+
+  // 3. the kick: hard cuts to Today, Library, History, two beats each
+  const p3 = show(s.stillCover, t >= KICK && t < WHY);
+  show(s.vignette, p3);
+  show(s.label, p3);
+  if (p3) {
+    const i = clamp(Math.floor((t >= bt(16) ? 2 : t >= bt(14) ? 1 : 0)), 0, 2);
+    const a = bt(12 + i * 2);
+    still(s.still, (TALL ? 'p_' : 'd_') + ['today', 'library', 'history'][i]);
+    const local = t - a;
+    const iw = W * (1.02 + local * 0.05) * beatPunch(t, 0.03);
+    css(s.still, { width: iw + 'px', left: W / 2 - iw * 0.5 + 'px', top: (TALL ? -20 : -10 - local * 25) + 'px' });
+    s.label.textContent = TEXT.stills[i];
+    const k = easeOut(seg(local, 0, 0.18));
+    const fs = TALL ? 84 : 92;
+    css(s.label, { left: '0', top: H - (TALL ? 420 : 210) + 'px', fontSize: fs + 'px', padding: `${fs * 0.25}px ${TALL ? 50 : 70}px`,
+      background: 'var(--accent)', color: '#1a0708', whiteSpace: 'nowrap', lineHeight: 1.05,
+      transform: `translateX(${(1 - k) * -100}%)` });
+  }
+
+  // 4. why: red field, title on the beat, one tick per beat (the first right after the title)
+  const why = t >= WHY && t < END;
+  css(s.flash, { background: 'var(--accent)', opacity: why ? 1 : 0 });
+  show(s.wTitle, why);
+  s.wLines.forEach((w, i) => show(w, why && t >= bt(18 + i) + (i ? -0.05 : 0.12)));
+  if (why) {
+    const fsT = TALL ? 96 : 92;
+    css(s.wTitle, { left: 0, width: W + 'px', textAlign: 'center', top: (TALL ? 520 : 150) + 'px', fontSize: fsT + 'px', color: '#1a0708',
+      transform: `scale(${lerp(1.4, 1, easeOut(seg(t, WHY, WHY + 0.15)))})` });
+    s.wLines.forEach((w, i) => {
+      const a = bt(18 + i) + (i ? -0.05 : 0.12);
+      const k = easeOut(seg(t, a, a + 0.2));
+      const fs = TALL ? 52 : 60;
+      css(w, { fontSize: fs + 'px', left: (TALL ? 90 : 470) + 'px', top: (TALL ? 760 : 330) + i * (TALL ? 150 : 128) + 'px', color: '#1a0708',
+        transform: `translateX(${(1 - k) * -50}px) scale(${lerp(1.15, 1, k)})`, transformOrigin: 'left center', opacity: k,
+        whiteSpace: TALL ? 'normal' : 'nowrap', width: TALL ? '900px' : 'auto' });
+      css(w.querySelector('.tick'), { width: fs * 1.25 + 'px', height: fs * 1.25 + 'px', fontSize: fs * 0.7 + 'px',
+        background: '#1a0708', color: 'var(--accent)' });
+    });
+  }
+
+  // 5. end card on the beat
+  const e = t >= END;
+  for (const x of [s.cLogo, s.cName, s.cUrl, s.cTag]) show(x, e);
+  if (e) {
+    const cy = H / 2 - (TALL ? 120 : 60);
+    const ls2 = TALL ? 230 : 180;
+    css(s.cLogo, { width: ls2 + 'px', height: ls2 + 'px', left: W / 2 - ls2 / 2 + 'px', top: cy - ls2 - 30 + 'px',
+      transform: `scale(${lerp(1.6, 1, easeOut(seg(t, END, END + 0.15))) * beatPunch(t, 0.035)})` });
+    const n = seg(t, bt(23) - 0.05, bt(23) + 0.15);
+    css(s.cName, { left: 0, width: W + 'px', textAlign: 'center', top: cy + 'px', fontSize: (TALL ? 150 : 170) + 'px',
+      opacity: n, transform: `scale(${lerp(1.3, 1, easeOut(n))})` });
+    css(s.cUrl, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (TALL ? 230 : 240) + 'px', fontSize: '68px', color: 'var(--accent)',
+      letterSpacing: '0.06em', opacity: seg(t, bt(24) - 0.05, bt(24) + 0.1) });
+    css(s.cTag, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (TALL ? 330 : 335) + 'px', fontSize: '38px', color: '#cdbfae',
+      fontWeight: 600, opacity: seg(t, bt(25) - 0.05, bt(25) + 0.1) });
+  }
+  css(s.fade, { opacity: Math.max(1 - seg(t, 0, 0.25), seg(t, DUR - 0.6, DUR)) });
+}
+
+// ---------- style D: ~50 s tour, calm framed camera, push transitions, cuts on the track's beats ----------
+// Footage of recorded flows (capture.py FLOWS) is time-warped: idle stretches run fast, pointer moves and the moment
+// after a click run near real time, so a long flow fits its scene. `extra` ([from, to] footage seconds) marks more
+// stretches as busy (a scroll the pointer log doesn't show); with `only`, those ranges alone count.
+// `pre` (s): also the time before each tap counts as busy (on a phone the page scrolls the target into view first).
+function warp(shot, f0, f1, len, extra = [], only = false, pre = 0) {
+  const P = META[shot].pointer || [];
+  const ends = [];
+  for (let i = 0; i < P.length; i++) if (i === P.length - 1 || P[i + 1][0] - P[i][0] > 0.1) ends.push(P[i][0]);
+  const inExtra = (f) => extra.some(([a, b]) => f >= a && f < b);
+  const busy = only ? inExtra : (f) => inExtra(f) || P.some((q) => Math.abs(q[0] - f) < 0.12) || ends.some((e) => f >= e - pre && f < e + 0.9);
+  const step = 1 / 60, w = [];
+  for (let f = f0; f < f1; f += step) w.push(busy(f) ? 1 : only ? 0.12 : 0.3); // relative output time per footage step
+  const sw = w.map((_, i) => { let a = 0, n = 0; for (let j = i - 8; j <= i + 8; j++) if (w[j] != null) { a += w[j]; n++; } return a / n; });
+  const total = sw.reduce((x, y) => x + y, 0);
+  const cum = [0];
+  for (const x of sw) cum.push(cum.at(-1) + (x / total) * len);
+  return (u) => { // scene seconds → footage seconds
+    if (u <= 0) return f0;
+    const i = cum.findIndex((c) => c >= u);
+    if (i < 0) return f1;
+    const k = (u - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+    return f0 + (i - 1 + k) * step;
+  };
+}
+/** Camera keyframes [footage s, zoom, focus x, focus y]: eased moves between them, still in between equal ones. */
+function cam(keys, f) {
+  if (f <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 1; i < keys.length; i++) if (f <= keys[i][0]) {
+    const a = keys[i - 1], b = keys[i], k = easeInOut((f - a[0]) / (b[0] - a[0] || 1));
+    return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)];
+  }
+  return keys.at(-1).slice(1);
+}
+function frameAt(img, shot, f) {
+  const m = META[shot];
+  const i = clamp(Math.round(f * FPS), 0, m.frames - 1);
+  const src = `${FOOT}/${shot}/f${String(i).padStart(5, '0')}.jpg`;
+  if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; pending.push(img.decode().catch(() => {})); }
+}
+function screen(parent, kind) {
+  const o = {};
+  if (kind === 'phone') {
+    o.box = el('div', 'phone', null, parent);
+    o.view = el('div', null, null, o.box);
+    css(o.view, { position: 'relative', overflow: 'hidden', borderRadius: '48px' });
+  } else {
+    o.box = el('div', 'window', '<div class="bar"><i></i><i></i><i></i><span class="url">riffgriff.com</span></div>', parent);
+    o.view = el('div', null, null, o.box);
+    css(o.view, { position: 'relative', overflow: 'hidden' });
+  }
+  o.img = el('img', null, null, o.view);
+  css(o.img, { position: 'absolute', maxWidth: 'none' });
+  return o;
+}
+/** Shows the footage in a screen of width w, zoomed z around (fx, fy); returns the screen's height. */
+function shoot(o, shot, f, w, z, fx, fy) {
+  const m = META[shot];
+  const h = w * (m.height / m.width);
+  css(o.view, { width: w + 'px', height: h + 'px' });
+  const iw = w * z, ih = h * z;
+  css(o.img, { width: iw + 'px', height: ih + 'px', left: clamp(w / 2 - fx * iw, w - iw, 0) + 'px', top: clamp(h / 2 - fy * ih, h - ih, 0) + 'px' });
+  frameAt(o.img, shot, f);
+  return h;
+}
+
+// The app scenes, in order (titles in TEXT.scenes). span: the footage used; cam: framing (fractions of the screen).
+const SCENES_D = [
+  { shot: 'gallop' },
+  { shot: 'd_libflow', span: [0.9, 9.7], cam: [[0, 1, 0.5, 0.5], [1.2, 1.45, 0.45, 0.3], [7.6, 1.45, 0.45, 0.3], [8.6, 1.2, 0.55, 0.4]] },
+  { shot: 'd_sections', span: [0.9, 12.4], cam: [[0, 1, 0.5, 0.5], [1.1, 1.5, 0.35, 0.3], [3.7, 1.5, 0.35, 0.3], [4.6, 1.5, 0.65, 0.3], [10.6, 1.5, 0.65, 0.3], [11.6, 1.1, 0.5, 0.55]] },
+  { shot: 'd_routine', span: [0.9, 14.6], cam: [[0, 1, 0.5, 0.5], [1.2, 1.3, 0.48, 0.66], [12.6, 1.3, 0.48, 0.66], [13.6, 1.15, 0.48, 0.55]] },
+  { shot: 'd_histflow', span: [0.9, 13.4], extra: [[4.4, 7.2]], cam: [[0, 1, 0.5, 0.5], [1.2, 1.3, 0.5, 0.4], [11.2, 1.3, 0.5, 0.4], [12.2, 1.3, 0.5, 0.6]] },
+  { shot: 'p_flow', span: [0.6, 7.8], extra: [[0.6, 2.95], [3.4, 7.8]], only: true, phone: true },
+];
+// The tall format shows the phone recordings of the same flows; its last app scene shows the computer instead.
+const SCENES_D_TALL = [
+  SCENES_D[0],
+  { shot: 'p_libflow', span: [0.6, 5.9], pre: 0.8, phone: true },
+  { shot: 'p_sections', span: [0.6, 12.6], pre: 0.8, phone: true },
+  { shot: 'p_routine', span: [0.6, 10.9], pre: 0.8, phone: true },
+  { shot: 'p_histflow', span: [0.6, 8.4], pre: 0.8, extra: [[1.9, 5.8]], phone: true },
+  { shot: 'd_sections', span: [0.9, 12.4], title: 'computer' },
+];
+const sceneD = (i) => (TALL ? SCENES_D_TALL : SCENES_D)[i];
+
+function buildD() {
+  const s = {};
+  css(el('div', 'abs'), { inset: 0, background: 'radial-gradient(ellipse at 30% 20%, #3d1916 0%, #1c1210 45%, #0d0c0b 100%)' });
+  s.glow = el('div', 'abs');
+  css(s.glow, { width: '900px', height: '900px', borderRadius: '50%', background: 'radial-gradient(circle, rgb(255 107 111 / 0.16), transparent 65%)' });
+  el('div', 'grain');
+  s.hook = el('div', 'abs'); css(s.hook, { inset: 0 });
+  s.logo = el('div', 'abs', LOGO, s.hook);
+  s.h1 = el('div', 'abs oswald', TEXT.hook1, s.hook);
+  s.h2 = el('div', 'abs script', TEXT.hook2, s.hook);
+  css(s.h2, { color: 'var(--accent)' });
+  s.scenes = TEXT.scenes.map((text, i) => {
+    const cfg = sceneD(i);
+    const [title, sub] = cfg.title ? TEXT[cfg.title] : text;
+    const g = el('div', 'abs'); css(g, { inset: 0 });
+    const tb = el('div', 'abs', null, g);
+    const t1 = el('div', null, `<div class="oswald">${title}</div>`, tb);
+    const t2 = el('div', null, `<div>${sub}</div>`, tb);
+    css(t1, { overflow: 'hidden', paddingBottom: '6px', flexShrink: 0, whiteSpace: TALL ? 'normal' : 'nowrap' });
+    css(t2, { overflow: 'hidden' });
+    return { g, tb, t1, t2, sc: screen(g, cfg.phone || (i === 0 && TALL) ? 'phone' : 'window'), warp: null };
+  });
+  // feature list
+  s.feat = el('div', 'abs'); css(s.feat, { inset: 0 });
+  s.fTitle = el('div', 'abs oswald', TEXT.featTitle, s.feat);
+  s.fLines = TEXT.features.map((l) => el('div', 'abs why-line', `<span class="dot"></span><span>${l}</span>`, s.feat));
+  // why
+  s.why = el('div', 'abs'); css(s.why, { inset: 0, background: 'var(--accent)' });
+  s.wTitle = el('div', 'abs oswald', TEXT.whyTitle, s.why);
+  s.wLines = TEXT.why.map((l) => el('div', 'abs why-line', `<span class="tick">✓</span><span>${l}</span>`, s.why));
+  // end card
+  s.end = el('div', 'abs'); css(s.end, { inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #3d1916 0%, #0d0c0b 75%)' });
+  s.eLogo = el('div', 'abs', LOGO, s.end);
+  s.eName = el('div', 'abs script', 'Riff ’n’ Griff', s.end);
+  s.eUrl = el('div', 'abs oswald', 'riffgriff.com', s.end);
+  s.eTag = el('div', 'abs', TEXT.tag, s.end);
+  s.fade = el('div', 'abs'); css(s.fade, { inset: 0, background: '#000' });
+  return s;
+}
+
+/** Push transition: slides in from the right at `a`, out to the left at `b`. Returns whether it is on screen. */
+function push(g, t, a, b) {
+  const inK = easeInOut(seg(t, a - 0.2, a + 0.35));
+  const outK = easeInOut(seg(t, b - 0.2, b + 0.35));
+  const on = t > a - 0.2 && t < b + 0.35;
+  show(g, on);
+  if (on) css(g, { transform: `translateX(${(1 - inK) * W * 0.6 - outK * W * 0.6}px)`, opacity: Math.min(0.3 + 0.7 * inK, 1 - 0.7 * outK) });
+  return on;
+}
+/** Text that rises out of a mask. */
+function rise(box, t, a) { const k = easeOut(seg(t, a, a + 0.5)); box.firstChild.style.transform = `translateY(${(1 - k) * 110}%)`; }
+
+// Beats where each part starts: hook, the six app scenes, features, why, end card.
+const BD = [0, 4, 10, 20, 32, 44, 56, 66, 76, 82];
+
+function renderD(s, t) {
+  const B = BD.map(bt);
+  css(s.glow, { left: W * 0.55 + Math.sin(t * 0.35) * 260 - 450 + 'px', top: H * 0.35 + Math.cos(t * 0.27) * 180 - 450 + 'px' });
+
+  // hook
+  const hk = 1 - easeInOut(seg(t, B[1] - 0.2, B[1] + 0.35));
+  show(s.hook, hk > 0);
+  css(s.hook, { transform: `translateX(${-(1 - hk) * W * 0.6}px)`, opacity: 0.3 + 0.7 * hk });
+  const ls = TALL ? 170 : 150;
+  css(s.logo, { width: ls + 'px', height: ls + 'px', left: W / 2 - ls / 2 + 'px', top: H / 2 - (TALL ? 360 : 300) + 'px',
+    opacity: seg(t, 0.05, 0.4), transform: `scale(${easeBack(seg(t, 0.05, 0.7))})` });
+  const k1 = easeOut(seg(t, bt(1) - 0.1, bt(1) + 0.5)), k2 = easeOut(seg(t, bt(2) - 0.1, bt(2) + 0.5));
+  css(s.h1, { left: 0, width: W + 'px', textAlign: 'center', top: H / 2 - (TALL ? 140 : 110) + (1 - k1) * 40 + 'px', fontSize: (TALL ? 140 : 150) + 'px', opacity: k1 });
+  css(s.h2, { left: 0, width: W + 'px', textAlign: 'center', top: H / 2 + (TALL ? 30 : 60) + (1 - k2) * 40 + 'px', fontSize: (TALL ? 120 : 130) + 'px', opacity: k2 });
+
+  // the app scenes
+  s.scenes.forEach((sc, i) => {
+    const a = B[i + 1], b = B[i + 2];
+    if (!push(sc.g, t, a, b)) return;
+    const u = t - a, len = b - a, cfg = sceneD(i);
+    const phone = cfg.phone || (i === 0 && TALL);
+    const shot = cfg.shot === 'gallop' ? (TALL ? 'p_gallop' : 'd_gallop') : cfg.shot;
+    const tsz = TALL ? 78 : phone ? 84 : 60, ssz = TALL ? 36 : phone ? 38 : 30;
+    css(sc.t1.firstChild, { fontSize: tsz + 'px' });
+    css(sc.t2.firstChild, { fontSize: ssz + 'px', color: '#d9cdbd', fontWeight: 500 });
+    rise(sc.t1, t, a + 0.15); rise(sc.t2, t, a + 0.35);
+    let f, z = 1, fx = 0.5, fy = 0.5;
+    if (cfg.shot === 'gallop') { // plays with the demo song's own timing; a slow push towards the score
+      const m = META[shot];
+      f = u + (m.bar2 - m.barSeconds);
+      z = lerp(1, TALL ? 1.15 : 1.3, easeInOut(seg(u, 0.3, len))); fx = 0.3; fy = 0.4;
+    } else {
+      sc.warp ??= warp(shot, cfg.span[0], cfg.span[1], len + 0.35, cfg.extra, cfg.only, cfg.pre);
+      f = sc.warp(u);
+      if (cfg.cam) [z, fx, fy] = cam(cfg.cam, f);
+    }
+    if (phone) {
+      const pw = TALL ? 600 : 420;
+      const ph = shoot(sc.sc, shot, f, pw, z, fx, fy);
+      if (TALL) {
+        css(sc.tb, { left: 0, width: W + 'px', top: '150px', textAlign: 'center' });
+        css(sc.sc.box, { left: W / 2 - pw / 2 - 18 + 'px', top: '390px' });
+      } else {
+        css(sc.tb, { left: '200px', width: '900px', top: H / 2 - 120 + 'px', textAlign: 'left' });
+        css(sc.sc.box, { left: '1160px', top: H / 2 - ph / 2 - 18 + 'px' });
+      }
+      css(sc.sc.box, { transform: `rotate(${lerp(4, -2, easeInOut(seg(u, 0, len)))}deg)` });
+    } else {
+      const ww = TALL ? 980 : 1240;
+      const wh = shoot(sc.sc, shot, f, ww, z, fx, fy);
+      if (TALL) {
+        css(sc.tb, { left: '60px', width: W - 120 + 'px', top: '330px', textAlign: 'center' });
+        css(sc.sc.box, { left: (W - ww) / 2 + 'px', top: H / 2 - (wh + 44) / 2 + 120 + 'px' });
+      } else {
+        css(sc.tb, { left: (W - ww) / 2 + 'px', width: ww + 'px', top: '58px', textAlign: 'left', display: 'flex', alignItems: 'baseline', gap: '28px' });
+        css(sc.sc.box, { left: (W - ww) / 2 + 'px', top: '180px' });
+      }
+    }
+  });
+
+  // features: one line per beat
+  const fa = B[7], fb = B[8];
+  if (push(s.feat, t, fa, fb)) {
+    css(s.fTitle, { left: 0, width: W + 'px', textAlign: 'center', top: (TALL ? 300 : 110) + 'px', fontSize: (TALL ? 96 : 88) + 'px',
+      opacity: easeOut(seg(t, fa + 0.1, fa + 0.5)) });
+    s.fLines.forEach((w, i) => {
+      const at = bt(BD[7] + 1 + i) - 0.05;
+      const k = easeOut(seg(t, at, at + 0.3));
+      const fs = TALL ? 44 : 46;
+      css(w, { fontSize: fs + 'px', left: (TALL ? 80 : W / 2 - 400) + 'px', top: (TALL ? 520 : 270) + i * (TALL ? 120 : 92) + 'px',
+        opacity: k, transform: `translateY(${(1 - k) * 24}px)`, whiteSpace: 'nowrap' });
+      css(w.querySelector('.dot'), { width: fs * 0.36 + 'px', height: fs * 0.36 + 'px', borderRadius: '50%', background: 'var(--accent)', flex: 'none' });
+    });
+  }
+
+  // why: red field slides up over the features
+  const wa = B[8], wb = B[9];
+  const wk = easeInOut(seg(t, wa - 0.2, wa + 0.3));
+  const wOut = easeInOut(seg(t, wb - 0.2, wb + 0.35));
+  show(s.why, t > wa - 0.2 && t < wb + 0.35);
+  css(s.why, { transform: `translateY(${(1 - wk) * H}px) translateX(${-wOut * W * 0.6}px)` });
+  css(s.wTitle, { left: 0, width: W + 'px', textAlign: 'center', top: (TALL ? 520 : 150) + 'px', fontSize: (TALL ? 96 : 92) + 'px', color: '#1a0708' });
+  s.wLines.forEach((w, i) => {
+    const at = bt(BD[8] + i) + (i ? -0.05 : 0.25);
+    const k = easeOut(seg(t, at, at + 0.25));
+    const fs = TALL ? 52 : 60;
+    css(w, { fontSize: fs + 'px', left: (TALL ? 90 : 470) + 'px', top: (TALL ? 760 : 330) + i * (TALL ? 150 : 128) + 'px', color: '#1a0708',
+      transform: `translateY(${(1 - k) * 30}px)`, opacity: k, whiteSpace: TALL ? 'normal' : 'nowrap', width: TALL ? '900px' : 'auto' });
+    css(w.querySelector('.tick'), { width: fs * 1.25 + 'px', height: fs * 1.25 + 'px', fontSize: fs * 0.7 + 'px', background: '#1a0708', color: 'var(--accent)' });
+  });
+
+  // end card
+  const ea = B[9];
+  const ek = easeInOut(seg(t, ea - 0.2, ea + 0.35));
+  show(s.end, ek > 0);
+  css(s.end, { transform: `translateX(${(1 - ek) * W * 0.6}px)`, opacity: 0.3 + 0.7 * ek });
+  const cy = H / 2 - (TALL ? 120 : 60), l2 = TALL ? 230 : 180;
+  css(s.eLogo, { width: l2 + 'px', height: l2 + 'px', left: W / 2 - l2 / 2 + 'px', top: cy - l2 - 30 + 'px', transform: `scale(${easeBack(seg(t, ea + 0.1, ea + 0.7))})` });
+  const n = easeOut(seg(t, bt(BD[9] + 1), bt(BD[9] + 1) + 0.5));
+  css(s.eName, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (1 - n) * 30 + 'px', fontSize: (TALL ? 150 : 170) + 'px', opacity: n });
+  css(s.eUrl, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (TALL ? 230 : 240) + 'px', fontSize: '68px', color: 'var(--accent)',
+    letterSpacing: '0.06em', opacity: easeOut(seg(t, bt(BD[9] + 2), bt(BD[9] + 2) + 0.4)) });
+  css(s.eTag, { left: 0, width: W + 'px', textAlign: 'center', top: cy + (TALL ? 330 : 335) + 'px', fontSize: '38px', color: '#cdbfae',
+    fontWeight: 600, opacity: easeOut(seg(t, bt(BD[9] + 3), bt(BD[9] + 3) + 0.4)) });
+  css(s.fade, { opacity: Math.max(1 - seg(t, 0, 0.25), seg(t, DUR - 0.8, DUR)) });
+}
+
+// ---------- entry points for render.py ----------
+const DUR = STYLE === 'd' ? BEATS[BD.at(-1) + 4] + 0.5 : { a: 12.5, b: 12.8, c: 15 }[STYLE];
+let S;
+window.DUR = DUR;
+window.render = async (t) => {
+  if (!S) { await document.fonts.ready; S = { a: buildA, b: buildB, c: buildC, d: buildD }[STYLE](); await document.fonts.ready; }
+  ({ a: renderA, b: renderB, c: renderC, d: renderD })[STYLE](S, t);
+  await Promise.all(pending.splice(0));
+};
+</script>
+</body>
+</html>

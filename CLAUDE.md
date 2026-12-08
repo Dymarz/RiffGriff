@@ -301,6 +301,21 @@ npm run preview    # serve dist/ on :4173
   reopens the demo (sessionStorage `riffgriff.folderOpen` = `demo`). `DemoBar` (app.tsx) marks the data as made
   up on every page but a song's.
 
+## Promo videos
+- `scripts/promo/` renders the ad videos from the demo (nothing hand-edited): `capture.py` records footage from
+  `vite preview` (CDP screencast resampled to 30 fps; `SHOTS` play a song, `FLOWS` are scripted clicks/taps with a
+  visible pointer whose path goes into meta.json, `STILLS` are screenshots), `stage.html` is the motion-graphics page
+  (everything a pure function of `t`; styles a–d, `fmt` wide 1920×1080 / tall 1080×1920), `render.py` screenshots it
+  frame by frame into ffmpeg and adds the music (loudnorm −14 LUFS). Current style: `d` (~50 s tour; tall uses the
+  phone flows). Run: `CHROMIUM=/usr/bin/chromium uv run --with playwright python scripts/promo/capture.py OUT [--lang en]`,
+  then `uv run --with librosa python scripts/promo/beats.py TRACK.mp3 beats.json` and
+  `uv run --with playwright python scripts/promo/render.py OUT video.mp4 --style d --fmt wide|tall --music TRACK.mp3 --beats beats.json --start 2.624`.
+- Music: external tracks (Pixabay) are never committed; keep the track's page link as licence proof. Styles a/b use
+  `render_audio.mjs` (alphaTab synth in Node). alphaTab 1.9 pitfall: `AudioExportOptions.playbackRange` renders
+  silence, so it renders from bar 1 and cuts.
+- Camera: fixed framings per scene (`cam` keyframes), never one that follows the mouse (the user found it blurry),
+  and no beat-synced zoom punches (user: old-fashioned). Long flows are time-warped (`warp`), idle stretches fast.
+
 ## Repo rules
 - Never commit copyrighted tabs, PDFs or photos of sheet music. Test data must be self-written or
   public domain. `.gitignore` excludes GP files, PDFs, JPG/JPEG/PNG and library.json.
