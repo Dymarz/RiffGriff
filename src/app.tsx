@@ -53,7 +53,7 @@ export function App() {
           </a>
         </nav>
         <div class="spacer" />
-        <SaveIndicator browser={f.kind === 'browser'} />
+        <SaveIndicator browser={f.dataLocation === 'browser'} />
         <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
           <HeartIcon />
         </a>

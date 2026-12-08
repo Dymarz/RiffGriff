@@ -1,29 +1,31 @@
 // Chrome and Edge: the folder is opened through the File System Access API and written directly,
-// library.json lies in it. The handle is remembered in IndexedDB, so the next visit reopens it with one click.
+// library.json lies in it. The handle is remembered in IndexedDB, so the next visit reopens it with one click
+// (after the browser asks for permission again).
 import { get, set } from 'idb-keyval';
 import { isLibraryFile, type LibraryKey } from '../library';
-import { BACKUP_FILE, LIBRARY_FILE, sortedByPath, type Folder } from './folder';
+import { BACKUP_FILE, LIBRARY_FILE, sortedByPath, type Folder, type FolderSource } from './folder';
+import { t } from '../i18n';
 
 const HANDLE_KEY = 'rootDir';
 
-export function canOpenFolder(): boolean {
-  return typeof window !== 'undefined' && 'showDirectoryPicker' in window;
-}
-
-export async function pickFolderHandle(): Promise<FileSystemDirectoryHandle> {
-  return window.showDirectoryPicker({ id: 'riffgriff', mode: 'readwrite' });
-}
-
-export async function rememberFolderHandle(dir: FileSystemDirectoryHandle): Promise<void> {
-  await set(HANDLE_KEY, dir);
-}
-
-export async function rememberedFolderHandle(): Promise<FileSystemDirectoryHandle | undefined> {
-  return get<FileSystemDirectoryHandle>(HANDLE_KEY);
-}
+export const handleSource: FolderSource = {
+  id: 'handle',
+  available: () => typeof window !== 'undefined' && 'showDirectoryPicker' in window,
+  reopens: true,
+  dataLocation: 'folder',
+  uploadDialog: false,
+  pick: async () => handleFolder(await window.showDirectoryPicker({ id: 'riffgriff', mode: 'readwrite' })),
+  async reopen() {
+    const dir = await get<FileSystemDirectoryHandle>(HANDLE_KEY);
+    if (!dir) return null;
+    if (!(await ensurePermission(dir))) throw new Error(t().start.accessDenied);
+    return handleFolder(dir);
+  },
+  rememberedName: async () => (await get<FileSystemDirectoryHandle>(HANDLE_KEY))?.name ?? null,
+};
 
 /** Must be called from a user gesture if permission is not yet granted. */
-export async function ensurePermission(dir: FileSystemDirectoryHandle): Promise<boolean> {
+async function ensurePermission(dir: FileSystemDirectoryHandle): Promise<boolean> {
   const opts = { mode: 'readwrite' } as const;
   if ((await dir.queryPermission(opts)) === 'granted') return true;
   return (await dir.requestPermission(opts)) === 'granted';
@@ -60,13 +62,18 @@ async function writeText(dir: FileSystemDirectoryHandle, name: string, text: str
   await w.close();
 }
 
-export function handleFolder(dir: FileSystemDirectoryHandle): Folder {
+function handleFolder(dir: FileSystemDirectoryHandle): Folder {
   return {
-    kind: 'handle',
+    source: 'handle',
     name: dir.name,
+    dataLocation: 'folder',
+    saveOnOpen: false,
     scan: () => scanFolder(dir),
     readLibrary: () => readText(dir, LIBRARY_FILE),
     writeLibrary: (text) => writeText(dir, LIBRARY_FILE, text),
     writeBackup: (text) => writeText(dir, BACKUP_FILE, text),
+    refreshAsks: false,
+    refresh: async () => ({}), // scan() reads the folder again
+    remember: () => set(HANDLE_KEY, dir),
   };
 }

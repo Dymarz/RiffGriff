@@ -1,9 +1,7 @@
 // App state of the open folder (Preact signals): its files and library, opening and closing it, and writing
 // library.json (debounced, merged with other tabs). Routes are in router.ts, the toast in toast.ts.
 import { computed, signal } from '@preact/signals';
-import { LIBRARY_FILE, type FileRef, type Folder } from './sources/folder';
-import { handleFolder, rememberFolderHandle } from './sources/handle';
-import { browserFolder, chooseFolderFiles, persistStorage, rememberBrowserFolder, type PickedFolder } from './sources/browser';
+import { LIBRARY_FILE, rememberOpened, type FileRef, type Folder } from './sources';
 import { downloadLibrary } from './dialogs';
 import { t } from './i18n';
 import { showToast } from './toast';
@@ -45,7 +43,7 @@ let stored: { text: string | null; lib: Library } = { text: null, lib: emptyLibr
 
 /** Other tabs and windows of the app: told after each write, so they pick up the change. */
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('riffgriff-library');
-const folderId = (f: Folder) => `${f.kind}:${f.name}`;
+const folderId = (f: Folder) => `${f.source}:${f.name}`;
 
 /** Runs `fn` while no other tab of this origin reads or writes the same folder's library. */
 function withLock<R>(f: Folder, fn: () => Promise<R>): Promise<R> {
@@ -184,20 +182,13 @@ window.addEventListener('beforeunload', (e) => {
 
 // ---------------------------------------------------------------- open folder
 
-/** Loads a folder that already has read/write permission (Chrome, Edge). */
-export async function openFolderHandle(d: FileSystemDirectoryHandle): Promise<void> {
-  await openFolder(handleFolder(d));
-  await rememberFolderHandle(d);
+/** Opens a folder from a source: reads its library and files, and remembers it for the next visit. */
+export async function openFolder(f: Folder): Promise<void> {
+  await loadFolder(f);
+  await rememberOpened(f);
 }
 
-/** Loads a folder picked through the file input (Firefox, Safari); its data lives in the browser. */
-export async function openPickedFolder(picked: PickedFolder): Promise<void> {
-  await openFolder(browserFolder(picked));
-  await rememberBrowserFolder(picked.name);
-  void persistStorage();
-}
-
-async function openFolder(f: Folder): Promise<void> {
+async function loadFolder(f: Folder): Promise<void> {
   const [text, scanned] = await Promise.all([f.readLibrary(), f.scan()]);
   let lib: Library;
   try {
@@ -211,8 +202,7 @@ async function openFolder(f: Folder): Promise<void> {
   stored = { text, lib };
   folder.value = f;
   library.value = synced;
-  // A browser folder saves right away, so a library.json read from the folder becomes its stored copy.
-  if (added.length > 0 || text === null || f.kind === 'browser') await flush();
+  if (added.length > 0 || text === null || f.saveOnOpen) await flush();
   else saver.markSaved(synced);
   const missing = Object.keys(lib.songs).filter((p) => !items.includes(p)).length;
   if (mostlyOrphaned(missing, Object.keys(lib.songs).length)) {
@@ -236,23 +226,17 @@ function foundMessage(n: number): string {
   return t().store.found(n);
 }
 
-/** Looks for new files. A browser folder can't be read again silently: it opens the folder dialog (call from a click). */
-export function rescan(): void {
+/** Looks for new files. Some folders ask the user to pick them again (`refreshAsks`): call from a click. */
+export async function rescan(): Promise<void> {
   const f = folder.value;
   if (!f) return;
-  if (!f.replaceFiles) {
-    void applyRescan(f);
+  const { otherFolder } = await f.refresh();
+  if (folder.value !== f) return;
+  if (otherFolder !== undefined) {
+    showToast(t().store.otherFolder(f.name, otherFolder), 'warn', 8000);
     return;
   }
-  chooseFolderFiles((next) => {
-    if (folder.value !== f) return;
-    if (next.name !== f.name) {
-      showToast(t().store.otherFolder(f.name, next.name), 'warn', 8000);
-      return;
-    }
-    f.replaceFiles!(next);
-    void applyRescan(f);
-  });
+  await applyRescan(f);
 }
 
 async function applyRescan(f: Folder): Promise<void> {

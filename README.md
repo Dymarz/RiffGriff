@@ -48,7 +48,7 @@ Aufbau:
 - `src/lib/practice.ts` – Messung der Übungszeit (getestet)
 - `src/lib/player.ts` – alphaTab-Wrapper: Takt-Loops, Tempo, Spuren
 - `src/lib/plan.ts`, `src/lib/plandata.ts` – Tagesplan und Wochenziele; `plandata.ts` ist nur das Datenformat (getestet)
-- `src/lib/sources/` – Ordnerquellen: `handle.ts` (Chrome, Edge), `browser.ts` (Firefox, Safari), gemeinsame Schnittstelle in `folder.ts`
+- `src/lib/sources/` – Ordnerquellen, Liste in `index.ts`: `handle.ts` (Chrome, Edge), `browser.ts` (Firefox, Safari), gemeinsame Schnittstelle in `folder.ts`
 - `src/lib/store.ts`, `src/lib/saver.ts` – App-Zustand, verzögertes Speichern
 - `src/lib/dialogs.ts` – Dateidialoge und Download
 - `src/lib/router.ts`, `src/lib/toast.ts` – Routen (Hash-URLs) und Hinweis unten (getestet)
