@@ -185,7 +185,35 @@ window.addEventListener('beforeunload', (e) => {
 /** Opens a folder from a source: reads its library and files, and remembers it for the next visit. */
 export async function openFolder(f: Folder): Promise<void> {
   await loadFolder(f);
+  markOpenInThisTab(true);
   await rememberOpened(f);
+}
+
+// A folder open in this tab (sessionStorage survives a reload, not a new tab): a reload then opens it again
+// (resume.ts) instead of showing the start page. "Switch folder" clears it.
+const OPEN_KEY = 'riffgriff.folderOpen';
+
+function markOpenInThisTab(open: boolean): void {
+  try {
+    if (open) sessionStorage.setItem(OPEN_KEY, '1');
+    else sessionStorage.removeItem(OPEN_KEY);
+  } catch {
+    /* storage unavailable: a reload shows the start page */
+  }
+}
+
+/** True if a folder was open in this tab before the page was (re)loaded. */
+export function folderWasOpenInThisTab(): boolean {
+  try {
+    return sessionStorage.getItem(OPEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Forget that a folder was open here, so the start page shows (e.g. "Go to the start page" after a reload). */
+export function forgetOpenInThisTab(): void {
+  markOpenInThisTab(false);
 }
 
 async function loadFolder(f: Folder): Promise<void> {
@@ -352,6 +380,7 @@ export async function closeFolder(): Promise<boolean> {
   library.value = emptyLibrary();
   stored = { text: null, lib: library.value };
   saver.markSaved(library.value);
+  markOpenInThisTab(false);
   location.hash = '#/today';
   return true;
 }

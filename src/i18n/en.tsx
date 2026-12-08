@@ -68,6 +68,21 @@ export const en = {
     nStrings: (n: number) => `${n} strings`,
   },
 
+  resume: {
+    title: 'Continue where you were',
+    where: (page: string) => `You were in: ${page}`,
+    textReopen: (name: string) => (
+      <>
+        Your browser asks once more for access to <strong>“{name}”</strong>.
+      </>
+    ),
+    textPick: (name: string) => (
+      <>
+        This browser can only read <strong>“{name}”</strong> after you choose it again. Then you are back on this page.
+      </>
+    ),
+    toStart: 'Go to the start page',
+  },
   start: {
     tagline: 'Your own tabs and sheet music, with a clear plan for learning them.',
     accessDenied: 'Access to the folder was not granted.',

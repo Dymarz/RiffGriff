@@ -57,6 +57,11 @@ export interface FolderSource {
   pick(): Promise<Folder>;
   /** Opens the folder remembered by `Folder.remember` again (call from a click). Null if there is none. */
   reopen(): Promise<Folder | null>;
+  /**
+   * Opens the remembered folder without a click, if the browser still allows access (Chrome keeps it while
+   * the tab is open, so a reload needs no click). Null if it needs a click (then use `reopen`) or there is none.
+   */
+  reopenQuietly(): Promise<Folder | null>;
   /** Name of the remembered folder, if any. */
   rememberedName(): Promise<string | null>;
 }

@@ -240,6 +240,11 @@ npm run preview    # serve dist/ on :4173
   `refreshAsks` + `refresh()` (a browser folder is rescanned by picking it again), on the source `reopens`,
   `uploadDialog`. A new source (cloud) = a new file in `sources/` + an entry in `SOURCES` (+ CSP, privacy page).
   The start page uses the source of the last folder, else the first available one; none available → `Unsupported`.
+  Reload: the hash route survives, the open folder doesn't. `openFolder` sets sessionStorage `riffgriff.folderOpen`
+  (cleared by `closeFolder`, so "Switch folder" still ends on the start page); at start-up `tryResume()` (resume.ts)
+  then reopens the last folder via `reopenQuietly()` (handle source, if permission is still `granted`), else
+  `Resume.tsx` offers one button (`reopen()`: Chrome asks again, Firefox picks the folder again). In browser tests
+  stub `queryPermission` to return `'prompt'` to see that screen. Never copy the folder's files into the browser.
   Backup: download/load library.json at the bottom of the library (`DataBackup`). Code only needs `FileRef`
   (`name`, `getFile()`), never a `FileSystemFileHandle`. File dialogs call back on `change` only: a `cancel`
   event may come *before* the files (Playwright Firefox does that), so never treat it as the end; a `pick()` or

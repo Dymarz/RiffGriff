@@ -3,6 +3,8 @@ import { closeFolder, flush, folder, saveState } from './lib/store';
 import { route } from './lib/router';
 import { hideToast, toast } from './lib/toast';
 import { Start } from './views/Start';
+import { Resume } from './views/Resume';
+import { resume } from './lib/resume';
 import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
 import { SongView } from './views/Song';
@@ -32,7 +34,11 @@ export function App() {
   const f = folder.value;
   const r = route.value;
   useFocusOnRouteChange(`${f ? 'open' : 'start'}:${r.name}:${r.name === 'song' ? r.path : r.name === 'info' ? r.page : ''}`);
-  if (!f) return <Start />;
+  if (!f) {
+    const rs = resume.value;
+    if (rs.state === 'checking') return <div class="resume" aria-busy="true" />; // a moment, without flashing the start page
+    return rs.state === 'offer' ? <Resume offer={rs} /> : <Start />;
+  }
   const L = t();
   return (
     <div class="shell">

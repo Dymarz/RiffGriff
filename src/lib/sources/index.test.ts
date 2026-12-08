@@ -14,6 +14,7 @@ function fakeSource(id: SourceId): FolderSource {
     uploadDialog: id === 'browser',
     pick: () => Promise.reject(new Error('not used')),
     reopen: async () => null,
+    reopenQuietly: async () => null,
     rememberedName: async () => (await get<string>(`name:${id}`)) ?? null,
   };
 }
