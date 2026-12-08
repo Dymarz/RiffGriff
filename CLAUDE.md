@@ -75,6 +75,9 @@ npm run preview    # serve dist/ on :4173
   (`navigator.storage.getDirectory()`), then write test files into it.
   Pick a theme before load with an init script: `localStorage.setItem('riffgriff.theme', '<id>')`; the
   language likewise with `riffgriff.lang` (`en`/`de`), or leave it unset and pass `locale="de-DE"` to the context.
+- Playwright: after a key press or click, Preact re-renders asynchronously. Read state with an auto-waiting
+  assertion (`expect(locator).to_have_attribute(...)`) or after a short wait, never with `get_attribute`
+  right away: that gave a wrong "click on the score doesn't close popovers" finding once.
 - Don't put `pkill -f <pattern>` in the same Bash call that also contains that pattern (e.g. the
   `vite.js preview` start command): it matches and kills its own shell (exit 144). Start and stop the
   preview server in separate calls.
