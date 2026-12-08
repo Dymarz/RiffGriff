@@ -256,6 +256,10 @@ npm run preview    # serve dist/ on :4173
   the tab bar stays above Chrome's address bar. The library table turns into a list via CSS (`col-*` classes);
   sorting is then the `sort-select`. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
   `document.documentElement.scrollWidth` stays 412 (a too wide element makes Chrome zoom the whole page out).
+  Song pages on a phone: no tab bar; `song/PhonePlayer.tsx` (tabs) and the `phone-player` bar in SheetView put
+  play/loop/tempo (or timer/pages) at the bottom and everything else in a `<Drawer open={…}>` that stays mounted
+  while closed (a running sheet metronome would stop on unmount). Drawers sit at z-index 10000+, above alphaTab's
+  cursor and selection layers.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.

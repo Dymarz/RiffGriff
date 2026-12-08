@@ -350,6 +350,9 @@ export const de: Messages = {
     note: 'Die Taktart kommt aus dem Tab. Das Einzählen behält seinen eigenen Klick.',
   },
   song: {
+    player: 'Player',
+    loopBars: (from, to) => `⟳ ${from}–${to}`,
+    moreControls: 'Weitere Regler, Abschnitte und Notizen',
     readError: (msg) => `Datei konnte nicht gelesen werden: ${msg}`,
     cleanSections: (tempo, names) => `✓ Sauber bei ${tempo}%: ${names}`,
     cleanSession: (tempo) => `✓ Sauber bei ${tempo}%, mit dieser Übungssession gespeichert`,
@@ -465,6 +468,8 @@ export const de: Messages = {
     reached: (tempo) => `Ziel erreicht: ${tempo}%`,
   },
   sheet: {
+    player: 'Seiten und Timer',
+    moreControls: 'Metronom, Ansicht und Notizen',
     openError: (photo, msg) => `${photo ? 'Die Fotos konnten' : 'Das PDF konnte'} nicht geöffnet werden: ${msg}`,
     notFound: 'Noten nicht gefunden',
     pages: (a, b) => `Seiten ${a}–${b}`,

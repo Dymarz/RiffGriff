@@ -288,7 +288,7 @@ button.tag.excluded {
     right: 0;
     bottom: 0;
     top: auto;
-    z-index: 901;
+    z-index: 10001;
     width: auto;
     max-height: 85dvh;
     overflow-y: auto;

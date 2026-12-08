@@ -355,6 +355,9 @@ export const en = {
     note: 'The time signature comes from the tab. Count-in keeps its own click.',
   },
   song: {
+    player: 'Player',
+    loopBars: (from: number, to: number) => `⟳ ${from}–${to}`,
+    moreControls: 'More controls, sections and notes',
     readError: (msg: string) => `Could not read file: ${msg}`,
     cleanSections: (tempo: number, names: string) => `✓ Clean at ${tempo}%: ${names}`,
     cleanSession: (tempo: number) => `✓ Clean at ${tempo}%, saved with this practice session`,
@@ -471,6 +474,8 @@ export const en = {
     reached: (tempo: number) => `Target reached: ${tempo}%`,
   },
   sheet: {
+    player: 'Pages and timer',
+    moreControls: 'Metronome, view and notes',
     openError: (photo: boolean, msg: string) => `Could not open ${photo ? 'the photos' : 'the PDF'}: ${msg}`,
     notFound: 'Sheet music not found',
     pages: (a: number, b: number) => `Pages ${a}–${b}`,
