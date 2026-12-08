@@ -17,6 +17,8 @@ export class TabPlayer {
   readonly api: alphaTab.AlphaTabApi;
 
   readonly loading = signal(true);
+  /** Size of the notation (alphaTab's display scale). */
+  readonly scale = signal(1);
   readonly ready = signal(false); // sound font + midi loaded
   readonly playing = signal(false);
   readonly error = signal<string | null>(null);
@@ -79,14 +81,16 @@ export class TabPlayer {
   constructor(
     private readonly container: HTMLElement,
     scrollElement: HTMLElement,
+    scale = 1,
   ) {
+    this.scale.value = scale;
     const base = document.baseURI;
     this.api = new alphaTab.AlphaTabApi(container, {
       core: {
         fontDirectory: new URL('font/', base).href,
         includeNoteBounds: false,
       },
-      display: { layoutMode: alphaTab.LayoutMode.Page, scale: 1.0 },
+      display: { layoutMode: alphaTab.LayoutMode.Page, scale },
       player: {
         playerMode: alphaTab.PlayerMode.EnabledSynthesizer,
         soundFont: new URL('soundfont/sonivox.sf2', base).href,
@@ -279,6 +283,15 @@ export class TabPlayer {
     this.midiReady = false;
     this.resumePlaying = wasPlaying;
     this.api.loadMidiForScore();
+  }
+
+  /** Changes the size of the notation and renders the score again. */
+  setScale(scale: number) {
+    if (scale === this.scale.peek()) return;
+    this.scale.value = scale;
+    this.api.settings.display.scale = scale;
+    this.api.updateSettings();
+    if (this.api.score) this.api.render();
   }
 
   setTempo(percent: number) {

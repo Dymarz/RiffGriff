@@ -16,7 +16,8 @@
   padding: 0.5rem 1.25rem;
   border-bottom: 1px solid var(--line);
 }
-.section-bar .clean-button {
+.section-bar .clean-button,
+.song-drawer .clean-button {
   margin-left: auto;
   padding: 0.25rem 0.8rem;
   font-weight: 650;
