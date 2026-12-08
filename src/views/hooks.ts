@@ -1,0 +1,69 @@
+// Hooks shared by several views.
+import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { PracticeTimer } from '../lib/practice';
+import { keepSession } from '../lib/store';
+import { recordSessions } from '../lib/actions';
+import { shortcutKey } from '../lib/shortcuts';
+import type { LibraryKey } from '../lib/library';
+
+/**
+ * Single-key shortcuts while the view is shown: key (lower case, or a name like 'ArrowLeft', see
+ * `shortcutKey`) → action. Pass null to have none for now. The latest actions are used, so they may
+ * read the current state.
+ */
+export function useShortcuts(actions: Record<string, () => void> | null): void {
+  const latest = useRef(actions);
+  latest.current = actions;
+  const on = actions !== null;
+  useEffect(() => {
+    if (!on) return;
+    const onKey = (e: KeyboardEvent) => {
+      const k = shortcutKey(e);
+      const run = k === null ? undefined : latest.current?.[k];
+      if (!run) return;
+      e.preventDefault();
+      run();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [on]);
+}
+
+/**
+ * Closes a popover on a click outside of it or on Escape, while it is open. Returns the ref for the
+ * element that holds the button and the popover.
+ */
+export function useDismiss<T extends HTMLElement = HTMLDivElement>(open: boolean, close: () => void) {
+  const ref = useRef<T>(null);
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && latest.current();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && latest.current();
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [open]);
+  return ref;
+}
+
+/**
+ * The practice timer of this visit of `path`. Its sessions go into the library once a minute, when the
+ * page is hidden, before the folder is closed and when the visit ends (leaving the song, or a value in
+ * `newVisitOn` changes, which starts a new visit with a new timer).
+ */
+export function usePracticeTimer(path: LibraryKey, ...newVisitOn: unknown[]): PracticeTimer {
+  const timer = useMemo(() => new PracticeTimer(path), [path, ...newVisitOn]);
+  useEffect(() => {
+    const endSession = keepSession(() => recordSessions(timer));
+    return () => {
+      timer.setPlaying(false, 0);
+      endSession();
+    };
+  }, [timer]);
+  return timer;
+}

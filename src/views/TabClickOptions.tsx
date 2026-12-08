@@ -1,23 +1,13 @@
 // Sound, accents and volume of the metronome that clicks along with tab playback.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { TabPlayer } from '../lib/player';
 import { TAB_ACCENTS, TAB_CLICK_SOUNDS } from '../lib/tabclick';
 import { t } from '../lib/i18n';
+import { useDismiss } from './hooks';
 
 export function TabClickOptions({ p }: { p: TabPlayer }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [open]);
+  const ref = useDismiss(open, () => setOpen(false));
   const s = p.clickSettings.value;
   const L = t().tabClick;
   return (

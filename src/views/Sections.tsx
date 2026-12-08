@@ -1,4 +1,3 @@
-import { updateSong } from '../lib/library';
 import type { TabPlayer } from '../lib/player';
 import {
   SECTION_STATUSES,
@@ -17,16 +16,8 @@ import {
 } from '../lib/sections';
 import { TEMPO_MAX, TEMPO_MIN } from '../lib/trainer';
 import { ChordIcon } from './Logo';
-import { mutate } from '../lib/store';
+import { setSections } from '../lib/actions';
 import { t } from '../lib/i18n';
-
-export function setSections(path: string, fn: (list: Section[]) => Section[]) {
-  mutate((lib) => {
-    const song = lib.songs[path];
-    if (!song) return lib;
-    return updateSong(lib, path, { sections: fn(song.sections ?? []) });
-  });
-}
 
 /** Loops a section; Shift chains it with the current loop. */
 function playSection(p: TabPlayer, s: Section, shift: boolean) {

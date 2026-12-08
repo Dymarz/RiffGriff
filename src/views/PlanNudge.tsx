@@ -1,8 +1,9 @@
 // The gentle hint in the player when a plan item's target time is up. Never switches by itself.
 import { useEffect, useState } from 'preact/hooks';
 import { todayKey } from '../lib/library';
-import { dayOf, itemTitle, itemsFor, planOf, toggleDone, withPlan } from '../lib/plan';
-import { library, mutate } from '../lib/store';
+import { dayOf, itemTitle, itemsFor, planOf, toggleDone } from '../lib/plan';
+import { library } from '../lib/store';
+import { updatePlan } from '../lib/actions';
 import { route, songHref } from '../lib/router';
 import { t } from '../lib/i18n';
 
@@ -33,7 +34,7 @@ export function PlanNudge({ path, seconds }: { path: string; seconds: () => numb
   const next = items.slice(at + 1).find(open) ?? items.slice(0, at).find(open) ?? null;
 
   const go = () => {
-    if (!done.includes(item.id)) mutate((l) => withPlan(l, (p) => toggleDone(p, day, item.id)));
+    if (!done.includes(item.id)) updatePlan((p) => toggleDone(p, day, item.id));
     location.hash = next ? songHref(next.song, next.sectionId, next.id) : '#/today';
   };
   const L = t().nudge;
