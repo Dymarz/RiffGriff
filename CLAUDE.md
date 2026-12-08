@@ -249,9 +249,10 @@ npm run preview    # serve dist/ on :4173
   (`name`, `getFile()`), never a `FileSystemFileHandle`. File dialogs call back on `change` only: a `cancel`
   event may come *before* the files (Playwright Firefox does that), so never treat it as the end; a `pick()` or
   `refresh()` cancelled there just stays pending.
-- Phone layout: `PHONE` (max-width 700px) and `useMedia` in `views/hooks.ts`. Structural changes go through
+- Phone layout: `PHONE` (max-width 700px, or a touch screen under 500 px high = phone turned sideways) and
+  `useMedia` in `views/hooks.ts`; CSS repeats that query as `@media (max-width: 700px), (max-height: 500px) and (pointer: coarse)`. Structural changes go through
   `useMedia(PHONE)` (app.tsx: top bar shows logo + save state only, `TabBar` from `PhoneNav.tsx` at the bottom,
-  hidden on a song page); pure layout through `@media (max-width: 700px)` in the area's CSS file. Drawers that
+  hidden on a song page); pure layout through that `@media` query in the area's CSS file. Drawers that
   slide up from the bottom: `<Drawer>` (`Drawer.tsx`, styles in `styles/phone.css`). The shell is `100dvh`, so
   the tab bar stays above Chrome's address bar. The library table turns into a list via CSS (`col-*` classes);
   sorting is then the `sort-select`. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
@@ -259,7 +260,9 @@ npm run preview    # serve dist/ on :4173
   Song pages on a phone: no tab bar; `song/PhonePlayer.tsx` (tabs) and the `phone-player` bar in SheetView put
   play/loop/tempo (or timer/pages) at the bottom and everything else in a `<Drawer open={…}>` that stays mounted
   while closed (a running sheet metronome would stop on unmount). Drawers sit at z-index 10000+, above alphaTab's
-  cursor and selection layers.
+  cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
+  `song/scoreScale.ts` (a computer always uses 100 %). Sideways, the app's top bar is hidden on song pages.
+  Today on a phone: daily goal, plan, week (folded, `WeekCard collapsible`), mood last.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.

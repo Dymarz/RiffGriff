@@ -102,7 +102,7 @@ main {
 .page {
   padding: 1.5rem;
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .page {
     padding: 1rem;
   }

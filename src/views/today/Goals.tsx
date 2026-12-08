@@ -73,19 +73,35 @@ export function GoalCard({ plan, minutes, day }: { plan: Plan; minutes: number; 
   );
 }
 
-export function WeekCard({ plan, day }: { plan: Plan; day: string }) {
+/** This week's goals. `collapsible` (phones): starts folded to one line with how many goals are reached. */
+export function WeekCard({ plan, day, collapsible = false }: { plan: Plan; day: string; collapsible?: boolean }) {
   const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(!collapsible);
   const lib = library.value;
   const L = t().today;
+  const done = plan.weekGoals.filter((g) => goalProgress(lib, plan, g, day) >= g.count).length;
   return (
-    <section class="card tp-week">
+    <section class={`card tp-week ${open ? '' : 'folded'}`}>
       <div class="card-head">
-        <h2>{L.thisWeek}</h2>
-        <button class="small" onClick={() => setEditing(!editing)}>
-          {editing ? L.done : plan.weekGoals.length ? L.edit : L.addGoal}
-        </button>
+        {collapsible ? (
+          <button class="tp-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <h2>{L.thisWeek}</h2>
+            {plan.weekGoals.length > 0 && <span class="muted small">{L.weekSummary(done, plan.weekGoals.length)}</span>}
+            <span class="tp-chevron" aria-hidden="true">
+              {open ? '▴' : '▾'}
+            </span>
+          </button>
+        ) : (
+          <h2>{L.thisWeek}</h2>
+        )}
+        {open && (
+          <button class="small" onClick={() => setEditing(!editing)}>
+            {editing ? L.done : plan.weekGoals.length ? L.edit : L.addGoal}
+          </button>
+        )}
       </div>
-      {plan.weekGoals.length === 0 && !editing && <p class="muted small">{L.weekEmpty}</p>}
+      {open && plan.weekGoals.length === 0 && !editing && <p class="muted small">{L.weekEmpty}</p>}
+      {open && (
       <div class="tp-goals">
         {plan.weekGoals.map((g) => {
           const n = goalProgress(lib, plan, g, day);
@@ -131,7 +147,8 @@ export function WeekCard({ plan, day }: { plan: Plan; day: string }) {
           );
         })}
       </div>
-      {editing && <GoalForm />}
+      )}
+      {open && editing && <GoalForm />}
     </section>
   );
 }

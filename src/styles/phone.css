@@ -141,7 +141,7 @@
 }
 
 /* ---------- top bar on a phone: logo and save state only */
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .topbar {
     gap: 0.6rem;
     padding: 0.4rem 0.9rem;
@@ -219,7 +219,7 @@
   min-height: 8rem;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .song-head {
     padding: 0.4rem 0.75rem;
     gap: 0.5rem;
@@ -241,7 +241,7 @@
     flex: none;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   /* the sections scroll sideways; "✓ Clean" stays in reach at the right end */
   .section-bar .clean-button {
     position: sticky;
@@ -269,11 +269,50 @@
 .pdf-song .phone-player .more {
   margin-left: auto;
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .section-bar {
     padding-right: 0;
   }
 }
 .song-drawer .practice-timer {
   margin-left: 0;
+}
+.score-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.score-zoom .zoom-value {
+  min-width: 3.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- phone turned sideways: every pixel of height for the score */
+@media (max-height: 500px) and (pointer: coarse) {
+  .shell:has(.song) .topbar {
+    display: none;
+  }
+  .song-head {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+  .song-head h1 {
+    font-size: 1rem;
+  }
+  .section-bar {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+  .phone-player {
+    padding-top: 0.3rem;
+    padding-bottom: calc(0.3rem + env(safe-area-inset-bottom));
+  }
+  .phone-player button {
+    min-height: 2.6rem;
+  }
+  .drawer {
+    max-height: 95dvh;
+  }
 }

@@ -10,6 +10,7 @@ import { Drawer } from '../Drawer';
 import { Controls } from './Controls';
 import { PracticeClock } from './PracticeClock';
 import { CapoSelect, GuitarSelect, TrackPicker } from './Sound';
+import { saveScoreScale, stepScale } from './scoreScale';
 
 export function PhonePlayer({
   p,
@@ -36,6 +37,11 @@ export function PhonePlayer({
   const [more, setMore] = useState(false);
   const loop = p.loop.value;
   const L = t().song;
+  const zoom = (dir: 1 | -1) => {
+    const next = stepScale(p.scale.value, dir);
+    saveScoreScale(next);
+    p.setScale(next);
+  };
   return (
     <>
       <div class="phone-player" role="toolbar" aria-label={L.player}>
@@ -68,6 +74,16 @@ export function PhonePlayer({
       <Drawer label={L.moreControls} open={more} onClose={() => setMore(false)} class="song-drawer">
         <div class="drawer-line">
           <PracticeClock p={p} manual={manual} timer={timer} />
+          <span class="group score-zoom" role="group" aria-label={L.notationSize}>
+            <span class="muted">{L.notationSize}</span>
+            <button class="icon" onClick={() => zoom(-1)} aria-label={L.notationSmaller}>
+              −
+            </button>
+            <span class="zoom-value">{Math.round(p.scale.value * 100)} %</span>
+            <button class="icon" onClick={() => zoom(1)} aria-label={L.notationLarger}>
+              +
+            </button>
+          </span>
         </div>
         <Controls p={p} path={path} trainerOpen={trainerOpen} toggleTrainer={toggleTrainer} trackInBar={trackInBar} setTrackInBar={setTrackInBar} />
         <div class="drawer-line sound-line">

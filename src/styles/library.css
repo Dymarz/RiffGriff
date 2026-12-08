@@ -214,7 +214,7 @@ button.tag.excluded {
   display: none;
 }
 /* ---------- phones: the table becomes a list, the details slide up from the bottom */
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .toolbar input[type='search'] {
     flex: 1 1 100%;
     max-width: none;

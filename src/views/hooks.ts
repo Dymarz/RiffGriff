@@ -6,8 +6,11 @@ import { recordSessions } from '../lib/actions';
 import { shortcutKey } from '../lib/shortcuts';
 import type { LibraryKey } from '../lib/library';
 
-/** Phones: below this width the app uses its phone layout (bottom tab bar, player bar, drawers). */
-export const PHONE = '(max-width: 700px)';
+/**
+ * Phones: the app uses its phone layout (bottom tab bar, player bar, drawers) below 700 px width, and on a
+ * touch screen less than 500 px high (a phone turned sideways). CSS uses the same query; keep them in step.
+ */
+export const PHONE = '(max-width: 700px), (max-height: 500px) and (pointer: coarse)';
 
 /** Whether a media query matches, updated when it changes. */
 export function useMedia(query: string): boolean {

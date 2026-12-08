@@ -220,6 +220,7 @@ export const de: Messages = {
     goal: 'Ziel',
     min: (n) => `${n} Min.`,
     thisWeek: 'Diese Woche',
+    weekSummary: (done, total) => `${done} von ${total} erreicht`,
     done: 'Fertig',
     edit: 'Bearbeiten',
     addGoal: '+ Ziel',
@@ -350,6 +351,9 @@ export const de: Messages = {
     note: 'Die Taktart kommt aus dem Tab. Das Einzählen behält seinen eigenen Klick.',
   },
   song: {
+    notationSize: 'Größe',
+    notationSmaller: 'Noten kleiner (mehr Takte im Bild)',
+    notationLarger: 'Noten größer',
     player: 'Player',
     loopBars: (from, to) => `⟳ ${from}–${to}`,
     moreControls: 'Weitere Regler, Abschnitte und Notizen',

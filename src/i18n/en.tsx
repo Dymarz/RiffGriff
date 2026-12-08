@@ -222,6 +222,7 @@ export const en = {
     goal: 'Goal',
     min: (n: number) => `${n} min`,
     thisWeek: 'This week',
+    weekSummary: (done: number, total: number) => `${done} of ${total} reached`,
     done: 'Done',
     edit: 'Edit',
     addGoal: '+ Goal',
@@ -355,6 +356,9 @@ export const en = {
     note: 'The time signature comes from the tab. Count-in keeps its own click.',
   },
   song: {
+    notationSize: 'Size',
+    notationSmaller: 'Smaller notation (more bars on screen)',
+    notationLarger: 'Larger notation',
     player: 'Player',
     loopBars: (from: number, to: number) => `⟳ ${from}–${to}`,
     moreControls: 'More controls, sections and notes',

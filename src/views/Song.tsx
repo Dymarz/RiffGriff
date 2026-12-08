@@ -21,6 +21,7 @@ import { CapoSelect, GuitarSelect, TrackPicker } from './song/Sound';
 import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
 import { PhonePlayer } from './song/PhonePlayer';
+import { loadScoreScale } from './song/scoreScale';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
   const song = library.value.songs[path];
@@ -41,7 +42,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
 
   useEffect(() => {
     if (!file || !hostRef.current || !scrollRef.current) return;
-    const p = new TabPlayer(hostRef.current, scrollRef.current);
+    const p = new TabPlayer(hostRef.current, scrollRef.current, phone ? loadScoreScale() : 1);
     const initial = library.value.songs[path]?.lastPractice;
     // Opened from Today with a section: start right there, at its last tempo.
     const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;
@@ -120,6 +121,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       manual.value = false;
     };
   }, [path, file, sectionId, manual, timer]);
+  // Turning the phone (or resizing the window) across the phone width: its zoom, or 100 % on a computer.
+  useEffect(() => player?.setScale(phone ? loadScoreScale() : 1), [player, phone]);
 
   // "✓ Clean": you played the loop (or the song) cleanly at the current tempo.
   const onClean = () => {
