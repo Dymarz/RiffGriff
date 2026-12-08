@@ -210,3 +210,89 @@ button.tag.excluded {
 .orphans li {
   margin: 0.3rem 0;
 }
+.sort-select {
+  display: none;
+}
+/* ---------- phones: the table becomes a list, the details slide up from the bottom */
+@media (max-width: 700px) {
+  .toolbar input[type='search'] {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .toolbar .spacer {
+    display: none;
+  }
+  .sort-select {
+    display: block;
+  }
+  table.songs,
+  .songs tbody {
+    display: block;
+  }
+  .songs thead {
+    display: none;
+  }
+  .songs tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title status'
+      'artist last'
+      'tags tags';
+    align-items: center;
+    gap: 0.2rem 0.75rem;
+    padding: 0.7rem 0.25rem;
+    border-bottom: 1px solid var(--bg3);
+  }
+  .songs td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .songs .col-title {
+    grid-area: title;
+    font-size: 1.05rem;
+  }
+  .songs .col-artist {
+    grid-area: artist;
+    color: var(--muted);
+  }
+  .songs .col-status {
+    grid-area: status;
+  }
+  .songs .col-last {
+    grid-area: last;
+    justify-self: end;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .songs .col-tags {
+    grid-area: tags;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .songs .col-tags:empty,
+  .songs .col-sections,
+  .songs .col-minutes,
+  .songs .path,
+  .songs .row-edit {
+    display: none;
+  }
+  .songs .col-status select {
+    padding: 0.35rem 0.5rem;
+  }
+  .detail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 901;
+    width: auto;
+    max-height: 85dvh;
+    overflow-y: auto;
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 -0.6rem 2rem rgb(0 0 0 / 0.45);
+  }
+}

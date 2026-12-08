@@ -106,6 +106,15 @@ export function LibraryView() {
             ))}
           </select>
           <TagFilter />
+          {/* Phones show the table as a list without its header, so sorting is a select there. */}
+          <label class="sort-select">
+            <span class="sr-only">{L.sortBy}</span>
+            <select value={sortKey.value} onChange={(e) => (sortKey.value = e.currentTarget.value as typeof sortKey.value)}>
+              {(['title', 'artist', 'status', 'last'] as const).map((k) => (
+                <option value={k}>{L.sortOption(L.col[k])}</option>
+              ))}
+            </select>
+          </label>
           {f.tags.length > 1 && (
             <button
               class="tag-mode"
@@ -167,7 +176,7 @@ export function LibraryView() {
                   class={sel === path ? 'selected' : ''}
                   onClick={() => toggleRow(path)}
                 >
-                  <td>
+                  <td class="col-title">
                     <span class={`file-type file-${fileKind(path)}`} title={typeTitle(path)}>
                       {fileTypeLabel(path)}
                     </span>
@@ -192,8 +201,8 @@ export function LibraryView() {
                       {isPhotoGroup(path) && ` · ${L.photos(pageCount(path))}`}
                     </div>
                   </td>
-                  <td>{song.artist}</td>
-                  <td>
+                  <td class="col-artist">{song.artist}</td>
+                  <td class="col-tags">
                     {song.tags.map((t) => (
                       <button
                         class="tag tag-chip"
@@ -208,7 +217,7 @@ export function LibraryView() {
                       </button>
                     ))}
                   </td>
-                  <td>
+                  <td class="col-status">
                     <StatusSelect path={path} status={song.status} />
                   </td>
                   <td class="muted col-sections">

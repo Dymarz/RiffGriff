@@ -1,0 +1,146 @@
+/* Phone layout (PHONE in views/hooks.ts, max-width 700px): tab bar at the bottom and drawers. */
+/* ---------- tab bar */
+.tabbar {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar a,
+.tabbar button {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 3.6rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar svg {
+  box-sizing: content-box;
+  padding: 0.15rem 1rem;
+  border-radius: 1rem;
+}
+.tabbar .active {
+  color: var(--fg);
+  /* the "More" button is a button: no theme's pressed-button look */
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.tabbar .active svg {
+  background: var(--bg3);
+}
+.tabbar :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* ---------- drawer (slides up from the bottom) */
+.drawer-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgb(0 0 0 / 0.5);
+}
+.drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 901;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  color: var(--fg);
+  border-top: 1px solid var(--line);
+  border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -0.6rem 2rem rgb(0 0 0 / 0.45);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: drawer-in 0.18s ease-out;
+}
+.drawer:focus {
+  outline: none;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateY(30%);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+.drawer-head {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.35rem 0.5rem 0;
+}
+.drawer-grip {
+  position: absolute;
+  left: 50%;
+  top: 0.55rem;
+  width: 2.5rem;
+  height: 0.25rem;
+  margin-left: -1.25rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+.drawer-close {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.drawer-body {
+  overflow-y: auto;
+  padding: 0 1rem 1rem;
+}
+/* one line of a menu drawer: a label left, its value or control right */
+.drawer-row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+  cursor: pointer;
+}
+.drawer-row:last-child {
+  border-bottom: 0;
+}
+.drawer-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.drawer-row .theme-select select {
+  font-size: 1rem;
+  padding: 0.45rem 0.6rem;
+}
+.drawer-row .heart-icon {
+  color: var(--accent);
+  margin-right: 0.3rem;
+}
+
+/* ---------- top bar on a phone: logo and save state only */
+@media (max-width: 700px) {
+  .topbar {
+    gap: 0.6rem;
+    padding: 0.4rem 0.9rem;
+  }
+}

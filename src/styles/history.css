@@ -157,3 +157,20 @@ table.sessions {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .stat-value {
+    font-size: 1.2rem;
+  }
+  .calendar {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .calendar-card,
+  .day-details {
+    padding: 0.75rem;
+  }
+}

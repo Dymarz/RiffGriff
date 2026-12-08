@@ -1,10 +1,26 @@
 // Hooks shared by several views.
-import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PracticeTimer } from '../lib/practice';
 import { keepSession } from '../lib/store';
 import { recordSessions } from '../lib/actions';
 import { shortcutKey } from '../lib/shortcuts';
 import type { LibraryKey } from '../lib/library';
+
+/** Phones: below this width the app uses its phone layout (bottom tab bar, player bar, drawers). */
+export const PHONE = '(max-width: 700px)';
+
+/** Whether a media query matches, updated when it changes. */
+export function useMedia(query: string): boolean {
+  const media = useMemo(() => window.matchMedia(query), [query]);
+  const [matches, setMatches] = useState(media.matches);
+  useEffect(() => {
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [media]);
+  return matches;
+}
 
 /**
  * Single-key shortcuts while the view is shown: key (lower case, or a name like 'ArrowLeft', see
