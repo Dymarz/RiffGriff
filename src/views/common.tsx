@@ -1,21 +1,6 @@
-import {
-  LEARNING_LIMIT,
-  STATUSES,
-  statusLabel,
-  changeStatus,
-  wouldExceedLearning,
-  type Status,
-} from '../lib/library';
-import { library, mutate } from '../lib/store';
-import { showToast } from '../lib/toast';
+import { STATUSES, statusLabel, type Status } from '../lib/library';
+import { setStatus } from '../lib/actions';
 import { t } from '../lib/i18n';
-
-export function setStatus(path: string, status: Status) {
-  if (status === 'learning' && wouldExceedLearning(library.value, path)) {
-    showToast(t().learningLimit(LEARNING_LIMIT), 'warn', 8000);
-  }
-  mutate((lib) => changeStatus(lib, path, status));
-}
 
 export function StatusSelect({ path, status }: { path: string; status: Status }) {
   return (

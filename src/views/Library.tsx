@@ -20,7 +20,6 @@ import {
   removeTags,
   tagUsage,
   songStats,
-  updateSong,
   type FileKind,
   type Filter,
   type SongEntry,
@@ -41,11 +40,13 @@ import {
   replaceLibrary,
   rescan,
 } from '../lib/store';
+import { patchSong } from '../lib/actions';
 import { songHref } from '../lib/router';
 import { showToast } from '../lib/toast';
 import { chooseJsonFile } from '../lib/dialogs';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
+import { useDismiss } from './hooks';
 import { t } from '../lib/i18n';
 
 // Module-level so the filter survives switching views.
@@ -278,7 +279,7 @@ export function LibraryView() {
 }
 
 function Detail({ path, song, tags }: { path: string; song: SongEntry; tags: string[] }) {
-  const set = (patch: Partial<SongEntry>) => mutate((lib) => updateSong(lib, path, patch));
+  const set = (patch: Partial<SongEntry>) => patchSong(path, patch);
   const val = (e: Event) => (e.target as HTMLInputElement | HTMLTextAreaElement).value;
   const L = t().library;
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -386,18 +387,7 @@ function SelectAll({ keys, sel, set }: { keys: string[]; sel: Set<string>; set: 
 function TagFilter() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [open]);
+  const ref = useDismiss(open, () => setOpen(false));
 
   const f = filter.value;
   const L = t().library;

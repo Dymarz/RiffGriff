@@ -3,10 +3,11 @@
 // Two views: "music stand" (two pages side by side, turned together) and "scroll" (one long
 // column). Zoom fits the page, fits the width or uses a fixed scale; larger pages scroll.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { displayTitle, isImageFile, isPhotoGroup, updateSong, upsertSession, type PdfViewSettings } from '../lib/library';
+import { displayTitle, isImageFile, isPhotoGroup, type PdfViewSettings } from '../lib/library';
 import { openSheet, type SheetDoc } from '../lib/sheet';
-import { PracticeTimer } from '../lib/practice';
-import { files, keepSession, library, mutate, pageFiles } from '../lib/store';
+import { files, library, pageFiles } from '../lib/store';
+import { patchSong } from '../lib/actions';
+import { usePracticeTimer, useShortcuts } from './hooks';
 import { StatusSelect, formatClock } from './common';
 import { SheetMetronome } from './SheetMetronome';
 import { PlanNudge } from './PlanNudge';
@@ -35,13 +36,13 @@ export function SheetView({ path }: { path: string }) {
   const [running, setRunning] = useState(false);
   const [showPanel, setShowPanel] = useState(true);
   const [pageSize, setPageSize] = useState({ width: 595, height: 842 }); // page 1 at 100 %, in CSS px
-  const timerRef = useRef<PracticeTimer | null>(null);
-  const planSeconds = useMemo(() => () => timerRef.current?.seconds ?? 0, []);
+  const timer = usePracticeTimer(path);
+  const planSeconds = useMemo(() => () => timer.seconds, [timer]);
   const [, tick] = useState(0);
   const [bodyRef, body] = useSize<HTMLDivElement>();
   const view = normalizeView(song?.pdfView ?? DEFAULT_VIEW);
   const setView = (patch: Partial<PdfViewSettings>) =>
-    mutate((lib) => (lib.songs[path] ? updateSong(lib, path, { pdfView: { ...view, ...patch } }) : lib));
+    patchSong(path, { pdfView: { ...view, ...patch } });
 
   // Load the document.
   useEffect(() => {
@@ -63,28 +64,18 @@ export function SheetView({ path }: { path: string }) {
     };
   }, [file, path, pageRefs.length]);
 
-  // Practice timer: counts only while running; a session is saved when leaving.
+  // Practice timer: counts only while running. The clock is redrawn every second.
   useEffect(() => {
-    const timer = new PracticeTimer(path);
-    timerRef.current = timer;
-    const endSession = keepSession(() => {
-      const list = timer.sessions();
-      if (list.length) mutate((lib) => list.reduce(upsertSession, lib));
-    });
     const id = setInterval(() => tick((n) => n + 1), 1000);
-    return () => {
-      timer.setPlaying(false, 0);
-      endSession();
-      clearInterval(id);
-    };
+    return () => clearInterval(id);
   }, [path]);
 
-  useEffect(() => timerRef.current?.setPlaying(running, 0), [running]);
+  useEffect(() => timer.setPlaying(running, 0), [running, timer]);
 
   // Remember the page as the "next spot".
   useEffect(() => {
     if (!doc) return;
-    mutate((lib) => (lib.songs[path] && lib.songs[path].lastPage !== page ? updateSong(lib, path, { lastPage: page }) : lib));
+    patchSong(path, { lastPage: page });
   }, [page, doc, path]);
 
   const pages = doc?.numPages ?? 0;
@@ -102,21 +93,14 @@ export function SheetView({ path }: { path: string }) {
 
   // Keys: arrows / PageUp / PageDown turn pages (foot pedals send these), Space starts/pauses
   // the timer, + / − zoom.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === ' ' && t.closest('button, a, summary, [role="button"]')) return; // presses that button
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') go(step);
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-step);
-      else if (e.key === ' ') setRunning((r) => !r);
-      else if (e.key === '+') zoomBy(1);
-      else if (e.key === '-') zoomBy(-1);
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+  useShortcuts({
+    ArrowRight: () => go(step),
+    PageDown: () => go(step),
+    ArrowLeft: () => go(-step),
+    PageUp: () => go(-step),
+    ' ': () => setRunning((r) => !r),
+    '+': () => zoomBy(1),
+    '-': () => zoomBy(-1),
   });
 
   if (!song || !file) {
@@ -130,7 +114,7 @@ export function SheetView({ path }: { path: string }) {
     );
   }
 
-  const seconds = timerRef.current?.seconds ?? 0;
+  const seconds = timer.seconds;
   const photo = isImageFile(path) || isPhotoGroup(path);
   const L = t().sheet;
   const shown = two && page + 1 <= pages ? L.pages(page, page + 1) : L.page(page);
@@ -241,7 +225,7 @@ export function SheetView({ path }: { path: string }) {
               <textarea
                 value={song.notes}
                 placeholder={t().song.notesPlaceholder}
-                onChange={(e) => mutate((lib) => updateSong(lib, path, { notes: (e.target as HTMLTextAreaElement).value }))}
+                onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
               />
             </label>
             <div class="help muted small">{L.keys(pages > 1)}</div>

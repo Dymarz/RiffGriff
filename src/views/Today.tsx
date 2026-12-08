@@ -26,27 +26,19 @@ import {
   tick,
   toggleDone,
   weekMoods,
-  withPlan,
   type Mood,
   type Plan,
   type PlanItem,
   type WeekGoal,
   type WeekGoalKind,
 } from '../lib/plan';
-import { existingPaths, files, library, mutate } from '../lib/store';
+import { existingPaths, files, library } from '../lib/store';
+import { updatePlan, updatePlanUndoable } from '../lib/actions';
 import { songHref } from '../lib/router';
 import { showToast } from '../lib/toast';
 import { fmtDay } from './charts';
 import { t } from '../lib/i18n';
 
-const updatePlan = (fn: (p: Plan) => Plan) => mutate((lib) => withPlan(lib, fn));
-
-/** Changes the plan and offers to undo it for a few seconds (for changes that throw something away). */
-function undoable(text: string, fn: (p: Plan) => Plan) {
-  const before = planOf(library.value);
-  updatePlan(fn);
-  showToast(text, 'info', 8000, { label: t().today.undo, run: () => updatePlan(() => before) });
-}
 
 export function Today() {
   const lib = library.value;
@@ -182,7 +174,7 @@ function WeekCard({ plan, day }: { plan: Plan; day: string }) {
               {editing && (
                 <span class="tp-goal-edit">
                   <span class="muted small">{goalHow(g)}</span>
-                  <button class="icon danger" aria-label={L.removeGoal(g.label)} onClick={() => undoable(L.removed(g.label), (p) => ({ ...p, weekGoals: p.weekGoals.filter((x) => x.id !== g.id) }))}>
+                  <button class="icon danger" aria-label={L.removeGoal(g.label)} onClick={() => updatePlanUndoable(L.removed(g.label), (p) => ({ ...p, weekGoals: p.weekGoals.filter((x) => x.id !== g.id) }))}>
                     ✕
                   </button>
                 </span>
@@ -343,7 +335,7 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
   const candidates = practiceCandidates(library.value, existingPaths.value).length;
   const suggest = (replace: boolean) => {
     if (!candidates) return showToast(L.nothingToSuggest, 'warn', 8000);
-    const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => undoable(L.replacedBySuggest, fn) : updatePlan;
+    const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => updatePlanUndoable(L.replacedBySuggest, fn) : updatePlan;
     change((p) =>
       editToday(p, day, (l) => {
         const base = replace ? [] : l;
@@ -365,7 +357,7 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
               aria-pressed={!ownList}
               onClick={() =>
                 ownList
-                  ? undoable(L.replacedByRoutine, (p) => setDay(p, day, { items: undefined }))
+                  ? updatePlanUndoable(L.replacedByRoutine, (p) => setDay(p, day, { items: undefined }))
                   : updatePlan((p) => setDay(p, day, { items: undefined }))
               }
               title={L.routineTitle}

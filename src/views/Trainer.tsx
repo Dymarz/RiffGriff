@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { updateSong } from '../lib/library';
 import type { TabPlayer } from '../lib/player';
-import { library, mutate } from '../lib/store';
+import { library } from '../lib/store';
+import { patchSong } from '../lib/actions';
 import { t } from '../lib/i18n';
 import { TEMPO_MAX, TEMPO_MIN, TempoTrainer, normalizeTrainer, type TrainerSettings } from '../lib/trainer';
 
@@ -46,7 +46,7 @@ export function TrainerPanel({ p, path }: { p: TabPlayer; path: string }) {
   function start() {
     const s = normalizeTrainer(settings);
     setSettings(s);
-    mutate((lib) => updateSong(lib, path, { trainer: s }));
+    patchSong(path, { trainer: s });
     if (!p.loop.value) p.loopWholeSong();
     else p.setLoopEnabled(true); // also jumps to the loop start
     p.setTempo(s.start);

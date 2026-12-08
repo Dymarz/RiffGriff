@@ -115,6 +115,12 @@ npm run preview    # serve dist/ on :4173
   plandata, so views import everything from `plan`).
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
+- Shared view code: `src/views/hooks.ts` has `useShortcuts` (single-key shortcuts; the rules — not in fields,
+  not with Ctrl/Cmd/Alt, Space on a focused button presses the button — are `shortcutKey` in `lib/shortcuts.ts`,
+  tested), `useDismiss` (close a popover on outside click / Escape) and `usePracticeTimer` (the visit's
+  `PracticeTimer`, saved via `keepSession`). Library changes used by several views are in `lib/actions.ts`
+  (`patchSong`, `setStatus`, `setSections`, `updatePlan`, `updatePlanUndoable`, `recordSessions`); don't export
+  such helpers from view files. `updateSong` returns the same library when nothing changes, so no write happens.
 - State: Preact signals in `src/lib/store.ts` (open folder, files, library, saving). The toast is `toast.ts`
   (`showToast`, `hideToast`), routes are `router.ts`; neither imports the store. Change the library only via `mutate()`; it writes
   library.json debounced. The write logic is `createSaver` (`saver.ts`, tested): "dirty" = the library is not

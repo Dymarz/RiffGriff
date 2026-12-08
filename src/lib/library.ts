@@ -292,9 +292,11 @@ export function syncWithFiles(lib: Library, keys: LibraryKey[], now = new Date()
   return { library: { ...lib, songs }, added, orphans };
 }
 
+/** Changes fields of an entry. Unknown path, or every value already the same: returns `lib` itself (nothing to write). */
 export function updateSong(lib: Library, path: LibraryKey, patch: Partial<SongEntry>): Library {
   const current = lib.songs[path];
   if (!current) return lib;
+  if (Object.entries(patch).every(([k, v]) => current[k] === v)) return lib;
   return { ...lib, songs: { ...lib.songs, [path]: { ...current, ...patch } } };
 }
 

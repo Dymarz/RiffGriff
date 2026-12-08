@@ -3,7 +3,6 @@
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Metronome } from '../lib/click';
-import { updateSong } from '../lib/library';
 import {
   BPM_MAX,
   BPM_MIN,
@@ -23,8 +22,10 @@ import {
   withGrouping,
   withMeter,
 } from '../lib/metronome';
-import { library, mutate } from '../lib/store';
+import { library } from '../lib/store';
+import { patchSong } from '../lib/actions';
 import { t } from '../lib/i18n';
+import { useDismiss, useShortcuts } from './hooks';
 
 /** `onStart` runs when the metronome is switched on (the view starts its practice timer then). */
 export function SheetMetronome({ path, onStart }: { path: string; onStart: () => void }) {
@@ -35,23 +36,13 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
   useEffect(() => () => m.destroy(), [m]);
   useEffect(() => m.set(settings), [m, JSON.stringify(settings)]);
   const save = (next: MetronomeSettings) =>
-    mutate((lib) => (lib.songs[path] ? updateSong(lib, path, { metronome: normalizeMetronome(next) }) : lib));
+    patchSong(path, { metronome: normalizeMetronome(next) });
   const toggle = () => {
     if (!m.running.value) onStart();
     m.toggle();
   };
   // M switches the metronome on and off.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key !== 'm' && e.key !== 'M') return;
-      e.preventDefault();
-      toggle();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  useShortcuts({ m: toggle });
   const tap = () => {
     taps.current = currentTaps([...taps.current, performance.now()]).slice(-5);
     const bpm = tapTempo(taps.current);
@@ -135,18 +126,7 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
 /** "Sound & accents" button with its popover. */
 function MetronomeOptions({ m, settings, save }: { m: Metronome; settings: MetronomeSettings; save: (s: MetronomeSettings) => void }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [open]);
+  const ref = useDismiss(open, () => setOpen(false));
   const meter = parseMeter(settings.meter)!;
   const groupings = groupingsFor(meter);
   const grouping = settings.grouping.join('+');

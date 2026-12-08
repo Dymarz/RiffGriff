@@ -217,6 +217,12 @@ describe('helpers', () => {
     expect(formatLoop({ trackIndex: 0, loop: null, tempoPercent: 100 })).toBe('Whole song · 100%');
   });
 
+  it('updateSong returns the same library when nothing changes', () => {
+    const l = syncWithFiles(emptyLibrary(), ['a.gp']).library;
+    expect(updateSong(l, 'a.gp', { notes: '' })).toBe(l);
+    expect(updateSong(l, 'a.gp', { notes: 'x' }).songs['a.gp'].notes).toBe('x');
+  });
+
   it('updateSong ignores unknown paths', () => {
     const l = lib({});
     expect(updateSong(l, 'nope', { status: 'mastered' })).toBe(l);
