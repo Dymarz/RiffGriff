@@ -87,14 +87,17 @@ export const de: Messages = {
     toStart: 'Zur Startseite',
   },
   start: {
+    whyTile: 'Was die App kann, mit Tour',
+    guideTile: 'Ordner einrichten und loslegen',
+    backToStart: 'Start',
     tagline: 'Deine eigenen Tabs und Noten, mit einem klaren Plan zum Lernen.',
     accessDenied: 'Der Zugriff auf den Ordner wurde nicht erlaubt.',
-    unsupportedTitle: 'Öffne es auf deinem Computer',
+    unsupportedTitle: 'Dieser Browser kann keinen Ordner öffnen',
     unsupportedText:
-      'Riff ’n’ Griff arbeitet mit dem Tab-Ordner auf deinem Computer. Handys und Tablets können im Browser noch keinen Ordner öffnen.',
+      'Riff ’n’ Griff arbeitet mit einem Ordner deiner Tabs. Am Computer können ihn Chrome, Edge, Firefox und Safari öffnen, auf dem Handy Chrome für Android. Dieser Browser kann es nicht.',
     unsupportedOpen: (host) => (
       <>
-        Schau dich gern um und öffne dann <strong>{host}</strong> auf deinem Computer.
+        Schau dich gern um und öffne dann <strong>{host}</strong> am Computer oder in Chrome auf Android.
       </>
     ),
     copyLink: 'Link kopieren',

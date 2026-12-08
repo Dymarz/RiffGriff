@@ -24,6 +24,9 @@ npm run preview    # serve dist/ on :4173
   PR 1 and changed in PR 2 conflicts add/add). Merge them in order with "Create a merge commit" or
   "Rebase and merge", or merge the last one with a merge commit (GitHub then marks the earlier ones as merged).
   If they get squashed anyway, rebase the next branch onto main before merging it.
+  GitHub retargets PR 2 to `main` only once PR 1's branch is deleted. Merging PR 2 right after PR 1 (base not
+  switched yet) lands it in PR 1's branch, not in `main` (happened with #52): check the base before merging,
+  or open a follow-up PR from PR 1's branch to `main`.
 
 ## CI / deployment
 - `.github/workflows/ci.yml` runs `npm ci`, tests and build on every PR and push to `main`, and uploads
@@ -224,12 +227,15 @@ npm run preview    # serve dist/ on :4173
   `public/screenshots/*.webp` (committed, precached). It loads the demo library from
   `scripts/demo-library.mjs` (alphaTex → `.gp` via alphaTab's `Gp7Exporter`, plus a seeded library.json,
   fixed date 2026-12-05). Only public domain or self-written pieces go in there. Regenerate after UI changes.
+  `--phone` writes the phone set for the tour on phones to `public/screenshots/phone/` (412×915 touch, stored at
+  1.5×); `FeatureTour` picks it with `useMedia(PHONE)`. Regenerate both after UI changes.
   Sheet music: the generator renders notation to SVG in Node (alphaTab `ScoreRenderer`, engine `svg`, Bravura
   via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
   `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.
-- Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
-  (`PHONE` in views/hooks.ts). Phones and tablets (no `showDirectoryPicker`, no fine pointer) get `Unsupported` with a
-  copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
+- Start page widths: side panel from 1200 px, rail from 700 px; on a phone (`PHONE` in views/hooks.ts) the
+  app-like start screen of `StartPhone.tsx` (open button, tiles to Why and Guide, small imprint/privacy links;
+  about pages open as pages of their own with "← Start"). Chrome on Android has `showDirectoryPicker`. Browsers
+  without it on a touch screen (no fine pointer, e.g. iOS) get `Unsupported` with a copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
 - Folder sources (`src/lib/sources/`): `index.ts` lists them (`SOURCES`), each is a `FolderSource` in its own file:
   `handle.ts` (Chrome, Edge) reads and writes library.json in the folder; `browser.ts` (Firefox, desktop Safari)
   reads the folder via `<input webkitdirectory>` on every visit and keeps library.json in IndexedDB

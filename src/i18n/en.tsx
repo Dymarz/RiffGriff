@@ -90,14 +90,17 @@ export const en = {
     toStart: 'Go to the start page',
   },
   start: {
+    whyTile: 'What the app does, with a tour',
+    guideTile: 'Set up your folder and get going',
+    backToStart: 'Start',
     tagline: 'Your own tabs and sheet music, with a clear plan for learning them.',
     accessDenied: 'Access to the folder was not granted.',
-    unsupportedTitle: 'Open it on your computer',
+    unsupportedTitle: 'This browser can’t open a folder',
     unsupportedText:
-      'Riff ’n’ Griff works with the tab folder on your computer. Phones and tablets can’t open a folder in the browser yet.',
+      'Riff ’n’ Griff works with a folder of your tabs. On a computer Chrome, Edge, Firefox and Safari can open one, on a phone Chrome for Android. This browser can’t.',
     unsupportedOpen: (host: string) => (
       <>
-        Have a look around, then open <strong>{host}</strong> on your computer.
+        Have a look around, then open <strong>{host}</strong> on your computer or in Chrome on Android.
       </>
     ),
     copyLink: 'Copy link',
