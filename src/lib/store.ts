@@ -1,10 +1,12 @@
-// Global app state (Preact signals) and the debounced library.json writer.
+// App state of the open folder (Preact signals): its files and library, opening and closing it, and writing
+// library.json (debounced, merged with other tabs). Routes are in router.ts, the toast in toast.ts.
 import { computed, signal } from '@preact/signals';
 import { LIBRARY_FILE, type FileRef, type Folder } from './sources/folder';
 import { handleFolder, rememberFolderHandle } from './sources/handle';
 import { browserFolder, chooseFolderFiles, persistStorage, rememberBrowserFolder, type PickedFolder } from './sources/browser';
 import { downloadLibrary } from './dialogs';
 import { t } from './i18n';
+import { showToast } from './toast';
 import { createSaver, type SaveState } from './saver';
 import type { ScoreMeta } from './meta';
 import { mergeLibrary } from './merge';
@@ -29,67 +31,12 @@ export const files = signal<Map<LibraryKey, FileRef>>(new Map());
 export const pageFiles = signal<Map<LibraryKey, FileRef[]>>(new Map());
 export const library = signal<Library>(emptyLibrary());
 export const saveState = signal<SaveState>('saved');
-/** A short message at the bottom; `action` adds a button to it, e.g. Undo. */
-export interface ToastAction {
-  label: string;
-  run: () => void;
-}
-export const toast = signal<{ text: string; kind: 'info' | 'warn' | 'error'; action?: ToastAction } | null>(null);
-
 export const existingPaths = computed(() => new Set(files.value.keys()));
 export const orphans = computed(() =>
   Object.keys(library.value.songs)
     .filter((p) => !files.value.has(p))
     .sort(),
 );
-
-// ---------------------------------------------------------------- routing
-
-export type Route =
-  | { name: 'today' }
-  | { name: 'library' }
-  | { name: 'history' }
-  | { name: 'song'; path: LibraryKey; section?: string; plan?: string }
-  | { name: 'info'; page: InfoPage };
-
-/** About pages: on the start screen, and reachable as #/why etc. with a folder open too. */
-export const INFO_PAGES = ['why', 'guide', 'imprint', 'privacy'] as const;
-export type InfoPage = (typeof INFO_PAGES)[number];
-
-function parseHash(hash: string): Route {
-  const h = hash.replace(/^#\/?/, '');
-  if (h.startsWith('song/')) {
-    // The path is URI-encoded, so a literal '?' only ever starts the query.
-    const [encPath, query = ''] = h.slice(5).split('?');
-    const q = new URLSearchParams(query);
-    return { name: 'song', path: decodeURIComponent(encPath), section: q.get('section') ?? undefined, plan: q.get('plan') ?? undefined };
-  }
-  if (h === 'library') return { name: 'library' };
-  if (h === 'history') return { name: 'history' };
-  if ((INFO_PAGES as readonly string[]).includes(h)) return { name: 'info', page: h as InfoPage };
-  return { name: 'today' };
-}
-
-export const route = signal<Route>(parseHash(location.hash));
-window.addEventListener('hashchange', () => (route.value = parseHash(location.hash)));
-
-/** Link to a song, optionally at a section and as an item of today's plan (for its time hint). */
-export function songHref(path: LibraryKey, sectionId?: string, planItem?: string): string {
-  const q = new URLSearchParams();
-  if (sectionId) q.set('section', sectionId);
-  if (planItem) q.set('plan', planItem);
-  const query = q.toString();
-  return `#/song/${encodeURIComponent(path)}${query ? `?${query}` : ''}`;
-}
-
-// ---------------------------------------------------------------- toast
-
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
-export function showToast(text: string, kind: 'info' | 'warn' | 'error' = 'info', ms = 5000, action?: ToastAction) {
-  toast.value = { text, kind, action };
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.value = null), ms);
-}
 
 // ---------------------------------------------------------------- persistence
 

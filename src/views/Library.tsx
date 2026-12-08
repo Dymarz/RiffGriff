@@ -40,9 +40,9 @@ import {
   readLibraryFile,
   replaceLibrary,
   rescan,
-  showToast,
-  songHref,
 } from '../lib/store';
+import { songHref } from '../lib/router';
+import { showToast } from '../lib/toast';
 import { chooseJsonFile } from '../lib/dialogs';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';

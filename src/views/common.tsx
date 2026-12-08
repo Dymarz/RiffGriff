@@ -6,7 +6,8 @@ import {
   wouldExceedLearning,
   type Status,
 } from '../lib/library';
-import { library, mutate, showToast } from '../lib/store';
+import { library, mutate } from '../lib/store';
+import { showToast } from '../lib/toast';
 import { t } from '../lib/i18n';
 
 export function setStatus(path: string, status: Status) {

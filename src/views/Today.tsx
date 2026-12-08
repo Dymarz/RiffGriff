@@ -33,7 +33,9 @@ import {
   type WeekGoal,
   type WeekGoalKind,
 } from '../lib/plan';
-import { existingPaths, files, library, mutate, showToast, songHref } from '../lib/store';
+import { existingPaths, files, library, mutate } from '../lib/store';
+import { songHref } from '../lib/router';
+import { showToast } from '../lib/toast';
 import { fmtDay } from './charts';
 import { t } from '../lib/i18n';
 

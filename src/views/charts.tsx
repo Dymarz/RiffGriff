@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { addDays, formatMinutes, minutesBySong, type Phase } from '../lib/history';
 import { STATUSES, displayTitle, statusLabel, type Library, type Session, type Status } from '../lib/library';
 import { locale, t } from '../lib/i18n';
-import { songHref } from '../lib/store';
+import { songHref } from '../lib/router';
 
 export function fmtDay(day: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }): string {
   const [y, m, d] = day.split('-').map(Number);
