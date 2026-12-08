@@ -27,7 +27,7 @@ import {
   serializeLibrary,
   songStats,
   syncWithFiles,
-  todayList,
+  practiceCandidates,
   updateSong,
   upsertSession,
   wouldExceedLearning,
@@ -180,7 +180,7 @@ describe('mostlyOrphaned', () => {
   });
 });
 
-describe('todayList', () => {
+describe('practiceCandidates', () => {
   it('lists learning and refresh, never practiced first, then oldest first', () => {
     const l = lib(
       {
@@ -195,8 +195,8 @@ describe('todayList', () => {
         { song: 'old.gp4', date: '2026-11-01T10:00:00', minutes: 5, maxTempoPercent: 80 },
       ],
     );
-    expect(todayList(l)).toEqual(['never.gp4', 'old.gp4', 'recent.gp4']);
-    expect(todayList(l, new Set(['old.gp4', 'recent.gp4']))).toEqual(['old.gp4', 'recent.gp4']);
+    expect(practiceCandidates(l)).toEqual(['never.gp4', 'old.gp4', 'recent.gp4']);
+    expect(practiceCandidates(l, new Set(['old.gp4', 'recent.gp4']))).toEqual(['old.gp4', 'recent.gp4']);
   });
 });
 

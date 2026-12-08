@@ -1,0 +1,96 @@
+// Firefox and Safari on a computer: the folder is read through a file input on every visit. It can't be
+// written, so library.json lives in the browser (IndexedDB). A library.json in the folder is only read once,
+// as the starting point, when the browser has none for that folder yet. Only the folder's name is remembered.
+import { get, set } from 'idb-keyval';
+import { isLibraryFile, type LibraryKey } from '../library';
+import { chooseFiles } from '../dialogs';
+import { LIBRARY_FILE, sortedByPath, type FileRef, type Folder } from './folder';
+
+const BROWSER_FOLDER_KEY = 'browserFolder';
+const browserLibraryKey = (name: string) => `library:${name}`;
+
+/**
+ * Phones and tablets also know `webkitdirectory`, but can't pick a folder with it, so they are left out
+ * (no fine pointer).
+ */
+export function canReadFolder(): boolean {
+  if (typeof window === 'undefined') return false;
+  return 'webkitdirectory' in HTMLInputElement.prototype && window.matchMedia('(any-pointer: fine)').matches;
+}
+
+export interface PickedFolder {
+  name: string;
+  /** Library files by path relative to the folder. */
+  files: Map<LibraryKey, FileRef>;
+  /** The folder's own library.json, if there is one. */
+  libraryFile: File | null;
+}
+
+/** Splits the files of a folder input into library files and the root library.json. */
+export function pickedFolder(picked: { file: File; path: string }[]): PickedFolder | null {
+  if (picked.length === 0) return null;
+  const name = picked[0].path.split('/')[0];
+  const files = new Map<LibraryKey, FileRef>();
+  let libraryFile: File | null = null;
+  for (const { file, path } of picked) {
+    const rel = path.split('/').slice(1);
+    if (rel.length === 0 || rel.some((part) => part.startsWith('.'))) continue;
+    const key = rel.join('/');
+    if (key === LIBRARY_FILE) libraryFile = file;
+    else if (isLibraryFile(file.name)) files.set(key, fileRef(file));
+  }
+  return { name, files: sortedByPath(files), libraryFile };
+}
+
+function fileRef(file: File): FileRef {
+  return { name: file.name, getFile: async () => file };
+}
+
+/**
+ * Opens the browser's folder dialog and calls `onPicked` once files are chosen. Call from a click.
+ * Cancelling calls nothing (see `chooseFiles`).
+ */
+export function chooseFolderFiles(onPicked: (folder: PickedFolder) => void): void {
+  chooseFiles({ webkitdirectory: true, multiple: true }, (input) => {
+    const picked = pickedFolder([...(input.files ?? [])].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
+    if (picked) onPicked(picked);
+  });
+}
+
+export async function rememberBrowserFolder(name: string): Promise<void> {
+  await set(BROWSER_FOLDER_KEY, name);
+}
+
+export async function rememberedBrowserFolder(): Promise<string | undefined> {
+  return get<string>(BROWSER_FOLDER_KEY);
+}
+
+export function browserFolder(picked: PickedFolder): Folder {
+  const key = browserLibraryKey(picked.name);
+  let { files, libraryFile } = picked;
+  return {
+    kind: 'browser',
+    name: picked.name,
+    scan: async () => files,
+    async readLibrary() {
+      const stored = await get<string>(key);
+      if (stored !== undefined) return stored;
+      return libraryFile ? libraryFile.text() : null;
+    },
+    writeLibrary: (text) => set(key, text),
+    writeBackup: (text) => set(`${key}:backup`, text),
+    replaceFiles(next) {
+      files = next.files;
+      libraryFile = next.libraryFile;
+    },
+  };
+}
+
+/** Asks the browser not to evict the stored library under storage pressure. */
+export async function persistStorage(): Promise<void> {
+  try {
+    if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
+  } catch {
+    /* not available: the data stays, just without the guarantee */
+  }
+}

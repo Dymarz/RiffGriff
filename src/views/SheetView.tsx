@@ -27,8 +27,8 @@ function normalizeView(v: unknown): PdfViewSettings {
 
 export function SheetView({ path }: { path: string }) {
   const song = library.value.songs[path];
-  const handle = files.value.get(path);
-  const handles = pageFiles.value.get(path) ?? (handle ? [handle] : []);
+  const file = files.value.get(path);
+  const pageRefs = pageFiles.value.get(path) ?? (file ? [file] : []);
   const [doc, setDoc] = useState<SheetDoc | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(song?.lastPage ?? 1);
@@ -45,10 +45,10 @@ export function SheetView({ path }: { path: string }) {
 
   // Load the document.
   useEffect(() => {
-    if (!handle) return;
+    if (!file) return;
     let cancelled = false;
     let loaded: SheetDoc | null = null;
-    openSheet(handles, path)
+    openSheet(pageRefs, path)
       .then(async (d) => {
         if (cancelled) return d.destroy();
         loaded = d;
@@ -61,7 +61,7 @@ export function SheetView({ path }: { path: string }) {
       cancelled = true;
       loaded?.destroy();
     };
-  }, [handle, path, handles.length]);
+  }, [file, path, pageRefs.length]);
 
   // Practice timer: counts only while running; a session is saved when leaving.
   useEffect(() => {
@@ -119,7 +119,7 @@ export function SheetView({ path }: { path: string }) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (!song || !handle) {
+  if (!song || !file) {
     return (
       <div class="page narrow">
         <h1>{t().sheet.notFound}</h1>

@@ -16,7 +16,7 @@ import { t } from '../lib/i18n';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
   const song = library.value.songs[path];
-  const handle = files.value.get(path);
+  const file = files.value.get(path);
   const hostRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<TabPlayer | null>(null);
@@ -30,7 +30,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const timerRef = useRef<PracticeTimer | null>(null);
 
   useEffect(() => {
-    if (!handle || !hostRef.current || !scrollRef.current) return;
+    if (!file || !hostRef.current || !scrollRef.current) return;
     const p = new TabPlayer(hostRef.current, scrollRef.current);
     const timer = new PracticeTimer(path);
     timerRef.current = timer;
@@ -42,7 +42,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     p.setLoopGap(loadLoopGap());
     const disposeGap = p.loopGap.subscribe((g) => saveLoopGap(g));
 
-    void handle
+    void file
       .getFile()
       .then((f) => f.arrayBuffer())
       .then((buf) => {
@@ -119,7 +119,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       timerRef.current = null;
       manual.value = false;
     };
-  }, [path, handle, sectionId, manual]);
+  }, [path, file, sectionId, manual]);
 
   // "✓ Clean": you played the loop (or the song) cleanly at the current tempo.
   const onClean = () => {
@@ -142,7 +142,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const sections = song?.sections ?? [];
   const L = t().song;
 
-  if (!song || !handle) {
+  if (!song || !file) {
     return (
       <div class="page narrow">
         <h1>{L.notFound}</h1>

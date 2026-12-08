@@ -1,6 +1,9 @@
 // Global app state (Preact signals) and the debounced library.json writer.
 import { computed, signal } from '@preact/signals';
-import * as fsx from './fs';
+import { LIBRARY_FILE, type FileRef, type Folder } from './sources/folder';
+import { handleFolder, rememberFolderHandle } from './sources/handle';
+import { browserFolder, chooseFolderFiles, persistStorage, rememberBrowserFolder, type PickedFolder } from './sources/browser';
+import { downloadLibrary } from './dialogs';
 import { t } from './i18n';
 import { createSaver, type SaveState } from './saver';
 import type { ScoreMeta } from './meta';
@@ -15,14 +18,15 @@ import {
   serializeLibrary,
   syncWithFiles,
   type Library,
+  type LibraryKey,
 } from './library';
 
 /** The open folder: written directly (Chrome, Edge) or read only, with library.json in the browser. */
-export const folder = signal<fsx.Folder | null>(null);
+export const folder = signal<Folder | null>(null);
 /** Library key → file. For a photo folder (key ends in "/") this is its first page. */
-export const files = signal<Map<string, fsx.FileRef>>(new Map());
+export const files = signal<Map<LibraryKey, FileRef>>(new Map());
 /** Photo folder key → its pages in order. */
-export const pageFiles = signal<Map<string, fsx.FileRef[]>>(new Map());
+export const pageFiles = signal<Map<LibraryKey, FileRef[]>>(new Map());
 export const library = signal<Library>(emptyLibrary());
 export const saveState = signal<SaveState>('saved');
 /** A short message at the bottom; `action` adds a button to it, e.g. Undo. */
@@ -45,7 +49,7 @@ export type Route =
   | { name: 'today' }
   | { name: 'library' }
   | { name: 'history' }
-  | { name: 'song'; path: string; section?: string; plan?: string }
+  | { name: 'song'; path: LibraryKey; section?: string; plan?: string }
   | { name: 'info'; page: InfoPage };
 
 /** About pages: on the start screen, and reachable as #/why etc. with a folder open too. */
@@ -70,7 +74,7 @@ export const route = signal<Route>(parseHash(location.hash));
 window.addEventListener('hashchange', () => (route.value = parseHash(location.hash)));
 
 /** Link to a song, optionally at a section and as an item of today's plan (for its time hint). */
-export function songHref(path: string, sectionId?: string, planItem?: string): string {
+export function songHref(path: LibraryKey, sectionId?: string, planItem?: string): string {
   const q = new URLSearchParams();
   if (sectionId) q.set('section', sectionId);
   if (planItem) q.set('plan', planItem);
@@ -94,10 +98,10 @@ let stored: { text: string | null; lib: Library } = { text: null, lib: emptyLibr
 
 /** Other tabs and windows of the app: told after each write, so they pick up the change. */
 const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('riffgriff-library');
-const folderId = (f: fsx.Folder) => `${f.kind}:${f.name}`;
+const folderId = (f: Folder) => `${f.kind}:${f.name}`;
 
 /** Runs `fn` while no other tab of this origin reads or writes the same folder's library. */
-function withLock<R>(f: fsx.Folder, fn: () => Promise<R>): Promise<R> {
+function withLock<R>(f: Folder, fn: () => Promise<R>): Promise<R> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
   return locks ? locks.request(`riffgriff:${folderId(f)}`, fn) : fn();
 }
@@ -106,7 +110,7 @@ function withLock<R>(f: fsx.Folder, fn: () => Promise<R>): Promise<R> {
  * Writes the library. If library.json changed since this tab last read or wrote it (another tab,
  * window or computer), the changes are merged first instead of overwritten.
  */
-async function writeMerged(f: fsx.Folder, lib: Library): Promise<Library> {
+async function writeMerged(f: Folder, lib: Library): Promise<Library> {
   const out = await withLock(f, async () => {
     const now = await f.readLibrary();
     let merged = lib;
@@ -234,26 +238,26 @@ window.addEventListener('beforeunload', (e) => {
 // ---------------------------------------------------------------- open folder
 
 /** Loads a folder that already has read/write permission (Chrome, Edge). */
-export async function openDirectory(d: FileSystemDirectoryHandle): Promise<void> {
-  await openFolder(fsx.handleFolder(d));
-  await fsx.rememberDirectory(d);
+export async function openFolderHandle(d: FileSystemDirectoryHandle): Promise<void> {
+  await openFolder(handleFolder(d));
+  await rememberFolderHandle(d);
 }
 
 /** Loads a folder picked through the file input (Firefox, Safari); its data lives in the browser. */
-export async function openPickedFolder(picked: fsx.PickedFolder): Promise<void> {
-  await openFolder(fsx.browserFolder(picked));
-  await fsx.rememberBrowserFolder(picked.name);
-  void fsx.persistStorage();
+export async function openPickedFolder(picked: PickedFolder): Promise<void> {
+  await openFolder(browserFolder(picked));
+  await rememberBrowserFolder(picked.name);
+  void persistStorage();
 }
 
-async function openFolder(f: fsx.Folder): Promise<void> {
+async function openFolder(f: Folder): Promise<void> {
   const [text, scanned] = await Promise.all([f.readLibrary(), f.scan()]);
   let lib: Library;
   try {
     lib = parseLibrary(text);
   } catch (e) {
     if (e instanceof NewerLibraryError) throw new Error(t().store.newer);
-    throw new Error(t().store.damaged(fsx.LIBRARY_FILE, (e as Error).message));
+    throw new Error(t().store.damaged(LIBRARY_FILE, (e as Error).message));
   }
   const items = applyScan(scanned, lib);
   const { library: synced, added } = syncWithFiles(lib, items);
@@ -273,7 +277,7 @@ async function openFolder(f: fsx.Folder): Promise<void> {
 }
 
 /** Sets `files` and `pageFiles` from a folder scan and returns the library keys. */
-function applyScan(scanned: Map<string, fsx.FileRef>, lib: Library): string[] {
+function applyScan(scanned: Map<LibraryKey, FileRef>, lib: Library): LibraryKey[] {
   const groups = new Set(Object.keys(lib.songs).filter((k) => k.endsWith('/')));
   const { items, pages } = libraryItems([...scanned.keys()], groups);
   files.value = new Map(items.map((k) => [k, scanned.get(pages.get(k)?.[0] ?? k)!]));
@@ -293,7 +297,7 @@ export function rescan(): void {
     void applyRescan(f);
     return;
   }
-  fsx.chooseFolderFiles((next) => {
+  chooseFolderFiles((next) => {
     if (folder.value !== f) return;
     if (next.name !== f.name) {
       showToast(t().store.otherFolder(f.name, next.name), 'warn', 8000);
@@ -304,7 +308,7 @@ export function rescan(): void {
   });
 }
 
-async function applyRescan(f: fsx.Folder): Promise<void> {
+async function applyRescan(f: Folder): Promise<void> {
   const items = applyScan(await f.scan(), library.value);
   const { library: synced, added } = syncWithFiles(library.value, items);
   if (added.length) {
@@ -321,7 +325,7 @@ export async function exportLibrary(): Promise<void> {
   const f = folder.value;
   if (!f) return;
   await flush();
-  fsx.downloadLibrary(serializeLibrary(library.value), f.name);
+  downloadLibrary(serializeLibrary(library.value), f.name);
 }
 
 /** Reads a library.json the user picked. Throws (with a message to show) if it isn't one. */
@@ -364,7 +368,7 @@ async function fillMissingMetadata(): Promise<void> {
     const song = library.peek().songs[path];
     return song && song.title === undefined && !isSheetFile(path); // PDFs and photos keep their file name
   });
-  let batch: [string, ScoreMeta][] = [];
+  let batch: [LibraryKey, ScoreMeta][] = [];
   let since = Date.now();
   const commit = () => {
     const found = batch;
@@ -388,8 +392,8 @@ async function fillMissingMetadata(): Promise<void> {
     metadataProgress.value = { done: 0, total: todo.length };
     for (let i = 0; i < todo.length; i++) {
       if (folder.peek() !== f) return; // folder closed or switched
-      const [path, handle] = todo[i];
-      batch.push([path, await readScoreMeta(handle)]);
+      const [path, file] = todo[i];
+      batch.push([path, await readScoreMeta(file)]);
       if (batch.length >= METADATA_BATCH || Date.now() - since >= METADATA_BATCH_MS) {
         commit();
         metadataProgress.value = { done: i + 1, total: todo.length };
@@ -407,7 +411,7 @@ async function fillMissingMetadata(): Promise<void> {
  * Saves the running session and pending changes and returns to the start screen. If saving fails,
  * asks first; returns false if the folder stays open.
  */
-export async function closeDirectory(): Promise<boolean> {
+export async function closeFolder(): Promise<boolean> {
   await saveAll();
   if (saver.isDirty() && !confirm(t().store.closeUnsaved)) return false;
   saver.cancel();

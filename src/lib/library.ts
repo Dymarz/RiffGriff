@@ -4,8 +4,15 @@ import { normalizeSections, type Section } from './sections';
 import type { TrainerSettings } from './trainer';
 import type { GuitarSound, TrackMix } from './mix';
 import type { MetronomeSettings } from './metronome';
-import { normalizePlan, type Plan } from './plan';
+import { normalizePlan, type Plan } from './plandata';
 import { locale, t } from './i18n';
+
+/**
+ * Identifies an entry of the library: the file's '/'-separated path relative to the opened folder, or for a
+ * photo folder its path with a trailing slash ("Noten/Lagrima/"). Used as key of `Library.songs` and as
+ * `Session.song`, `PlanItem.song`. Variables holding one are usually called `path`.
+ */
+export type LibraryKey = string;
 
 export const STATUSES = ['wishlist', 'learning', 'mastered', 'refresh'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -70,7 +77,7 @@ export interface SongEntry {
 }
 
 export interface Session {
-  song: string; // relative path
+  song: LibraryKey;
   date: string; // ISO start of the visit; (song, date) identifies a session
   minutes: number;
   maxTempoPercent: number; // 0 for PDFs (no playback, no tempo)
@@ -80,7 +87,7 @@ export interface Session {
 
 export interface Library {
   version: 1;
-  songs: Record<string, SongEntry>;
+  songs: Record<LibraryKey, SongEntry>;
   sessions: Session[];
   plan?: Plan; // Today: daily goal, routine, weekly goals, days
   [unknown: string]: unknown;
@@ -96,7 +103,6 @@ export function isPdfFile(name: string): boolean {
   return name.toLowerCase().endsWith('.pdf');
 }
 
-/** Files that become library entries. */
 /** Photos or scans of sheet music. HEIC (iPhone default) is left out: browsers can't decode it. */
 export const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png'] as const;
 export function isImageFile(name: string): boolean {
@@ -107,7 +113,7 @@ export function isImageFile(name: string): boolean {
  * A folder of photos shown as one piece with several pages. Its library key is the folder path
  * with a trailing slash, e.g. "Noten/Danza Española/".
  */
-export function isPhotoGroup(path: string): boolean {
+export function isPhotoGroup(path: LibraryKey): boolean {
   return path.endsWith('/');
 }
 /** Sheet music without a player: PDFs, photos and photo folders. */
@@ -117,28 +123,26 @@ export function isSheetFile(name: string): boolean {
 
 export interface LibraryItems {
   /** Library keys: file paths, plus one folder key per photo folder. Sorted. */
-  items: string[];
-  /** Photo folder key → its photos in page order (by file name, numbers compared as numbers). */
-  pages: Map<string, string[]>;
+  items: LibraryKey[];
+  /** Photo folder key → paths of its photos in page order (by file name, numbers compared as numbers). */
+  pages: Map<LibraryKey, string[]>;
 }
 
 /**
  * Turns scanned file paths into library items. A folder (not the root) that directly holds only
  * photos becomes one item whose pages are those photos. Photos next to tabs or PDFs stay single
  * items; tabs and PDFs are always single items.
- */
-/**
  * `groups`: photo folder keys the library already has. Such a folder keeps its photos as one piece even
  * after other files (a PDF, a GP file) are added to it; those become entries of their own.
  */
-export function libraryItems(paths: string[], groups: ReadonlySet<string> = new Set()): LibraryItems {
+export function libraryItems(paths: string[], groups: ReadonlySet<LibraryKey> = new Set()): LibraryItems {
   const byDir = new Map<string, string[]>();
   for (const p of paths) {
     const dir = p.slice(0, p.lastIndexOf('/') + 1);
     byDir.set(dir, [...(byDir.get(dir) ?? []), p]);
   }
-  const items: string[] = [];
-  const pages = new Map<string, string[]>();
+  const items: LibraryKey[] = [];
+  const pages = new Map<LibraryKey, string[]>();
   const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
   for (const [dir, inDir] of byDir) {
     const photos = inDir.filter(isImageFile);
@@ -154,11 +158,12 @@ export function libraryItems(paths: string[], groups: ReadonlySet<string> = new 
 }
 
 /** Folder names in a library key's path, used as tags for new entries. A photo folder's own name is its title, not a tag. */
-export function folderTags(path: string): string[] {
+export function folderTags(path: LibraryKey): string[] {
   const parts = path.split('/').slice(0, -1);
   if (isPhotoGroup(path)) parts.pop();
   return parseTags(parts.join(','));
 }
+/** Files that become library entries. */
 export function isLibraryFile(name: string): boolean {
   return isTabFile(name) || isSheetFile(name);
 }
@@ -168,12 +173,12 @@ export function fileKindLabel(k: FileKind): string {
   return t().fileKind[k];
 }
 
-export function fileKind(path: string): FileKind {
+export function fileKind(path: LibraryKey): FileKind {
   return isSheetFile(path) ? 'sheet' : 'tab';
 }
 
 /** Short file type label shown next to a title, e.g. "GP5" or "PDF". */
-export function fileTypeLabel(path: string): string {
+export function fileTypeLabel(path: LibraryKey): string {
   if (isPhotoGroup(path)) return t().photosLabel;
   const ext = path.slice(path.lastIndexOf('.') + 1);
   return ext.toUpperCase();
@@ -188,7 +193,8 @@ export interface PdfViewSettings {
   clean?: boolean;
 }
 
-export function today(now = new Date()): string {
+/** Today's date as 'YYYY-MM-DD' in local time: the key of a day in library.json. */
+export function todayKey(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
@@ -198,7 +204,7 @@ export function emptyLibrary(): Library {
 }
 
 export function newSong(now = new Date()): SongEntry {
-  return { tags: [], status: 'wishlist', source: '', notes: '', addedAt: today(now) };
+  return { tags: [], status: 'wishlist', source: '', notes: '', addedAt: todayKey(now) };
 }
 
 /**
@@ -234,7 +240,7 @@ export function parseLibrary(text: string | null, { requireSongs = false } = {})
     throw new Error('no "songs" object');
   }
   if (raw.sessions !== undefined && !Array.isArray(raw.sessions)) throw new Error('"sessions" is not a list');
-  const songs: Record<string, SongEntry> = {};
+  const songs: Record<LibraryKey, SongEntry> = {};
   const rawSongs = (raw.songs ?? {}) as Record<string, Record<string, unknown>>;
   for (const [path, s] of Object.entries(rawSongs)) {
     if (typeof s !== 'object' || s === null) continue;
@@ -246,7 +252,7 @@ export function parseLibrary(text: string | null, { requireSongs = false } = {})
         : (LEGACY_STATUS[s.status as string] ?? 'wishlist'),
       source: typeof s.source === 'string' ? s.source : '',
       notes: typeof s.notes === 'string' ? s.notes : '',
-      addedAt: typeof s.addedAt === 'string' ? s.addedAt : today(),
+      addedAt: typeof s.addedAt === 'string' ? s.addedAt : todayKey(),
     };
     if (s.sections !== undefined) songs[path].sections = normalizeSections(s.sections);
     if (s.statusLog !== undefined) songs[path].statusLog = normalizeStatusLog(s.statusLog);
@@ -267,26 +273,26 @@ export function serializeLibrary(lib: Library): string {
 
 export interface SyncResult {
   library: Library;
-  added: string[];
-  orphans: string[]; // entries in library.json without a matching file
+  added: LibraryKey[];
+  orphans: LibraryKey[]; // entries in library.json without a matching file
 }
 
 /** Adds entries for new files. Entries without a file are kept (and reported as orphans). */
-export function syncWithFiles(lib: Library, files: string[], now = new Date()): SyncResult {
+export function syncWithFiles(lib: Library, keys: LibraryKey[], now = new Date()): SyncResult {
   const songs = { ...lib.songs };
-  const added: string[] = [];
-  for (const f of files) {
-    if (!songs[f]) {
-      songs[f] = { ...newSong(now), tags: folderTags(f) };
-      added.push(f);
+  const added: LibraryKey[] = [];
+  for (const k of keys) {
+    if (!songs[k]) {
+      songs[k] = { ...newSong(now), tags: folderTags(k) };
+      added.push(k);
     }
   }
-  const fileSet = new Set(files);
+  const fileSet = new Set(keys);
   const orphans = Object.keys(songs).filter((p) => !fileSet.has(p)).sort();
   return { library: { ...lib, songs }, added, orphans };
 }
 
-export function updateSong(lib: Library, path: string, patch: Partial<SongEntry>): Library {
+export function updateSong(lib: Library, path: LibraryKey, patch: Partial<SongEntry>): Library {
   const current = lib.songs[path];
   if (!current) return lib;
   return { ...lib, songs: { ...lib.songs, [path]: { ...current, ...patch } } };
@@ -308,10 +314,10 @@ function normalizeStatusLog(raw: unknown): StatusChange[] {
  * change also notes the previous status (from addedAt), so the log describes every
  * phase. Several changes on one day keep only the last.
  */
-export function changeStatus(lib: Library, path: string, status: Status, now = new Date()): Library {
+export function changeStatus(lib: Library, path: LibraryKey, status: Status, now = new Date()): Library {
   const song = lib.songs[path];
   if (!song || song.status === status) return lib;
-  const day = today(now);
+  const day = todayKey(now);
   const fresh = !song.statusLog?.length;
   const log = fresh ? [{ date: song.addedAt < day ? song.addedAt : day, status: song.status }] : [...song.statusLog!];
   // Several changes on one day keep only the last; the first entry (the status before) always stays.
@@ -320,7 +326,7 @@ export function changeStatus(lib: Library, path: string, status: Status, now = n
   return updateSong(lib, path, { status, statusLog: log });
 }
 
-export function removeSong(lib: Library, path: string): Library {
+export function removeSong(lib: Library, path: LibraryKey): Library {
   return removeSongs(lib, [path]);
 }
 
@@ -328,7 +334,7 @@ export function removeSong(lib: Library, path: string): Library {
  * Removes several entries in one go (e.g. orphans of moved files). Their sessions stay: they are
  * history, so calendar, streak and weekly goals don't shrink afterwards.
  */
-export function removeSongs(lib: Library, paths: string[]): Library {
+export function removeSongs(lib: Library, paths: LibraryKey[]): Library {
   const gone = new Set(paths);
   const songs = { ...lib.songs };
   for (const p of gone) delete songs[p];
@@ -348,7 +354,7 @@ export function countLearning(lib: Library): number {
 }
 
 /** True if switching `path` to "learning" would exceed the soft limit. */
-export function wouldExceedLearning(lib: Library, path: string): boolean {
+export function wouldExceedLearning(lib: Library, path: LibraryKey): boolean {
   if (lib.songs[path]?.status === 'learning') return false;
   return countLearning(lib) >= LEARNING_LIMIT;
 }
@@ -372,8 +378,8 @@ export interface SongStats {
   sessionCount: number;
 }
 
-export function songStats(lib: Library): Map<string, SongStats> {
-  const map = new Map<string, SongStats>();
+export function songStats(lib: Library): Map<LibraryKey, SongStats> {
+  const map = new Map<LibraryKey, SongStats>();
   for (const s of lib.sessions) {
     const st = map.get(s.song) ?? { lastPracticed: null, totalMinutes: 0, sessionCount: 0 };
     st.totalMinutes += s.minutes;
@@ -384,8 +390,8 @@ export function songStats(lib: Library): Map<string, SongStats> {
   return map;
 }
 
-/** Songs to practice today: "learning" and "refresh", longest not practiced first. */
-export function todayList(lib: Library, existing?: Set<string>): string[] {
+/** Songs to suggest for practice: "learning" and "refresh", longest not practiced first. */
+export function practiceCandidates(lib: Library, existing?: Set<LibraryKey>): LibraryKey[] {
   const stats = songStats(lib);
   return Object.entries(lib.songs)
     .filter(([p, s]) => (s.status === 'learning' || s.status === 'refresh') && (!existing || existing.has(p)))
@@ -398,7 +404,7 @@ export function todayList(lib: Library, existing?: Set<string>): string[] {
     });
 }
 
-export function displayTitle(path: string, song?: SongEntry): string {
+export function displayTitle(path: LibraryKey, song?: SongEntry): string {
   if (song?.title) return song.title;
   if (isPhotoGroup(path)) return path.slice(0, -1).split('/').pop() ?? path;
   const name = path.split('/').pop() ?? path;
@@ -406,7 +412,7 @@ export function displayTitle(path: string, song?: SongEntry): string {
 }
 
 /** All tags, sorted. With `existing`, only tags of entries whose file is still there (orphans' tags left out). */
-export function allTags(lib: Library, existing?: Set<string>): string[] {
+export function allTags(lib: Library, existing?: Set<LibraryKey>): string[] {
   const set = new Set<string>();
   for (const [p, s] of Object.entries(lib.songs)) if (!existing || existing.has(p)) s.tags.forEach((t) => set.add(t));
   return [...set].sort((a, b) => a.localeCompare(b));
@@ -420,7 +426,7 @@ export interface TagUse {
 }
 
 /** How often each tag is used, split into entries with and without a file. Sorted by tag. */
-export function tagUsage(lib: Library, existing: Set<string>): TagUse[] {
+export function tagUsage(lib: Library, existing: Set<LibraryKey>): TagUse[] {
   const map = new Map<string, TagUse>();
   for (const [p, s] of Object.entries(lib.songs)) {
     for (const tag of s.tags) {
@@ -469,7 +475,7 @@ export interface Filter {
 
 export const EMPTY_FILTER: Filter = { query: '', status: '', tags: [], tagMode: 'all', exclude: [], kind: '' };
 
-export function matchesFilter(path: string, song: SongEntry, f: Filter): boolean {
+export function matchesFilter(path: LibraryKey, song: SongEntry, f: Filter): boolean {
   if (f.status && song.status !== f.status) return false;
   if (f.tags.length) {
     const has = (t: string) => song.tags.includes(t);

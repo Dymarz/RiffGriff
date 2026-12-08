@@ -106,8 +106,15 @@ npm run preview    # serve dist/ on :4173
   `LIBRARY_VERSION` for such a change; older apps then refuse the file (`NewerLibraryError`) instead of saving
   it back damaged. "Load library.json" uses `parseLibrary(…, { requireSongs: true })` and writes the old data
   to `Folder.writeBackup` (`library.backup.json` / IndexedDB `…:backup`) first.
+- Naming: a library entry's id is a `LibraryKey` (library.ts): the file path relative to the folder, a photo
+  folder's path ends in `/`; variables holding one are called `path`. A `FileRef` variable is a `file`, never
+  `handle` (only a real `FileSystem*Handle` is one). "Folder" is the opened source (`Folder`, `openFolderHandle`,
+  `closeFolder`); "directory" only appears in browser API types. A day is a `'YYYY-MM-DD'` key (`todayKey()`).
+- No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
+  `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
+  plandata, so views import everything from `plan`).
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
-  alphaTab/pdf.js/Web Audio stay in `fs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
+  alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
   library.json debounced. The write logic is `createSaver` (`saver.ts`, tested): "dirty" = the library is not
   the object last written successfully, so a failed write is retried (timer, Save button, leaving) without a
@@ -190,7 +197,7 @@ npm run preview    # serve dist/ on :4173
   `SheetView` instead of the player (app.tsx). `src/lib/sheet.ts` puts both behind one `SheetDoc`
   (pages, size at 100 %, render to canvas); photos are 595 px wide at 100 % like an A4 PDF.
   Photo folders: `libraryItems()` turns scanned paths into library keys; a folder with only photos is
-  one key ending in `/`. `files` maps keys to a handle (a photo folder's first page), `pageFiles`
+  one key ending in `/`. `files` maps keys to a `FileRef` (a photo folder's first page), `pageFiles`
   holds a folder's pages. New entries get `folderTags()`.
   pdf.js loads lazily (`src/lib/pdf.ts`); its fonts and wasm decoders are copied to `public/pdfjs/`
   by the plugin in vite.config.ts (gitignored, precached). Sheet music sessions have `maxTempoPercent: 0`:
@@ -210,7 +217,7 @@ npm run preview    # serve dist/ on :4173
 - Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
   (`PHONE` in Start.tsx). Phones and tablets (no `showDirectoryPicker`, no fine pointer) get `Unsupported` with a
   copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
-- Two kinds of folder behind `Folder` (fs.ts), held in `folder` (store.ts): `handle` (Chrome, Edge) reads and
+- Two kinds of folder behind `Folder` (`src/lib/sources/folder.ts`; one file per source: `handle.ts`, `browser.ts`), held in `folder` (store.ts): `handle` (Chrome, Edge) reads and
   writes library.json in the folder; `browser` (Firefox, desktop Safari) reads the folder via
   `<input webkitdirectory>` on every visit and keeps library.json in IndexedDB (`library:<folder name>`), seeded
   once from the folder's own library.json. Rescan of a browser folder = pick it again (`replaceFiles`). Backup:

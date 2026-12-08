@@ -1,6 +1,6 @@
-// Thin wrapper around pdf.js: load a PDF from a file handle and render pages to canvases.
+// Thin wrapper around pdf.js: load a PDF from a file and render pages to canvases.
 // pdf.js is imported lazily so it only loads when a PDF is opened.
-import type { FileRef } from './fs';
+import type { FileRef } from './sources/folder';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
@@ -16,9 +16,9 @@ function pdfjs() {
   return lib;
 }
 
-export async function openPdf(handle: FileRef): Promise<PdfDoc> {
+export async function openPdf(file: FileRef): Promise<PdfDoc> {
   const { getDocument } = await pdfjs();
-  const data = new Uint8Array(await (await handle.getFile()).arrayBuffer());
+  const data = new Uint8Array(await (await file.getFile()).arrayBuffer());
   // Runtime files copied to public/pdfjs/ by vite.config.ts; relative to the page so a sub-path works.
   const base = new URL('pdfjs/', document.baseURI).href;
   return getDocument({ data, standardFontDataUrl: `${base}standard_fonts/`, wasmUrl: `${base}wasm/` }).promise;

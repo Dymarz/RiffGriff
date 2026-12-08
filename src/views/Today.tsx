@@ -1,7 +1,7 @@
 // Today: the practice planner. Overview on top (daily goal, this week's goals, how the last days
 // went), today's plan below: a checklist that starts from your routine or from suggestions.
 import { useState } from 'preact/hooks';
-import { allTags, displayTitle, todayList, today as todayKey } from '../lib/library';
+import { allTags, displayTitle, practiceCandidates, todayKey } from '../lib/library';
 import {
   GOAL_CHOICES,
   ITEM_MINUTES,
@@ -338,7 +338,7 @@ function PlanCard({ plan, day }: { plan: Plan; day: string }) {
   const edit = (fn: (l: PlanItem[]) => PlanItem[]) =>
     updatePlan((p) => (editRoutine ? { ...p, routine: fn(p.routine) } : editToday(p, day, fn)));
   // Suggestions come only from songs that are "learning" or "refresh"; on a fresh library there are none.
-  const candidates = todayList(library.value, existingPaths.value).length;
+  const candidates = practiceCandidates(library.value, existingPaths.value).length;
   const suggest = (replace: boolean) => {
     if (!candidates) return showToast(L.nothingToSuggest, 'warn', 8000);
     const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => undoable(L.replacedBySuggest, fn) : updatePlan;
