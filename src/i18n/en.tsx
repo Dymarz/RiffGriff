@@ -133,6 +133,28 @@ export const en = {
     openFolder: 'Open folder',
   },
 
+  demo: {
+    tryIt: 'Try the demo',
+    tryHint: 'Example songs and a made-up practice history, nothing to set up. What you change stays in this browser.',
+    loading: 'Loading the demo…',
+    loadFailed: 'The demo could not be loaded. Check your connection and try again.',
+    bar: (
+      <>
+        <strong>Demo</strong> with example data: the songs are public domain or written for Riff ’n’ Griff, the practice
+        history is made up. What you change stays in this browser.
+      </>
+    ),
+    barShort: (
+      <>
+        <strong>Demo</strong> with example data and a made-up history.
+      </>
+    ),
+    restart: 'Start over',
+    restartTitle: 'Throw away your changes and start again with the example data',
+    restartConfirm: 'Start the demo over? Everything you changed or practised in the demo is lost.',
+    ownFolder: 'Open your own folder',
+  },
+
   library: {
     all: 'All',
     fileType: 'File type',

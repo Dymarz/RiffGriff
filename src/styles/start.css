@@ -123,12 +123,29 @@
   font-size: 1.6rem;
   font-weight: 700;
 }
-.start-main-brand .start-main-open {
+.start-main-actions {
   margin-left: auto;
   align-self: center;
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.start-main-brand .start-main-open {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+}
+/* "Try the demo" below the open buttons, set apart by a line */
+.demo-offer {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.demo-offer .hint {
+  margin-top: 0.6rem;
 }
 .info-ready {
   margin: 2rem 0 1.5rem;
@@ -172,9 +189,18 @@
   flex-direction: column;
   gap: 0.6rem;
 }
-.start-phone .start-actions button {
+.start-phone .start-actions button,
+.start-phone .demo-offer button {
   width: 100%;
   min-height: 3.4rem;
+}
+.start-phone .demo-offer {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+}
+.start-phone .demo-offer .hint {
+  text-align: center;
+  font-size: 0.85rem;
 }
 .start-phone .start-actions .hint {
   text-align: center;

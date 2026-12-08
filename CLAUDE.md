@@ -224,9 +224,8 @@ npm run preview    # serve dist/ on :4173
   routes `#/why`, `#/guide`, `#/imprint`, `#/privacy` work with and without a folder (the `?` link in the top bar).
 - Screenshots for the tour and the guide are generated, never hand-made: build, start the preview, then
   `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
-  `public/screenshots/*.webp` (committed, precached). It loads the demo library from
-  `scripts/demo-library.mjs` (alphaTex → `.gp` via alphaTab's `Gp7Exporter`, plus a seeded library.json,
-  fixed date 2026-12-05). Only public domain or self-written pieces go in there. Regenerate after UI changes.
+  `public/screenshots/*.webp` (committed, precached). It loads the demo library (see "Demo" below) into OPFS,
+  dated 2026-12-05 with the clock frozen there. Regenerate after UI changes.
   `--phone` writes the phone set for the tour on phones to `public/screenshots/phone/` (412×915 touch, stored at
   1.5×); `FeatureTour` picks it with `useMedia(PHONE)`. Regenerate both after UI changes.
   Sheet music: the generator renders notation to SVG in Node (alphaTab `ScoreRenderer`, engine `svg`, Bravura
@@ -280,6 +279,27 @@ npm run preview    # serve dist/ on :4173
   goes into that list and into the short list on the Imprint page (`Info.tsx`).
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
   pair checked for >= 4.5:1 contrast (calendar ramp in `src/styles/history.css`, `.level-0` … `.level-4`).
+
+## Demo
+- The app ships a demo (start page "Try the demo", also where no folder can be opened, e.g. iOS): `public/demo/`
+  (committed, precached, ~180 KB; `.gitignore` re-includes it). Built by `scripts/demo-library.mjs` (pieces as
+  alphaTex → `.gp` via `Gp7Exporter`, library.json with example statuses/sections/sessions/plan, `index.json` =
+  file list + `anchor` day) and `scripts/demo_files.py` (prints the sheet music HTML to PDF with Chromium):
+  `CHROMIUM=/usr/bin/chromium uv run --with playwright scripts/demo_files.py`. Only public domain or self-written
+  pieces, own arrangements of traditional songs. The generator checks that every bar of every track is full.
+  The GP files and JSON come out byte-identical; the PDF differs on every run, so `git checkout` it unless the
+  minuet changed. Paths used by `screenshots.py` (Romance, Iron Gallop, Rising Sun, Minuet) must stay.
+- alphaTex (alphaTab 1.9): a duration on a note (`5.1.8`) also applies to the following notes; note effects go
+  before the duration (`5.3{h}.8`, `{b (0 4)}`, `{v}`, `{sl}`, `{pm}`), beat effects after it (`.4{d}`, `.8{tu 3}`).
+  Write `\tuning (E4 B3 G3 D3 A2 D2)` in parentheses, highest string first (without them, a track that starts
+  with rests fails). Drums: `\instrument percussion`, `\articulation defaults`, then names like `KickHit`,
+  `SnareHit`, `HiHatClosed`, `CrashMediumHit`, `RideMiddle`. Shuffle: `\tf triplet-8th`.
+- In the app: `sources/demo.ts` is a `Folder` with `demo: true` (no `FolderSource`, not remembered as the last
+  folder). Files are fetched from `demo/`; library.json is read from there only when the browser has no copy yet,
+  with every date moved by `anchor` → today (`shiftDates`, demodata.ts), then lives in IndexedDB `demoLibrary`.
+  The shipped file never changes. `restartDemo()` (store.ts) deletes that copy and opens it fresh. A reload
+  reopens the demo (sessionStorage `riffgriff.folderOpen` = `demo`). `DemoBar` (app.tsx) marks the data as made
+  up on every page but a song's.
 
 ## Repo rules
 - Never commit copyrighted tabs, PDFs or photos of sheet music. Test data must be self-written or

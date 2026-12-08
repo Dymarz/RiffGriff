@@ -1,20 +1,30 @@
 // Reloading the page keeps you where you were. The address (#/library, a song, …) survives a reload, the
 // opened folder doesn't. If a folder was open in this tab, it is opened again: without a click where the
-// browser still allows access (Chrome, Edge), otherwise the Resume screen offers one button for it.
+// browser still allows access (Chrome, Edge), otherwise the Resume screen offers one button for it. The demo
+// always opens again by itself.
 import { signal } from '@preact/signals';
 import { lastOpened, type FolderSource } from './sources';
-import { folderWasOpenInThisTab, forgetOpenInThisTab, openFolder } from './store';
+import { forgetOpenInThisTab, openBeforeReload, openDemo, openFolder } from './store';
 
 export type ResumeState =
   | { state: 'checking' }
   | { state: 'offer'; source: FolderSource; name: string; error?: string }
   | { state: 'none' };
 
-export const resume = signal<ResumeState>(folderWasOpenInThisTab() ? { state: 'checking' } : { state: 'none' });
+const before = openBeforeReload();
+export const resume = signal<ResumeState>(before ? { state: 'checking' } : { state: 'none' });
 
 /** Call once at start-up. */
 export async function tryResume(): Promise<void> {
   if (resume.peek().state !== 'checking') return;
+  if (before === 'demo') {
+    try {
+      await openDemo();
+    } catch {
+      forgetOpenInThisTab(); // e.g. offline before the demo was ever cached: the start page shows instead
+    }
+    return void (resume.value = { state: 'none' });
+  }
   const last = await lastOpened().catch(() => null);
   if (!last) return void (resume.value = { state: 'none' });
   try {

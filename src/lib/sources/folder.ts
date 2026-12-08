@@ -1,5 +1,6 @@
 // What the app needs from an opened folder and from a place folders come from ("source"), whatever it is.
 // Sources today: handle.ts (Chrome, Edge) and browser.ts (Firefox, Safari); all are listed in index.ts.
+// demo.ts is the built-in demo: a Folder too, but no source to pick from (the start page has its own button).
 // Code outside sources/ asks a folder what it can do (dataLocation, refreshAsks, …), never which source it is.
 import type { LibraryKey } from '../library';
 
@@ -12,12 +13,17 @@ export interface FileRef {
   getFile(): Promise<File>;
 }
 
-export type SourceId = 'handle' | 'browser';
+export type SourceId = 'handle' | 'browser' | 'demo';
 
 export interface Folder {
   /** The source it came from; with `name` it identifies the folder's library (locks, other tabs). */
   source: SourceId;
   name: string;
+  /**
+   * The built-in demo (demo.ts): example data that can be reset; not remembered as the last folder. The app
+   * marks it as a demo, so the made-up practice history is never taken for the visitor's own.
+   */
+  demo?: boolean;
   /** Where library.json is kept: in the folder itself, or in this browser (IndexedDB). */
   dataLocation: 'folder' | 'browser';
   /** Save the library right after opening, so a library.json read from the folder becomes the stored copy. */

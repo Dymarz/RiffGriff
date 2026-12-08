@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { availableSources, lastOpened, type Folder, type FolderSource } from '../lib/sources';
+import { demoFolder } from '../lib/sources/demo';
 import { openFolder } from '../lib/store';
 import { route, type InfoPage } from '../lib/router';
 import { Logo } from './Logo';
@@ -17,7 +18,8 @@ function useOpenFolder() {
   const sources = availableSources();
   /** The source and name of the folder opened last, for the "Open …" button. */
   const [last, setLast] = useState<{ source: FolderSource; name: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  /** What is being opened: the folder or the demo (for the "Reading …" line). */
+  const [busy, setBusy] = useState<'folder' | 'demo' | false>(false);
   const [error, setError] = useState<string | null>(null);
   const source = last?.source ?? sources[0] ?? null;
 
@@ -31,7 +33,7 @@ function useOpenFolder() {
     try {
       const f = await get();
       if (!f) return;
-      setBusy(true);
+      setBusy(f.demo ? 'demo' : 'folder');
       await openFolder(f);
       if (route.value.name === 'info') location.hash = '#/today';
     } catch (e) {
@@ -43,9 +45,11 @@ function useOpenFolder() {
 
   const reopen = () => source && run(() => source.reopen());
   const pick = () => source && run(() => source.pick());
+  /** The built-in demo needs no folder, so it is offered also where no source is usable. */
+  const demo = () => run(() => demoFolder());
   /** True if there is a last folder that opens with one click (else the button picks it again). */
   const canReopen = !!last && last.source.reopens;
-  return { supported: !!source, source, rememberedName: last?.name, canReopen, busy, error, reopen, pick };
+  return { supported: !!source, source, rememberedName: last?.name, canReopen, busy, error, reopen, pick, demo };
 }
 
 type Open = ReturnType<typeof useOpenFolder>;
@@ -80,6 +84,19 @@ function Unsupported() {
   );
 }
 
+/** The demo offer below the open buttons; the main action where no folder can be opened. */
+function DemoOffer({ open }: { open: Open }) {
+  const L = t().demo;
+  return (
+    <div class="demo-offer">
+      <button class={open.supported ? 'big' : 'primary big'} disabled={!!open.busy} onClick={() => void open.demo()}>
+        {L.tryIt}
+      </button>
+      <p class="hint">{L.tryHint}</p>
+    </div>
+  );
+}
+
 function OpenPanel({ open }: { open: Open }) {
   const { supported, source, canReopen, rememberedName: remembered, busy, error, reopen, pick } = open;
   const L = t().start;
@@ -90,12 +107,12 @@ function OpenPanel({ open }: { open: Open }) {
       ) : (
         <div class="start-actions">
           {remembered && canReopen && (
-            <button class="primary big" disabled={busy} onClick={reopen}>
+            <button class="primary big" disabled={!!busy} onClick={reopen}>
               {L.openNamed(remembered)}
             </button>
           )}
           {/* A source that can't reopen a folder by itself: one button, the dialog picks it again. */}
-          <button class={remembered && canReopen ? 'big' : 'primary big'} disabled={busy} onClick={pick}>
+          <button class={remembered && canReopen ? 'big' : 'primary big'} disabled={!!busy} onClick={pick}>
             {!remembered ? L.choose : canReopen ? L.chooseAnother : L.chooseAgain(remembered)}
           </button>
           <p class="hint">
@@ -104,7 +121,8 @@ function OpenPanel({ open }: { open: Open }) {
           {source?.uploadDialog && <p class="hint">{L.uploadNote}</p>}
         </div>
       )}
-      {busy && <p class="muted">{L.reading}</p>}
+      <DemoOffer open={open} />
+      {busy && <p class="muted">{busy === 'demo' ? t().demo.loading : L.reading}</p>}
       {error && (
         <div class="notice error" role="alert">
           {error}
@@ -176,7 +194,7 @@ export function Start() {
                 class="primary rail-open"
                 title={railLabel(open)}
                 aria-label={L.openFolder}
-                disabled={open.busy}
+                disabled={!!open.busy}
                 onClick={open.canReopen ? open.reopen : open.pick}
               >
                 <FolderIcon />
@@ -194,12 +212,17 @@ export function Start() {
           <div class="start-main-brand">
             <span class="brand-name">Riff ’n’ Griff</span>
             <span class="muted">{L.tagline}</span>
-            {open.supported && (
-              <button class="primary start-main-open" disabled={open.busy} onClick={open.canReopen ? open.reopen : open.pick}>
-                <FolderIcon />
-                {railLabel(open)}
+            <span class="start-main-actions">
+              <button class={open.supported ? 'start-main-demo' : 'primary start-main-demo'} disabled={!!open.busy} onClick={() => void open.demo()}>
+                {t().demo.tryIt}
               </button>
-            )}
+              {open.supported && (
+                <button class="primary start-main-open" disabled={!!open.busy} onClick={open.canReopen ? open.reopen : open.pick}>
+                  <FolderIcon />
+                  {railLabel(open)}
+                </button>
+              )}
+            </span>
           </div>
         )}
         <InfoTabs page={page} />

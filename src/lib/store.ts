@@ -2,6 +2,7 @@
 // library.json (debounced, merged with other tabs). Routes are in router.ts, the toast in toast.ts.
 import { computed, signal } from '@preact/signals';
 import { LIBRARY_FILE, rememberOpened, type FileRef, type Folder } from './sources';
+import { demoFolder, resetDemo } from './sources/demo';
 import { downloadLibrary } from './dialogs';
 import { t } from './i18n';
 import { showToast } from './toast';
@@ -185,29 +186,48 @@ window.addEventListener('beforeunload', (e) => {
 /** Opens a folder from a source: reads its library and files, and remembers it for the next visit. */
 export async function openFolder(f: Folder): Promise<void> {
   await loadFolder(f);
-  markOpenInThisTab(true);
-  await rememberOpened(f);
+  markOpenInThisTab(f.demo ? 'demo' : 'folder');
+  if (!f.demo) await rememberOpened(f);
+}
+
+/** Opens the built-in demo (sources/demo.ts). */
+export async function openDemo(): Promise<void> {
+  await openFolder(await demoFolder());
+}
+
+/**
+ * Throws the demo's changes away and opens it fresh from the shipped example data. Asks first; returns false
+ * if the demo stays as it is.
+ */
+export async function restartDemo(): Promise<boolean> {
+  if (!folder.peek()?.demo || !confirm(t().demo.restartConfirm)) return false;
+  // Closing first ends a running practice view, so nothing is written into the fresh library afterwards.
+  if (!(await closeFolder())) return false;
+  await resetDemo();
+  await openDemo();
+  return true;
 }
 
 // A folder open in this tab (sessionStorage survives a reload, not a new tab): a reload then opens it again
-// (resume.ts) instead of showing the start page. "Switch folder" clears it.
+// (resume.ts) instead of showing the start page. "Switch folder" clears it. '1' is a folder, 'demo' the demo.
 const OPEN_KEY = 'riffgriff.folderOpen';
 
-function markOpenInThisTab(open: boolean): void {
+function markOpenInThisTab(open: 'folder' | 'demo' | false): void {
   try {
-    if (open) sessionStorage.setItem(OPEN_KEY, '1');
+    if (open) sessionStorage.setItem(OPEN_KEY, open === 'demo' ? 'demo' : '1');
     else sessionStorage.removeItem(OPEN_KEY);
   } catch {
     /* storage unavailable: a reload shows the start page */
   }
 }
 
-/** True if a folder was open in this tab before the page was (re)loaded. */
-export function folderWasOpenInThisTab(): boolean {
+/** What was open in this tab before the page was (re)loaded: a folder, the demo, or nothing. */
+export function openBeforeReload(): 'folder' | 'demo' | null {
   try {
-    return sessionStorage.getItem(OPEN_KEY) === '1';
+    const v = sessionStorage.getItem(OPEN_KEY);
+    return v === '1' ? 'folder' : v === 'demo' ? 'demo' : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

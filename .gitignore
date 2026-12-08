@@ -22,3 +22,5 @@ public/soundfont/
 public/pdfjs/
 # Python cache (scripts/screenshots.py)
 __pycache__/
+# The demo library the app ships (self-written or public domain, built by scripts/demo_files.py)
+!public/demo/**
