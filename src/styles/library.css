@@ -213,7 +213,7 @@ button.tag.excluded {
 .sort-select {
   display: none;
 }
-/* ---------- phones: the table becomes a list, the details slide up from the bottom */
+/* ---------- phones: a list grouped by status (library/PhoneList.tsx), the details slide up from the bottom */
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .toolbar input[type='search'] {
     flex: 1 1 100%;
@@ -224,63 +224,6 @@ button.tag.excluded {
   }
   .sort-select {
     display: block;
-  }
-  table.songs,
-  .songs tbody {
-    display: block;
-  }
-  .songs thead {
-    display: none;
-  }
-  .songs tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'title status'
-      'artist last'
-      'tags tags';
-    align-items: center;
-    gap: 0.2rem 0.75rem;
-    padding: 0.7rem 0.25rem;
-    border-bottom: 1px solid var(--bg3);
-  }
-  .songs td {
-    display: block;
-    padding: 0;
-    border: 0;
-  }
-  .songs .col-title {
-    grid-area: title;
-    font-size: 1.05rem;
-  }
-  .songs .col-artist {
-    grid-area: artist;
-    color: var(--muted);
-  }
-  .songs .col-status {
-    grid-area: status;
-  }
-  .songs .col-last {
-    grid-area: last;
-    justify-self: end;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-  .songs .col-tags {
-    grid-area: tags;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-  .songs .col-tags:empty,
-  .songs .col-sections,
-  .songs .col-minutes,
-  .songs .path,
-  .songs .row-edit {
-    display: none;
-  }
-  .songs .col-status select {
-    padding: 0.35rem 0.5rem;
   }
   .detail {
     position: fixed;
@@ -295,4 +238,71 @@ button.tag.excluded {
     border-radius: 1rem 1rem 0 0;
     box-shadow: 0 -0.6rem 2rem rgb(0 0 0 / 0.45);
   }
+}
+
+.phone-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pl-head .muted {
+  margin-left: auto;
+  font-weight: 400;
+}
+.status-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--st);
+}
+.phone-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--bg3);
+}
+.phone-list li.selected {
+  background: var(--bg2);
+}
+.pl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.65rem 0.25rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+/* long titles and artists are cut off, never wrapped */
+.pl-title,
+.pl-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-title {
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+.pl-sub {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.pl-more {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
 }

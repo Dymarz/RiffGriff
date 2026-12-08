@@ -254,14 +254,17 @@ npm run preview    # serve dist/ on :4173
   `useMedia(PHONE)` (app.tsx: top bar shows logo + save state only, `TabBar` from `PhoneNav.tsx` at the bottom,
   hidden on a song page); pure layout through that `@media` query in the area's CSS file. Drawers that
   slide up from the bottom: `<Drawer>` (`Drawer.tsx`, styles in `styles/phone.css`). The shell is `100dvh`, so
-  the tab bar stays above Chrome's address bar. The library table turns into a list via CSS (`col-*` classes);
-  sorting is then the `sort-select`. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
+  the tab bar stays above Chrome's address bar. On a phone the library is `library/PhoneList.tsx` (grouped by
+  status, titles cut off with an ellipsis, ⋯ opens the details); sorting is then the `sort-select`. History → Songs
+  is a ranking with a minutes bar (`.tl-phone`) instead of the timeline. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
   `document.documentElement.scrollWidth` stays 412 (a too wide element makes Chrome zoom the whole page out).
   Song pages on a phone: no tab bar; `song/PhonePlayer.tsx` (tabs) and the `phone-player` bar in SheetView put
   play/loop/tempo (or timer/pages) at the bottom and everything else in a `<Drawer open={…}>` that stays mounted
   while closed (a running sheet metronome would stop on unmount). Drawers sit at z-index 10000+, above alphaTab's
   cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
-  `song/scoreScale.ts` (a computer always uses 100 %). Sideways, the app's top bar is hidden on song pages.
+  `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
+  (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.
+  ✓ Clean is in the drawer on a phone, not in the section bar. Sideways, the app's top bar is hidden on song pages.
   Today on a phone: daily goal, plan, week (folded, `WeekCard collapsible`), mood last.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts

@@ -351,6 +351,8 @@ export const de: Messages = {
     note: 'Die Taktart kommt aus dem Tab. Das Einzählen behält seinen eigenen Klick.',
   },
   song: {
+    focus: 'Fokusmodus: nur die Noten',
+    focusExit: 'Fokusmodus beenden',
     notationSize: 'Größe',
     notationSmaller: 'Noten kleiner (mehr Takte im Bild)',
     notationLarger: 'Noten größer',

@@ -1,5 +1,6 @@
 // Phone layout of the tab player: a bar at the bottom with play, loop and tempo; everything else (timer,
-// bars, rest, metronome, count-in, trainer, track and sound, sections and notes) in a drawer behind "⋯".
+// ✓ Clean, bars, rest, metronome, count-in, trainer, track and sound, sections and notes) in a drawer behind
+// "⋯". On the score: zoom and focus mode (ScoreTools).
 import type { ComponentChildren } from 'preact';
 import type { Signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
@@ -21,6 +22,7 @@ export function PhonePlayer({
   toggleTrainer,
   trackInBar,
   setTrackInBar,
+  onClean,
   panel,
 }: {
   p: TabPlayer;
@@ -31,17 +33,14 @@ export function PhonePlayer({
   toggleTrainer: () => void;
   trackInBar: boolean;
   setTrackInBar: (v: boolean) => void;
+  /** "✓ Clean" (in the section bar on a computer). */
+  onClean: () => void;
   /** Sections and notes, as in the side panel on a computer. */
   panel: ComponentChildren;
 }) {
   const [more, setMore] = useState(false);
   const loop = p.loop.value;
   const L = t().song;
-  const zoom = (dir: 1 | -1) => {
-    const next = stepScale(p.scale.value, dir);
-    saveScoreScale(next);
-    p.setScale(next);
-  };
   return (
     <>
       <div class="phone-player" role="toolbar" aria-label={L.player}>
@@ -74,16 +73,9 @@ export function PhonePlayer({
       <Drawer label={L.moreControls} open={more} onClose={() => setMore(false)} class="song-drawer">
         <div class="drawer-line">
           <PracticeClock p={p} manual={manual} timer={timer} />
-          <span class="group score-zoom" role="group" aria-label={L.notationSize}>
-            <span class="muted">{L.notationSize}</span>
-            <button class="icon" onClick={() => zoom(-1)} aria-label={L.notationSmaller}>
-              −
-            </button>
-            <span class="zoom-value">{Math.round(p.scale.value * 100)} %</span>
-            <button class="icon" onClick={() => zoom(1)} aria-label={L.notationLarger}>
-              +
-            </button>
-          </span>
+          <button class="clean-button" onClick={onClean} title={t().sections.cleanTitle(p.tempo.value)}>
+            {t().sections.cleanAt(p.tempo.value)}
+          </button>
         </div>
         <Controls p={p} path={path} trainerOpen={trainerOpen} toggleTrainer={toggleTrainer} trackInBar={trackInBar} setTrackInBar={setTrackInBar} />
         <div class="drawer-line sound-line">
@@ -94,5 +86,51 @@ export function PhonePlayer({
         {panel}
       </Drawer>
     </>
+  );
+}
+
+/**
+ * Floating buttons on the score (phones): notation size −/+ and focus mode. In focus mode only the score is
+ * shown, in full screen where the browser allows it; one small button leads back.
+ */
+export function ScoreTools({ p, focus, setFocus }: { p: TabPlayer; focus: boolean; setFocus: (on: boolean) => void }) {
+  const L = t().song;
+  const zoom = (dir: 1 | -1) => {
+    const next = stepScale(p.scale.value, dir);
+    saveScoreScale(next);
+    p.setScale(next);
+  };
+  if (focus) {
+    return (
+      <div class="score-tools focus-exit">
+        <button class="icon" onClick={() => setFocus(false)} aria-label={L.focusExit} title={L.focusExit}>
+          <FocusIcon exit />
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div class="score-tools" role="group" aria-label={L.notationSize}>
+      <button class="icon" onClick={() => zoom(-1)} aria-label={L.notationSmaller} title={L.notationSmaller}>
+        −
+      </button>
+      <span class="zoom-value" aria-live="polite">
+        {Math.round(p.scale.value * 100)}%
+      </span>
+      <button class="icon" onClick={() => zoom(1)} aria-label={L.notationLarger} title={L.notationLarger}>
+        +
+      </button>
+      <button class="icon" onClick={() => setFocus(true)} aria-label={L.focus} title={L.focus}>
+        <FocusIcon />
+      </button>
+    </div>
+  );
+}
+
+function FocusIcon({ exit = false }: { exit?: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <path d={exit ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} />
+    </svg>
   );
 }

@@ -356,6 +356,8 @@ export const en = {
     note: 'The time signature comes from the tab. Count-in keeps its own click.',
   },
   song: {
+    focus: 'Focus mode: only the score',
+    focusExit: 'Leave focus mode',
     notationSize: 'Size',
     notationSmaller: 'Smaller notation (more bars on screen)',
     notationLarger: 'Larger notation',

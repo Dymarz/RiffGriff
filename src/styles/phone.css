@@ -241,16 +241,6 @@
     flex: none;
   }
 }
-@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
-  /* the sections scroll sideways; "✓ Clean" stays in reach at the right end */
-  .section-bar .clean-button {
-    position: sticky;
-    right: 0;
-    background: var(--bg2);
-    box-shadow: -0.75rem 0 0.75rem var(--bg);
-  }
-}
-
 /* control groups in a drawer wrap instead of running off the screen */
 .song-drawer .controls .group,
 .song-drawer .sheet-metronome {
@@ -315,4 +305,48 @@
   .drawer {
     max-height: 95dvh;
   }
+}
+
+/* ---------- floating score tools (zoom, focus mode) */
+.song-body {
+  position: relative;
+}
+.score-tools {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 5000; /* above alphaTab's cursor layers, below drawers */
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  background: color-mix(in srgb, var(--bg2) 88%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.3);
+}
+.score-tools button {
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.score-tools .zoom-value {
+  min-width: 2.8rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.score-tools.focus-exit {
+  opacity: 0.55;
+}
+/* focus mode: only the score */
+.song.focus > :not(.song-body),
+.shell:has(.song.focus) .topbar {
+  display: none;
 }

@@ -20,7 +20,8 @@ import { Controls } from './song/Controls';
 import { CapoSelect, GuitarSelect, TrackPicker } from './song/Sound';
 import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
-import { PhonePlayer } from './song/PhonePlayer';
+import { PhonePlayer, ScoreTools } from './song/PhonePlayer';
+import { useFocusMode } from './song/focusMode';
 import { loadScoreScale } from './song/scoreScale';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
@@ -39,6 +40,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   // A new visit (and session) when the song, its file or the section it was opened at changes.
   const timer = usePracticeTimer(path, file, sectionId);
   const phone = useMedia(PHONE);
+  const [focus, setFocus] = useFocusMode(phone);
 
   useEffect(() => {
     if (!file || !hostRef.current || !scrollRef.current) return;
@@ -192,7 +194,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   );
 
   return (
-    <div class="song">
+    <div class={`song ${focus ? 'focus' : ''}`}>
       <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
         <a href="#/library" class="back" title={L.backToLibrary} aria-label={L.backToLibrary}>
@@ -225,7 +227,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
-      {player && <SectionBar p={player} sections={sections} onClean={onClean} />}
+      {/* A phone has ✓ Clean in the drawer, so without sections the bar would be empty. */}
+      {player && (!phone || sections.length > 0) && <SectionBar p={player} sections={sections} onClean={phone ? null : onClean} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
@@ -233,6 +236,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {player?.error.value && <div class="notice error">{L.error(player.error.value)}</div>}
           <div ref={hostRef} class="score" />
         </div>
+        {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
         {showPanel && !phone && (
           <aside class="notes">
             {panel}
@@ -250,6 +254,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           toggleTrainer={() => setShowTrainer(!showTrainer)}
           trackInBar={trackInBar}
           setTrackInBar={setTrackInBar}
+          onClean={onClean}
           panel={<div class="notes phone-notes">{panel}</div>}
         />
       )}
