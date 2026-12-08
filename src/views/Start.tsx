@@ -6,6 +6,7 @@ import { Logo } from './Logo';
 import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
 import { t } from '../lib/i18n';
 import { InfoContent, InfoTabs } from './Info';
+import { PHONE, useMedia } from './hooks';
 
 /**
  * Opening a folder from the sources usable in this browser. Today that's one source per browser (Chrome,
@@ -124,19 +125,6 @@ function Hero({ size = 84 }: { size?: number }) {
 
 /** Below this width the side panel starts collapsed and opens over the content. */
 const WIDE = '(min-width: 1200px)';
-/** Below this width there is no side panel at all: header, open panel and pages in one column. */
-const PHONE = '(max-width: 700px)';
-
-function useMedia(query: string): boolean {
-  const media = window.matchMedia(query);
-  const [matches, setMatches] = useState(media.matches);
-  useEffect(() => {
-    const onChange = () => setMatches(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [query]);
-  return matches;
-}
 
 function useSidePanel() {
   const media = window.matchMedia(WIDE);

@@ -15,6 +15,8 @@ import { Logo } from './views/Logo';
 import { FolderIcon, LangSelect, ThemeSelect } from './views/Chrome';
 import { t } from './lib/i18n';
 import { HeartIcon, InfoContent, InfoTabs, KOFI } from './views/Info';
+import { PHONE, useMedia } from './views/hooks';
+import { TabBar } from './views/PhoneNav';
 
 /** After switching views, move the focus to the new view's heading (screen readers announce it). */
 function useFocusOnRouteChange(key: string) {
@@ -34,6 +36,7 @@ export function App() {
   const f = folder.value;
   const r = route.value;
   useFocusOnRouteChange(`${f ? 'open' : 'start'}:${r.name}:${r.name === 'song' ? r.path : r.name === 'info' ? r.page : ''}`);
+  const phone = useMedia(PHONE);
   if (!f) {
     const rs = resume.value;
     if (rs.state === 'checking') return <div class="resume" aria-busy="true" />; // a moment, without flashing the start page
@@ -47,31 +50,38 @@ export function App() {
           <Logo size={26} />
           <span class="brand-name">Riff ’n’ Griff</span>
         </a>
-        <nav>
-          <a href="#/today" class={r.name === 'today' ? 'active' : ''}>
-            {L.nav.today}
-          </a>
-          <a href="#/library" class={r.name === 'library' ? 'active' : ''}>
-            {L.nav.library}
-          </a>
-          <a href="#/history" class={r.name === 'history' ? 'active' : ''}>
-            {L.nav.history}
-          </a>
-        </nav>
+        {/* Phones: the rest of the top bar is in the tab bar and its "More" drawer (PhoneNav.tsx). */}
+        {!phone && (
+          <nav>
+            <a href="#/today" class={r.name === 'today' ? 'active' : ''}>
+              {L.nav.today}
+            </a>
+            <a href="#/library" class={r.name === 'library' ? 'active' : ''}>
+              {L.nav.library}
+            </a>
+            <a href="#/history" class={r.name === 'history' ? 'active' : ''}>
+              {L.nav.history}
+            </a>
+          </nav>
+        )}
         <div class="spacer" />
         <SaveIndicator browser={f.dataLocation === 'browser'} />
-        <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
-          <HeartIcon />
-        </a>
-        <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help}>
-          ?
-        </a>
-        <LangSelect />
-        <ThemeSelect />
-        <button class="folder" onClick={() => void closeFolder()} title={L.top.switchFolder}>
-          <FolderIcon />
-          {f.name}
-        </button>
+        {!phone && (
+          <>
+            <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
+              <HeartIcon />
+            </a>
+            <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help}>
+              ?
+            </a>
+            <LangSelect />
+            <ThemeSelect />
+            <button class="folder" onClick={() => void closeFolder()} title={L.top.switchFolder}>
+              <FolderIcon />
+              {f.name}
+            </button>
+          </>
+        )}
       </header>
       <main>
         {r.name === 'today' && <Today />}
@@ -90,6 +100,8 @@ export function App() {
             <SongView key={`${r.path}?${r.section ?? ''}`} path={r.path} sectionId={r.section} />
           ))}
       </main>
+      {/* A song is a page of its own on a phone: back with ←, its player bar takes the bottom. */}
+      {phone && r.name !== 'song' && <TabBar />}
       <Toast />
     </div>
   );

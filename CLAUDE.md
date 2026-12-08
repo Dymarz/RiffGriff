@@ -228,7 +228,7 @@ npm run preview    # serve dist/ on :4173
   via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
   `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.
 - Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
-  (`PHONE` in Start.tsx). Phones and tablets (no `showDirectoryPicker`, no fine pointer) get `Unsupported` with a
+  (`PHONE` in views/hooks.ts). Phones and tablets (no `showDirectoryPicker`, no fine pointer) get `Unsupported` with a
   copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
 - Folder sources (`src/lib/sources/`): `index.ts` lists them (`SOURCES`), each is a `FolderSource` in its own file:
   `handle.ts` (Chrome, Edge) reads and writes library.json in the folder; `browser.ts` (Firefox, desktop Safari)
@@ -249,6 +249,13 @@ npm run preview    # serve dist/ on :4173
   (`name`, `getFile()`), never a `FileSystemFileHandle`. File dialogs call back on `change` only: a `cancel`
   event may come *before* the files (Playwright Firefox does that), so never treat it as the end; a `pick()` or
   `refresh()` cancelled there just stays pending.
+- Phone layout: `PHONE` (max-width 700px) and `useMedia` in `views/hooks.ts`. Structural changes go through
+  `useMedia(PHONE)` (app.tsx: top bar shows logo + save state only, `TabBar` from `PhoneNav.tsx` at the bottom,
+  hidden on a song page); pure layout through `@media (max-width: 700px)` in the area's CSS file. Drawers that
+  slide up from the bottom: `<Drawer>` (`Drawer.tsx`, styles in `styles/phone.css`). The shell is `100dvh`, so
+  the tab bar stays above Chrome's address bar. The library table turns into a list via CSS (`col-*` classes);
+  sorting is then the `sort-select`. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
+  `document.documentElement.scrollWidth` stays 412 (a too wide element makes Chrome zoom the whole page out).
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.
