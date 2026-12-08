@@ -1,0 +1,118 @@
+/* Player extras: loop rest, track mix and the track picker. */
+/* ---------- loop rest and track mix ---------- */
+.loop-gap select {
+  padding: 0.3rem 0.4rem;
+}
+.controls button.resting {
+  animation: loop-rest 1s ease-in-out infinite alternate;
+}
+@keyframes loop-rest {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls button.resting {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+.mix {
+  position: relative;
+}
+.mix-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  min-width: 18rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.mix-popover table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.mix-popover td {
+  padding: 0.25rem 0;
+  white-space: nowrap;
+}
+.mix-popover td:last-child {
+  text-align: right;
+  padding-left: 1rem;
+}
+.mix-popover tr.silent td:first-child {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.mix-popover .ms {
+  min-width: 2rem;
+  padding: 0.2rem 0.4rem;
+  margin-left: 0.25rem;
+  font-weight: 700;
+}
+.mix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- track picker: next to Play, or next to the title when the bar is full ---------- */
+.track-picker,
+.track-picker > label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+.track-picker .guitar-icon {
+  flex: none;
+  color: var(--accent);
+}
+.track-picker.in-bar select {
+  font-weight: 600;
+  max-width: 12rem;
+}
+.song-title .track-picker.in-title {
+  margin-left: 0.75rem;
+  font-size: 0.95rem;
+  align-self: center;
+}
+
+@media (max-width: 700px) {
+  .tour-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.1rem;
+  }
+  .tour-chips button {
+    flex: none;
+  }
+  .tour-prev,
+  .tour-next {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1.25rem;
+  }
+  .tour-prev {
+    left: 0.35rem;
+  }
+  .tour-next {
+    right: 0.35rem;
+  }
+  table.compare tbody th {
+    width: auto;
+  }
+  table.compare.licenses tbody th {
+    width: auto;
+  }
+}

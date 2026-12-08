@@ -1,0 +1,376 @@
+/* Start page: side panel with the open button, feature tour, info pages. */
+/* ---------- start page (shown before a folder is open) */
+.start h1 {
+  font-size: 2.4rem;
+  margin: 0.5rem 0 0.25rem;
+}
+.start-hero {
+  text-align: center;
+}
+.lead {
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+.start-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+.open-panel {
+  text-align: center;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+.info-tabs a {
+  padding: 0.5rem 0.9rem;
+}
+
+/* side panel with the open button; collapses to a rail on narrow screens */
+.start {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 100vh;
+}
+.start-side {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-right: 1px solid var(--line);
+  background: var(--bg2);
+}
+.side-open .start-side {
+  width: 24rem;
+  padding: 1.25rem 2rem 1.5rem;
+  justify-content: center;
+}
+.side-open .start-side .start-hero {
+  margin-top: auto;
+}
+.start-side-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.side-toggle {
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.side-open .side-toggle {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+.side-rail {
+  width: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  height: 100%;
+}
+.side-rail .side-toggle {
+  margin-top: auto;
+}
+.rail-logo {
+  padding: 0.25rem;
+}
+.rail-open {
+  display: inline-flex;
+  padding: 0.6rem;
+}
+/* narrow screens: the opened panel floats over the content */
+.side-overlay.side-open .start-side {
+  position: fixed;
+  left: 0;
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.35);
+}
+.side-overlay.side-open .start-main {
+  grid-column: 2;
+  margin-left: 4rem;
+}
+.side-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 0 0 / 0.25);
+}
+.start-main {
+  padding: 1.5rem clamp(1.5rem, 3vw, 3rem) 3rem;
+  max-width: 64rem;
+  width: 100%;
+  margin: 0 auto;
+}
+.start-main-brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+.start-main-brand .brand-name {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.start-main-brand .start-main-open {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.info-ready {
+  margin: 2rem 0 1.5rem;
+  font-size: 1.1rem;
+}
+
+/* phones and very narrow windows: one column, no side panel */
+.start-phone {
+  display: block;
+  padding: 1.25rem 1rem 2rem;
+}
+.phone-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.start.start-phone h1 {
+  font-size: 2.1rem;
+  margin: 0;
+  line-height: 1.1;
+}
+.start-phone .lead {
+  margin: 0.25rem 0 0;
+}
+.start-phone .open-panel {
+  margin-bottom: 1.5rem;
+}
+.notice.unsupported {
+  text-align: left;
+  border-color: var(--accent);
+}
+.notice.unsupported p {
+  margin: 0.4rem 0;
+  color: var(--muted);
+}
+.notice.unsupported strong {
+  color: var(--fg);
+}
+.notice.unsupported button {
+  margin-top: 0.4rem;
+}
+.info-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.info-tabs a {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* feature tour: swipeable screenshots */
+.tour {
+  margin: 1.5rem 0;
+}
+.tour-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+.tour-chips button {
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: transparent;
+}
+.tour-chips button.active {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tour-frame {
+  position: relative;
+}
+.tour-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.2);
+}
+.tour-track::-webkit-scrollbar {
+  display: none;
+}
+.tour-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+}
+.tour-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tour-prev,
+.tour-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  background: var(--bg2);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+  opacity: 0.92;
+}
+.tour-prev {
+  left: -1.3rem;
+}
+.tour-next {
+  right: -1.3rem;
+}
+.tour-caption {
+  margin-top: 0.75rem;
+  min-height: 3em;
+}
+.tour-caption span {
+  color: var(--muted);
+}
+
+/* info pages: why, guide, imprint */
+.info {
+  padding-top: 0.5rem;
+}
+.info-title {
+  font-size: 1.6rem;
+  margin: 1rem 0 0.75rem;
+}
+.info-lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 44rem;
+}
+.info h3 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.5rem;
+}
+.info section h3:first-child {
+  margin-top: 0;
+}
+.info p,
+.info li {
+  max-width: 44rem;
+}
+.info li {
+  margin-bottom: 0.4rem;
+}
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.why-grid section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  padding: 1rem 1.25rem;
+}
+.why-grid h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+.why-grid p {
+  margin: 0;
+}
+.info-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.info > section {
+  padding-top: 1.5rem;
+  scroll-margin-top: 4rem;
+}
+.shot {
+  margin: 1.5rem 0;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.shot figcaption {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+.tree {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+table.compare {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+}
+table.compare th,
+table.compare td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+table.compare thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+table.compare tbody th {
+  width: 11rem;
+  font-weight: 600;
+}
+table.compare.licenses tbody th {
+  width: 26rem;
+  font-weight: 500;
+}
+table.compare td:last-child {
+  color: var(--fg);
+}
+kbd {
+  font: inherit;
+  font-size: 0.85em;
+  padding: 0 0.35em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg3);
+}

@@ -52,7 +52,8 @@ Aufbau:
 - `src/lib/store.ts`, `src/lib/saver.ts` – App-Zustand, verzögertes Speichern
 - `src/lib/dialogs.ts` – Dateidialoge und Download
 - `src/lib/router.ts`, `src/lib/toast.ts` – Routen (Hash-URLs) und Hinweis unten (getestet)
-- `src/views/` – Start, Heute, Bibliothek, Stück
+- `src/views/` – Start, Heute, Bibliothek, Stück; Teile großer Ansichten in `song/`, `library/`, `today/`
+- `src/styles.css` – Grundstil, je Bereich eine Datei in `src/styles/`; Themes in `src/themes/`
 
 ## Arbeitsweise
 Auf `main` wird nicht direkt gearbeitet: Änderungen entstehen in einem eigenen Branch und kommen per Pull Request rein.

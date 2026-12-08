@@ -1,0 +1,263 @@
+/* Sheet music view (PDFs and photos) and its metronome. */
+/* ---------- pdf (sheet music) */
+.pdf-controls {
+  gap: 0.6rem 1.5rem;
+}
+.practice-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 13rem;
+}
+.practice-timer.compact {
+  min-width: 9.5rem;
+  margin-left: auto;
+}
+.practice-timer.counting .timer-time {
+  color: var(--accent);
+}
+.practice-timer.running {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.timer-icon {
+  font-size: 0.8em;
+  width: 1em;
+}
+.timer-time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.pager .icon {
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0.25rem 0.6rem;
+}
+.pdf-song .song-body {
+  position: relative;
+}
+.pdf-page {
+  flex: none;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.pdf-page canvas {
+  display: block;
+}
+.pdf-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  position: relative;
+  background: var(--bg3);
+}
+.pdf-stand,
+.pdf-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.pdf-stand {
+  padding: 12px 16px;
+}
+.pdf-spread {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  margin: 0 auto;
+}
+.pdf-area.clean canvas {
+  filter: grayscale(1) contrast(1.4) brightness(1.1);
+}
+.pdf-stand .pdf-page {
+  cursor: pointer;
+}
+.pdf-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+.pdf-scroll::after {
+  content: '';
+  flex: none;
+  height: 1px;
+}
+.pdf-controls .segmented {
+  margin: 0;
+}
+.pdf-controls .zoom select {
+  padding: 0.3rem 0.5rem;
+}
+.pdf-controls .zoom .icon {
+  padding: 0.25rem 0.6rem;
+}
+.pdf-notes h2 {
+  margin: 0;
+}
+
+/* ---------- metronome in the sheet music view ---------- */
+.sheet-metronome .bpm input {
+  width: 3.2rem;
+  padding: 0.3rem 0.4rem;
+}
+.sheet-metronome select {
+  padding: 0.3rem 0.4rem;
+}
+.meter-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.meter-custom input {
+  width: 3.2rem;
+  padding: 0.3rem 0.4rem;
+}
+.metro-options {
+  position: relative;
+}
+.metro-options-button {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.55rem;
+}
+.split {
+  display: inline-flex;
+}
+.split > button {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.split .metro-options-button {
+  margin-left: -1px;
+  padding-inline: 0.35rem;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.metro-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: 25rem;
+  max-width: calc(100vw - 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.metro-popover section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.metro-popover section.row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+.metro-popover h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.metro-popover p {
+  margin: 0;
+}
+.metro-popover .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.metro-popover .chips button {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.9rem;
+}
+.accent-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2rem;
+}
+.accent-dots .group-gap {
+  width: 0.4rem;
+}
+.accent-dot {
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--fg);
+  background: transparent;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.accent-dot.level-3 {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.accent-dot.level-2 {
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--fg);
+}
+.accent-dot.level-0 {
+  border: 1.5px dashed var(--muted);
+}
+.accent-dot.now {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.beat-led {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--line);
+  vertical-align: 0.05em;
+}
+.beat-led.on,
+.beat-led.accent {
+  animation: beat-flash 0.18s ease-out forwards;
+}
+.beat-led.on {
+  --flash: var(--fg);
+}
+.beat-led.accent {
+  --flash: var(--accent);
+  transform: scale(1.25);
+}
+@keyframes beat-flash {
+  from {
+    background: var(--flash);
+  }
+  to {
+    background: color-mix(in srgb, var(--flash) 35%, var(--line));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beat-led.on,
+  .beat-led.accent {
+    animation: none;
+    background: var(--flash);
+  }
+}

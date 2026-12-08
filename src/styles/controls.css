@@ -1,0 +1,97 @@
+/* Buttons, fields, selects and other controls. */
+/* ---------- controls */
+button,
+.button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.75rem;
+}
+button,
+.button {
+  cursor: pointer;
+  display: inline-block;
+  white-space: nowrap;
+}
+/* Fields must be recognisable as fields; buttons are identified by their label. */
+select,
+input,
+textarea {
+  border-color: var(--field-line);
+}
+button:hover:not(:disabled),
+.button:hover {
+  border-color: var(--muted);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.primary,
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.active {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg3));
+  border-color: var(--accent);
+}
+button.big {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.05rem;
+}
+button.icon {
+  padding: 0.3rem 0.55rem;
+  background: transparent;
+  border-color: transparent;
+}
+button.small {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.85rem;
+}
+button.danger {
+  color: var(--danger);
+}
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+textarea {
+  resize: vertical;
+  width: 100%;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+label.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg2);
+}
+.notice.warn {
+  border-color: var(--accent);
+}
+.notice.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
