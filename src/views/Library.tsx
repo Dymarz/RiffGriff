@@ -28,6 +28,8 @@ import { Detail } from './library/Detail';
 import { TagFilter } from './library/TagFilter';
 import { Orphans, TagManager } from './library/Cleanup';
 import { DataBackup } from './library/DataBackup';
+import { PhoneList } from './library/PhoneList';
+import { PHONE, useMedia } from './hooks';
 
 type Row = { path: string; song: SongEntry; stats?: SongStats };
 
@@ -65,6 +67,7 @@ export function LibraryView() {
   const kindCount = (k: FileKind | '') => (k ? others.filter((p) => fileKind(p) === k).length : others.length);
   const sel = selected.value && lib.songs[selected.value] ? selected.value : null;
   const L = t().library;
+  const phone = useMedia(PHONE);
 
   const th = (key: typeof sortKey.value, label: string, cls = '') => {
     const sorted = sortKey.value === key;
@@ -106,7 +109,7 @@ export function LibraryView() {
             ))}
           </select>
           <TagFilter />
-          {/* Phones show the table as a list without its header, so sorting is a select there. */}
+          {/* Phones show a list without the table's sortable header, so sorting is a select there. */}
           <label class="sort-select">
             <span class="sr-only">{L.sortBy}</span>
             <select value={sortKey.value} onChange={(e) => (sortKey.value = e.currentTarget.value as typeof sortKey.value)}>
@@ -156,6 +159,8 @@ export function LibraryView() {
             <p>{L.empty}</p>
             <p>{L.emptyHint}</p>
           </div>
+        ) : phone ? (
+          <PhoneList rows={rows} selected={sel} toggle={toggleRow} />
         ) : (
           <table class="songs">
             <thead>
@@ -176,7 +181,7 @@ export function LibraryView() {
                   class={sel === path ? 'selected' : ''}
                   onClick={() => toggleRow(path)}
                 >
-                  <td class="col-title">
+                  <td>
                     <span class={`file-type file-${fileKind(path)}`} title={typeTitle(path)}>
                       {fileTypeLabel(path)}
                     </span>
@@ -201,8 +206,8 @@ export function LibraryView() {
                       {isPhotoGroup(path) && ` · ${L.photos(pageCount(path))}`}
                     </div>
                   </td>
-                  <td class="col-artist">{song.artist}</td>
-                  <td class="col-tags">
+                  <td>{song.artist}</td>
+                  <td>
                     {song.tags.map((t) => (
                       <button
                         class="tag tag-chip"
@@ -217,7 +222,7 @@ export function LibraryView() {
                       </button>
                     ))}
                   </td>
-                  <td class="col-status">
+                  <td>
                     <StatusSelect path={path} status={song.status} />
                   </td>
                   <td class="muted col-sections">

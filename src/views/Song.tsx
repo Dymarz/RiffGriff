@@ -8,7 +8,7 @@ import { localIso } from '../lib/practice';
 import { confirmClean, creditLoop, sectionLabel, sectionsInLoop } from '../lib/sections';
 import { files, library, mutate } from '../lib/store';
 import { patchSong, setSections } from '../lib/actions';
-import { usePracticeTimer, useShortcuts } from './hooks';
+import { PHONE, useMedia, usePracticeTimer, useShortcuts } from './hooks';
 import { showToast } from '../lib/toast';
 import { StatusSelect } from './common';
 import { SectionBar, SectionsPanel } from './Sections';
@@ -20,6 +20,9 @@ import { Controls } from './song/Controls';
 import { CapoSelect, GuitarSelect, TrackPicker } from './song/Sound';
 import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
+import { PhonePlayer, ScoreTools } from './song/PhonePlayer';
+import { useFocusMode } from './song/focusMode';
+import { loadScoreScale } from './song/scoreScale';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
   const song = library.value.songs[path];
@@ -36,10 +39,12 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const manual = useMemo(() => signal(false), [path]);
   // A new visit (and session) when the song, its file or the section it was opened at changes.
   const timer = usePracticeTimer(path, file, sectionId);
+  const phone = useMedia(PHONE);
+  const [focus, setFocus] = useFocusMode(phone);
 
   useEffect(() => {
     if (!file || !hostRef.current || !scrollRef.current) return;
-    const p = new TabPlayer(hostRef.current, scrollRef.current);
+    const p = new TabPlayer(hostRef.current, scrollRef.current, phone ? loadScoreScale() : 1);
     const initial = library.value.songs[path]?.lastPractice;
     // Opened from Today with a section: start right there, at its last tempo.
     const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;
@@ -118,6 +123,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       manual.value = false;
     };
   }, [path, file, sectionId, manual, timer]);
+  // Turning the phone (or resizing the window) across the phone width: its zoom, or 100 % on a computer.
+  useEffect(() => player?.setScale(phone ? loadScoreScale() : 1), [player, phone]);
 
   // "✓ Clean": you played the loop (or the song) cleanly at the current tempo.
   const onClean = () => {
@@ -160,8 +167,34 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     );
   }
 
+  // Sections and notes: the side panel on a computer, part of the player's drawer on a phone.
+  const panel = (
+    <>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
+          <ChordIcon size={17} />
+          {L.sections}{sections.length > 0 && <span class="count">{sections.length}</span>}
+        </button>
+        <button role="tab" aria-selected={panelTab === 'notes'} class={panelTab === 'notes' ? 'active' : ''} onClick={() => setPanelTab('notes')}>
+          {L.notes}
+        </button>
+      </div>
+      {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
+      {panelTab === 'notes' && (
+        <label class="notes-field">
+          <span class="sr-only">{L.notes}</span>
+          <textarea
+            value={song.notes}
+            placeholder={L.notesPlaceholder}
+            onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
+          />
+        </label>
+      )}
+    </>
+  );
+
   return (
-    <div class="song">
+    <div class={`song ${focus ? 'focus' : ''}`}>
       <PlanNudge path={path} seconds={planSeconds} />
       <div class="song-head">
         <a href="#/library" class="back" title={L.backToLibrary} aria-label={L.backToLibrary}>
@@ -170,18 +203,20 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
-          {player && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
-          {player && <CapoSelect p={player} path={path} />}
-          {player && <GuitarSelect p={player} path={path} />}
+          {player && !phone && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
+          {player && !phone && <CapoSelect p={player} path={path} />}
+          {player && !phone && <GuitarSelect p={player} path={path} />}
         </div>
-        {player && <PracticeClock p={player} manual={manual} timer={timer} />}
+        {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
         <StatusSelect path={path} status={song.status} />
-        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.panelTitle}>
-          {L.panel}
-        </button>
+        {!phone && (
+          <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.panelTitle}>
+            {L.panel}
+          </button>
+        )}
       </div>
 
-      {player && (
+      {player && !phone && (
         <Controls
           p={player}
           path={path}
@@ -192,7 +227,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
-      {player && <SectionBar p={player} sections={sections} onClean={onClean} />}
+      {/* A phone has ✓ Clean in the drawer, so without sections the bar would be empty. */}
+      {player && (!phone || sections.length > 0) && <SectionBar p={player} sections={sections} onClean={phone ? null : onClean} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
@@ -200,34 +236,28 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {player?.error.value && <div class="notice error">{L.error(player.error.value)}</div>}
           <div ref={hostRef} class="score" />
         </div>
-        {showPanel && (
+        {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
+        {showPanel && !phone && (
           <aside class="notes">
-            <div class="tabs" role="tablist">
-              <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
-                <ChordIcon size={17} />
-                {L.sections}{sections.length > 0 && <span class="count">{sections.length}</span>}
-              </button>
-              <button role="tab" aria-selected={panelTab === 'notes'} class={panelTab === 'notes' ? 'active' : ''} onClick={() => setPanelTab('notes')}>
-                {L.notes}
-              </button>
-            </div>
-            {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
-            {panelTab === 'notes' && (
-            <label class="notes-field">
-              <span class="sr-only">{L.notes}</span>
-              <textarea
-                value={song.notes}
-                placeholder={L.notesPlaceholder}
-                onChange={(e) =>
-                  patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })
-                }
-              />
-            </label>
-            )}
+            {panel}
             <div class="help muted small">{L.help}</div>
           </aside>
         )}
       </div>
+      {player && phone && (
+        <PhonePlayer
+          p={player}
+          path={path}
+          manual={manual}
+          timer={timer}
+          trainerOpen={showTrainer}
+          toggleTrainer={() => setShowTrainer(!showTrainer)}
+          trackInBar={trackInBar}
+          setTrackInBar={setTrackInBar}
+          onClean={onClean}
+          panel={<div class="notes phone-notes">{panel}</div>}
+        />
+      )}
     </div>
   );
 }

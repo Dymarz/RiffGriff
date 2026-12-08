@@ -21,12 +21,15 @@ import { songHref } from '../lib/router';
 import { PhaseTrack, StatusLegend, TempoTrack, fmtDay, niceMax, type XScale } from './charts';
 import { StatusBadge } from './common';
 import { t } from '../lib/i18n';
+import { PHONE, useMedia } from './hooks';
 
 const openRow = signal<string | null>(null);
 
 export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; from: string; todayKey: string; weeks: number }) {
   const rows = songRows(lib, from, todayKey, existingPaths.value);
   const L = t().history;
+  // Phones: a ranking with a minutes bar per song instead of the timeline; a tap shows the details.
+  const phone = useMedia(PHONE);
   if (!rows.length) {
     return (
       <div class="empty">
@@ -44,6 +47,7 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
   const marks = months.length >= 2 ? months : Array.from({ length: weeks }, (_, i) => addDays(from, 7 * i)).slice(1);
   const markFmt: Intl.DateTimeFormatOptions = months.length >= 2 ? { month: 'short' } : { day: 'numeric', month: 'short' };
 
+  const topMinutes = Math.max(1, ...rows.map((r) => r.minutes));
   const weekly = weeklyTotals(minutesByDay(lib.sessions), todayKey, weeks);
   const max = niceMax(Math.max(0, ...weekly.map((w) => w.minutes)));
   const peak = Math.max(0, ...weekly.map((w) => w.minutes));
@@ -58,40 +62,46 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
       <div class="card-head">
         <h2>{L.songsOverTime}</h2>
         <StatusLegend statuses={['learning', 'refresh', 'mastered', 'wishlist']}>
-          <span>
-            <b class="tick-key" /> {L.session}
-          </span>
+          {!phone && (
+            <span>
+              <b class="tick-key" /> {L.session}
+            </span>
+          )}
         </StatusLegend>
       </div>
 
-      <div class="tl-grid">
-        <div class="tl-line tl-axis" aria-hidden="true">
-          <span />
-          <div class="tl-marks">
-            {marks.map((m) => (
-              <span key={m} style={{ left: `${x(m)}%` }}>
-                {fmtDay(m, markFmt)}
-              </span>
-            ))}
-          </div>
-          <span class="num">{L.min}</span>
-          <span>{L.last}</span>
-        </div>
+      <div class={`tl-grid ${phone ? 'tl-phone' : ''}`}>
+        {!phone && (
+          <>
+            <div class="tl-line tl-axis" aria-hidden="true">
+              <span />
+              <div class="tl-marks">
+                {marks.map((m) => (
+                  <span key={m} style={{ left: `${x(m)}%` }}>
+                    {fmtDay(m, markFmt)}
+                  </span>
+                ))}
+              </div>
+              <span class="num">{L.min}</span>
+              <span>{L.last}</span>
+            </div>
 
-        <div class="tl-line tl-strip">
-          <span class="muted small">{L.perWeek}</span>
-          <div class="tl-strip-plot" role="img" aria-label={L.peakLabel(peak)}>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <polygon class="area" points={`${x(weekly[0].start)},100 ${strip.join(' ')} ${x(end)},100`} />
-              <polyline class="line" points={strip.join(' ')} vector-effect="non-scaling-stroke" />
-            </svg>
-          </div>
-          <span class="num small muted">{peak}′</span>
-          <span class="muted small">{L.peak}</span>
-        </div>
+            <div class="tl-line tl-strip">
+              <span class="muted small">{L.perWeek}</span>
+              <div class="tl-strip-plot" role="img" aria-label={L.peakLabel(peak)}>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon class="area" points={`${x(weekly[0].start)},100 ${strip.join(' ')} ${x(end)},100`} />
+                  <polyline class="line" points={strip.join(' ')} vector-effect="non-scaling-stroke" />
+                </svg>
+              </div>
+              <span class="num small muted">{peak}′</span>
+              <span class="muted small">{L.peak}</span>
+            </div>
+          </>
+        )}
 
-        {rows.map((r) => (
-          <SongLine key={r.path} lib={lib} row={r} from={from} todayKey={todayKey} x={x} marks={marks} />
+        {(phone ? [...rows].sort((a, b) => b.minutes - a.minutes) : rows).map((r) => (
+          <SongLine key={r.path} lib={lib} row={r} from={from} todayKey={todayKey} x={x} marks={marks} phoneMax={phone ? topMinutes : null} />
         ))}
       </div>
       <p class="muted small tl-note">
@@ -101,7 +111,8 @@ export function HistorySongs({ lib, from, todayKey, weeks }: { lib: Library; fro
   );
 }
 
-function SongLine({ lib, row, from, todayKey, x, marks }: { lib: Library; row: SongRow; from: string; todayKey: string; x: XScale; marks: string[] }) {
+/** One song. `phoneMax` (phones): draw a bar of its minutes against the top song's instead of the timeline. */
+function SongLine({ lib, row, from, todayKey, x, marks, phoneMax }: { lib: Library; row: SongRow; from: string; todayKey: string; x: XScale; marks: string[]; phoneMax: number | null }) {
   const song = lib.songs[row.path];
   const open = openRow.value === row.path;
   const idle = row.lastPracticed ? daysBetween(row.lastPracticed, todayKey) : null;
@@ -118,7 +129,13 @@ function SongLine({ lib, row, from, todayKey, x, marks }: { lib: Library; row: S
           <Chevron open={open} />
           {title}
         </span>
-        <PhaseTrack phases={statusPhases(song, from, todayKey)} sessions={row.sessions} x={x} months={marks} />
+        {phoneMax === null ? (
+          <PhaseTrack phases={statusPhases(song, from, todayKey)} sessions={row.sessions} x={x} months={marks} />
+        ) : (
+          <span class={`tl-bar status-${song.status}`} aria-hidden="true">
+            <i style={{ width: `${(100 * row.minutes) / phoneMax}%` }} />
+          </span>
+        )}
         <span class="num">{row.minutes ? `${row.minutes}′` : '–'}</span>
         <span class={stale ? 'stale' : 'muted'}>
           {stale && <WarnIcon />}

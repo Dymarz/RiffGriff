@@ -7,7 +7,8 @@ import { displayTitle, isImageFile, isPhotoGroup, type PdfViewSettings } from '.
 import { openSheet, type SheetDoc } from '../lib/sheet';
 import { files, library, pageFiles } from '../lib/store';
 import { patchSong } from '../lib/actions';
-import { usePracticeTimer, useShortcuts } from './hooks';
+import { PHONE, useMedia, usePracticeTimer, useShortcuts } from './hooks';
+import { Drawer } from './Drawer';
 import { StatusSelect, formatClock } from './common';
 import { SheetMetronome } from './SheetMetronome';
 import { PlanNudge } from './PlanNudge';
@@ -35,6 +36,8 @@ export function SheetView({ path }: { path: string }) {
   const [page, setPage] = useState(song?.lastPage ?? 1);
   const [running, setRunning] = useState(false);
   const [showPanel, setShowPanel] = useState(true);
+  const phone = useMedia(PHONE);
+  const [more, setMore] = useState(false);
   const [pageSize, setPageSize] = useState({ width: 595, height: 842 }); // page 1 at 100 %, in CSS px
   const timer = usePracticeTimer(path);
   const planSeconds = useMemo(() => () => timer.seconds, [timer]);
@@ -126,6 +129,87 @@ export function SheetView({ path }: { path: string }) {
   ];
   if (typeof view.zoom === 'number' && !ZOOM_STEPS.includes(view.zoom)) zoomOptions.push([zoomValue, `${Math.round(view.zoom * 100)} %`]);
 
+  const timerButton = (
+    <button class={`practice-timer ${running ? 'running' : ''}`} onClick={() => setRunning(!running)} title={t().song.keySpace}>
+      <span class="timer-icon" aria-hidden="true">
+        {running ? '❚❚' : '▶'}
+      </span>
+      {running ? L.pause : seconds ? L.resume : L.startPractice}
+      <span class="timer-time">{formatClock(seconds)}</span>
+    </button>
+  );
+  const pager = pages > 1 && (
+    <div class="pager">
+      <button class="icon" onClick={() => go(-step)} disabled={page <= 1} aria-label={L.prevPage} title={L.prevTitle}>
+        ‹
+      </button>
+      <span>
+        {shown} <span class="muted">/ {pages || '…'}</span>
+      </span>
+      <button class="icon" onClick={() => go(step)} disabled={page + step > pages} aria-label={L.nextPage} title={L.nextTitle}>
+        ›
+      </button>
+    </div>
+  );
+  // Metronome and view settings: in the control bar on a computer, in the drawer on a phone.
+  const settings = (
+    <>
+      <SheetMetronome path={path} onStart={() => setRunning(true)} />
+      {photo && (
+        <button
+          class={view.clean ? 'active' : ''}
+          aria-pressed={!!view.clean}
+          onClick={() => setView({ clean: !view.clean })}
+          title={L.cleanTitle}
+        >
+          {L.cleanUp}
+        </button>
+      )}
+      {pages > 1 && (
+      <div class="segmented" role="group" aria-label={L.view}>
+        <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title={L.standTitle}>
+          {L.stand}
+        </button>
+        <button class={view.mode === 'scroll' ? 'active' : ''} aria-pressed={view.mode === 'scroll'} onClick={() => setView({ mode: 'scroll' })} title={L.scrollTitle}>
+          {L.scroll}
+        </button>
+      </div>
+      )}
+      <div class="group zoom">
+        <button class="icon" onClick={() => zoomBy(-1)} aria-label={L.zoomOut} title={L.zoomOutTitle}>
+          −
+        </button>
+        <select
+          value={zoomValue}
+          aria-label={L.zoom}
+          onChange={(e) => {
+            const v = (e.target as HTMLSelectElement).value;
+            setView({ zoom: v === 'page' || v === 'width' ? v : Number(v) });
+          }}
+        >
+          {zoomOptions.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <button class="icon" onClick={() => zoomBy(1)} aria-label={L.zoomIn} title={L.zoomInTitle}>
+          +
+        </button>
+      </div>
+    </>
+  );
+  const notesField = (
+    <label class="notes-field">
+      <span class="sr-only">{L.notes}</span>
+      <textarea
+        value={song.notes}
+        placeholder={t().song.notesPlaceholder}
+        onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
+      />
+    </label>
+  );
+
   return (
     <div class="song pdf-song">
       <PlanNudge path={path} seconds={planSeconds} />
@@ -138,77 +222,21 @@ export function SheetView({ path }: { path: string }) {
           <span class="muted">{song.artist || (isPhotoGroup(path) ? L.kindPhotos : photo ? L.kindPhoto : L.kindPdf)}</span>
         </div>
         <StatusSelect path={path} status={song.status} />
-        <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.notesTitle}>
-          {L.notes}
-        </button>
+        {!phone && (
+          <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.notesTitle}>
+            {L.notes}
+          </button>
+        )}
       </div>
 
-      <div class="controls pdf-controls">
-        <button class={`practice-timer ${running ? 'running' : ''}`} onClick={() => setRunning(!running)} title={t().song.keySpace}>
-          <span class="timer-icon" aria-hidden="true">
-            {running ? '❚❚' : '▶'}
-          </span>
-          {running ? L.pause : seconds ? L.resume : L.startPractice}
-          <span class="timer-time">{formatClock(seconds)}</span>
-        </button>
-        {pages > 1 && (
-        <div class="pager">
-          <button class="icon" onClick={() => go(-step)} disabled={page <= 1} aria-label={L.prevPage} title={L.prevTitle}>
-            ‹
-          </button>
-          <span>
-            {shown} <span class="muted">/ {pages || '…'}</span>
-          </span>
-          <button class="icon" onClick={() => go(step)} disabled={page + step > pages} aria-label={L.nextPage} title={L.nextTitle}>
-            ›
-          </button>
+      {!phone && (
+        <div class="controls pdf-controls">
+          {timerButton}
+          {pager}
+          <div class="spacer" />
+          {settings}
         </div>
-        )}
-        <SheetMetronome path={path} onStart={() => setRunning(true)} />
-        <div class="spacer" />
-        {photo && (
-          <button
-            class={view.clean ? 'active' : ''}
-            aria-pressed={!!view.clean}
-            onClick={() => setView({ clean: !view.clean })}
-            title={L.cleanTitle}
-          >
-            {L.cleanUp}
-          </button>
-        )}
-        {pages > 1 && (
-        <div class="segmented" role="group" aria-label={L.view}>
-          <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title={L.standTitle}>
-            {L.stand}
-          </button>
-          <button class={view.mode === 'scroll' ? 'active' : ''} aria-pressed={view.mode === 'scroll'} onClick={() => setView({ mode: 'scroll' })} title={L.scrollTitle}>
-            {L.scroll}
-          </button>
-        </div>
-        )}
-        <div class="group zoom">
-          <button class="icon" onClick={() => zoomBy(-1)} aria-label={L.zoomOut} title={L.zoomOutTitle}>
-            −
-          </button>
-          <select
-            value={zoomValue}
-            aria-label={L.zoom}
-            onChange={(e) => {
-              const v = (e.target as HTMLSelectElement).value;
-              setView({ zoom: v === 'page' || v === 'width' ? v : Number(v) });
-            }}
-          >
-            {zoomOptions.map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <button class="icon" onClick={() => zoomBy(1)} aria-label={L.zoomIn} title={L.zoomInTitle}>
-            +
-          </button>
-        </div>
-      </div>
+      )}
 
       <div class="song-body">
         <div class={`pdf-area ${view.clean ? 'clean' : ''}`} ref={bodyRef}>
@@ -217,21 +245,33 @@ export function SheetView({ path }: { path: string }) {
           {doc && view.mode === 'stand' && <Stand doc={doc} page={page} two={two} width={pageWidth} go={go} />}
           {doc && view.mode === 'scroll' && <Scroll doc={doc} page={page} width={pageWidth} setPage={setPage} />}
         </div>
-        {showPanel && (
+        {showPanel && !phone && (
           <aside class="notes pdf-notes">
             <h2 class="small">{L.notes}</h2>
-            <label class="notes-field">
-              <span class="sr-only">{L.notes}</span>
-              <textarea
-                value={song.notes}
-                placeholder={t().song.notesPlaceholder}
-                onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
-              />
-            </label>
+            {notesField}
             <div class="help muted small">{L.keys(pages > 1)}</div>
           </aside>
         )}
       </div>
+      {phone && (
+        <div class="phone-player" role="toolbar" aria-label={L.player}>
+          {timerButton}
+          {pager}
+          <button class={`more ${more ? 'active' : ''}`} aria-expanded={more} onClick={() => setMore(!more)} aria-label={L.moreControls} title={L.moreControls}>
+            <span aria-hidden="true">⋯</span>
+          </button>
+        </div>
+      )}
+      {/* Stays mounted while closed: a running metronome keeps going. */}
+      {phone && (
+        <Drawer label={L.moreControls} open={more} onClose={() => setMore(false)} class="song-drawer">
+          <div class="controls pdf-controls">{settings}</div>
+          <div class="notes phone-notes">
+            <h2 class="small">{L.notes}</h2>
+            {notesField}
+          </div>
+        </Drawer>
+      )}
     </div>
   );
 }

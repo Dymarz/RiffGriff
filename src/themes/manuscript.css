@@ -79,7 +79,7 @@
   .progress > div { background: var(--accent); }
 
   /* highlighter loop on the score */
-  .at-selection div { background: rgb(255 225 77 / 0.55); mix-blend-mode: multiply; }
+  .at-selection div { background: rgb(255 225 77 / 0.2); mix-blend-mode: multiply; }
   .at-cursor-bar { background: rgb(35 55 198 / 0.06); }
   .at-cursor-beat { background: var(--accent); }
   .at-highlight * { fill: var(--accent); stroke: var(--accent); }

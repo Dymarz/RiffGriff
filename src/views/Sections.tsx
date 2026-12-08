@@ -36,9 +36,9 @@ function tempoText(s: Section): string {
 
 /**
  * Quick access above the score: one chip per section, and "✓ Clean" to confirm that you just
- * played the loop cleanly at the current tempo.
+ * played the loop cleanly at the current tempo (`onClean`; null on a phone, where it is in the drawer).
  */
-export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: Section[]; onClean: () => void }) {
+export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: Section[]; onClean: (() => void) | null }) {
   // Always shown (✓ Clean works for the whole song too), so the score doesn't jump when a loop is set.
   const loop = p.loopEnabled.value ? p.loop.value : null;
   const active = new Set(sectionsInLoop(sections, loop));
@@ -59,16 +59,18 @@ export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: S
           )}
         </button>
       ))}
-      <button
-        class="clean-button"
-        onClick={(e) => {
-          onClean();
-          (e.currentTarget as HTMLButtonElement).blur();
-        }}
-        title={L.cleanTitle(p.tempo.value)}
-      >
-        {L.cleanAt(p.tempo.value)}
-      </button>
+      {onClean && (
+        <button
+          class="clean-button"
+          onClick={(e) => {
+            onClean();
+            (e.currentTarget as HTMLButtonElement).blur();
+          }}
+          title={L.cleanTitle(p.tempo.value)}
+        >
+          {L.cleanAt(p.tempo.value)}
+        </button>
+      )}
     </div>
   );
 }
