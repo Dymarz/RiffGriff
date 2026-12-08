@@ -1,0 +1,190 @@
+// Today's overview: the daily goal ring and this week's goals, with the form to add one.
+import { useState } from 'preact/hooks';
+import { allTags } from '../../lib/library';
+import {
+  GOAL_CHOICES,
+  defaultGoalLabel,
+  goalDaysThisWeek,
+  goalHow,
+  goalProgress,
+  newId,
+  tick,
+  type Plan,
+  type WeekGoal,
+  type WeekGoalKind,
+} from '../../lib/plan';
+import { existingPaths, library } from '../../lib/store';
+import { updatePlan, updatePlanUndoable } from '../../lib/actions';
+import { t } from '../../lib/i18n';
+
+export function Ring({ value, goal, size }: { value: number; goal: number; size: number }) {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const frac = Math.min(1, goal ? value / goal : 0);
+  const L = t().today;
+  return (
+    <div class={`ring ${frac >= 1 ? 'full' : ''}`} style={{ '--s': `${size}px` }} role="img" aria-label={L.ringLabel(value, goal)}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="ring-bg" cx="60" cy="60" r={r} />
+        <circle class="ring-fg" cx="60" cy="60" r={r} stroke-dasharray={`${c * frac} ${c}`} />
+      </svg>
+      <div class="ring-label">
+        <b>
+          {value}/{goal}
+        </b>
+        <span>{L.minToday}</span>
+      </div>
+    </div>
+  );
+}
+
+export function GoalCard({ plan, minutes, day }: { plan: Plan; minutes: number; day: string }) {
+  const left = plan.dailyGoal - minutes;
+  const days = goalDaysThisWeek(library.value, day, plan.dailyGoal);
+  const L = t().today;
+  return (
+    <section class="card tp-goal">
+      <Ring value={minutes} goal={plan.dailyGoal} size={110} />
+      <div>
+        <h2>{L.dailyGoal}</h2>
+        <p class="muted small">
+          {left > 0 ? L.toGo(left) : L.reachedToday}
+          <br />
+          {L.reachedDays(days)}
+        </p>
+        <label class="small muted tp-goal-pick">
+          {L.goal}
+          <select
+            value={plan.dailyGoal}
+            onChange={(e) => {
+              const v = Number((e.target as HTMLSelectElement).value);
+              updatePlan((p) => ({ ...p, dailyGoal: v }));
+            }}
+          >
+            {[...new Set([...GOAL_CHOICES, plan.dailyGoal])].sort((a, b) => a - b).map((m) => (
+              <option key={m} value={m}>
+                {L.min(m)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </section>
+  );
+}
+
+export function WeekCard({ plan, day }: { plan: Plan; day: string }) {
+  const [editing, setEditing] = useState(false);
+  const lib = library.value;
+  const L = t().today;
+  return (
+    <section class="card tp-week">
+      <div class="card-head">
+        <h2>{L.thisWeek}</h2>
+        <button class="small" onClick={() => setEditing(!editing)}>
+          {editing ? L.done : plan.weekGoals.length ? L.edit : L.addGoal}
+        </button>
+      </div>
+      {plan.weekGoals.length === 0 && !editing && <p class="muted small">{L.weekEmpty}</p>}
+      <div class="tp-goals">
+        {plan.weekGoals.map((g) => {
+          const n = goalProgress(lib, plan, g, day);
+          const full = n >= g.count;
+          return (
+            <div key={g.id} class={`tp-wgoal ${full ? 'full' : ''}`} title={goalHow(g)}>
+              <span>{g.label || defaultGoalLabel(g)}</span>
+              {g.kind === 'manual' ? (
+                <span class="tp-ticks">
+                  {g.count > 1 && (
+                    <span class="n">
+                      {n}/{g.count}
+                    </span>
+                  )}
+                  <button
+                    class={`tp-check ${full ? 'on' : ''}`}
+                    aria-label={full ? L.untick(g.label) : L.tick(g.label)}
+                    onClick={() => updatePlan((p) => tick(p, g.id, day, full ? -1 : 1))}
+                  >
+                    {full ? '✓' : ''}
+                  </button>
+                </span>
+              ) : (
+                <span class="n">
+                  {n}/{g.count}
+                  {full && ' ✓'}
+                </span>
+              )}
+              {g.kind !== 'manual' && (
+                <div class="tp-bar">
+                  <i style={{ width: `${Math.min(100, (100 * n) / g.count)}%` }} />
+                </div>
+              )}
+              {editing && (
+                <span class="tp-goal-edit">
+                  <span class="muted small">{goalHow(g)}</span>
+                  <button class="icon danger" aria-label={L.removeGoal(g.label)} onClick={() => updatePlanUndoable(L.removed(g.label), (p) => ({ ...p, weekGoals: p.weekGoals.filter((x) => x.id !== g.id) }))}>
+                    ✕
+                  </button>
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {editing && <GoalForm />}
+    </section>
+  );
+}
+
+export function GoalForm() {
+  const tags = allTags(library.value, existingPaths.value);
+  const [kind, setKind] = useState<WeekGoalKind>('songs');
+  const [tag, setTag] = useState('');
+  const [match, setMatch] = useState('');
+  const [count, setCount] = useState(2);
+  const [label, setLabel] = useState('');
+  const L = t().today;
+  const draft = { kind, count, ...(tag && kind !== 'manual' ? { tag } : {}), ...(match.trim() && kind === 'sections' ? { match: match.trim() } : {}) };
+  const add = () => {
+    const goal: WeekGoal = { id: newId(), label: label.trim() || defaultGoalLabel(draft), ...draft };
+    updatePlan((p) => ({ ...p, weekGoals: [...p.weekGoals, goal] }));
+    setLabel('');
+    setMatch('');
+  };
+  return (
+    <form
+      class="tp-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        add();
+      }}
+    >
+      <select value={kind} aria-label={L.kindLabel} onChange={(e) => setKind((e.target as HTMLSelectElement).value as WeekGoalKind)}>
+        <option value="songs">{L.kind.songs}</option>
+        <option value="sections">{L.kind.sections}</option>
+        <option value="manual">{L.kind.manual}</option>
+      </select>
+      {kind !== 'manual' && (
+        <select value={tag} aria-label={L.onlyTag} onChange={(e) => setTag((e.target as HTMLSelectElement).value)}>
+          <option value="">{L.anyTag}</option>
+          {tags.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+      )}
+      {kind === 'sections' && (
+        <input value={match} placeholder={L.matchPlaceholder} aria-label={L.matchLabel} onInput={(e) => setMatch((e.target as HTMLInputElement).value)} />
+      )}
+      <label class="inline small">
+        ×
+        <input type="number" min={1} max={50} value={count} aria-label={L.howMany} onInput={(e) => setCount(Math.max(1, Math.min(50, Number((e.target as HTMLInputElement).value) || 1)))} />
+      </label>
+      <input value={label} placeholder={defaultGoalLabel(draft)} aria-label={L.nameOptional} onInput={(e) => setLabel((e.target as HTMLInputElement).value)} />
+      <button class="primary" type="submit">
+        {L.addGoalButton}
+      </button>
+    </form>
+  );
+}

@@ -1,0 +1,164 @@
+/* App shell: top bar, navigation, save indicator, toast; status badges. */
+/* ---------- shell */
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg2);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fg);
+  font-weight: 700;
+}
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+}
+.topbar nav a {
+  color: var(--muted);
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius);
+}
+.topbar nav a.active {
+  color: var(--fg);
+  background: var(--bg3);
+}
+.help-link {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  font-weight: 700;
+}
+.help-link:hover,
+.help-link.active {
+  color: var(--fg);
+  border-color: var(--muted);
+}
+.support-link:hover {
+  color: var(--accent);
+}
+.heart-icon {
+  vertical-align: -0.15em;
+}
+.support {
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+.support h3 {
+  margin-top: 0;
+}
+.support h3 .heart-icon {
+  color: var(--accent);
+}
+.support p {
+  max-width: 62ch;
+}
+.folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  background: transparent;
+  border-color: transparent;
+}
+.folder:hover:not(:disabled) {
+  color: var(--fg);
+}
+.save {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+  background: transparent;
+  color: var(--muted);
+}
+.save-error {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.page {
+  padding: 1.5rem;
+}
+.page.narrow {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+.empty {
+  color: var(--muted);
+  padding: 2rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 36rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+  z-index: 100;
+}
+.toast-warn {
+  border-color: var(--accent);
+}
+.toast-action {
+  margin-left: 1rem;
+}
+.toast-error {
+  border-color: var(--danger);
+}
+
+/* ---------- status */
+.status-wishlist {
+  --st: #8aa4d6;
+}
+.status-learning {
+  --st: var(--accent);
+}
+.status-mastered {
+  --st: var(--ok);
+}
+.status-refresh {
+  --st: #c98ad6;
+}
+select.status {
+  border-color: var(--st);
+  color: var(--st);
+  padding: 0.2rem 0.5rem;
+}
+.badge {
+  color: var(--st);
+  border: 1px solid var(--st);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.8rem;
+}

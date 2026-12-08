@@ -1,0 +1,212 @@
+/* Library: table, filters and the detail panel. */
+/* ---------- library */
+.library {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+.library-main {
+  flex: 1;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.segmented .count {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.toolbar .segmented {
+  margin: 0;
+}
+.toolbar .segmented button {
+  font-size: 0.9rem;
+  padding: 0.3rem 0.75rem;
+}
+.file-type {
+  display: inline-block;
+  min-width: 2.7rem;
+  margin-right: 0.55rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  line-height: 1.35rem;
+  text-align: center;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+.file-type.file-sheet {
+  background: var(--bg3);
+  color: var(--fg);
+}
+.songs .path {
+  padding-left: 3.25rem;
+}
+.toolbar input[type='search'] {
+  /* grows up to 22rem, but gives way to hidden-tag chips before Rescan wraps */
+  flex: 1 1 12rem;
+  max-width: 22rem;
+}
+table.songs {
+  width: 100%;
+  border-collapse: collapse;
+}
+.songs th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+.songs th.sortable {
+  cursor: pointer;
+}
+/* sort headers are buttons (keyboard, aria-sort) that look like plain header text */
+.songs .th-sort {
+  all: unset;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.songs .th-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* edit button per row: shown on hover, on focus and for the selected row */
+.songs .row-edit {
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  color: var(--muted);
+  opacity: 0;
+}
+.songs tr:hover .row-edit,
+.songs tr.selected .row-edit,
+.songs .row-edit:focus-visible {
+  opacity: 1;
+}
+/* tag chips in the table are buttons; keep them looking like tags */
+.songs button.tag-chip {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0 0.4rem;
+  border: 0;
+  background: var(--bg3);
+  line-height: inherit;
+  cursor: pointer;
+}
+[tabindex='-1']:focus {
+  outline: none;
+}
+/* with the detail panel open on narrow windows, drop the less important columns instead of cutting them */
+@media (max-width: 1279px) {
+  .with-detail .songs .col-sections,
+  .with-detail .songs .col-minutes {
+    display: none;
+  }
+}
+@media (max-width: 1099px) {
+  .with-detail .songs .col-last {
+    display: none;
+  }
+}
+.songs th.sorted {
+  color: var(--fg);
+}
+.songs th.sorted::after {
+  content: ' ▾';
+}
+.songs td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--bg3);
+  vertical-align: middle;
+}
+.songs tbody tr {
+  cursor: pointer;
+}
+.songs tbody tr:hover {
+  background: var(--bg2);
+}
+.songs tr.selected {
+  background: var(--bg3);
+}
+.songs .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.song-link {
+  color: var(--fg);
+  font-weight: 600;
+}
+.song-link:hover {
+  color: var(--accent);
+}
+.path {
+  font-size: 0.78rem;
+}
+.tag {
+  display: inline-block;
+  background: var(--bg3);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  margin: 0 0.25rem 0.15rem 0;
+  font-size: 0.82rem;
+}
+.tag:hover {
+  color: var(--accent);
+}
+button.tag.excluded {
+  margin: 0;
+  padding: 0.1rem 0.45rem;
+  border: 1px dashed var(--muted);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.tag.excluded .tag-not {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.detail {
+  width: 22rem;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.detail .button {
+  text-align: center;
+}
+.orphans,
+.tag-manager {
+  color: var(--muted);
+}
+.orphans summary,
+.tag-manager summary {
+  cursor: pointer;
+}
+.orphans li {
+  margin: 0.3rem 0;
+}

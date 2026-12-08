@@ -1,0 +1,412 @@
+/* Today: the practice planner. */
+/* ---------- today: planner */
+.today-plan {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.tp-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1rem;
+}
+.tp-head h1 {
+  margin: 0;
+}
+.tp-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.tp-overview .card,
+.tp-plan {
+  margin: 0;
+}
+.card-head button.small {
+  margin-left: auto;
+}
+.tp-goal {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.tp-goal h2 {
+  margin: 0 0 0.2rem;
+}
+.tp-goal p {
+  margin: 0 0 0.4rem;
+}
+.tp-goal-pick {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tp-goal-pick select {
+  padding: 0.15rem 0.3rem;
+  font-size: 0.85rem;
+}
+.ring {
+  position: relative;
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+}
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring-bg,
+.ring-fg {
+  fill: none;
+  stroke-width: 10;
+}
+.ring-bg {
+  stroke: var(--bg3);
+}
+.ring-fg {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s ease;
+}
+.ring.full .ring-fg {
+  stroke: var(--ok);
+}
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.ring-label b {
+  font-size: calc(var(--s) * 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.ring-label span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.tp-goals {
+  display: grid;
+  gap: 0.55rem;
+}
+.tp-wgoal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  font-size: 0.92rem;
+}
+.tp-wgoal .n {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tp-wgoal.full .n {
+  color: var(--ok);
+}
+.tp-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg3);
+  overflow: hidden;
+}
+.tp-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.tp-wgoal.full .tp-bar i {
+  background: var(--ok);
+}
+.tp-ticks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tp-goal-edit {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tp-check {
+  display: grid;
+  place-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid var(--muted);
+  border-radius: 5px;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.tp-check.on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--bg);
+}
+.tp-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.tp-moods > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.tp-moods > div.today span {
+  color: var(--fg);
+  font-weight: 650;
+}
+.tp-note {
+  margin: 0.6rem 0 0;
+}
+.face-bg {
+  fill: var(--bg3);
+  stroke: var(--line);
+}
+.face.good .face-bg {
+  fill: color-mix(in srgb, var(--ok) 70%, var(--bg3));
+  stroke: none;
+}
+.face.ok .face-bg {
+  fill: color-mix(in srgb, var(--accent) 55%, var(--bg3));
+  stroke: none;
+}
+.face.tough .face-bg {
+  fill: color-mix(in srgb, var(--muted) 55%, var(--bg3));
+  stroke: none;
+}
+.face-eye {
+  fill: var(--bg);
+}
+.face-mouth {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.tp-plan .card-head {
+  align-items: center;
+}
+.tp-plan .segmented {
+  margin: 0 0 0 auto;
+}
+.tp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.tp-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.tp-item.now {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tp-item.done .tp-main {
+  opacity: 0.55;
+}
+.tp-item.done .tp-title {
+  text-decoration: line-through;
+}
+.tp-item.missing .tp-detail {
+  color: var(--danger);
+}
+.tp-move {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+.tp-main {
+  min-width: 0;
+}
+.tp-title {
+  font-weight: 650;
+}
+.tp-detail {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tp-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  vertical-align: 0.1em;
+}
+.tp-tag.auto {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  color: var(--accent);
+}
+.tp-minutes {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.tp-minutes select {
+  padding: 0.15rem 0.25rem;
+  font-size: 0.85rem;
+  background: transparent;
+  border-color: transparent;
+  color: inherit;
+}
+.tp-minutes.set {
+  color: var(--fg);
+}
+.tp-minutes select:hover,
+.tp-minutes select:focus-visible {
+  border-color: var(--field-line);
+}
+.tp-go {
+  white-space: nowrap;
+}
+.tp-remove {
+  color: var(--muted);
+}
+.tp-empty {
+  margin: 0.5rem 0;
+}
+.tp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.tp-hint {
+  margin: 0.6rem 0 0;
+}
+.tp-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.tp-form input[type='number'] {
+  width: 4rem;
+}
+.tp-form input:not([type]) {
+  flex: 1 1 10rem;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.5);
+}
+.modal {
+  width: min(440px, 100%);
+  padding: 1.4rem;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+}
+.modal h2 {
+  margin: 0 0 0.25rem;
+}
+.modal p {
+  margin: 0;
+}
+.modal input {
+  width: 100%;
+}
+.mood-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.mood-pick button {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.4rem;
+  border-radius: 10px;
+}
+.mood-pick button.sel {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.plan-nudge {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 1rem;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+@media (max-width: 1000px) {
+  .tp-overview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .tp-mood {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 700px) {
+  .tp-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tp-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .tp-item .tp-minutes,
+  .tp-item .tp-go {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

@@ -115,6 +115,9 @@ npm run preview    # serve dist/ on :4173
   plandata, so views import everything from `plan`).
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
+- Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
+  in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
+  `library/state.ts`. Keep view files below ~300 lines; split by part of the screen, not by kind of code.
 - Shared view code: `src/views/hooks.ts` has `useShortcuts` (single-key shortcuts; the rules — not in fields,
   not with Ctrl/Cmd/Alt, Space on a focused button presses the button — are `shortcutKey` in `lib/shortcuts.ts`,
   tested), `useDismiss` (close a popover on outside click / Escape) and `usePracticeTimer` (the visit's
@@ -167,8 +170,8 @@ npm run preview    # serve dist/ on :4173
 - Verify changes with tests **and** a browser run; for UI changes look at screenshots.
 - Design decisions: show options visually before building. Screenshot the real app (seeded OPFS data,
   every theme) and put them side by side on a private claude.ai artifact page; the user picks there.
-- Themes: `src/lib/theme.ts` lists them (default `amp`; `studio` is the plain base in
-  `styles.css`). Each other theme is `src/themes/<id>.css`: variables under `:root[data-theme='<id>']`,
+- Themes: `src/lib/theme.ts` lists them (default `amp`; `studio` is the plain base: `styles.css`, which imports one
+  file per area from `src/styles/` in a fixed order — keep the order, add rules to their area's file). Each other theme is `src/themes/<id>.css`: variables under `:root[data-theme='<id>']`,
   rules nested under `:where(:root[data-theme='<id>'])` so they have the same specificity as the base
   rules they replace (otherwise a theme's `button {}` beats base `.tabs button`). Theme CSS is imported
   after `styles.css`. The choice is per device in localStorage (`riffgriff.theme`), not library.json.
@@ -245,7 +248,7 @@ npm run preview    # serve dist/ on :4173
   `THIRD_PARTY`; font license texts in `src/assets/fonts/licenses/`). A new runtime dependency or font
   goes into that list and into the short list on the Imprint page (`Info.tsx`).
 - Charts/heatmaps follow the dataviz skill: one-hue sequential ramp, fixed buckets, and every text/fill
-  pair checked for >= 4.5:1 contrast (calendar ramp in `styles.css`, `.level-0` … `.level-4`).
+  pair checked for >= 4.5:1 contrast (calendar ramp in `src/styles/history.css`, `.level-0` … `.level-4`).
 
 ## Repo rules
 - Never commit copyrighted tabs, PDFs or photos of sheet music. Test data must be self-written or
