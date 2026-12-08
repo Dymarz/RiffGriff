@@ -97,10 +97,10 @@ export const en = {
     accessDenied: 'Access to the folder was not granted.',
     unsupportedTitle: 'This browser can’t open a folder',
     unsupportedText:
-      'Riff ’n’ Griff works with a folder of your tabs. Chrome or Edge can open one, on a computer and on Android phones; this browser can’t.',
+      'Riff ’n’ Griff works with a folder of your tabs. On a computer Chrome, Edge, Firefox and Safari can open one, on a phone Chrome for Android. This browser can’t.',
     unsupportedOpen: (host: string) => (
       <>
-        Have a look around, then open <strong>{host}</strong> in Chrome or Edge.
+        Have a look around, then open <strong>{host}</strong> on your computer or in Chrome on Android.
       </>
     ),
     copyLink: 'Copy link',

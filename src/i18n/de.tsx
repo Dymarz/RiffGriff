@@ -94,10 +94,10 @@ export const de: Messages = {
     accessDenied: 'Der Zugriff auf den Ordner wurde nicht erlaubt.',
     unsupportedTitle: 'Dieser Browser kann keinen Ordner öffnen',
     unsupportedText:
-      'Riff ’n’ Griff arbeitet mit einem Ordner deiner Tabs. Chrome oder Edge können ihn öffnen, am Computer und auf Android-Handys; dieser Browser nicht.',
+      'Riff ’n’ Griff arbeitet mit einem Ordner deiner Tabs. Am Computer können ihn Chrome, Edge, Firefox und Safari öffnen, auf dem Handy Chrome für Android. Dieser Browser kann es nicht.',
     unsupportedOpen: (host) => (
       <>
-        Schau dich gern um und öffne dann <strong>{host}</strong> in Chrome oder Edge.
+        Schau dich gern um und öffne dann <strong>{host}</strong> am Computer oder in Chrome auf Android.
       </>
     ),
     copyLink: 'Link kopieren',

@@ -227,6 +227,8 @@ npm run preview    # serve dist/ on :4173
   `public/screenshots/*.webp` (committed, precached). It loads the demo library from
   `scripts/demo-library.mjs` (alphaTex → `.gp` via alphaTab's `Gp7Exporter`, plus a seeded library.json,
   fixed date 2026-12-05). Only public domain or self-written pieces go in there. Regenerate after UI changes.
+  `--phone` writes the phone set for the tour on phones to `public/screenshots/phone/` (412×915 touch, stored at
+  1.5×); `FeatureTour` picks it with `useMedia(PHONE)`. Regenerate both after UI changes.
   Sheet music: the generator renders notation to SVG in Node (alphaTab `ScoreRenderer`, engine `svg`, Bravura
   via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
   `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.

@@ -6,6 +6,7 @@ import type { InfoPage } from '../lib/router';
 import { lang, t } from '../lib/i18n';
 import { HeartIcon, KOFI, LicenseTable, Mail, Shot, Support } from './InfoParts';
 import { GuideDe, ImprintDe, PrivacyDe } from './InfoDe';
+import { PHONE, useMedia } from './hooks';
 
 const INFO_PAGES: InfoPage[] = ['why', 'guide', 'imprint', 'privacy'];
 
@@ -37,6 +38,8 @@ export function InfoContent({ page }: { page: InfoPage }) {
 /** Swipeable screenshots of the main features: a native scroll-snap row with buttons, chips and arrow keys. */
 export function FeatureTour() {
   const L = t().info;
+  // Phones get phone screenshots (scripts/screenshots.py --phone), computers the desktop ones.
+  const phone = useMedia(PHONE);
   const TOUR = L.tour;
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -54,7 +57,7 @@ export function FeatureTour() {
   const slide = TOUR[index];
   return (
     <section
-      class="tour"
+      class={`tour ${phone ? 'tour-phone' : ''}`}
       aria-roledescription="carousel"
       aria-label={L.features}
       onKeyDown={(e) => {
@@ -73,7 +76,13 @@ export function FeatureTour() {
         <div class="tour-track" ref={track} onScroll={onScroll} tabIndex={0}>
           {TOUR.map((s, i) => (
             <figure key={s.shot} class="tour-slide" aria-label={L.slideOf(i + 1, TOUR.length, s.title)}>
-              <img src={`screenshots/${s.shot}.webp`} alt={s.title} width={1440} height={900} loading={i ? 'lazy' : 'eager'} />
+              <img
+                src={`screenshots/${phone ? 'phone/' : ''}${s.shot}.webp`}
+                alt={s.title}
+                width={phone ? 618 : 1440}
+                height={phone ? 1372 : 900}
+                loading={i ? 'lazy' : 'eager'}
+              />
             </figure>
           ))}
         </div>
