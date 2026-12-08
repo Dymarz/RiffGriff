@@ -1,0 +1,2218 @@
+{
+  "version": 1,
+  "songs": {
+    "Exercises/Chromatic 1-2-3-4.gp": {
+      "title": "Chromatic 1-2-3-4",
+      "artist": "Exercise",
+      "tags": [
+        "Exercises"
+      ],
+      "status": "mastered",
+      "source": "Warm-up",
+      "notes": "One finger per fret. Start slow, keep every note even.",
+      "addedAt": "2026-06-13"
+    },
+    "Exercises/A Minor Pentatonic.gp": {
+      "title": "A Minor Pentatonic: 5 Positions",
+      "artist": "Exercise",
+      "tags": [
+        "Exercises",
+        "Blues"
+      ],
+      "status": "wishlist",
+      "source": "Warm-up",
+      "notes": "Learn one position a week, then link them.",
+      "addedAt": "2026-11-23"
+    },
+    "Classical/Beethoven/Ode to Joy.gp": {
+      "title": "Ode to Joy",
+      "artist": "Ludwig van Beethoven",
+      "tags": [
+        "Classical",
+        "Beethoven"
+      ],
+      "status": "mastered",
+      "source": "Public domain",
+      "notes": "Play along with the chord track muted, then solo it.",
+      "addedAt": "2026-06-18",
+      "statusLog": [
+        {
+          "date": "2026-06-18",
+          "status": "learning"
+        },
+        {
+          "date": "2026-08-17",
+          "status": "mastered"
+        }
+      ],
+      "lastPractice": {
+        "trackIndex": 0,
+        "loop": null,
+        "tempoPercent": 100
+      }
+    },
+    "Classical/Romance.gp": {
+      "title": "Romance",
+      "artist": "Anonymous",
+      "tags": [
+        "Classical"
+      ],
+      "status": "learning",
+      "source": "Own arrangement",
+      "notes": "Keep the bass note ringing. Thumb rest on the 6th string.",
+      "addedAt": "2026-08-07",
+      "statusLog": [
+        {
+          "date": "2026-08-07",
+          "status": "wishlist"
+        },
+        {
+          "date": "2026-09-26",
+          "status": "learning"
+        }
+      ],
+      "lastPractice": {
+        "trackIndex": 0,
+        "loop": {
+          "fromBar": 4,
+          "toBar": 7
+        },
+        "tempoPercent": 75
+      },
+      "trainer": {
+        "start": 60,
+        "target": 100,
+        "step": 5,
+        "reps": 2
+      },
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Theme",
+          "fromBar": 0,
+          "toBar": 3,
+          "status": "mastered",
+          "targetTempo": 100,
+          "cleanTempo": 100,
+          "cleanAt": "2026-11-26T19:30:00",
+          "lastTempo": 105,
+          "lastPracticed": "2026-11-26T19:30:00"
+        },
+        {
+          "id": "s2",
+          "name": "Climb",
+          "fromBar": 4,
+          "toBar": 7,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 80,
+          "cleanAt": "2026-12-04T19:30:00",
+          "lastTempo": 85,
+          "lastPracticed": "2026-12-04T19:30:00"
+        },
+        {
+          "id": "s3",
+          "name": "Turn",
+          "fromBar": 8,
+          "toBar": 12,
+          "status": "new",
+          "targetTempo": 100
+        }
+      ]
+    },
+    "Classical/Pachelbel/Canon in D.gp": {
+      "title": "Canon in D",
+      "artist": "Johann Pachelbel",
+      "tags": [
+        "Classical",
+        "Pachelbel"
+      ],
+      "status": "wishlist",
+      "source": "Own arrangement for two guitars",
+      "notes": "Learn the ground first, then play the melody over it.",
+      "addedAt": "2026-11-27"
+    },
+    "Classical/Petzold/Minuet in G.pdf": {
+      "title": "Minuet in G",
+      "artist": "Christian Petzold",
+      "tags": [
+        "Classical",
+        "Petzold"
+      ],
+      "status": "learning",
+      "source": "Public domain",
+      "notes": "Bars 17–24: keep the eighths even.",
+      "metronome": {
+        "bpm": 110,
+        "beats": 3
+      },
+      "addedAt": "2026-11-10",
+      "statusLog": [
+        {
+          "date": "2026-11-10",
+          "status": "learning"
+        }
+      ],
+      "lastPage": 1,
+      "pdfView": {
+        "mode": "stand",
+        "zoom": "page"
+      }
+    },
+    "Folk/Greensleeves.gp": {
+      "title": "Greensleeves",
+      "artist": "Traditional",
+      "tags": [
+        "Folk"
+      ],
+      "status": "refresh",
+      "source": "Folk song book",
+      "notes": "Refrain still shaky after the break.",
+      "addedAt": "2026-06-28",
+      "statusLog": [
+        {
+          "date": "2026-06-28",
+          "status": "learning"
+        },
+        {
+          "date": "2026-09-01",
+          "status": "mastered"
+        },
+        {
+          "date": "2026-11-15",
+          "status": "refresh"
+        }
+      ],
+      "lastPractice": {
+        "trackIndex": 0,
+        "loop": {
+          "fromBar": 17,
+          "toBar": 24
+        },
+        "tempoPercent": 85
+      },
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Verse",
+          "fromBar": 0,
+          "toBar": 16,
+          "status": "mastered",
+          "targetTempo": 100,
+          "cleanTempo": 100,
+          "cleanAt": "2026-11-05T19:30:00",
+          "lastTempo": 105,
+          "lastPracticed": "2026-11-05T19:30:00"
+        },
+        {
+          "id": "s2",
+          "name": "Refrain",
+          "fromBar": 17,
+          "toBar": 32,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 85,
+          "cleanAt": "2026-11-17T19:30:00",
+          "lastTempo": 90,
+          "lastPracticed": "2026-11-17T19:30:00"
+        }
+      ]
+    },
+    "Folk/Scarborough Fair.gp": {
+      "title": "Scarborough Fair",
+      "artist": "Traditional",
+      "tags": [
+        "Folk",
+        "DADGAD"
+      ],
+      "status": "mastered",
+      "source": "Own arrangement",
+      "notes": "Tuning DADGAD. Let the open strings ring.",
+      "addedAt": "2026-07-18",
+      "statusLog": [
+        {
+          "date": "2026-07-18",
+          "status": "learning"
+        },
+        {
+          "date": "2026-09-11",
+          "status": "mastered"
+        }
+      ],
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Intro",
+          "fromBar": 0,
+          "toBar": 3,
+          "status": "mastered",
+          "targetTempo": 100,
+          "cleanTempo": 100,
+          "cleanAt": "2026-10-06T19:30:00",
+          "lastTempo": 105,
+          "lastPracticed": "2026-10-06T19:30:00"
+        },
+        {
+          "id": "s2",
+          "name": "Verse",
+          "fromBar": 4,
+          "toBar": 19,
+          "status": "mastered",
+          "targetTempo": 100,
+          "cleanTempo": 100,
+          "cleanAt": "2026-10-06T19:30:00",
+          "lastTempo": 105,
+          "lastPracticed": "2026-10-06T19:30:00"
+        }
+      ]
+    },
+    "Folk/House of the Rising Sun.gp": {
+      "title": "House of the Rising Sun",
+      "artist": "Traditional",
+      "tags": [
+        "Folk"
+      ],
+      "status": "learning",
+      "source": "Own arrangement",
+      "notes": "Arpeggios: alternate thumb and fingers evenly.",
+      "addedAt": "2026-10-21",
+      "statusLog": [
+        {
+          "date": "2026-10-06",
+          "status": "wishlist"
+        },
+        {
+          "date": "2026-10-21",
+          "status": "learning"
+        }
+      ],
+      "lastPractice": {
+        "trackIndex": 0,
+        "loop": {
+          "fromBar": 4,
+          "toBar": 11
+        },
+        "tempoPercent": 70
+      },
+      "trainer": {
+        "start": 55,
+        "target": 100,
+        "step": 5,
+        "reps": 2
+      },
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Intro",
+          "fromBar": 0,
+          "toBar": 3,
+          "status": "mastered",
+          "targetTempo": 100,
+          "cleanTempo": 100,
+          "cleanAt": "2026-11-29T19:30:00",
+          "lastTempo": 105,
+          "lastPracticed": "2026-11-29T19:30:00"
+        },
+        {
+          "id": "s2",
+          "name": "Verse",
+          "fromBar": 4,
+          "toBar": 19,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 75,
+          "cleanAt": "2026-12-02T19:30:00",
+          "lastTempo": 80,
+          "lastPracticed": "2026-12-02T19:30:00"
+        },
+        {
+          "id": "s3",
+          "name": "Outro",
+          "fromBar": 20,
+          "toBar": 24,
+          "status": "new",
+          "targetTempo": 100
+        }
+      ]
+    },
+    "Blues/Riffgriff Shuffle.gp": {
+      "title": "Riffgriff Shuffle",
+      "artist": "Riff 'n' Griff demo",
+      "tags": [
+        "Blues"
+      ],
+      "status": "learning",
+      "source": "Self-written",
+      "notes": "Shuffle feel: long-short. Bends up to pitch, check with the fret two higher.",
+      "addedAt": "2026-10-31",
+      "statusLog": [
+        {
+          "date": "2026-10-31",
+          "status": "learning"
+        }
+      ],
+      "lastPractice": {
+        "trackIndex": 0,
+        "loop": {
+          "fromBar": 8,
+          "toBar": 11
+        },
+        "tempoPercent": 80
+      },
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Chorus",
+          "fromBar": 0,
+          "toBar": 11,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 90,
+          "cleanAt": "2026-12-01T19:30:00",
+          "lastTempo": 95,
+          "lastPracticed": "2026-12-01T19:30:00"
+        },
+        {
+          "id": "s2",
+          "name": "Turnaround",
+          "fromBar": 8,
+          "toBar": 11,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 80,
+          "cleanAt": "2026-12-01T19:30:00",
+          "lastTempo": 85,
+          "lastPracticed": "2026-12-01T19:30:00"
+        },
+        {
+          "id": "s3",
+          "name": "Solo",
+          "fromBar": 12,
+          "toBar": 23,
+          "status": "new",
+          "targetTempo": 100
+        }
+      ]
+    },
+    "Metal/Iron Gallop.gp": {
+      "title": "Iron Gallop",
+      "artist": "Riff 'n' Griff demo",
+      "tags": [
+        "Metal"
+      ],
+      "status": "learning",
+      "source": "Self-written",
+      "notes": "Drop D. Downpicking only, palm mute the gallops.",
+      "addedAt": "2026-11-05",
+      "statusLog": [
+        {
+          "date": "2026-11-05",
+          "status": "learning"
+        }
+      ],
+      "lastPractice": {
+        "trackIndex": 0,
+        "loop": {
+          "fromBar": 4,
+          "toBar": 11
+        },
+        "tempoPercent": 80
+      },
+      "trainer": {
+        "start": 60,
+        "target": 100,
+        "step": 5,
+        "reps": 3
+      },
+      "sections": [
+        {
+          "id": "s1",
+          "name": "Intro",
+          "fromBar": 0,
+          "toBar": 3,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 85,
+          "cleanAt": "2026-12-03T19:30:00",
+          "lastTempo": 90,
+          "lastPracticed": "2026-12-03T19:30:00"
+        },
+        {
+          "id": "s2",
+          "name": "Verse",
+          "fromBar": 4,
+          "toBar": 11,
+          "status": "learning",
+          "targetTempo": 100,
+          "cleanTempo": 70,
+          "cleanAt": "2026-12-03T19:30:00",
+          "lastTempo": 75,
+          "lastPracticed": "2026-12-03T19:30:00"
+        },
+        {
+          "id": "s3",
+          "name": "Chorus",
+          "fromBar": 12,
+          "toBar": 15,
+          "status": "new",
+          "targetTempo": 100
+        },
+        {
+          "id": "s4",
+          "name": "Solo",
+          "fromBar": 16,
+          "toBar": 23,
+          "status": "new",
+          "targetTempo": 100
+        }
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-13T20:10:00",
+      "minutes": 4,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-14T20:40:00",
+      "minutes": 5,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-16T19:40:00",
+      "minutes": 6,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-19T19:50:00",
+      "minutes": 6,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-06-20T19:50:00",
+      "minutes": 12,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-06-21T20:30:00",
+      "minutes": 18,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-22T18:30:00",
+      "minutes": 5,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-23T19:20:00",
+      "minutes": 6,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-24T19:10:00",
+      "minutes": 4,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-06-25T20:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-06-28T19:20:00",
+      "minutes": 17,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-06-29T20:00:00",
+      "minutes": 14,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-06-30T19:00:00",
+      "minutes": 5,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-02T18:10:00",
+      "minutes": 9,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-02T20:20:00",
+      "minutes": 24,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-03T19:50:00",
+      "minutes": 3,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-04T18:10:00",
+      "minutes": 21,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-04T20:10:00",
+      "minutes": 22,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-06T18:50:00",
+      "minutes": 3,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-06T20:50:00",
+      "minutes": 22,
+      "maxTempoPercent": 90
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-07T20:50:00",
+      "minutes": 13,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-08T18:50:00",
+      "minutes": 30,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-08T19:40:00",
+      "minutes": 13,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-09T19:00:00",
+      "minutes": 15,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-10T19:00:00",
+      "minutes": 17,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-11T20:00:00",
+      "minutes": 12,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-12T18:30:00",
+      "minutes": 5,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-14T18:00:00",
+      "minutes": 9,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-14T20:30:00",
+      "minutes": 6,
+      "maxTempoPercent": 85
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-15T18:10:00",
+      "minutes": 18,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-17T18:10:00",
+      "minutes": 20,
+      "maxTempoPercent": 90
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-17T20:30:00",
+      "minutes": 12,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-18T18:10:00",
+      "minutes": 6,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-18T18:50:00",
+      "minutes": 26,
+      "maxTempoPercent": 75
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-18T19:10:00",
+      "minutes": 8,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-20T19:20:00",
+      "minutes": 15,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-22T19:50:00",
+      "minutes": 22,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-22T20:40:00",
+      "minutes": 19,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-23T18:40:00",
+      "minutes": 3,
+      "maxTempoPercent": 85
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-24T19:10:00",
+      "minutes": 16,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-24T20:30:00",
+      "minutes": 21,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-25T18:20:00",
+      "minutes": 8,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-25T18:50:00",
+      "minutes": 18,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-25T20:50:00",
+      "minutes": 3,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-26T20:30:00",
+      "minutes": 6,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-28T18:30:00",
+      "minutes": 11,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-28T19:30:00",
+      "minutes": 20,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-28T20:20:00",
+      "minutes": 26,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-07-29T20:30:00",
+      "minutes": 7,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-07-30T18:10:00",
+      "minutes": 29,
+      "maxTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-30T20:00:00",
+      "minutes": 9,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-07-31T18:00:00",
+      "minutes": 15,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-07-31T19:10:00",
+      "minutes": 8,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-02T19:50:00",
+      "minutes": 19,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-03T18:40:00",
+      "minutes": 17,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-03T19:00:00",
+      "minutes": 8,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-04T19:00:00",
+      "minutes": 3,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-04T20:10:00",
+      "minutes": 14,
+      "maxTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-05T20:10:00",
+      "minutes": 6,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-05T20:40:00",
+      "minutes": 11,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-06T18:50:00",
+      "minutes": 21,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-08T20:10:00",
+      "minutes": 7,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-09T18:10:00",
+      "minutes": 8,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-10T19:20:00",
+      "minutes": 18,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-11T18:30:00",
+      "minutes": 16,
+      "maxTempoPercent": 90
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-11T19:10:00",
+      "minutes": 18,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-12T18:20:00",
+      "minutes": 17,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-12T19:30:00",
+      "minutes": 6,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-13T18:00:00",
+      "minutes": 14,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Beethoven/Ode to Joy.gp",
+      "date": "2026-08-13T18:30:00",
+      "minutes": 14,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-13T19:00:00",
+      "minutes": 3,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-15T19:40:00",
+      "minutes": 28,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-16T20:00:00",
+      "minutes": 3,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-17T19:40:00",
+      "minutes": 3,
+      "maxTempoPercent": 90
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-18T18:40:00",
+      "minutes": 5,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-18T20:50:00",
+      "minutes": 27,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-19T19:30:00",
+      "minutes": 5,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-20T19:20:00",
+      "minutes": 8,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-20T20:50:00",
+      "minutes": 5,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-21T18:30:00",
+      "minutes": 5,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-21T19:20:00",
+      "minutes": 17,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-24T18:30:00",
+      "minutes": 14,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-24T19:00:00",
+      "minutes": 12,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-25T19:40:00",
+      "minutes": 8,
+      "maxTempoPercent": 95
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-26T18:00:00",
+      "minutes": 30,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-08-28T18:30:00",
+      "minutes": 19,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-08-30T19:40:00",
+      "minutes": 18,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-08-30T20:50:00",
+      "minutes": 6,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-01T18:10:00",
+      "minutes": 7,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-01T19:30:00",
+      "minutes": 10,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-02T18:30:00",
+      "minutes": 14,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-02T20:40:00",
+      "minutes": 28,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-03T19:00:00",
+      "minutes": 14,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-03T20:20:00",
+      "minutes": 8,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-04T18:30:00",
+      "minutes": 14,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-04T18:40:00",
+      "minutes": 6,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-07T20:50:00",
+      "minutes": 18,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-08T18:40:00",
+      "minutes": 21,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-08T19:20:00",
+      "minutes": 6,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-09T20:40:00",
+      "minutes": 16,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-10T18:20:00",
+      "minutes": 16,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-10T20:20:00",
+      "minutes": 18,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-11T20:40:00",
+      "minutes": 8,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-12T18:20:00",
+      "minutes": 3,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-12T20:50:00",
+      "minutes": 16,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-13T18:40:00",
+      "minutes": 24,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-13T19:10:00",
+      "minutes": 4,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-13T19:30:00",
+      "minutes": 8,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-14T18:00:00",
+      "minutes": 13,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-14T18:30:00",
+      "minutes": 29,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/Scarborough Fair.gp",
+      "date": "2026-09-15T20:40:00",
+      "minutes": 18,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-16T19:20:00",
+      "minutes": 4,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-19T19:50:00",
+      "minutes": 6,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-09-21T19:00:00",
+      "minutes": 20,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-22T19:10:00",
+      "minutes": 5,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-09-26T19:00:00",
+      "minutes": 12,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-09-27T18:00:00",
+      "minutes": 24,
+      "maxTempoPercent": 60
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-09-30T19:20:00",
+      "minutes": 5,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-09-30T20:20:00",
+      "minutes": 27,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-01T18:10:00",
+      "minutes": 11,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 50
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-03T18:30:00",
+      "minutes": 12,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-03T20:50:00",
+      "minutes": 5,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-04T19:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-04T20:10:00",
+      "minutes": 6,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-06T18:00:00",
+      "minutes": 28,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-06T18:30:00",
+      "minutes": 5,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-06T19:30:00",
+      "minutes": 27,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-07T19:50:00",
+      "minutes": 13,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-08T18:50:00",
+      "minutes": 27,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-10T18:00:00",
+      "minutes": 19,
+      "maxTempoPercent": 90
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-13T19:40:00",
+      "minutes": 22,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-14T19:00:00",
+      "minutes": 27,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-15T20:40:00",
+      "minutes": 10,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-16T18:10:00",
+      "minutes": 5,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-17T19:10:00",
+      "minutes": 7,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-17T20:00:00",
+      "minutes": 15,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-18T18:40:00",
+      "minutes": 18,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-20T20:20:00",
+      "minutes": 10,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-20T20:40:00",
+      "minutes": 3,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-21T19:30:00",
+      "minutes": 24,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-10-21T20:50:00",
+      "minutes": 18,
+      "maxTempoPercent": 55,
+      "cleanTempoPercent": 45
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-22T19:20:00",
+      "minutes": 29,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-10-22T19:20:00",
+      "minutes": 8,
+      "maxTempoPercent": 55,
+      "cleanTempoPercent": 50
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-23T18:10:00",
+      "minutes": 21,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-23T18:20:00",
+      "minutes": 11,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-25T20:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-25T20:30:00",
+      "minutes": 7,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-10-25T20:30:00",
+      "minutes": 14,
+      "maxTempoPercent": 55,
+      "cleanTempoPercent": 50
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-25T20:50:00",
+      "minutes": 17,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-26T18:20:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-10-26T18:40:00",
+      "minutes": 11,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-27T18:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-10-27T20:00:00",
+      "minutes": 21,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 50
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-10-28T19:50:00",
+      "minutes": 14,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-10-29T18:20:00",
+      "minutes": 25,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-29T18:50:00",
+      "minutes": 22,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-10-29T19:20:00",
+      "minutes": 7,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-30T19:10:00",
+      "minutes": 25,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-10-31T20:30:00",
+      "minutes": 22,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-01T19:20:00",
+      "minutes": 21,
+      "maxTempoPercent": 60,
+      "cleanTempoPercent": 50
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-01T20:40:00",
+      "minutes": 9,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-11-02T18:30:00",
+      "minutes": 22,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-02T19:30:00",
+      "minutes": 8,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-03T19:30:00",
+      "minutes": 5,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-03T20:00:00",
+      "minutes": 19,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-11-03T20:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 95
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-04T20:20:00",
+      "minutes": 19,
+      "maxTempoPercent": 65
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-05T19:30:00",
+      "minutes": 27,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-05T19:50:00",
+      "minutes": 24,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-06T18:00:00",
+      "minutes": 14,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-06T19:10:00",
+      "minutes": 14,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-06T19:40:00",
+      "minutes": 28,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-06T20:40:00",
+      "minutes": 30,
+      "maxTempoPercent": 65
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-11-06T20:50:00",
+      "minutes": 27,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-07T18:30:00",
+      "minutes": 18,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-11-07T19:00:00",
+      "minutes": 25,
+      "maxTempoPercent": 95
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-07T19:30:00",
+      "minutes": 13,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-08T20:30:00",
+      "minutes": 24,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-09T18:00:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-09T19:20:00",
+      "minutes": 10,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Folk/Greensleeves.gp",
+      "date": "2026-11-09T20:20:00",
+      "minutes": 16,
+      "maxTempoPercent": 95,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-10T18:40:00",
+      "minutes": 22,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-10T19:30:00",
+      "minutes": 6,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-10T20:50:00",
+      "minutes": 9,
+      "maxTempoPercent": 65,
+      "cleanTempoPercent": 55
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-11T19:00:00",
+      "minutes": 5,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-11T19:30:00",
+      "minutes": 33,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-12T18:00:00",
+      "minutes": 13,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-12T20:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-13T18:10:00",
+      "minutes": 15,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-13T18:10:00",
+      "minutes": 29,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-11-13T19:30:00",
+      "minutes": 10,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-13T20:10:00",
+      "minutes": 3,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-14T18:00:00",
+      "minutes": 25,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-14T18:10:00",
+      "minutes": 18,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-11-14T19:40:00",
+      "minutes": 16,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-15T18:10:00",
+      "minutes": 18,
+      "maxTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-15T20:10:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-16T20:50:00",
+      "minutes": 7,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-17T18:10:00",
+      "minutes": 17,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-17T18:10:00",
+      "minutes": 18,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-11-17T18:20:00",
+      "minutes": 10,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-17T18:50:00",
+      "minutes": 35,
+      "maxTempoPercent": 75
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-18T19:10:00",
+      "minutes": 8,
+      "maxTempoPercent": 70
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-18T19:20:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-18T20:20:00",
+      "minutes": 10,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-18T20:20:00",
+      "minutes": 16,
+      "maxTempoPercent": 75
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-19T18:50:00",
+      "minutes": 20,
+      "maxTempoPercent": 75,
+      "cleanTempoPercent": 65
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-19T20:20:00",
+      "minutes": 5,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-19T20:50:00",
+      "minutes": 27,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 70
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-20T18:20:00",
+      "minutes": 20,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-20T18:50:00",
+      "minutes": 17,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-20T20:10:00",
+      "minutes": 8,
+      "maxTempoPercent": 70,
+      "cleanTempoPercent": 60
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-21T19:10:00",
+      "minutes": 12,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-21T19:20:00",
+      "minutes": 36,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-21T20:20:00",
+      "minutes": 3,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-22T18:40:00",
+      "minutes": 22,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-11-22T20:10:00",
+      "minutes": 17,
+      "maxTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-23T18:20:00",
+      "minutes": 7,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-23T19:10:00",
+      "minutes": 19,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-24T19:10:00",
+      "minutes": 10,
+      "maxTempoPercent": 85
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-25T18:40:00",
+      "minutes": 30,
+      "maxTempoPercent": 80,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-11-25T20:20:00",
+      "minutes": 21,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-26T19:00:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-11-27T18:50:00",
+      "minutes": 18,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-28T18:30:00",
+      "minutes": 30,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-11-28T19:30:00",
+      "minutes": 27,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-28T20:50:00",
+      "minutes": 7,
+      "maxTempoPercent": 100
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-11-29T18:50:00",
+      "minutes": 8,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-29T19:30:00",
+      "minutes": 18,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-29T19:50:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-11-30T19:20:00",
+      "minutes": 24,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-11-30T19:40:00",
+      "minutes": 22,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-11-30T20:40:00",
+      "minutes": 4,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 90
+    },
+    {
+      "song": "Folk/House of the Rising Sun.gp",
+      "date": "2026-12-01T19:50:00",
+      "minutes": 12,
+      "maxTempoPercent": 80
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-12-01T20:40:00",
+      "minutes": 24,
+      "maxTempoPercent": 85
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-12-02T18:50:00",
+      "minutes": 7,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-12-02T19:20:00",
+      "minutes": 10,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-12-03T19:00:00",
+      "minutes": 20,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Blues/Riffgriff Shuffle.gp",
+      "date": "2026-12-03T19:40:00",
+      "minutes": 9,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 85
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-12-03T20:40:00",
+      "minutes": 31,
+      "maxTempoPercent": 90,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Classical/Petzold/Minuet in G.pdf",
+      "date": "2026-12-04T18:10:00",
+      "minutes": 12,
+      "maxTempoPercent": 0
+    },
+    {
+      "song": "Classical/Romance.gp",
+      "date": "2026-12-04T20:00:00",
+      "minutes": 29,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 80
+    },
+    {
+      "song": "Exercises/Chromatic 1-2-3-4.gp",
+      "date": "2026-12-05T17:40:00",
+      "minutes": 5,
+      "maxTempoPercent": 100,
+      "cleanTempoPercent": 95
+    },
+    {
+      "song": "Metal/Iron Gallop.gp",
+      "date": "2026-12-05T17:50:00",
+      "minutes": 13,
+      "maxTempoPercent": 85,
+      "cleanTempoPercent": 75
+    }
+  ],
+  "plan": {
+    "dailyGoal": 30,
+    "routine": [
+      {
+        "id": "p1",
+        "song": "Exercises/Chromatic 1-2-3-4.gp",
+        "note": "Warm-up",
+        "minutes": 5
+      },
+      {
+        "id": "p2",
+        "song": "Metal/Iron Gallop.gp",
+        "sectionId": "s2",
+        "minutes": 10
+      },
+      {
+        "id": "p3",
+        "song": "Classical/Romance.gp",
+        "sectionId": "s2"
+      }
+    ],
+    "weekGoals": [
+      {
+        "id": "w1",
+        "label": "Classical: 2 songs",
+        "kind": "songs",
+        "tag": "Classical",
+        "count": 2
+      },
+      {
+        "id": "w2",
+        "label": "Metal: 2 riffs",
+        "kind": "sections",
+        "tag": "Metal",
+        "count": 2
+      },
+      {
+        "id": "w3",
+        "label": "1 solo",
+        "kind": "manual",
+        "count": 1
+      }
+    ],
+    "days": {
+      "2026-12-01": {
+        "mood": "ok",
+        "asked": true
+      },
+      "2026-12-02": {
+        "mood": "good",
+        "note": "Romance: the climb finally flows",
+        "asked": true
+      },
+      "2026-12-04": {
+        "mood": "tough",
+        "note": "Tired, short session",
+        "asked": true
+      },
+      "2026-12-05": {
+        "items": [
+          {
+            "id": "p1",
+            "song": "Exercises/Chromatic 1-2-3-4.gp",
+            "note": "Warm-up",
+            "minutes": 5
+          },
+          {
+            "id": "p2",
+            "song": "Metal/Iron Gallop.gp",
+            "sectionId": "s2",
+            "minutes": 10
+          },
+          {
+            "id": "p3",
+            "song": "Classical/Romance.gp",
+            "sectionId": "s2"
+          },
+          {
+            "id": "p4",
+            "song": "Folk/Greensleeves.gp",
+            "suggested": true
+          },
+          {
+            "id": "p5",
+            "song": "Classical/Petzold/Minuet in G.pdf",
+            "suggested": true
+          }
+        ],
+        "done": [
+          "p1"
+        ]
+      }
+    },
+    "ticks": {}
+  }
+}

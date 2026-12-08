@@ -11,6 +11,11 @@ export function GuideDe() {
         <a href="#guide-tracked">2 · Was erfasst wird</a>
         <a href="#guide-practice">3 · So übst du</a>
       </nav>
+      <p>
+        <strong>Erst mal nur schauen?</strong> „Demo ausprobieren“ auf der Startseite öffnet Beispielsongs mit einem
+        ausgedachten Übungsverlauf, ohne Einrichtung. Was du dort änderst, bleibt in diesem Browser; „Neu anfangen“
+        holt die Beispieldaten zurück. Deinen eigenen Ordner öffnest du, wann immer du so weit bist.
+      </p>
 
       <section id="guide-setup">
         <h3>1 · Ordner einrichten</h3>

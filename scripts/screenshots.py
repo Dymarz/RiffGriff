@@ -15,13 +15,14 @@ import base64
 import io
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import Browser, Page, sync_playwright
+
+from demo_files import build as build_demo
 
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = "2026-12-05"  # fixed, so the history charts look the same on every run
@@ -71,21 +72,13 @@ async (files) => {
 
 
 def demo_files(browser: Browser) -> list[tuple[str, str]]:
-    """Builds the demo folder; sheet music comes as HTML in .render/ and is printed to PDF here."""
+    """Builds the demo folder (demo_files.py) in a temporary folder and returns its files as base64."""
     out = Path(tempfile.mkdtemp(prefix="riffgriff-demo-"))
-    subprocess.run(["node", str(ROOT / "scripts/demo-library.mjs"), str(out), "--today", TODAY], check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    render = out / ".render"
-    page = browser.new_page()
-    for html in sorted(render.rglob("*.html")):
-        pdf = out / html.relative_to(render).with_suffix("")  # "x.pdf.html" -> "x.pdf"
-        page.goto(html.as_uri())
-        page.evaluate("document.fonts.ready")
-        page.pdf(path=str(pdf), format="A4", prefer_css_page_size=True, print_background=True)
-    page.close()
-    shutil.rmtree(render)
-    return [(p.relative_to(out).as_posix(), base64.b64encode(p.read_bytes()).decode())
-            for p in sorted(out.rglob("*")) if p.is_file()]
+    build_demo(browser, out, TODAY)
+    files = [(p.relative_to(out).as_posix(), base64.b64encode(p.read_bytes()).decode())
+             for p in sorted(out.rglob("*")) if p.is_file() and p.name != "index.json"]
+    shutil.rmtree(out)
+    return files
 
 
 def save(page: Page, out: Path, name: str, clip=None, phone=False) -> None:

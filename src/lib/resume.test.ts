@@ -1,12 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Folder, FolderSource } from './sources';
 
-// store.ts needs a browser (window, sessionStorage); resume only uses these three functions of it.
-const store = vi.hoisted(() => ({ wasOpen: true, opened: [] as unknown[], forgot: 0 }));
+// store.ts needs a browser (window, sessionStorage); resume only uses these functions of it.
+const store = vi.hoisted(() => ({
+  wasOpen: true,
+  before: 'folder' as 'folder' | 'demo',
+  demoFails: false,
+  opened: [] as unknown[],
+  forgot: 0,
+}));
 vi.mock('./store', () => ({
-  folderWasOpenInThisTab: () => store.wasOpen,
+  openBeforeReload: () => (store.wasOpen ? store.before : null),
   forgetOpenInThisTab: () => void store.forgot++,
   openFolder: async (f: unknown) => void store.opened.push(f),
+  openDemo: async () => {
+    if (store.demoFails) throw new Error('offline');
+    store.opened.push('demo');
+  },
 }));
 const last = vi.hoisted(() => ({ value: null as { source: FolderSource; name: string } | null }));
 vi.mock('./sources', () => ({ lastOpened: async () => last.value }));
@@ -24,6 +34,8 @@ async function load() {
 describe('resume after a reload', () => {
   beforeEach(() => {
     store.wasOpen = true;
+    store.before = 'folder';
+    store.demoFails = false;
     store.opened = [];
     store.forgot = 0;
     last.value = null;
@@ -82,5 +94,24 @@ describe('resume after a reload', () => {
     r.skipResume();
     expect(r.resume.value.state).toBe('none');
     expect(store.forgot).toBe(1);
+  });
+
+  it('opens the demo again without asking, never the last folder', async () => {
+    store.before = 'demo';
+    last.value = { source: source(folder), name: 'Tabs' };
+    const r = await load();
+    await r.tryResume();
+    expect(store.opened).toEqual(['demo']);
+    expect(r.resume.value.state).toBe('none');
+  });
+
+  it('shows the start page if the demo cannot be loaded', async () => {
+    store.before = 'demo';
+    store.demoFails = true;
+    const r = await load();
+    await r.tryResume();
+    expect(store.opened).toEqual([]);
+    expect(store.forgot).toBe(1);
+    expect(r.resume.value.state).toBe('none');
   });
 });

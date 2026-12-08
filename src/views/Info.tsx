@@ -158,6 +158,11 @@ export function GuidePage() {
         <a href="#guide-tracked">2 · What is tracked</a>
         <a href="#guide-practice">3 · How to practice</a>
       </nav>
+      <p>
+        <strong>Just looking?</strong> “Try the demo” on the start page opens example songs with a made-up practice
+        history, nothing to set up. What you change there stays in this browser; “Start over” brings back the example
+        data. Open your own folder whenever you’re ready.
+      </p>
 
       <section id="guide-setup">
         <h3>1 · Set up your folder</h3>

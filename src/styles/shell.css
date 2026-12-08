@@ -14,6 +14,33 @@
   border-bottom: 1px solid var(--line);
   background: var(--bg2);
 }
+/* the demo's note below the top bar (app.tsx DemoBar) */
+.demo-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0.45rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.demo-bar p {
+  margin: 0;
+  flex: 1 1 24rem;
+}
+.demo-bar strong {
+  color: var(--fg);
+}
+.demo-bar-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.demo-bar-actions button {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.85rem;
+}
 .brand {
   display: flex;
   align-items: center;

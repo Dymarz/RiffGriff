@@ -90,7 +90,8 @@ export default defineConfig({
       workbox: {
         // Soundfont (~1.3 MB) and the alphaTab bundle must be cached for offline use.
         // pdfjs/: fonts (.pfb, .ttf) and decoders (.wasm) for PDFs. screenshots/: start page tour (.webp).
-        globPatterns: ['**/*.{js,mjs,css,html,svg,webp,txt,woff,woff2,otf,sf2,pfb,ttf,wasm}'],
+        // demo/: the built-in demo (~180 KB), so it also works offline and its files always match.
+        globPatterns: ['demo/**/*', '**/*.{js,mjs,css,html,svg,webp,txt,woff,woff2,otf,sf2,pfb,ttf,wasm}'],
         // Only the woff2 font and the sf2 soundfont are actually loaded by alphaTab.
         globIgnores: ['font/Bravura.{svg,eot,otf,woff}', 'soundfont/sonivox.sf3'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,

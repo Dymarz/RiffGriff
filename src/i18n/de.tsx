@@ -131,6 +131,28 @@ export const de: Messages = {
     openFolder: 'Ordner öffnen',
   },
 
+  demo: {
+    tryIt: 'Demo ausprobieren',
+    tryHint: 'Beispielsongs und ein ausgedachter Übungsverlauf, ohne Einrichtung. Was du änderst, bleibt in diesem Browser.',
+    loading: 'Demo wird geladen…',
+    loadFailed: 'Die Demo konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.',
+    bar: (
+      <>
+        <strong>Demo</strong> mit Beispieldaten: Die Songs sind gemeinfrei oder für Riff ’n’ Griff geschrieben, der
+        Übungsverlauf ist ausgedacht. Was du änderst, bleibt in diesem Browser.
+      </>
+    ),
+    barShort: (
+      <>
+        <strong>Demo</strong> mit Beispieldaten und ausgedachtem Verlauf.
+      </>
+    ),
+    restart: 'Neu anfangen',
+    restartTitle: 'Deine Änderungen verwerfen und mit den Beispieldaten neu anfangen',
+    restartConfirm: 'Die Demo neu anfangen? Alles, was du in der Demo geändert oder geübt hast, geht verloren.',
+    ownFolder: 'Eigenen Ordner öffnen',
+  },
+
   library: {
     all: 'Alle',
     fileType: 'Dateityp',

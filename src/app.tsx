@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { closeFolder, flush, folder, saveState } from './lib/store';
+import { closeFolder, flush, folder, restartDemo, saveState } from './lib/store';
 import { route } from './lib/router';
 import { hideToast, toast } from './lib/toast';
 import { Start } from './views/Start';
@@ -83,6 +83,8 @@ export function App() {
           </>
         )}
       </header>
+      {/* The demo says so on every page but a song's, where the player needs the room. */}
+      {f.demo && r.name !== 'song' && <DemoBar />}
       <main>
         {r.name === 'today' && <Today />}
         {r.name === 'library' && <LibraryView />}
@@ -103,6 +105,23 @@ export function App() {
       {/* A song is a page of its own on a phone: back with ←, its player bar takes the bottom. */}
       {phone && r.name !== 'song' && <TabBar />}
       <Toast />
+    </div>
+  );
+}
+
+/** Marks the demo's data as example data, with a way to start over and a way out to your own folder. */
+function DemoBar() {
+  const L = t().demo;
+  const phone = useMedia(PHONE);
+  return (
+    <div class="demo-bar" role="note">
+      <p>{phone ? L.barShort : L.bar}</p>
+      <div class="demo-bar-actions">
+        <button title={L.restartTitle} onClick={() => void restartDemo()}>
+          {L.restart}
+        </button>
+        <button onClick={() => void closeFolder()}>{L.ownFolder}</button>
+      </div>
     </div>
   );
 }
