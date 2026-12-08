@@ -115,7 +115,8 @@ npm run preview    # serve dist/ on :4173
   plandata, so views import everything from `plan`).
 - Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
-- State: Preact signals in `src/lib/store.ts`. Change the library only via `mutate()`; it writes
+- State: Preact signals in `src/lib/store.ts` (open folder, files, library, saving). The toast is `toast.ts`
+  (`showToast`, `hideToast`), routes are `router.ts`; neither imports the store. Change the library only via `mutate()`; it writes
   library.json debounced. The write logic is `createSaver` (`saver.ts`, tested): "dirty" = the library is not
   the object last written successfully, so a failed write is retried (timer, Save button, leaving) without a
   new change. Practice views register their running session with `keepSession()`; the store saves it once a
@@ -154,7 +155,7 @@ npm run preview    # serve dist/ on :4173
   Settings per device in localStorage `riffgriff.tabClick`.
 - alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
   one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
-- Routes are hash-based: `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
+- Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
 - Verify changes with tests **and** a browser run; for UI changes look at screenshots.

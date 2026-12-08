@@ -2,7 +2,7 @@
 // Screenshots come from scripts/screenshots.py (demo library, public domain or self-written pieces).
 
 import { useRef, useState } from 'preact/hooks';
-import type { InfoPage } from '../lib/store';
+import type { InfoPage } from '../lib/router';
 import { lang, t } from '../lib/i18n';
 import { HeartIcon, KOFI, LicenseTable, Mail, Shot, Support } from './InfoParts';
 import { GuideDe, ImprintDe, PrivacyDe } from './InfoDe';

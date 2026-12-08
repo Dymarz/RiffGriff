@@ -51,6 +51,7 @@ Aufbau:
 - `src/lib/sources/` – Ordnerquellen: `handle.ts` (Chrome, Edge), `browser.ts` (Firefox, Safari), gemeinsame Schnittstelle in `folder.ts`
 - `src/lib/store.ts`, `src/lib/saver.ts` – App-Zustand, verzögertes Speichern
 - `src/lib/dialogs.ts` – Dateidialoge und Download
+- `src/lib/router.ts`, `src/lib/toast.ts` – Routen (Hash-URLs) und Hinweis unten (getestet)
 - `src/views/` – Start, Heute, Bibliothek, Stück
 
 ## Arbeitsweise

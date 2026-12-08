@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { todayKey } from '../lib/library';
 import { dayOf, itemTitle, itemsFor, planOf, toggleDone, withPlan } from '../lib/plan';
-import { library, mutate, route, songHref } from '../lib/store';
+import { library, mutate } from '../lib/store';
+import { route, songHref } from '../lib/router';
 import { t } from '../lib/i18n';
 
 /** `seconds` reads the practice time of this visit. Shown only when opened from today's plan. */

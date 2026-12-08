@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { canOpenFolder, ensurePermission, pickFolderHandle, rememberedFolderHandle } from '../lib/sources/handle';
 import { canReadFolder, chooseFolderFiles, rememberedBrowserFolder } from '../lib/sources/browser';
-import { openFolderHandle, openPickedFolder, route, type InfoPage } from '../lib/store';
+import { openFolderHandle, openPickedFolder } from '../lib/store';
+import { route, type InfoPage } from '../lib/router';
 import { Logo } from './Logo';
 import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
 import { t } from '../lib/i18n';

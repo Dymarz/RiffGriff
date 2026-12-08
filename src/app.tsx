@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { closeFolder, flush, folder, route, saveState, toast } from './lib/store';
+import { closeFolder, flush, folder, saveState } from './lib/store';
+import { route } from './lib/router';
+import { hideToast, toast } from './lib/toast';
 import { Start } from './views/Start';
 import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
@@ -101,7 +103,7 @@ function Toast() {
   const t = toast.value;
   if (!t) return null;
   return (
-    <div class={`toast toast-${t.kind}`} role="status" onClick={() => (toast.value = null)}>
+    <div class={`toast toast-${t.kind}`} role="status" onClick={hideToast}>
       {t.text}
       {t.action && (
         <button
@@ -109,7 +111,7 @@ function Toast() {
           onClick={(e) => {
             e.stopPropagation();
             t.action!.run();
-            toast.value = null;
+            hideToast();
           }}
         >
           {t.action.label}

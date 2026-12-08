@@ -5,7 +5,8 @@ import { CAPO_MAX, GUITAR_SOUNDS, LOOP_GAPS, audible, isEmptyMix, normalizeGuita
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, TabPlayer } from '../lib/player';
 import { PracticeTimer, localIso } from '../lib/practice';
 import { confirmClean, creditLoop, sectionLabel, sectionsInLoop } from '../lib/sections';
-import { files, keepSession, library, mutate, showToast } from '../lib/store';
+import { files, keepSession, library, mutate } from '../lib/store';
+import { showToast } from '../lib/toast';
 import { StatusSelect, formatClock } from './common';
 import { SectionBar, SectionsPanel, setSections } from './Sections';
 import { ChordIcon } from './Logo';

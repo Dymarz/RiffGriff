@@ -16,7 +16,8 @@ import {
 } from '../lib/history';
 import { displayTitle, isSheetFile, type Library } from '../lib/library';
 import { masteredCount } from '../lib/sections';
-import { existingPaths, songHref } from '../lib/store';
+import { existingPaths } from '../lib/store';
+import { songHref } from '../lib/router';
 import { PhaseTrack, StatusLegend, TempoTrack, fmtDay, niceMax, type XScale } from './charts';
 import { StatusBadge } from './common';
 import { t } from '../lib/i18n';

@@ -16,7 +16,8 @@ import {
   weekMinutes,
 } from '../lib/history';
 import { displayTitle, todayKey } from '../lib/library';
-import { files, library, songHref } from '../lib/store';
+import { files, library } from '../lib/store';
+import { songHref } from '../lib/router';
 import { SongMeters, StatusSplit, WeeklyColumns, fmtDay } from './charts';
 import { HistorySongs } from './HistorySongs';
 import { locale, t } from '../lib/i18n';
