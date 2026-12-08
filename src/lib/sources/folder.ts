@@ -1,7 +1,6 @@
-// What the app needs from an opened folder, whatever it comes from. Two sources today:
-// - handle.ts (Chrome, Edge): File System Access API, library.json is read from and written to the folder.
-// - browser.ts (Firefox, Safari on the desktop): the folder is read via <input webkitdirectory> on every visit;
-//   it can't be written, so library.json lives in the browser (IndexedDB).
+// What the app needs from an opened folder and from a place folders come from ("source"), whatever it is.
+// Sources today: handle.ts (Chrome, Edge) and browser.ts (Firefox, Safari); all are listed in index.ts.
+// Code outside sources/ asks a folder what it can do (dataLocation, refreshAsks, …), never which source it is.
 import type { LibraryKey } from '../library';
 
 export const LIBRARY_FILE = 'library.json';
@@ -13,17 +12,53 @@ export interface FileRef {
   getFile(): Promise<File>;
 }
 
+export type SourceId = 'handle' | 'browser';
+
 export interface Folder {
-  kind: 'handle' | 'browser';
+  /** The source it came from; with `name` it identifies the folder's library (locks, other tabs). */
+  source: SourceId;
   name: string;
+  /** Where library.json is kept: in the folder itself, or in this browser (IndexedDB). */
+  dataLocation: 'folder' | 'browser';
+  /** Save the library right after opening, so a library.json read from the folder becomes the stored copy. */
+  saveOnOpen: boolean;
   /** Library files by '/'-separated path relative to the folder, sorted. */
   scan(): Promise<Map<LibraryKey, FileRef>>;
   readLibrary(): Promise<string | null>;
   writeLibrary(text: string): Promise<void>;
   /** Keeps a copy of the library before it is replaced (library.backup.json, or next to it in the browser). */
   writeBackup(text: string): Promise<void>;
-  /** Browser folders only: they are rescanned by picking them again, which hands in the new files. */
-  replaceFiles?(next: { files: Map<LibraryKey, FileRef>; libraryFile: File | null }): void;
+  /** True if looking for new files needs the user to pick the folder again (`refresh` must run from a click). */
+  refreshAsks: boolean;
+  /**
+   * Gets ready for a new `scan()`. If the user has to pick the folder again and picks another one, nothing
+   * changes and the other folder's name comes back. A cancelled dialog may leave the promise pending.
+   */
+  refresh(): Promise<{ otherFolder?: string }>;
+  /** Remembers this folder for the next visit (only after it was opened without error). */
+  remember(): Promise<void>;
+}
+
+/** A place folders come from: the browser's folder access, later e.g. a cloud service. */
+export interface FolderSource {
+  id: SourceId;
+  /** Usable in this browser on this device. */
+  available(): boolean;
+  /** True if the last folder opens again with one click; otherwise the user picks it again in a dialog. */
+  reopens: boolean;
+  /** Where its folders keep library.json (see `Folder.dataLocation`). */
+  dataLocation: Folder['dataLocation'];
+  /** Picking goes through the browser's file upload dialog, which asks whether to "upload" (nothing is sent). */
+  uploadDialog: boolean;
+  /**
+   * Lets the user choose a folder (call from a click). Throws an AbortError when cancelled; a browser file
+   * dialog has no reliable cancel signal, so then the promise may also just stay pending.
+   */
+  pick(): Promise<Folder>;
+  /** Opens the folder remembered by `Folder.remember` again (call from a click). Null if there is none. */
+  reopen(): Promise<Folder | null>;
+  /** Name of the remembered folder, if any. */
+  rememberedName(): Promise<string | null>;
 }
 
 export function sortedByPath<T>(m: Map<string, T>): Map<string, T> {

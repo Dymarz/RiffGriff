@@ -224,13 +224,20 @@ npm run preview    # serve dist/ on :4173
 - Start page widths: side panel from 1200 px, rail from 700 px, below that one column without panel
   (`PHONE` in Start.tsx). Phones and tablets (no `showDirectoryPicker`, no fine pointer) get `Unsupported` with a
   copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
-- Two kinds of folder behind `Folder` (`src/lib/sources/folder.ts`; one file per source: `handle.ts`, `browser.ts`), held in `folder` (store.ts): `handle` (Chrome, Edge) reads and
-  writes library.json in the folder; `browser` (Firefox, desktop Safari) reads the folder via
-  `<input webkitdirectory>` on every visit and keeps library.json in IndexedDB (`library:<folder name>`), seeded
-  once from the folder's own library.json. Rescan of a browser folder = pick it again (`replaceFiles`). Backup:
-  download/load library.json at the bottom of the library (`DataBackup`). Code only needs `FileRef`
+- Folder sources (`src/lib/sources/`): `index.ts` lists them (`SOURCES`), each is a `FolderSource` in its own file:
+  `handle.ts` (Chrome, Edge) reads and writes library.json in the folder; `browser.ts` (Firefox, desktop Safari)
+  reads the folder via `<input webkitdirectory>` on every visit and keeps library.json in IndexedDB
+  (`library:<folder name>`), seeded once from the folder's own library.json. The open `Folder` is held in `folder`
+  (store.ts); open one with `openFolder(f)`, which also remembers it (`Folder.remember` plus the shared
+  `lastFolder` entry read by `lastOpened()`; older versions only had the per-source keys, still used as fallback).
+  Code outside `sources/` asks capabilities, never the source: `dataLocation` (folder | browser), `saveOnOpen`,
+  `refreshAsks` + `refresh()` (a browser folder is rescanned by picking it again), on the source `reopens`,
+  `uploadDialog`. A new source (cloud) = a new file in `sources/` + an entry in `SOURCES` (+ CSP, privacy page).
+  The start page uses the source of the last folder, else the first available one; none available → `Unsupported`.
+  Backup: download/load library.json at the bottom of the library (`DataBackup`). Code only needs `FileRef`
   (`name`, `getFile()`), never a `FileSystemFileHandle`. File dialogs call back on `change` only: a `cancel`
-  event may come *before* the files (Playwright Firefox does that), so never treat it as the end.
+  event may come *before* the files (Playwright Firefox does that), so never treat it as the end; a `pick()` or
+  `refresh()` cancelled there just stays pending.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.

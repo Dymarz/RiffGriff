@@ -184,7 +184,7 @@ export function LibraryView() {
               {L.clearFilters}
             </button>
           )}
-          <button onClick={() => rescan()} title={folder.value?.kind === 'browser' ? L.rescanTitleBrowser : L.rescanTitle}>
+          <button onClick={() => void rescan()} title={folder.value?.refreshAsks ? L.rescanTitleBrowser : L.rescanTitle}>
             {L.rescan}
           </button>
         </div>
@@ -552,7 +552,7 @@ function DataBackup() {
         const next = await readLibraryFile(file);
         const cur = library.value;
         const count = (l: typeof cur) => ({ songs: Object.keys(l.songs).length, sessions: l.sessions.length });
-        if (!confirm(L.confirmLoad(file.name, count(next), count(cur), f.kind === 'browser'))) return;
+        if (!confirm(L.confirmLoad(file.name, count(next), count(cur), f.dataLocation === 'browser'))) return;
         await replaceLibrary(next);
         showToast(L.loaded);
       } catch (e) {
@@ -561,7 +561,7 @@ function DataBackup() {
     });
   return (
     <section class="data-backup">
-      <p class="muted">{f.kind === 'browser' ? L.dataBrowser : L.dataFolder}</p>
+      <p class="muted">{f.dataLocation === 'browser' ? L.dataBrowser : L.dataFolder}</p>
       <div class="cleanup-bar">
         <button onClick={() => void exportLibrary()}>{L.download}</button>
         <button onClick={load}>{L.load}</button>

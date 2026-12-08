@@ -4,19 +4,27 @@
 import { get, set } from 'idb-keyval';
 import { isLibraryFile, type LibraryKey } from '../library';
 import { chooseFiles } from '../dialogs';
-import { LIBRARY_FILE, sortedByPath, type FileRef, type Folder } from './folder';
+import { LIBRARY_FILE, sortedByPath, type FileRef, type Folder, type FolderSource } from './folder';
 
 const BROWSER_FOLDER_KEY = 'browserFolder';
 const browserLibraryKey = (name: string) => `library:${name}`;
 
-/**
- * Phones and tablets also know `webkitdirectory`, but can't pick a folder with it, so they are left out
- * (no fine pointer).
- */
-export function canReadFolder(): boolean {
-  if (typeof window === 'undefined') return false;
-  return 'webkitdirectory' in HTMLInputElement.prototype && window.matchMedia('(any-pointer: fine)').matches;
-}
+export const browserSource: FolderSource = {
+  id: 'browser',
+  /**
+   * Phones and tablets also know `webkitdirectory`, but can't pick a folder with it, so they are left out
+   * (no fine pointer).
+   */
+  available: () =>
+    typeof window !== 'undefined' && 'webkitdirectory' in HTMLInputElement.prototype && window.matchMedia('(any-pointer: fine)').matches,
+  reopens: false,
+  dataLocation: 'browser',
+  uploadDialog: true,
+  pick: () => new Promise((resolve) => chooseFolderFiles((picked) => resolve(browserFolder(picked)))),
+  // Only the name is remembered: the folder has to be picked again.
+  reopen: () => browserSource.pick(),
+  rememberedName: async () => (await get<string>(BROWSER_FOLDER_KEY)) ?? null,
+};
 
 export interface PickedFolder {
   name: string;
@@ -50,27 +58,22 @@ function fileRef(file: File): FileRef {
  * Opens the browser's folder dialog and calls `onPicked` once files are chosen. Call from a click.
  * Cancelling calls nothing (see `chooseFiles`).
  */
-export function chooseFolderFiles(onPicked: (folder: PickedFolder) => void): void {
+function chooseFolderFiles(onPicked: (folder: PickedFolder) => void): void {
   chooseFiles({ webkitdirectory: true, multiple: true }, (input) => {
     const picked = pickedFolder([...(input.files ?? [])].map((file) => ({ file, path: file.webkitRelativePath || file.name })));
     if (picked) onPicked(picked);
   });
 }
 
-export async function rememberBrowserFolder(name: string): Promise<void> {
-  await set(BROWSER_FOLDER_KEY, name);
-}
-
-export async function rememberedBrowserFolder(): Promise<string | undefined> {
-  return get<string>(BROWSER_FOLDER_KEY);
-}
-
 export function browserFolder(picked: PickedFolder): Folder {
   const key = browserLibraryKey(picked.name);
   let { files, libraryFile } = picked;
   return {
-    kind: 'browser',
+    source: 'browser',
     name: picked.name,
+    dataLocation: 'browser',
+    // A library.json read from the folder is saved at once, so it becomes the browser's copy.
+    saveOnOpen: true,
     scan: async () => files,
     async readLibrary() {
       const stored = await get<string>(key);
@@ -79,15 +82,26 @@ export function browserFolder(picked: PickedFolder): Folder {
     },
     writeLibrary: (text) => set(key, text),
     writeBackup: (text) => set(`${key}:backup`, text),
-    replaceFiles(next) {
-      files = next.files;
-      libraryFile = next.libraryFile;
+    // The folder can't be read again silently: pick it again, which hands in the new files.
+    refreshAsks: true,
+    refresh: () =>
+      new Promise((resolve) =>
+        chooseFolderFiles((next) => {
+          if (next.name !== picked.name) return resolve({ otherFolder: next.name });
+          files = next.files;
+          libraryFile = next.libraryFile;
+          resolve({});
+        }),
+      ),
+    async remember() {
+      await set(BROWSER_FOLDER_KEY, picked.name);
+      void persistStorage();
     },
   };
 }
 
 /** Asks the browser not to evict the stored library under storage pressure. */
-export async function persistStorage(): Promise<void> {
+async function persistStorage(): Promise<void> {
   try {
     if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
   } catch {
