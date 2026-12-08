@@ -7,6 +7,7 @@ import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
 import { t } from '../lib/i18n';
 import { InfoContent, InfoTabs } from './Info';
 import { PHONE, useMedia } from './hooks';
+import { StartPhone } from './StartPhone';
 
 /**
  * Opening a folder from the sources usable in this browser. Today that's one source per browser (Chrome,
@@ -141,31 +142,13 @@ export function Start() {
   const open = useOpenFolder();
   const r = route.value;
   const page: InfoPage = r.name === 'info' ? r.page : 'why';
-  useEffect(() => window.scrollTo(0, 0), [page]);
+  // Scroll to the top on every page change, also between the phone's start screen and an about page.
+  useEffect(() => window.scrollTo(0, 0), [r.name === 'info' ? page : '']);
   const side = useSidePanel();
   const phone = useMedia(PHONE);
   const L = t().start;
 
-  if (phone) {
-    return (
-      <div class="start start-phone">
-        <header class="phone-head">
-          <Logo size={44} />
-          <div>
-            <h1 class="brand-name">Riff ’n’ Griff</h1>
-            <p class="lead">{L.tagline}</p>
-          </div>
-        </header>
-        <OpenPanel open={open} />
-        <InfoTabs page={page} />
-        <InfoContent page={page} />
-        <div class="start-side-foot">
-          <LangSelect long />
-          <ThemeSelect />
-        </div>
-      </div>
-    );
-  }
+  if (phone) return <StartPhone page={r.name === 'info' ? r.page : null} openPanel={<OpenPanel open={open} />} />;
 
   // Side panel with the open button, always at hand; it collapses to a rail on narrow screens.
   return (
