@@ -1,12 +1,12 @@
 // The tag filter popover: ✓ shows only songs with a tag, ✕ hides them.
 import { useState } from 'preact/hooks';
-import { tagUsage } from '../../lib/library';
+import { byFrequency, tagUsage } from '../../lib/library';
 import { existingPaths, library } from '../../lib/store';
 import { useDismiss } from '../hooks';
 import { t } from '../../lib/i18n';
 import { excludeTag, filter, includeTag, managerOpen, setF } from './state';
 
-/** One button with a list of all tags: ✓ shows only songs with the tag, ✕ hides them. */
+/** One button with a list of all tags, most used first: ✓ shows only songs with the tag, ✕ hides them. */
 export function TagFilter() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -14,7 +14,7 @@ export function TagFilter() {
 
   const f = filter.value;
   const L = t().library;
-  const usage = tagUsage(library.value, existingPaths.value).filter((u) => u.songs > 0);
+  const usage = byFrequency(tagUsage(library.value, existingPaths.value).filter((u) => u.songs > 0));
   const q = query.trim().toLowerCase();
   const shown = q ? usage.filter((u) => u.tag.toLowerCase().includes(q)) : usage;
   const active = f.tags.length + f.exclude.length;
