@@ -132,6 +132,13 @@ export const de: Messages = {
     openFolder: 'Ordner öffnen',
   },
 
+  video: {
+    watch: 'Das Video ansehen (1 Minute, Englisch)',
+    cardTitle: 'Video: die App in 1 Minute',
+    cardSub: 'Mitspielen, schneller werden, planen. Mit Ton, auf Englisch.',
+    label: 'Riff ’n’ Griff in einer Minute (Video)',
+    close: 'Video schließen',
+  },
   demo: {
     tryIt: 'Demo ausprobieren',
     tryHint: 'Beispielsongs und ein ausgedachter Übungsverlauf, ohne Einrichtung. Was du änderst, bleibt in diesem Browser.',

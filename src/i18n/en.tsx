@@ -134,6 +134,13 @@ export const en = {
     openFolder: 'Open folder',
   },
 
+  video: {
+    watch: 'Watch the 1-minute video',
+    cardTitle: 'Watch: the app in 1 minute',
+    cardSub: 'Play along, get faster, plan. With sound.',
+    label: 'Riff ’n’ Griff in one minute (video)',
+    close: 'Close video',
+  },
   demo: {
     tryIt: 'Try the demo',
     tryHint: 'Example songs and a made-up practice history, nothing to set up. What you change stays in this browser.',

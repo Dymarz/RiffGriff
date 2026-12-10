@@ -337,6 +337,11 @@ npm run preview    # serve dist/ on :4173
   Reels/Shorts cover: top ~220 px, bottom ~400 px. capture.py hides the demo bar and toasts. Run: `CHROMIUM=/usr/bin/chromium uv run --with playwright python scripts/promo/capture.py OUT [--lang en]`,
   then `uv run --with librosa python scripts/promo/beats.py TRACK.mp3 beats.json` and
   `uv run --with playwright python scripts/promo/render.py OUT video.mp4 --style d --fmt wide|tall --music TRACK.mp3 --beats beats.json --start 2.624`.
+- On the site: `public/video/riffgriff-{wide,tall}.mp4` + `poster-{wide,tall}.webp` (`PromoVideo.tsx`: thumbnail beside
+  the Why intro on a computer, a card on the phone's start screen, both play in a modal `<dialog>`, `preload="none"`,
+  mp4 not precached). Re-encode a new render for the web (~10 MB, Cloudflare Pages allows 25 MiB a file):
+  `ffmpeg -i in.mp4 -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart out.mp4`,
+  poster = frame at 1 s as WebP. Update the `VideoObject` in index.html (duration, date) with it.
 - Music: external tracks (Pixabay) are never committed; keep the track's page link as licence proof. Styles a/b use
   `render_audio.mjs` (alphaTab synth in Node). alphaTab 1.9 pitfall: `AudioExportOptions.playbackRange` renders
   silence, so it renders from bar 1 and cuts.

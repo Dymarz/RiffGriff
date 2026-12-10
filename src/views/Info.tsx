@@ -8,6 +8,7 @@ import { HeartIcon, KOFI, LicenseTable, Mail, Support } from './InfoParts';
 import { ImprintDe, PrivacyDe } from './InfoDe';
 import { PHONE, useMedia } from './hooks';
 import type { WhyPillar } from '../i18n/en';
+import { VideoThumb } from './PromoVideo';
 
 const INFO_PAGES: InfoPage[] = ['why', 'guide', 'imprint', 'privacy'];
 
@@ -174,10 +175,24 @@ function CompareDuel() {
 
 export function WhyPage() {
   const L = t().info;
-  return (
-    <article class="info">
+  const phone = useMedia(PHONE);
+  const intro = (
+    <>
       <h2 class="info-title">{L.whyTitle}</h2>
       <p class="info-lead">{L.whyLead}</p>
+    </>
+  );
+  return (
+    <article class="info">
+      {/* The phone shows the video as a card on its start screen (StartPhone). */}
+      {phone ? (
+        intro
+      ) : (
+        <div class="why-intro">
+          <div>{intro}</div>
+          <VideoThumb />
+        </div>
+      )}
 
       <FeatureTour />
 
