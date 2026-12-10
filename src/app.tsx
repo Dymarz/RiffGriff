@@ -45,13 +45,16 @@ export function App() {
   const L = t();
   return (
     <div class="shell">
-      <header class="topbar">
-        <a class="brand" href="#/today">
-          <Logo size={26} />
-          <span class="brand-name">Riff ’n’ Griff</span>
-        </a>
-        {/* Phones: the rest of the top bar is in the tab bar and its "More" drawer (PhoneNav.tsx). */}
-        {!phone && (
+      {/* Phones have no top bar: the tab bar and its "More" drawer (PhoneNav.tsx) hold the rest, and the save
+          state only shows up when saving failed. */}
+      {phone ? (
+        <PhoneSaveAlert browser={f.dataLocation === 'browser'} />
+      ) : (
+        <header class="topbar">
+          <a class="brand" href="#/today">
+            <Logo size={26} />
+            <span class="brand-name">Riff ’n’ Griff</span>
+          </a>
           <nav>
             <a href="#/today" class={r.name === 'today' ? 'active' : ''}>
               {L.nav.today}
@@ -63,26 +66,22 @@ export function App() {
               {L.nav.history}
             </a>
           </nav>
-        )}
-        <div class="spacer" />
-        <SaveIndicator browser={f.dataLocation === 'browser'} />
-        {!phone && (
-          <>
-            <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
-              <HeartIcon />
-            </a>
-            <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help}>
-              ?
-            </a>
-            <LangSelect />
-            <ThemeSelect />
-            <button class="folder" onClick={() => void closeFolder()} title={L.top.switchFolder}>
-              <FolderIcon />
-              {f.name}
-            </button>
-          </>
-        )}
-      </header>
+          <div class="spacer" />
+          <SaveIndicator browser={f.dataLocation === 'browser'} />
+          <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
+            <HeartIcon />
+          </a>
+          <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help}>
+            ?
+          </a>
+          <LangSelect />
+          <ThemeSelect />
+          <button class="folder" onClick={() => void closeFolder()} title={L.top.switchFolder}>
+            <FolderIcon />
+            {f.name}
+          </button>
+        </header>
+      )}
       {/* The demo says so on every page but a song's, where the player needs the room. */}
       {f.demo && r.name !== 'song' && <DemoBar />}
       <main>
@@ -133,6 +132,16 @@ function SaveIndicator({ browser }: { browser: boolean }) {
     <button class={`save save-${s}`} onClick={() => void flush()} title={browser ? L.saveTitleBrowser : L.saveTitle}>
       {L.save[s]}
     </button>
+  );
+}
+
+/** Phone: the save state only when a write failed (tap to try again); "saved" needs no room. */
+function PhoneSaveAlert({ browser }: { browser: boolean }) {
+  if (saveState.value !== 'error') return null;
+  return (
+    <div class="save-alert" role="alert">
+      <SaveIndicator browser={browser} />
+    </div>
   );
 }
 
