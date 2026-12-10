@@ -139,7 +139,10 @@ export function WhyPillars() {
   );
 }
 
-/** Tab sites against Riff ’n’ Griff, ✕ against ✓, with at most a word on what a tab site has instead. */
+/**
+ * Tab sites against Riff ’n’ Griff, ✕ against ✓, with at most a word on what a tab site has instead. The ✕ stand
+ * on one left edge, so the words beside them don't push them around.
+ */
 function CompareDuel() {
   const L = t().info;
   const mark = (yes: boolean) => (
@@ -152,7 +155,7 @@ function CompareDuel() {
       <thead>
         <tr>
           <th />
-          <th>{L.typicalSite}</th>
+          <th class="them">{L.typicalSite}</th>
           <th class="ours">Riff ’n’ Griff</th>
         </tr>
       </thead>
@@ -160,7 +163,7 @@ function CompareDuel() {
         {L.compare.map(([what, instead]) => (
           <tr key={what}>
             <th>{what}</th>
-            <td>
+            <td class="them">
               {mark(false)}
               {instead && <small>{instead}</small>}
             </td>
