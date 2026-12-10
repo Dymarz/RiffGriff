@@ -4,7 +4,7 @@ import type { Messages } from './en';
 const n1 = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const de: Messages = {
-  nav: { today: 'Heute', library: 'Bibliothek', history: 'Verlauf' },
+  nav: { today: 'Plan', library: 'Bibliothek', history: 'Verlauf' },
   duration: {
     min: (n) => `${n} Min.`,
     hours: (h, m) => (m ? `${h} Std. ${m} Min.` : `${h} Std.`),
@@ -246,7 +246,7 @@ export const de: Messages = {
     active: 'aktiv',
     removeShort: 'Aus dem Plan nehmen',
     changeGoal: 'Tagesziel ändern',
-    title: 'Heute',
+    title: 'Plan',
     ringLabel: (v, goal) => `${v} von ${goal} Minuten heute`,
     minToday: 'Min. heute',
     dailyGoal: 'Tagesziel',
@@ -688,7 +688,7 @@ export const de: Messages = {
       { shot: 'song-sections', label: 'Üben', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Tempo-Trainer. Teile einen Song in Abschnitte, jeder mit dem Tempo, das du als sauber bestätigt hast.' },
       { shot: 'notation', label: 'Noten oder Tabs', title: 'Lies, wie du willst', text: 'Noten und Tabs, nur Noten oder nur Tabs: ein Schalter für alle deine Songs.' },
       { shot: 'focus', label: 'Fokus', title: 'Nur du und die Noten', text: 'Eine Taste blendet alles andere aus. Eine schmale Leiste behält Play, Tempo, Abschnitte und ✓ Sauber griffbereit.' },
-      { shot: 'today', label: 'Heute', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel und ein Plan aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
+      { shot: 'today', label: 'Plan', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel und ein Plan aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
       { shot: 'analysis', label: 'Analyse', title: 'Sieh, wie du besser wirst', text: 'Jede Minute im Kalender, jeder Song mit Status und Tempo über die Zeit.' },
       { shot: 'library', label: 'Bibliothek', title: 'Alles an einem Ort', text: 'Tabs, PDFs und Fotos von Noten, sortiert nach Status und nach Tags aus deinen Ordnern.' },
       { shot: 'phones', only: 'computer', label: 'Am Handy', title: 'Üben, wo du willst', text: 'Dieselbe App auf dem Handy: Plan, Player und Fortschritt, für eine Hand gemacht.' },
@@ -711,7 +711,7 @@ export const de: Messages = {
     no: 'nein',
     ready: (
       <>
-        <b>Bereit?</b> Öffne deinen Tab-Ordner, setz ein paar Songs auf „In Arbeit“, und „Heute“ plant dein Üben.{' '}
+        <b>Bereit?</b> Öffne deinen Tab-Ordner, setz ein paar Songs auf „In Arbeit“, und „Plan“ stellt dein Üben zusammen.{' '}
         <a href="#/guide">Anleitung</a>
       </>
     ),

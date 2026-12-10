@@ -8,7 +8,7 @@ type LibCount = { songs: number; sessions: number };
 const s = (n: number) => (n === 1 ? '' : 's');
 
 export const en = {
-  nav: { today: 'Today', library: 'Library', history: 'History' },
+  nav: { today: 'Plan', library: 'Library', history: 'History' },
   duration: {
     min: (n: number) => `${n} min`,
     hours: (h: number, m: number) => (m ? `${h} h ${m} min` : `${h} h`),
@@ -248,7 +248,7 @@ export const en = {
     active: 'active',
     removeShort: 'Remove from the plan',
     changeGoal: 'Change the daily goal',
-    title: 'Today',
+    title: 'Plan',
     ringLabel: (v: number, goal: number) => `${v} of ${goal} minutes today`,
     minToday: 'min today',
     dailyGoal: 'Daily goal',
@@ -288,7 +288,7 @@ export const en = {
     save: 'Save',
     myRoutine: 'My routine',
     planToday: 'Plan for today',
-    routineHint: 'Today starts from this list every day.',
+    routineHint: 'Every day’s plan starts from this list.',
     planSource: 'Plan source',
     routineTitle: 'Start today from your routine',
     suggest: 'Suggest for me',
@@ -696,7 +696,7 @@ export const en = {
       { shot: 'song-sections', label: 'Practice', title: 'Your own tabs, ready to practice', text: 'Loop any bars, slow down to 25 %, metronome and tempo trainer. Split a song into sections, each with the tempo you confirmed as clean.' },
       { shot: 'notation', label: 'Notation or tab', title: 'Read it your way', text: 'Notation and tab, only notation or only tab: one switch for all your songs.' },
       { shot: 'focus', label: 'Focus', title: 'Just you and the score', text: 'One key hides everything else. A slim bar keeps play, tempo, sections and ✓ Clean at hand.' },
-      { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal and a plan from the songs you are learning, each at its next section.' },
+      { shot: 'today', label: 'Plan', title: 'Always know what to practice', text: 'A daily goal and a plan from the songs you are learning, each at its next section.' },
       { shot: 'analysis', label: 'Analysis', title: 'See yourself getting better', text: 'Every minute in the calendar, every song with its status and tempo over time.' },
       { shot: 'library', label: 'Library', title: 'Everything in one place', text: 'Tabs, PDFs and photos of sheet music, sorted by status and by tags from your folders.' },
       { shot: 'phones', only: 'computer', label: 'On your phone', title: 'Practice anywhere', text: 'The same app on your phone: plan, player and progress, laid out for one hand.' },
@@ -720,7 +720,7 @@ export const en = {
     no: 'no',
     ready: (
       <>
-        <b>Ready?</b> Open your tab folder, set a few songs to “Learning”, and Today plans your practice.{' '}
+        <b>Ready?</b> Open your tab folder, set a few songs to “Learning”, and Plan sets up your practice.{' '}
         <a href="#/guide">Guide</a>
       </>
     ),

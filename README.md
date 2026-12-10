@@ -12,7 +12,7 @@ Details und Planung: [SPEC.md](SPEC.md).
 - **Library:** Suche, Filter nach Dateityp (Tabs / Noten), Status und Tag, Tags ausblenden (NOT-Filter), Tags, Herkunft, Notizen
 - **Noten (PDF/Foto):** Notenständer mit zwei Seiten oder Scrollen, Zoom, Blättern per Taste oder Fußschalter, Übungs-Timer
 - **Player:** Tab und Noten, Loop über Takte (ziehen, Shift-Klick, Eingabefelder), Tempo 25–150 %, Metronom, Einzähler
-- **Today:** Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
+- **Plan** (Reiter, früher „Today“): Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
 - **Abschnitte:** Songs in Teile wie Intro oder Solo gliedern, je Abschnitt Status, Zieltempo und erreichtes Tempo; per Klick loopen, mit Shift verketten
 - **Tempo-Trainer:** spielt den Loop und erhöht das Tempo schrittweise (Start, Ziel, Schritt, Wiederholungen je Stufe)
 - **History:** Streak, Woche/Monat/Gesamt; Reiter „Overview“ (Minuten pro Woche, Zeit pro Song, Status der Bibliothek, Monatskalender mit Sessions je Tag) und „Songs“ (Zeitleiste je Song mit Status-Phasen, Warnung bei liegengebliebenen Songs, aufklappbarer Tempo-Verlauf); Zeitraum 4 Wochen bis 12 Monate
