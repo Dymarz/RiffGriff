@@ -160,6 +160,10 @@ export function GuideDe() {
             <strong>✓ Sauber</strong> (<kbd>C</kbd>): Nur Tempi, die du bestätigst, zählen als deine Bestmarke.
           </li>
           <li>
+            <strong>Fokusmodus:</strong> Der Knopf unten rechts im Tab (<kbd>F</kbd>) blendet alles aus außer den Noten
+            und einer schmalen Leiste mit Play, Tempo, Abschnittswahl und <strong>✓ Sauber</strong>.
+          </li>
+          <li>
             <strong>Noten:</strong> zwei Seiten nebeneinander wie auf dem Notenständer oder eine scrollende Spalte.
             Umblättern mit den Pfeiltasten oder Bild auf/ab, das senden die meisten Fußschalter. Das{' '}
             <strong>Metronom</strong> dort kennt Taktarten wie 6/8 oder 7/8 (Tempo immer in Vierteln); unter{' '}

@@ -349,8 +349,32 @@
 .score-tools.focus-exit {
   opacity: 0.55;
 }
-/* focus mode: only the score */
-.song.focus > :not(.song-body),
+/* focus mode: only the score (and on a computer the focus bar) */
+.song.focus > :not(.song-body, .focus-bar),
 .shell:has(.song.focus) .topbar {
   display: none;
+}
+
+/* ---------- focus bar (focus mode on a computer) */
+.focus-bar .focus-where {
+  margin-left: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.focus-bar .focus-sections select {
+  max-width: 14rem;
+}
+.focus-bar .clean-button {
+  font-weight: 650;
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+/* the focus button (computer) sits inside the score's paper, not on its edge or the side panel */
+.score-tools.focus-toggle {
+  right: 1.6rem;
+  bottom: 1.2rem;
+}
+.song-body:has(> aside.notes) > .score-tools.focus-toggle {
+  right: calc(18rem + 3rem);
 }

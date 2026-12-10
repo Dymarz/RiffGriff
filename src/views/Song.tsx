@@ -22,6 +22,7 @@ import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
 import { PhonePlayer, ScoreTools } from './song/PhonePlayer';
 import { useFocusMode } from './song/focusMode';
+import { FocusBar, FocusToggle } from './song/FocusBar';
 import { loadScoreScale } from './song/scoreScale';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
@@ -151,6 +152,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       Escape: () => player.stop(),
       t: () => (manual.value = !manual.value),
       c: onClean,
+      f: () => setFocus(!focus),
     },
   );
   const sections = song?.sections ?? [];
@@ -216,7 +218,10 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         )}
       </div>
 
-      {player && !phone && (
+      {player && !phone && focus && (
+        <FocusBar p={player} path={path} sections={sections} onClean={onClean} />
+      )}
+      {player && !phone && !focus && (
         <Controls
           p={player}
           path={path}
@@ -237,7 +242,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <div ref={hostRef} class="score" />
         </div>
         {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
-        {showPanel && !phone && (
+        {player && !phone && <FocusToggle focus={focus} setFocus={setFocus} />}
+        {showPanel && !phone && !focus && (
           <aside class="notes">
             {panel}
             <div class="help muted small">{L.help}</div>

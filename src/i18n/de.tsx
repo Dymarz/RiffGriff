@@ -378,6 +378,9 @@ export const de: Messages = {
   song: {
     focus: 'Fokusmodus: nur die Noten',
     focusExit: 'Fokusmodus beenden',
+    wholeSong: 'Ganzer Song',
+    sectionPick: 'Abschnitt zum Loopen',
+    cleanShort: '✓ Sauber',
     notationSize: 'Größe',
     notationSmaller: 'Noten kleiner (mehr Takte im Bild)',
     notationLarger: 'Noten größer',
@@ -401,7 +404,7 @@ export const de: Messages = {
       <>
         <b>Loop:</b> über Takte ziehen, Shift-Klick erweitert.
         <br />
-        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc Stopp · T Timer · C sauber
+        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc Stopp · T Timer · C sauber · F Fokus
       </>
     ),
     keySpace: 'Leertaste',

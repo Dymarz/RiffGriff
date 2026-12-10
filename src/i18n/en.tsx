@@ -383,6 +383,9 @@ export const en = {
   song: {
     focus: 'Focus mode: only the score',
     focusExit: 'Leave focus mode',
+    wholeSong: 'Whole song',
+    sectionPick: 'Section to loop',
+    cleanShort: '✓ Clean',
     notationSize: 'Size',
     notationSmaller: 'Smaller notation (more bars on screen)',
     notationLarger: 'Larger notation',
@@ -406,7 +409,7 @@ export const en = {
       <>
         <b>Loop:</b> drag across bars, Shift-click to extend.
         <br />
-        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean
+        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean · F focus
       </>
     ),
     keySpace: 'Space',

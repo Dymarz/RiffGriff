@@ -89,27 +89,7 @@ export function Controls({
         </label>
       </div>
 
-      <div class="group tempo">
-        <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} title={L.slower} aria-label={L.slower}>
-          −
-        </button>
-        <input
-          type="range"
-          min={TEMPO_MIN}
-          max={TEMPO_MAX}
-          step={TEMPO_STEP}
-          value={p.tempo.value}
-          aria-label={L.tempo}
-          aria-valuetext={`${p.tempo.value}%`}
-          onInput={(e) => p.setTempo(Number((e.target as HTMLInputElement).value))}
-        />
-        <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} title={L.faster} aria-label={L.faster}>
-          +
-        </button>
-        <span class="tempo-value" onDblClick={() => p.setTempo(100)} title={L.resetTempo}>
-          {p.tempo.value}%<span class="muted"> · {Math.round((p.baseBpm.value * p.tempo.value) / 100)} BPM</span>
-        </span>
-      </div>
+      <TempoControl p={p} />
 
       <div class="group">
         <span class="split">
@@ -125,6 +105,34 @@ export function Controls({
           {L.trainerButton}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Tempo: −, slider, +, percent and BPM (double-click resets to 100 %). Also in the focus bar. */
+export function TempoControl({ p }: { p: TabPlayer }) {
+  const L = t().song;
+  return (
+    <div class="group tempo">
+      <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} title={L.slower} aria-label={L.slower}>
+        −
+      </button>
+      <input
+        type="range"
+        min={TEMPO_MIN}
+        max={TEMPO_MAX}
+        step={TEMPO_STEP}
+        value={p.tempo.value}
+        aria-label={L.tempo}
+        aria-valuetext={`${p.tempo.value}%`}
+        onInput={(e) => p.setTempo(Number((e.target as HTMLInputElement).value))}
+      />
+      <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} title={L.faster} aria-label={L.faster}>
+        +
+      </button>
+      <span class="tempo-value" onDblClick={() => p.setTempo(100)} title={L.resetTempo}>
+        {p.tempo.value}%<span class="muted"> · {Math.round((p.baseBpm.value * p.tempo.value) / 100)} BPM</span>
+      </span>
     </div>
   );
 }
