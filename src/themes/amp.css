@@ -122,6 +122,8 @@
   .sheet-metronome button.active::before { display: none; }
   .tabbar button.active::before { display: none; }
   .phone-sections button.active::before, .toggle.active::before { display: none; }
+  /* a status dot or a count already marks these */
+  .filter-button.active::before, .status-chips button.active::before, .filter-drawer .chips button[class*='status-'].active::before { display: none; }
   .beat-led.accent { --flash: var(--led); box-shadow: 0 0 6px 1px rgb(255 59 59 / 0.6); }
   .at-selection div { background: rgb(224 38 47 / 0.16); }
   .at-cursor-bar { background: rgb(224 38 47 / 0.06); }

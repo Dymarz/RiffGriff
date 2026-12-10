@@ -10,6 +10,7 @@ export const de: Messages = {
     hours: (h, m) => (m ? `${h} Std. ${m} Min.` : `${h} Std.`),
   },
   top: {
+    rescan: 'Ordner neu einlesen',
     save: { saved: 'Gespeichert', pending: 'Ungespeichert', saving: 'Speichert…', error: 'Speichern fehlgeschlagen – erneut' },
     saveTitle: 'library.json jetzt speichern',
     saveTitleBrowser: 'Deine Daten sind in diesem Browser gespeichert. Sichere sie in der Bibliothek: „library.json herunterladen“.',
@@ -154,6 +155,11 @@ export const de: Messages = {
   },
 
   library: {
+    edit: 'Bearbeiten',
+    filter: 'Filter',
+    filterTitle: 'Filtern und sortieren',
+    removeFilter: 'Diesen Filter entfernen',
+    showSongs: (n) => `${n} ${n === 1 ? 'Song' : 'Songs'} zeigen`,
     all: 'Alle',
     fileType: 'Dateityp',
     search: 'Titel, Interpret, Tag suchen…',

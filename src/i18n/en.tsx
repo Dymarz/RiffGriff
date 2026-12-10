@@ -14,6 +14,7 @@ export const en = {
     hours: (h: number, m: number) => (m ? `${h} h ${m} min` : `${h} h`),
   },
   top: {
+    rescan: 'Scan the folder again',
     save: { saved: 'Saved', pending: 'Unsaved changes', saving: 'Saving…', error: 'Saving failed – retry' },
     saveTitle: 'Save library.json now',
     saveTitleBrowser: 'Your data is saved in this browser. Back it up in the library: “Download library.json”.',
@@ -156,6 +157,11 @@ export const en = {
   },
 
   library: {
+    edit: 'Edit',
+    filter: 'Filter',
+    filterTitle: 'Filter and sort',
+    removeFilter: 'Remove this filter',
+    showSongs: (n: number) => `Show ${n} song${s(n)}`,
     all: 'All',
     fileType: 'File type',
     search: 'Search title, artist, tag…',
