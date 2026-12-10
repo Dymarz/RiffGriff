@@ -702,40 +702,22 @@ export const en = {
       { shot: 'phones', only: 'computer', label: 'On your phone', title: 'Practice anywhere', text: 'The same app on your phone: plan, player and progress, laid out for one hand.' },
       { shot: 'computer', only: 'phone', label: 'On a computer', title: 'More room on a big screen', text: 'On a computer you see more bars, your sections beside the score and the whole history at a glance.' },
     ] as TourSlide[],
-    advantages: [
-      {
-        title: 'You always know what you are learning',
-        text: 'Every piece has a status: “Wishlist”, “Learning”, “Mastered” or “Needs refresh”. A nudge keeps you to five songs in progress, and Today plans your practice around a daily goal and your weekly goals.',
-      },
-      {
-        title: 'Sections with their own tempo',
-        text: 'Split a song into intro, verse or solo. Each section shows how well it sits, the tempo you aim for and the fastest tempo you played cleanly. You confirm that yourself, so listening along never counts.',
-      },
-      {
-        title: 'A tempo trainer that ramps up',
-        text: 'Set start tempo, target, step and repetitions. The trainer loops the passage and speeds up step by step, so you never jump to full speed too early.',
-      },
-      {
-        title: 'A library that stays in order',
-        text: 'Folders become tags. Filter by status, tag or type, hide tags you don’t want to see, and keep the source and your notes with every piece.',
-      },
-      {
-        title: 'Every session in the calendar',
-        text: 'Playing time is logged on its own. See your streak, minutes per week and a timeline per song with its status and tempo.',
-      },
-      {
-        title: 'Your files stay yours',
-        text: 'No account, no upload. Your data stays on your computer: in one library.json in your folder (Firefox: in the browser), so you can back it up and it works offline.',
-      },
-    ],
+    pillars: [
+      { icon: 'practice', title: 'Practice', lead: 'Every passage until it sits.', points: ['Loops, tempo from 25 %, metronome', 'Sections with a clean tempo', 'Notation or tab, focus mode'] },
+      { icon: 'plan', title: 'Plan', lead: 'Know what is next today.', points: ['A status for every song', 'Daily goal and plan', 'Calendar and progress'] },
+      { icon: 'yours', title: 'Yours', lead: 'Your tabs, your computer.', points: ['No account, no upload', 'Works offline', 'Free, no ads'] },
+    ] as WhyPillar[],
+    /** Things a typical tab site doesn't have (✕), with an optional word on what it has instead; we have all (✓). */
     compare: [
-      ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
-      ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
-      ['Progress within a song', '–', 'Sections with status and confirmed clean tempo'],
-      ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
-      ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
-      ['Your data', 'An account on their servers', 'On your computer: library.json in your folder (Firefox: in the browser)'],
-    ] as [string, string, string][],
+      ['Your own tabs, PDFs, photos', 'their catalogue'],
+      ['A status for every song', 'favourites'],
+      ['Progress per section', ''],
+      ['Raise the tempo step by step', 'a slider'],
+      ['Practice history', ''],
+      ['No account', ''],
+    ] as [string, string][],
+    yes: 'yes',
+    no: 'no',
     ready: (
       <>
         <b>Ready?</b> Open your tab folder, set a few songs to “Learning”, and Today plans your practice.{' '}
@@ -763,6 +745,9 @@ export const en = {
 };
 
 export type Messages = typeof en;
+
+/** A pillar on the Why page: icon (see WhyPillars), title, one line and a few short points. */
+export type WhyPillar = { icon: 'practice' | 'plan' | 'yours'; title: string; lead: string; points: string[] };
 
 /** One slide of the feature tour; `only` limits it to the tour on a phone or on a computer. */
 export type TourSlide = { shot: string; label: string; title: string; text: string; only?: 'phone' | 'computer' };

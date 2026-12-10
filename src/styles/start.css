@@ -390,24 +390,120 @@
 .info li {
   margin-bottom: 0.4rem;
 }
-.why-grid {
+/* Why page: three pillars (practice, plan, yours) */
+.why-pillars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 1rem;
-  margin: 1.5rem 0;
+  margin: 2rem 0;
 }
-.why-grid section {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+.why-pillars section {
   background: var(--bg2);
-  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.5);
+  padding: 1.5rem 1.4rem 1.3rem;
 }
-.why-grid h3 {
-  margin: 0 0 0.35rem;
+.why-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.8rem;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.why-pillars h3 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.why-pillars p {
+  margin: 0.15rem 0 0.9rem;
+  color: var(--muted);
   font-size: 1.05rem;
 }
-.why-grid p {
+.why-pillars ul {
+  display: grid;
+  gap: 0.45rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.why-pillars li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+.why-pillars li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.55em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Why page: tab sites against Riff ’n’ Griff, ✕ against ✓ */
+table.duel {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0.75rem 0 1.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+table.duel th,
+table.duel td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+table.duel td {
+  text-align: center;
+  white-space: nowrap;
+}
+table.duel thead th {
+  border-bottom: 0;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+table.duel thead th:first-child {
+  text-align: left;
+}
+table.duel tbody th {
+  font-weight: 500;
+}
+table.duel .ours {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+table.duel thead .ours {
+  color: var(--fg);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+table.duel tbody tr:last-child .ours {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+table.duel small {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.mark.yes {
+  color: var(--bg);
+  background: var(--ok);
+}
+.mark.no {
+  color: var(--muted);
+  background: var(--bg3);
 }
 .info-toc {
   display: flex;
