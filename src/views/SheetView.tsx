@@ -9,6 +9,7 @@ import { files, library, pageFiles } from '../lib/store';
 import { patchSong } from '../lib/actions';
 import { PHONE, useMedia, usePracticeTimer, useShortcuts } from './hooks';
 import { Drawer } from './Drawer';
+import { DrawerTabs, NotesPane, Row, Toggle } from './song/PhoneDrawer';
 import { StatusSelect, formatClock } from './common';
 import { SheetMetronome } from './SheetMetronome';
 import { PlanNudge } from './PlanNudge';
@@ -38,6 +39,7 @@ export function SheetView({ path }: { path: string }) {
   const [showPanel, setShowPanel] = useState(true);
   const phone = useMedia(PHONE);
   const [more, setMore] = useState(false);
+  const [tab, setTab] = useState<'metronome' | 'view' | 'notes'>('metronome');
   const [pageSize, setPageSize] = useState({ width: 595, height: 842 }); // page 1 at 100 %, in CSS px
   const timer = usePracticeTimer(path);
   const planSeconds = useMemo(() => () => timer.seconds, [timer]);
@@ -151,30 +153,23 @@ export function SheetView({ path }: { path: string }) {
       </button>
     </div>
   );
-  // Metronome and view settings: in the control bar on a computer, in the drawer on a phone.
-  const settings = (
-    <>
-      <SheetMetronome path={path} onStart={() => setRunning(true)} />
-      {photo && (
-        <button
-          class={view.clean ? 'active' : ''}
-          aria-pressed={!!view.clean}
-          onClick={() => setView({ clean: !view.clean })}
-          title={L.cleanTitle}
-        >
-          {L.cleanUp}
-        </button>
-      )}
-      {pages > 1 && (
-      <div class="segmented" role="group" aria-label={L.view}>
-        <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title={L.standTitle}>
-          {L.stand}
-        </button>
-        <button class={view.mode === 'scroll' ? 'active' : ''} aria-pressed={view.mode === 'scroll'} onClick={() => setView({ mode: 'scroll' })} title={L.scrollTitle}>
-          {L.scroll}
-        </button>
-      </div>
-      )}
+  // Metronome and view settings: in the control bar on a computer, in the drawer's tabs on a phone.
+  const cleanButton = photo && (
+    <button class={view.clean ? 'active' : ''} aria-pressed={!!view.clean} onClick={() => setView({ clean: !view.clean })} title={L.cleanTitle}>
+      {L.cleanUp}
+    </button>
+  );
+  const modeSwitch = pages > 1 && (
+    <div class="segmented" role="group" aria-label={L.view}>
+      <button class={view.mode === 'stand' ? 'active' : ''} aria-pressed={view.mode === 'stand'} onClick={() => setView({ mode: 'stand' })} title={L.standTitle}>
+        {L.stand}
+      </button>
+      <button class={view.mode === 'scroll' ? 'active' : ''} aria-pressed={view.mode === 'scroll'} onClick={() => setView({ mode: 'scroll' })} title={L.scrollTitle}>
+        {L.scroll}
+      </button>
+    </div>
+  );
+  const zoomControl = (
       <div class="group zoom">
         <button class="icon" onClick={() => zoomBy(-1)} aria-label={L.zoomOut} title={L.zoomOutTitle}>
           −
@@ -197,6 +192,13 @@ export function SheetView({ path }: { path: string }) {
           +
         </button>
       </div>
+  );
+  const settings = (
+    <>
+      <SheetMetronome path={path} onStart={() => setRunning(true)} />
+      {cleanButton}
+      {modeSwitch}
+      {zoomControl}
     </>
   );
   const notesField = (
@@ -265,10 +267,32 @@ export function SheetView({ path }: { path: string }) {
       {/* Stays mounted while closed: a running metronome keeps going. */}
       {phone && (
         <Drawer label={L.moreControls} open={more} onClose={() => setMore(false)} class="song-drawer">
-          <div class="controls pdf-controls">{settings}</div>
-          <div class="notes phone-notes">
-            <h2 class="small">{L.notes}</h2>
-            {notesField}
+          <DrawerTabs
+            tabs={[
+              ['metronome', t().metronome.label],
+              ['view', L.view],
+              ['notes', L.notes],
+            ]}
+            tab={tab}
+            setTab={setTab}
+          />
+          {/* The metronome stays mounted on the other tabs, so it keeps ticking. */}
+          <div class="drawer-pane" role="tabpanel">
+            <div hidden={tab !== 'metronome'}>
+              <SheetMetronome path={path} onStart={() => setRunning(true)} rows />
+            </div>
+            {tab === 'view' && (
+              <>
+                {modeSwitch && <Row label={L.view}>{modeSwitch}</Row>}
+                <Row label={L.zoom}>{zoomControl}</Row>
+                {photo && (
+                  <Row label={L.cleanUp}>
+                    <Toggle on={!!view.clean} set={(v) => setView({ clean: v })} label={L.cleanUp} />
+                  </Row>
+                )}
+              </>
+            )}
+            {tab === 'notes' && <NotesPane notes={notesField} />}
           </div>
         </Drawer>
       )}

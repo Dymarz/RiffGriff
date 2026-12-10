@@ -151,18 +151,18 @@ def shoot_phone(page: Page, url: str, out: Path) -> None:
     wait_for_score(page)
     save_("song")
 
-    # Sections: the ⋯ drawer, scrolled to the sections panel.
+    # Sections: the ⋯ drawer's Sections tab.
     page.goto(url + "#/song/" + "Metal%2FIron%20Gallop.gp")
     wait_for_score(page)
     page.locator(".phone-player .more").click()
-    page.evaluate("document.querySelector('.song-drawer .phone-notes').scrollIntoView({block: 'start'})")
+    page.locator(".song-drawer").get_by_role("tab", name="Sections").click()
     save_("song-sections")
     page.locator(".song-drawer .drawer-close").click()
 
     page.goto(url + "#/song/" + "Folk%2FHouse%20of%20the%20Rising%20Sun.gp")
     wait_for_score(page)
     page.locator(".phone-player .more").click()
-    page.locator(".song-drawer").get_by_role("button", name="Tempo trainer").click()
+    page.locator(".song-drawer").get_by_role("switch", name="Tempo trainer").click()
     page.locator(".song-drawer .drawer-close").click()
     save_("trainer")
 

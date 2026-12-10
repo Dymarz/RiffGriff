@@ -124,9 +124,9 @@ npm run preview    # serve dist/ on :4173
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
   `library/state.ts`. Keep view files below ~300 lines; split by part of the screen, not by kind of code.
-- Song view on a computer: `Controls` with `desktop` is the calm bar (stop joined to Play, loop bars and rest in
+- Song view on a computer: `Controls` is the calm bar (stop joined to Play, loop bars and rest in
   `LoopMenu`, count-in in the metronome menu, trainer + metronome at the right end); track, mix, capo and guitar are
-  in `SoundMenu` next to the title. The phone drawer uses `Controls` without `desktop` (everything inline). The side
+  in `SoundMenu` next to the title (`Controls` is the computer's bar only; a phone has `PhonePlayer`). The side
   panel (`song/SidePanel.tsx`) starts folded to a rail for songs without sections; key help is its "?" (key ?).
 - Shared view code: `src/views/hooks.ts` has `useShortcuts` (single-key shortcuts; the rules — not in fields,
   not with Ctrl/Cmd/Alt, Space on a focused button presses the button — are `shortcutKey` in `lib/shortcuts.ts`,
@@ -213,9 +213,8 @@ npm run preview    # serve dist/ on :4173
   tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs
   (`preserveAspectRatio="none"`) need `vector-effect="non-scaling-stroke"` and an absolutely
   positioned svg inside a sized box, otherwise they grow to their viewBox ratio.
-- Track picker (Song.tsx): sits in the control bar next to Play while it fits on one line, else next
-  to the title. `useTrackPickerFit` measures the bar's items (themes differ in button widths), so
-  don't replace it with a media query. Only shown for files with more than one track.
+- Track picker: in `SoundMenu` on a computer, in the drawer's Sound tab on a phone. Only shown for files with
+  more than one track.
 - Sheet music = PDFs and photos (`isSheetFile`, `fileKind` = `tab | sheet` in library.ts); they open
   `SheetView` instead of the player (app.tsx). `src/lib/sheet.ts` puts both behind one `SheetDoc`
   (pages, size at 100 %, render to canvas); photos are 595 px wide at 100 % like an A4 PDF.
@@ -272,11 +271,14 @@ npm run preview    # serve dist/ on :4173
   `document.documentElement.scrollWidth` stays 412 (a too wide element makes Chrome zoom the whole page out).
   Song pages on a phone: no tab bar; `song/PhonePlayer.tsx` (tabs) and the `phone-player` bar in SheetView put
   play/loop/tempo (or timer/pages) at the bottom and everything else in a `<Drawer open={…}>` that stays mounted
-  while closed (a running sheet metronome would stop on unmount). Drawers sit at z-index 10000+, above alphaTab's
+  while closed (a running sheet metronome would stop on unmount). The drawer has tabs (`DrawerTabs`, `Row`,
+  `Toggle` in `song/PhoneDrawer.tsx`): tabs Practice · Sections · Sound · Notes, sheet music Metronome · View ·
+  Notes (the metronome tab stays mounted, only `hidden`). Sections there are a list to tap (loops it, closes the
+  drawer), editing behind "Edit". The song status stays in the song head as a small pill (often changed right on opening). Drawers sit at z-index 10000+, above alphaTab's
   cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
   `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
   (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.
-  ✓ Clean is in the drawer on a phone, not in the section bar. Sideways, the app's top bar is hidden on song pages.
+  ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar. Sideways, the app's top bar is hidden on song pages.
   Today on a phone: daily goal, plan, week (folded, `WeekCard collapsible`), mood last.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts

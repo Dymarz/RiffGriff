@@ -26,9 +26,10 @@ import { library } from '../lib/store';
 import { patchSong } from '../lib/actions';
 import { t } from '../lib/i18n';
 import { useDismiss, useShortcuts } from './hooks';
+import { Row } from './song/PhoneDrawer';
 
 /** `onStart` runs when the metronome is switched on (the view starts its practice timer then). */
-export function SheetMetronome({ path, onStart }: { path: string; onStart: () => void }) {
+export function SheetMetronome({ path, onStart, rows = false }: { path: string; onStart: () => void; /** Phone drawer: one labelled line each. */ rows?: boolean }) {
   const settings = normalizeMetronome(library.value.songs[path]?.metronome);
   const m = useMemo(() => new Metronome(settings), [path]);
   const taps = useRef<number[]>([]);
@@ -54,12 +55,14 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
   const isPreset = (METER_PRESETS as readonly string[]).includes(settings.meter);
   const showCustom = custom || !isPreset;
   const L = t().metronome;
-  return (
-    <div class="group sheet-metronome">
-      <button class={on ? 'active' : ''} aria-pressed={on} onClick={toggle} title={L.title}>
-        <span class={`beat-led ${beat >= 0 ? (m.level.value === 3 ? 'accent' : 'on') : ''}`} key={m.pulse.value} aria-hidden="true" />
-        {L.label}
-      </button>
+  const toggleButton = (
+    <button class={on ? 'active' : ''} aria-pressed={on} onClick={toggle} title={L.title}>
+      <span class={`beat-led ${beat >= 0 ? (m.level.value === 3 ? 'accent' : 'on') : ''}`} key={m.pulse.value} aria-hidden="true" />
+      {L.label}
+    </button>
+  );
+  const bpm = (
+    <>
       <button class="icon" onClick={() => save({ ...settings, bpm: settings.bpm - 1 })} aria-label={L.slower} title={L.slower}>
         −
       </button>
@@ -77,6 +80,10 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
       <button class="icon" onClick={() => save({ ...settings, bpm: settings.bpm + 1 })} aria-label={L.faster} title={L.faster}>
         +
       </button>
+    </>
+  );
+  const meterPick = (
+    <>
       <select
         value={showCustom ? 'custom' : settings.meter}
         aria-label={L.meterLabel}
@@ -115,10 +122,33 @@ export function SheetMetronome({ path, onStart }: { path: string; onStart: () =>
           </select>
         </span>
       )}
-      <button onClick={tap} title={L.tapTitle}>
-        {L.tap}
-      </button>
-      <MetronomeOptions m={m} settings={settings} save={save} />
+    </>
+  );
+  const tapButton = (
+    <button onClick={tap} title={L.tapTitle}>
+      {L.tap}
+    </button>
+  );
+  const options = <MetronomeOptions m={m} settings={settings} save={save} />;
+  if (rows) {
+    return (
+      <div class="sheet-metronome rows">
+        <Row label={toggleButton}>{options}</Row>
+        <Row label={t().song.tempo}>
+          {bpm}
+          {tapButton}
+        </Row>
+        <Row label={L.meterLabel}>{meterPick}</Row>
+      </div>
+    );
+  }
+  return (
+    <div class="group sheet-metronome">
+      {toggleButton}
+      {bpm}
+      {meterPick}
+      {tapButton}
+      {options}
     </div>
   );
 }

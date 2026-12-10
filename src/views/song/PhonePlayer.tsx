@@ -1,18 +1,15 @@
-// Phone layout of the tab player: a bar at the bottom with play, loop and tempo; everything else (timer,
-// ✓ Clean, bars, rest, metronome, count-in, trainer, track and sound, sections and notes) in a drawer behind
-// "⋯". On the score: zoom and focus mode (ScoreTools).
+// Phone layout of the tab player: a bar at the bottom with play, loop and tempo; everything else in a drawer
+// behind "⋯" with four tabs (PhoneDrawer.tsx). On the score: zoom and focus mode (ScoreTools).
 import type { ComponentChildren } from 'preact';
 import type { Signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { TEMPO_STEP, type TabPlayer } from '../../lib/player';
 import type { PracticeTimer } from '../../lib/practice';
+import type { Section } from '../../lib/sections';
 import { t } from '../../lib/i18n';
 import { Drawer } from '../Drawer';
-import { Controls } from './Controls';
-import { PracticeClock } from './PracticeClock';
-import { CapoSelect, GuitarSelect, TrackPicker } from './Sound';
+import { DrawerTabs, NotesPane, PracticePane, SectionsPane, SoundPane, type DrawerTab } from './PhoneDrawer';
 import { saveScoreScale, stepScale } from './scoreScale';
-import { NotationViewSelect } from './NotationView';
 
 export function PhonePlayer({
   p,
@@ -21,10 +18,9 @@ export function PhonePlayer({
   timer,
   trainerOpen,
   toggleTrainer,
-  trackInBar,
-  setTrackInBar,
   onClean,
-  panel,
+  sections,
+  notes,
 }: {
   p: TabPlayer;
   path: string;
@@ -32,16 +28,17 @@ export function PhonePlayer({
   timer: PracticeTimer;
   trainerOpen: boolean;
   toggleTrainer: () => void;
-  trackInBar: boolean;
-  setTrackInBar: (v: boolean) => void;
   /** "✓ Clean" (in the section bar on a computer). */
   onClean: () => void;
-  /** Sections and notes, as in the side panel on a computer. */
-  panel: ComponentChildren;
+  sections: Section[];
+  /** The notes field, as in the side panel on a computer. */
+  notes: ComponentChildren;
 }) {
   const [more, setMore] = useState(false);
+  const [tab, setTab] = useState<DrawerTab>('practice');
   const loop = p.loop.value;
   const L = t().song;
+  const close = () => setMore(false);
   return (
     <>
       <div class="phone-player" role="toolbar" aria-label={L.player}>
@@ -70,22 +67,26 @@ export function PhonePlayer({
           <span aria-hidden="true">⋯</span>
         </button>
       </div>
-      {/* Stays mounted while closed, so the sections/notes tab and open popovers keep their state. */}
-      <Drawer label={L.moreControls} open={more} onClose={() => setMore(false)} class="song-drawer">
-        <div class="drawer-line">
-          <PracticeClock p={p} manual={manual} timer={timer} />
-          <button class="clean-button" onClick={onClean} title={t().sections.cleanTitle(p.tempo.value)}>
-            {t().sections.cleanAt(p.tempo.value)}
-          </button>
+      {/* Stays mounted while closed, so the chosen tab and open popovers keep their state. */}
+      <Drawer label={L.moreControls} open={more} onClose={close} class="song-drawer">
+        <DrawerTabs
+          tabs={[
+            ['practice', L.drawerTabs.practice],
+            ['sections', L.drawerTabs.sections, sections.length],
+            ['sound', L.drawerTabs.sound],
+            ['notes', L.drawerTabs.notes],
+          ]}
+          tab={tab}
+          setTab={setTab}
+        />
+        <div class="drawer-pane" role="tabpanel">
+          {tab === 'practice' && (
+            <PracticePane p={p} manual={manual} timer={timer} trainerOpen={trainerOpen} toggleTrainer={toggleTrainer} onClean={onClean} />
+          )}
+          {tab === 'sections' && <SectionsPane p={p} path={path} sections={sections} close={close} />}
+          {tab === 'sound' && <SoundPane p={p} path={path} />}
+          {tab === 'notes' && <NotesPane notes={notes} />}
         </div>
-        <Controls p={p} path={path} trainerOpen={trainerOpen} toggleTrainer={toggleTrainer} trackInBar={trackInBar} setTrackInBar={setTrackInBar} />
-        <div class="drawer-line sound-line">
-          {!trackInBar && <TrackPicker p={p} path={path} inBar={false} />}
-          <CapoSelect p={p} path={path} />
-          <GuitarSelect p={p} path={path} />
-          <NotationViewSelect p={p} />
-        </div>
-        {panel}
       </Drawer>
     </>
   );

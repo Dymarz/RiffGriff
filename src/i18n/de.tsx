@@ -376,6 +376,10 @@ export const de: Messages = {
     note: 'Die Taktart kommt aus dem Tab. Das Einzählen behält seinen eigenen Klick.',
   },
   song: {
+    drawerTabs: { practice: 'Üben', sections: 'Abschnitte', sound: 'Klang', notes: 'Notizen' },
+    editSections: 'Bearbeiten',
+    editDone: 'Fertig',
+    restShort: 'Pause nach dem Loop',
     focus: 'Fokusmodus: nur die Noten',
     focusExit: 'Fokusmodus beenden',
     wholeSong: 'Ganzer Song',
