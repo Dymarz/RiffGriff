@@ -95,11 +95,6 @@ export function PhonePlayer({
  */
 export function ScoreTools({ p, focus, setFocus }: { p: TabPlayer; focus: boolean; setFocus: (on: boolean) => void }) {
   const L = t().song;
-  const zoom = (dir: 1 | -1) => {
-    const next = stepScale(p.scale.value, dir);
-    saveScoreScale(next);
-    p.setScale(next);
-  };
   if (focus) {
     return (
       <div class="score-tools focus-exit">
@@ -111,6 +106,24 @@ export function ScoreTools({ p, focus, setFocus }: { p: TabPlayer; focus: boolea
   }
   return (
     <div class="score-tools" role="group" aria-label={L.notationSize}>
+      <ZoomButtons p={p} phone />
+      <button class="icon" onClick={() => setFocus(true)} aria-label={L.focus} title={L.focus}>
+        <FocusIcon />
+      </button>
+    </div>
+  );
+}
+
+/** Notation size − 80 % +, stored per layout (phone or computer). */
+export function ZoomButtons({ p, phone }: { p: TabPlayer; phone: boolean }) {
+  const L = t().song;
+  const zoom = (dir: 1 | -1) => {
+    const next = stepScale(p.scale.value, dir, phone);
+    saveScoreScale(next, phone);
+    p.setScale(next);
+  };
+  return (
+    <>
       <button class="icon" onClick={() => zoom(-1)} aria-label={L.notationSmaller} title={L.notationSmaller}>
         −
       </button>
@@ -120,10 +133,7 @@ export function ScoreTools({ p, focus, setFocus }: { p: TabPlayer; focus: boolea
       <button class="icon" onClick={() => zoom(1)} aria-label={L.notationLarger} title={L.notationLarger}>
         +
       </button>
-      <button class="icon" onClick={() => setFocus(true)} aria-label={L.focus} title={L.focus}>
-        <FocusIcon />
-      </button>
-    </div>
+    </>
   );
 }
 

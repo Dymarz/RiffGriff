@@ -302,6 +302,10 @@ export function GuidePage() {
             score and a small bar at its bottom with Play, tempo, a section picker and <strong>✓ Clean</strong>.
           </li>
           <li>
+            <strong>Notation size:</strong> <strong>− 100 % +</strong> next to that button (and in the focus bar) makes the
+            score smaller or larger, from 70 to 175 %. It stays that way for all songs on this device.
+          </li>
+          <li>
             <strong>Sheet music:</strong> two pages side by side like a music stand, or one scrolling column. Turn pages
             with the arrow keys or Page Up/Down, which is what most foot switches send. The <strong>metronome</strong>{' '}
             there knows time signatures such as 6/8 or 7/8 (tempo always in quarter notes); under{' '}

@@ -5,7 +5,7 @@ import type { TabPlayer } from '../../lib/player';
 import { t } from '../../lib/i18n';
 import { playSection } from '../Sections';
 import { TempoControl } from './Controls';
-import { FocusIcon } from './PhonePlayer';
+import { FocusIcon, ZoomButtons } from './PhonePlayer';
 
 const OTHER_LOOP = '__loop';
 
@@ -65,6 +65,14 @@ export function FocusBar({
       >
         {L.cleanShort}
       </button>
+      <span class="focus-zoom" role="group" aria-label={L.notationSize} title={L.notationSize}>
+        {/* a magnifier, so − + here isn't taken for the tempo's */}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="M15.5 15.5 21 21" />
+        </svg>
+        <ZoomButtons p={p} phone={false} />
+      </span>
       <button class="icon focus-leave" onClick={exit} aria-label={`${L.focusExit} (F)`} title={`${L.focusExit} (F)`}>
         <FocusIcon exit />
       </button>
@@ -73,11 +81,12 @@ export function FocusBar({
 }
 
 /** The focus button on the score (computer): bottom right, like the phone's score tools. */
-export function FocusToggle({ focus, setFocus }: { focus: boolean; setFocus: (on: boolean) => void }) {
+export function FocusToggle({ p, focus, setFocus }: { p: TabPlayer; focus: boolean; setFocus: (on: boolean) => void }) {
   const L = t().song;
   const label = `${focus ? L.focusExit : L.focus} (F)`;
   return (
-    <div class="score-tools focus-toggle">
+    <div class="score-tools focus-toggle" role="group" aria-label={L.notationSize}>
+      <ZoomButtons p={p} phone={false} />
       <button class="icon" onClick={() => setFocus(!focus)} aria-label={label} title={label} aria-pressed={focus}>
         <FocusIcon exit={focus} />
       </button>
