@@ -1,6 +1,6 @@
 // The ⋯ drawer of the tab player on a phone: four tabs instead of one long list.
 // Practice (timer, ✓ Clean, metronome, count-in, trainer, rest) · Sections (tap to loop; editing behind a button)
-// · Sound (track, capo, guitar, notation view) · Notes (status and notes).
+// · Sound (track, capo, guitar, notation view) · Notes.
 import type { ComponentChildren } from 'preact';
 import type { Signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
@@ -9,9 +9,7 @@ import type { PracticeTimer } from '../../lib/practice';
 import { LOOP_GAPS, normalizeLoopGap } from '../../lib/mix';
 import { addSection, barsLabel, followingRange, sectionLabel, sectionsInLoop, targetReached, type Section } from '../../lib/sections';
 import { setSections } from '../../lib/actions';
-import { library } from '../../lib/store';
 import { t } from '../../lib/i18n';
-import { StatusSelect } from '../common';
 import { SectionsPanel, playSection } from '../Sections';
 import { TabClickOptions } from '../TabClickOptions';
 import { PracticeClock } from './PracticeClock';
@@ -176,15 +174,6 @@ export function SoundPane({ p, path }: { p: TabPlayer; path: string }) {
   );
 }
 
-export function NotesPane({ path, notes }: { path: string; notes: ComponentChildren }) {
-  const song = library.value.songs[path];
-  if (!song) return null;
-  return (
-    <>
-      <Row label={t().statusLabel}>
-        <StatusSelect path={path} status={song.status} />
-      </Row>
-      <div class="notes phone-notes">{notes}</div>
-    </>
-  );
+export function NotesPane({ notes }: { notes: ComponentChildren }) {
+  return <div class="notes phone-notes">{notes}</div>;
 }

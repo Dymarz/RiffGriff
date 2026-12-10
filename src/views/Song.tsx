@@ -219,8 +219,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {player && !phone && <NotationViewSwitch p={player} />}
         </div>
         {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
-        {/* On a phone the status is in the drawer's Notes tab. */}
-        {!phone && <StatusSelect path={path} status={song.status} />}
+        <StatusSelect path={path} status={song.status} />
       </div>
 
       {player && !phone && !focus && (

@@ -274,7 +274,7 @@ npm run preview    # serve dist/ on :4173
   while closed (a running sheet metronome would stop on unmount). The drawer has tabs (`DrawerTabs`, `Row`,
   `Toggle` in `song/PhoneDrawer.tsx`): tabs Practice · Sections · Sound · Notes, sheet music Metronome · View ·
   Notes (the metronome tab stays mounted, only `hidden`). Sections there are a list to tap (loops it, closes the
-  drawer), editing behind "Edit". The song status is in the Notes tab on a phone, not in the song head. Drawers sit at z-index 10000+, above alphaTab's
+  drawer), editing behind "Edit". The song status stays in the song head as a small pill (often changed right on opening). Drawers sit at z-index 10000+, above alphaTab's
   cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
   `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
   (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.

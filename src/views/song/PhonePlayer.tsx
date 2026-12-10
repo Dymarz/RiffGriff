@@ -85,7 +85,7 @@ export function PhonePlayer({
           )}
           {tab === 'sections' && <SectionsPane p={p} path={path} sections={sections} close={close} />}
           {tab === 'sound' && <SoundPane p={p} path={path} />}
-          {tab === 'notes' && <NotesPane path={path} notes={notes} />}
+          {tab === 'notes' && <NotesPane notes={notes} />}
         </div>
       </Drawer>
     </>

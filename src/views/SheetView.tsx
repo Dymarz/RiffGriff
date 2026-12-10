@@ -223,7 +223,7 @@ export function SheetView({ path }: { path: string }) {
           <h1>{displayTitle(path, song)}</h1>
           <span class="muted">{song.artist || (isPhotoGroup(path) ? L.kindPhotos : photo ? L.kindPhoto : L.kindPdf)}</span>
         </div>
-        {!phone && <StatusSelect path={path} status={song.status} />}
+        <StatusSelect path={path} status={song.status} />
         {!phone && (
           <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.notesTitle}>
             {L.notes}
@@ -292,7 +292,7 @@ export function SheetView({ path }: { path: string }) {
                 )}
               </>
             )}
-            {tab === 'notes' && <NotesPane path={path} notes={notesField} />}
+            {tab === 'notes' && <NotesPane notes={notesField} />}
           </div>
         </Drawer>
       )}
