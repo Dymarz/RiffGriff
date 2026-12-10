@@ -1,6 +1,6 @@
 // Phone layout: the tab bar at the bottom and its "More" drawer (what the top bar holds on a computer).
 import { useState } from 'preact/hooks';
-import { closeFolder, folder } from '../lib/store';
+import { closeFolder, folder, rescan } from '../lib/store';
 import { route } from '../lib/router';
 import { t } from '../lib/i18n';
 import { Drawer } from './Drawer';
@@ -50,6 +50,16 @@ function MoreDrawer({ close }: { close: () => void }) {
         <span>{L.theme}</span>
         <ThemeSelect />
       </div>
+      <button
+        class="drawer-row"
+        onClick={() => {
+          close();
+          void rescan();
+        }}
+      >
+        <span>{L.rescan}</span>
+        <span class="muted" aria-hidden="true">↻</span>
+      </button>
       <button class="drawer-row" onClick={() => void closeFolder()}>
         <span>{L.switchFolder}</span>
         <span class="muted">

@@ -210,9 +210,6 @@ button.tag.excluded {
 .orphans li {
   margin: 0.3rem 0;
 }
-.sort-select {
-  display: none;
-}
 /* ---------- phones: a list grouped by status (library/PhoneList.tsx), the details slide up from the bottom */
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .toolbar input[type='search'] {
@@ -221,9 +218,6 @@ button.tag.excluded {
   }
   .toolbar .spacer {
     display: none;
-  }
-  .sort-select {
-    display: block;
   }
   .detail {
     position: fixed;
@@ -305,4 +299,123 @@ button.tag.excluded {
   border-color: transparent;
   color: var(--muted);
   font-size: 1.2rem;
+}
+
+/* ---------- phone head: title, search + Filter, active filters (library/PhoneToolbar.tsx) */
+.phone-lib-head h1 {
+  margin: 0 0 0.75rem;
+}
+.phone-search {
+  display: flex;
+  gap: 0.5rem;
+}
+.phone-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+.filter-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+}
+.filter-button .count {
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.filter-drawer section {
+  margin-bottom: 1.1rem;
+}
+.filter-drawer h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.filter-drawer .segmented button {
+  flex: 1;
+  min-height: 2.5rem;
+}
+.filter-drawer .chips,
+.status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.filter-drawer .chips button,
+.status-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  border-radius: 999px;
+}
+.status-chips button.active,
+.filter-drawer .chips button[class*='status-'].active {
+  border-color: var(--st);
+  color: var(--st);
+}
+.filter-drawer .tag-list {
+  max-height: none;
+}
+.filter-drawer-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.25rem;
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+}
+.filter-drawer-actions button {
+  min-height: 2.75rem;
+}
+/* details on a phone: a short summary, the form behind "Edit" */
+.detail-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgb(0 0 0 / 0.5);
+}
+.detail-facts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+.detail-facts div {
+  display: flex;
+  gap: 0.75rem;
+}
+.detail-facts dt {
+  flex: none;
+  width: 6rem;
+  color: var(--muted);
+}
+.detail-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detail-notes {
+  margin: 0;
+  color: var(--muted);
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
