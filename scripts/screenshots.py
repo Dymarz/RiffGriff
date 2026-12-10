@@ -171,7 +171,6 @@ def shoot(page: Page, url: str, out: Path, raw_dir: Path) -> None:
     page.goto(url + "#/history")
     page.wait_for_selector(".history-bar")
     page.get_by_role("tab", name="Songs").click()
-    save(page, out, "history-songs")  # for the Guide
     history_pieces(page, url, raw_dir, "d")
 
 

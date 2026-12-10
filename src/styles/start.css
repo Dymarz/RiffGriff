@@ -505,31 +505,9 @@ table.duel small {
   color: var(--muted);
   background: var(--bg3);
 }
-.info-toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: 1.5rem;
-}
 .info > section {
   padding-top: 1.5rem;
   scroll-margin-top: 4rem;
-}
-.shot {
-  margin: 1.5rem 0;
-}
-.shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
-}
-.shot figcaption {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
 }
 .tree {
   background: var(--bg2);
@@ -575,6 +553,107 @@ kbd {
   border-bottom-width: 2px;
   border-radius: 4px;
   background: var(--bg3);
+}
+
+/* guide (GuidePage): quick start, questions to open, keys */
+.guide-start {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.4rem;
+  margin: 1rem 0 0.5rem;
+}
+.info > section.guide-start {
+  padding-top: 1.2rem;
+}
+.guide-start h3 {
+  margin-top: 0;
+}
+.guide-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+}
+.info .guide-steps li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  margin: 0;
+}
+.guide-steps p {
+  margin: 0.25rem 0;
+}
+.guide-n {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.guide-q {
+  border-bottom: 1px solid var(--line);
+}
+.guide-q summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.guide-q summary::-webkit-details-marker {
+  display: none;
+}
+.guide-q summary::after {
+  content: '▾';
+  color: var(--muted);
+}
+.guide-q[open] summary::after {
+  content: '▴';
+}
+.guide-a {
+  padding-bottom: 0.9rem;
+  max-width: 48rem;
+}
+.guide-a ul {
+  margin: 0;
+}
+.guide-keys {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem 1.5rem;
+}
+.info .guide-keys li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+}
+.guide-keys span {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .guide-steps {
+    grid-template-columns: 1fr;
+  }
+  .guide-start {
+    padding: 1rem;
+  }
+  .guide-a .tree {
+    font-size: 0.72rem;
+    padding: 0.75rem;
+  }
 }
 
 /* ---------- resume after a reload (Resume.tsx) */

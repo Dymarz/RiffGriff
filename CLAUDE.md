@@ -101,8 +101,9 @@ npm run preview    # serve dist/ on :4173
   Lib functions that return UI text (`statusLabel`, `formatRelativeDay`, `itemDetail`, `defaultGoalLabel`, …)
   call `t()` too; tests run in English (node env, no window), `lang.value = 'de'` switches in a test.
   Dates via `locale()`, never a fixed `'en-GB'`. German: "du", statuses Merkliste · In Arbeit · Sitzt ·
-  Auffrischen, "✓ Sauber" for "✓ Clean". German about pages are separate components in `InfoDe.tsx`
-  (Guide, Imprint, Privacy): change them together with the English ones in `Info.tsx`. Language: first visit
+  Auffrischen, "✓ Sauber" for "✓ Clean". German Imprint and Privacy are separate components in `InfoDe.tsx`:
+  change them together with the English ones in `Info.tsx`. The Guide (`GuidePage`: 3-step quick start, questions
+  to open, keys on a computer only) takes all its texts from `guide` in en/de. Language: first visit
   from the browser (`detectLang`), then localStorage `riffgriff.lang`; `<html lang>` follows. German labels are
   longer: check the song control bar (must stay one line at 1440 px in every theme) and the top bar (fits at
   1024 px) after adding texts. Screenshots stay English (`screenshots.py` sets `riffgriff.lang`).
@@ -228,7 +229,7 @@ npm run preview    # serve dist/ on :4173
 - Start page (`Start.tsx`): side panel with the open button, collapsed to a rail below 1200 px
   (`useSidePanel`). About pages live in `Info.tsx` (Why with the swipeable `FeatureTour`, Guide, Imprint);
   routes `#/why`, `#/guide`, `#/imprint`, `#/privacy` work with and without a folder (the `?` link in the top bar).
-- Screenshots for the tour and the guide are generated, never hand-made: build, start the preview, then
+- Screenshots for the tour are generated, never hand-made: build, start the preview, then
   `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
   `public/screenshots/*.webp` (committed, precached). It loads the demo library (see "Demo" below) into OPFS,
   dated 2026-12-05 with the clock frozen there. Regenerate after UI changes.

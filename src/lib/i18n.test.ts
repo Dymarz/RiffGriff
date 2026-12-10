@@ -41,6 +41,9 @@ describe('German texts', () => {
     expect(de.info.tour.map((s) => s.shot)).toEqual(en.info.tour.map((s) => s.shot));
     expect(de.info.pillars.map((p) => [p.icon, p.points.length])).toEqual(en.info.pillars.map((p) => [p.icon, p.points.length]));
     expect(de.info.compare).toHaveLength(en.info.compare.length);
+    expect(de.guide.steps).toHaveLength(en.guide.steps.length);
+    expect(de.guide.groups.map((g) => g.questions.length)).toEqual(en.guide.groups.map((g) => g.questions.length));
+    expect(de.guide.keys.map(([k]) => k.length)).toEqual(en.guide.keys.map(([k]) => k.length));
     expect(de.info.licenses).toHaveLength(en.info.licenses.length);
   });
 
