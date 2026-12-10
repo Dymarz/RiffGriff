@@ -390,6 +390,16 @@ export const en = {
     notationSmaller: 'Smaller notation (more bars on screen)',
     notationLarger: 'Larger notation',
     player: 'Player',
+    toStart: 'Back to the start (Esc)',
+    loopBarsLong: (from: number, to: number) => `⟳ Bars ${from}–${to}`,
+    loopOptions: 'Loop bars and rest',
+    loopHint: 'Or drag across bars in the tab; Shift-click extends.',
+    sound: 'Sound',
+    soundTitle: 'Track, mix, capo and guitar sound',
+    capoShort: (fret: number) => (fret ? `Capo ${fret}` : 'No capo'),
+    panelHide: 'Hide side panel',
+    panelShow: 'Show side panel',
+    keys: 'Keyboard shortcuts (?)',
     loopBars: (from: number, to: number) => `⟳ ${from}–${to}`,
     moreControls: 'More controls, sections and notes',
     readError: (msg: string) => `Could not read file: ${msg}`,
@@ -398,8 +408,6 @@ export const en = {
     notFound: 'Song not found',
     notInFolder: 'is not in the folder (anymore).',
     backToLibrary: 'Back to the library',
-    panel: 'Panel',
-    panelTitle: 'Show or hide the side panel',
     loadingTab: 'Loading tab…',
     error: (msg: string) => `Error: ${msg}`,
     sections: 'Sections',
@@ -409,7 +417,7 @@ export const en = {
       <>
         <b>Loop:</b> drag across bars, Shift-click to extend.
         <br />
-        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean · F focus
+        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc back to start · T timer · C clean · F focus
       </>
     ),
     keySpace: 'Space',

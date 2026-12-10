@@ -174,3 +174,41 @@ export function MixButton({ p, path }: { p: TabPlayer; path: string }) {
     </div>
   );
 }
+
+/**
+ * Computer: everything about how the tab sounds behind one button next to the title (track + mix, capo,
+ * guitar sound). The button names the track and what differs from the tab, and is marked while something does.
+ */
+export function SoundMenu({ p, path }: { p: TabPlayer; path: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss(open, () => setOpen(false));
+  const tracks = p.tracks.value;
+  const multi = tracks.length > 1;
+  if (!multi && !p.hasPitched.value && !p.hasGuitar.value) return null;
+  const L = t().song;
+  const play = p.playCapo.value;
+  const sound = p.guitarSound.value;
+  const parts = [
+    multi ? tracks[p.trackIndex.value] : null,
+    play !== null ? L.capoShort(play) : null,
+    sound !== 'tab' ? L.guitarSounds[sound] : null,
+  ].filter(Boolean);
+  const changed = play !== null || sound !== 'tab' || !isEmptyMix(p.mix.value);
+  return (
+    <div class="sound-menu" ref={ref}>
+      <button class={`${changed ? 'changed' : ''} ${open ? 'active' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)} title={L.soundTitle}>
+        <GuitarIcon />
+        {L.sound}
+        {parts.length > 0 && <span class="muted sound-summary"> · {parts.join(' · ')}</span>}
+        <span aria-hidden="true"> ▾</span>
+      </button>
+      {open && (
+        <div class="sound-popover" role="dialog" aria-label={L.sound}>
+          <TrackPicker p={p} path={path} inBar={false} />
+          <CapoSelect p={p} path={path} />
+          <GuitarSelect p={p} path={path} />
+        </div>
+      )}
+    </div>
+  );
+}

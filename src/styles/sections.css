@@ -178,3 +178,104 @@
 .notes {
   width: 20rem;
 }
+
+/* ---------- side panel as a navbar (computer), folded to a rail */
+.panel-nav {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line);
+  margin: -0.25rem 0 0;
+}
+.panel-nav .tabs {
+  flex: 1;
+  border-bottom: none;
+  margin: 0 0 -1px;
+}
+.panel-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding-bottom: 0.25rem;
+}
+.panel-tools button,
+.panel-rail button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  min-width: 2rem;
+  min-height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.panel-tools button:hover,
+.panel-rail button:hover,
+.panel-tools button.active,
+.panel-rail button.active {
+  color: var(--fg);
+}
+.panel-rail {
+  width: 3rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.6rem 0;
+  border-left: 1px solid var(--line);
+}
+.panel-rail .rail-entry {
+  position: relative;
+}
+.panel-rail .count {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.25rem;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  background: var(--bg3);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 0 0.3rem;
+}
+.panel-rail .dot {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.panel-rail .rail-end {
+  margin-top: auto;
+}
+.keys-help {
+  position: relative;
+}
+.keys-help > button {
+  font-weight: 700;
+}
+.keys-popover {
+  position: absolute;
+  z-index: 6000; /* above alphaTab's cursor and selection layers */
+  width: 19rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.keys-popover.below {
+  /* inside the panel (it scrolls, so it would cut off anything beyond its edge) */
+  top: calc(100% + 0.4rem);
+  right: -2.2rem;
+  width: 17.5rem;
+}
+.keys-popover.left {
+  bottom: 0;
+  right: calc(100% + 0.5rem);
+}

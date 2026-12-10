@@ -274,20 +274,22 @@ export function GuidePage() {
           </li>
           <li>
             <strong>Loop:</strong> drag across bars or click one bar and Shift-click another. <kbd>L</kbd> turns the
-            loop on and off.
+            loop on and off; <strong>▾</strong> next to it lets you type the bars and set a rest between repetitions.
+            The small button next to Play (<kbd>Esc</kbd>) jumps back to the start of the loop. <kbd>?</kbd> shows all
+            keys.
           </li>
           <li>
             <strong>Tempo:</strong> 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in;{' '}
-            <strong>▾</strong> next to “Metronome” sets the click's sound, accents and volume. The{' '}
+            <strong>▾</strong> next to “Metronome” sets the count-in and the click's sound, accents and volume. The{' '}
             <strong>tempo trainer</strong> starts slow and speeds up after a set number of repetitions at each tempo.
           </li>
           <li>
-            <strong>Capo:</strong> next to the title, <strong>Capo</strong> sets how playback sounds: without a capo
+            <strong>Capo:</strong> in <strong>Sound</strong> next to the title (with track and mix), <strong>Capo</strong> sets how playback sounds: without a capo
             or with one on another fret, however the tab is written. Play a piece with capo 2 and it sounds two
             semitones higher; the tab itself stays as written.
           </li>
           <li>
-            <strong>Guitar sound:</strong> next to it, <strong>Guitar</strong> plays the guitar tracks as acoustic,
+            <strong>Guitar sound:</strong> there too, <strong>Guitar</strong> plays the guitar tracks as acoustic,
             nylon, clean, crunch or distorted instead of the instrument in the file.
           </li>
           <li>

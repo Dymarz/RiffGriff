@@ -406,3 +406,6 @@
 .song-body:has(> aside.notes) > .score-tools.focus-toggle {
   right: calc(20rem + 1.6rem); /* .notes is 20rem (sections.css) */
 }
+.song-body:has(> .panel-rail) > .score-tools.focus-toggle {
+  right: calc(3rem + 1.6rem);
+}

@@ -385,6 +385,16 @@ export const de: Messages = {
     notationSmaller: 'Noten kleiner (mehr Takte im Bild)',
     notationLarger: 'Noten größer',
     player: 'Player',
+    toStart: 'Zurück zum Anfang (Esc)',
+    loopBarsLong: (from, to) => `⟳ Takte ${from}–${to}`,
+    loopOptions: 'Loop-Takte und Pause',
+    loopHint: 'Oder im Tab über Takte ziehen; Shift-Klick erweitert.',
+    sound: 'Klang',
+    soundTitle: 'Spur, Mix, Capo und Gitarrenklang',
+    capoShort: (fret) => (fret ? `Capo ${fret}` : 'Ohne Capo'),
+    panelHide: 'Seitenleiste einklappen',
+    panelShow: 'Seitenleiste ausklappen',
+    keys: 'Tastenkürzel (?)',
     loopBars: (from, to) => `⟳ ${from}–${to}`,
     moreControls: 'Weitere Regler, Abschnitte und Notizen',
     readError: (msg) => `Datei konnte nicht gelesen werden: ${msg}`,
@@ -393,8 +403,6 @@ export const de: Messages = {
     notFound: 'Song nicht gefunden',
     notInFolder: 'ist nicht (mehr) im Ordner.',
     backToLibrary: 'Zurück zur Bibliothek',
-    panel: 'Seitenleiste',
-    panelTitle: 'Seitenleiste zeigen oder ausblenden',
     loadingTab: 'Tab wird geladen…',
     error: (msg) => `Fehler: ${msg}`,
     sections: 'Abschnitte',
@@ -404,7 +412,7 @@ export const de: Messages = {
       <>
         <b>Loop:</b> über Takte ziehen, Shift-Klick erweitert.
         <br />
-        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc Stopp · T Timer · C sauber · F Fokus
+        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc zum Anfang · T Timer · C sauber · F Fokus
       </>
     ),
     keySpace: 'Leertaste',

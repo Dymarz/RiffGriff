@@ -137,21 +137,23 @@ export function GuideDe() {
           </li>
           <li>
             <strong>Loop:</strong> über Takte ziehen oder einen Takt anklicken und einen anderen mit Shift-Klick.{' '}
-            <kbd>L</kbd> schaltet den Loop an und aus.
+            <kbd>L</kbd> schaltet den Loop an und aus; mit <strong>▾</strong> daneben tippst du die Takte ein und stellst
+            eine Pause zwischen den Wiederholungen ein. Der kleine Knopf neben Play (<kbd>Esc</kbd>) springt zurück an
+            den Anfang des Loops. <kbd>?</kbd> zeigt alle Tasten.
           </li>
           <li>
             <strong>Tempo:</strong> 25 bis 150 % mit <kbd>+</kbd> und <kbd>−</kbd>, mit Metronom und Einzählen. Mit{' '}
-            <strong>▾</strong> neben „Metronom“ wählst du Klang, Akzente und Lautstärke des Klicks. Der{' '}
+            <strong>▾</strong> neben „Metronom“ wählst du Einzählen sowie Klang, Akzente und Lautstärke des Klicks. Der{' '}
             <strong>Tempo-Trainer</strong> fängt langsam an und wird nach einer festen Zahl von Wiederholungen pro
             Tempo schneller.
           </li>
           <li>
-            <strong>Capo:</strong> Neben dem Titel stellst du mit <strong>Capo</strong> ein, wie die Wiedergabe
+            <strong>Capo:</strong> Unter <strong>Klang</strong> neben dem Titel (mit Spur und Mix) stellst du mit <strong>Capo</strong> ein, wie die Wiedergabe
             klingt: ohne Capo oder mit Capo in einem anderen Bund, egal wie der Tab notiert ist. Spielst du ein
             Stück mit Capo 2, klingt es zwei Halbtöne höher; der Tab selbst bleibt unverändert.
           </li>
           <li>
-            <strong>Gitarrenklang:</strong> Daneben spielt <strong>Gitarre</strong> die Gitarrenspuren als Akustik,
+            <strong>Gitarrenklang:</strong> Ebenfalls dort spielt <strong>Gitarre</strong> die Gitarrenspuren als Akustik,
             Nylon, Clean, Crunch oder Verzerrt statt mit dem Instrument aus der Datei.
           </li>
           <li>

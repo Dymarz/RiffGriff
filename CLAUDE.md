@@ -124,6 +124,10 @@ npm run preview    # serve dist/ on :4173
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
   `library/state.ts`. Keep view files below ~300 lines; split by part of the screen, not by kind of code.
+- Song view on a computer: `Controls` with `desktop` is the calm bar (stop joined to Play, loop bars and rest in
+  `LoopMenu`, count-in in the metronome menu, trainer + metronome at the right end); track, mix, capo and guitar are
+  in `SoundMenu` next to the title. The phone drawer uses `Controls` without `desktop` (everything inline). The side
+  panel (`song/SidePanel.tsx`) starts folded to a rail for songs without sections; key help is its "?" (key ?).
 - Shared view code: `src/views/hooks.ts` has `useShortcuts` (single-key shortcuts; the rules — not in fields,
   not with Ctrl/Cmd/Alt, Space on a focused button presses the button — are `shortcutKey` in `lib/shortcuts.ts`,
   tested), `useDismiss` (close a popover on outside click / Escape) and `usePracticeTimer` (the visit's

@@ -1,11 +1,13 @@
 // Sound, accents and volume of the metronome that clicks along with tab playback.
+import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { TabPlayer } from '../lib/player';
 import { TAB_ACCENTS, TAB_CLICK_SOUNDS } from '../lib/tabclick';
 import { t } from '../lib/i18n';
 import { useDismiss } from './hooks';
 
-export function TabClickOptions({ p }: { p: TabPlayer }) {
+/** `extra`: more settings at the top of the menu (the count-in on a computer). */
+export function TabClickOptions({ p, extra }: { p: TabPlayer; extra?: ComponentChildren }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   const s = p.clickSettings.value;
@@ -17,6 +19,7 @@ export function TabClickOptions({ p }: { p: TabPlayer }) {
       </button>
       {open && (
         <div class="metro-popover" role="dialog" aria-label={L.options}>
+          {extra}
           <section>
             <h3>{L.sound}</h3>
             <div class="chips">

@@ -146,7 +146,7 @@
 }
 .metro-popover {
   position: absolute;
-  z-index: 30;
+  z-index: 6000; /* above alphaTab's cursor and selection layers */
   top: calc(100% + 0.4rem);
   right: 0;
   width: 25rem;

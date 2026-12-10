@@ -1,6 +1,9 @@
 // The player's control bar: play, loop, bars, tempo, rest, metronome, count-in, trainer.
-// The track picker sits in it while everything fits on one line (useTrackPickerFit).
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+// Phone drawer: everything inline; the track picker sits in it while everything fits (useTrackPickerFit).
+// Computer (`desktop`): a calm bar with the loop's bars and the count-in behind menus.
+import type { ComponentChildren } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useDismiss } from '../hooks';
 import { LOOP_GAPS, normalizeLoopGap } from '../../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, type TabPlayer } from '../../lib/player';
 import { TabClickOptions } from '../TabClickOptions';
@@ -14,6 +17,7 @@ export function Controls({
   toggleTrainer,
   trackInBar,
   setTrackInBar,
+  desktop = false,
 }: {
   p: TabPlayer;
   path: string;
@@ -21,13 +25,60 @@ export function Controls({
   toggleTrainer: () => void;
   trackInBar: boolean;
   setTrackInBar: (v: boolean) => void;
+  /**
+   * The computer's calm bar: stop joins Play, the loop is one button with its bars in a menu, count-in sits in
+   * the metronome menu, trainer and metronome at the right end. The track is in the sound menu (SoundMenu).
+   */
+  desktop?: boolean;
 }) {
   const barRef = useRef<HTMLDivElement>(null);
-  useTrackPickerFit(barRef, p.tracks.value.length > 1, trackInBar, setTrackInBar);
-  const loop = p.loop.value;
+  useTrackPickerFit(barRef, !desktop && p.tracks.value.length > 1, trackInBar, setTrackInBar);
   const bars = p.barCount.value;
-  const num = (e: Event) => Number((e.target as HTMLInputElement).value) - 1;
   const L = t().song;
+  const countIn = (
+    <button class={p.countIn.value ? 'active' : ''} aria-pressed={p.countIn.value} onClick={() => p.setCountIn(!p.countIn.value)}>
+      {L.countIn}
+    </button>
+  );
+  const trainer = (
+    <button class={trainerOpen ? 'active' : ''} aria-pressed={trainerOpen} onClick={toggleTrainer} title={L.trainerTitle} aria-label={L.trainer}>
+      {L.trainerButton}
+    </button>
+  );
+  const metronome = (extra?: ComponentChildren) => (
+    <span class="split">
+      <button class={p.metronome.value ? 'active' : ''} aria-pressed={p.metronome.value} onClick={() => p.setMetronome(!p.metronome.value)}>
+        {L.metronome}
+      </button>
+      <TabClickOptions p={p} extra={extra} />
+    </span>
+  );
+
+  if (desktop) {
+    return (
+      <div class="controls calm" ref={barRef}>
+        <span class="split play-split">
+          <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
+            {p.active.value ? L.pause : L.play}
+          </button>
+          <button class="primary to-start" onClick={() => p.stop()} title={L.toStart} aria-label={L.toStart}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 4h2.5v16H5zM20 4v16L8.5 12z" />
+            </svg>
+          </button>
+        </span>
+        <span class="pos muted">{L.barOf(p.currentBar.value + 1, bars)}</span>
+        {!p.ready.value && !p.loading.value && <span class="muted small">{L.loadingSounds}</span>}
+        <LoopMenu p={p} />
+        <TempoControl p={p} />
+        <div class="group end">
+          {trainer}
+          {metronome(<section class="count-in-row">{countIn}</section>)}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div class="controls" ref={barRef}>
       <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
@@ -41,70 +92,105 @@ export function Controls({
       {!p.ready.value && !p.loading.value && <span class="muted small">{L.loadingSounds}</span>}
 
       <div class="group">
-        <button
-          class={`${p.loopEnabled.value ? 'active' : ''} ${p.resting.value ? 'resting' : ''}`}
-          aria-pressed={p.loopEnabled.value}
-          disabled={!loop}
-          onClick={() => p.setLoopEnabled(!p.loopEnabled.value)}
-          title={loop ? L.loopTitle : L.selectBarsFirst}
-        >
-          {L.loop}
-        </button>
-        <label class="inline">
-          {L.bars}
-          <input
-            type="number"
-            min={1}
-            max={bars}
-            value={loop ? loop.fromBar + 1 : ''}
-            aria-label={L.loopFrom}
-            placeholder="–"
-            onChange={(e) => p.setLoop({ fromBar: num(e), toBar: Math.max(num(e), loop?.toBar ?? num(e)) })}
-          />
-          {L.to}
-          <input
-            type="number"
-            min={1}
-            max={bars}
-            value={loop ? loop.toBar + 1 : ''}
-            aria-label={L.loopTo}
-            placeholder="–"
-            onChange={(e) => p.setLoop({ fromBar: Math.min(num(e), loop?.fromBar ?? num(e)), toBar: num(e) })}
-          />
-        </label>
-        {loop && (
-          <button class="icon" onClick={() => p.clearLoop()} title={L.removeLoop} aria-label={L.removeLoop}>
-            <span aria-hidden="true">✕</span>
-          </button>
-        )}
-        <label class="loop-gap" title={L.restTitle}>
-          <span class="sr-only">{L.restLabel}</span>
-          <select value={p.loopGap.value} onChange={(e) => p.setLoopGap(normalizeLoopGap(Number((e.target as HTMLSelectElement).value)))}>
-            {LOOP_GAPS.map((g) => (
-              <option key={g} value={g}>
-                {g === 0 ? L.noRest : L.rest(g)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <LoopToggle p={p} label={L.loop} />
+        <LoopFields p={p} />
       </div>
 
       <TempoControl p={p} />
 
       <div class="group">
-        <span class="split">
-          <button class={p.metronome.value ? 'active' : ''} aria-pressed={p.metronome.value} onClick={() => p.setMetronome(!p.metronome.value)}>
-            {L.metronome}
-          </button>
-          <TabClickOptions p={p} />
-        </span>
-        <button class={p.countIn.value ? 'active' : ''} aria-pressed={p.countIn.value} onClick={() => p.setCountIn(!p.countIn.value)}>
-          {L.countIn}
-        </button>
-        <button class={trainerOpen ? 'active' : ''} aria-pressed={trainerOpen} onClick={toggleTrainer} title={L.trainerTitle} aria-label={L.trainer}>
-          {L.trainerButton}
-        </button>
+        {metronome()}
+        {countIn}
+        {trainer}
       </div>
+    </div>
+  );
+}
+
+function LoopToggle({ p, label }: { p: TabPlayer; label: string }) {
+  const loop = p.loop.value;
+  const L = t().song;
+  return (
+    <button
+      class={`${p.loopEnabled.value ? 'active' : ''} ${p.resting.value ? 'resting' : ''}`}
+      aria-pressed={p.loopEnabled.value}
+      disabled={!loop}
+      onClick={() => p.setLoopEnabled(!p.loopEnabled.value)}
+      title={loop ? L.loopTitle : L.selectBarsFirst}
+    >
+      {label}
+    </button>
+  );
+}
+
+/** From/to bar fields, remove, and the rest between repetitions. */
+function LoopFields({ p, menu = false }: { p: TabPlayer; menu?: boolean }) {
+  const loop = p.loop.value;
+  const bars = p.barCount.value;
+  const num = (e: Event) => Number((e.target as HTMLInputElement).value) - 1;
+  const L = t().song;
+  return (
+    <>
+      <label class="inline">
+        {L.bars}
+        <input
+          type="number"
+          min={1}
+          max={bars}
+          value={loop ? loop.fromBar + 1 : ''}
+          aria-label={L.loopFrom}
+          placeholder="–"
+          onChange={(e) => p.setLoop({ fromBar: num(e), toBar: Math.max(num(e), loop?.toBar ?? num(e)) })}
+        />
+        {L.to}
+        <input
+          type="number"
+          min={1}
+          max={bars}
+          value={loop ? loop.toBar + 1 : ''}
+          aria-label={L.loopTo}
+          placeholder="–"
+          onChange={(e) => p.setLoop({ fromBar: Math.min(num(e), loop?.fromBar ?? num(e)), toBar: num(e) })}
+        />
+      </label>
+      {loop && !menu && (
+        <button class="icon" onClick={() => p.clearLoop()} title={L.removeLoop} aria-label={L.removeLoop}>
+          <span aria-hidden="true">✕</span>
+        </button>
+      )}
+      <label class="loop-gap" title={L.restTitle}>
+        <span class={menu ? 'muted' : 'sr-only'}>{L.restLabel}</span>
+        <select value={p.loopGap.value} onChange={(e) => p.setLoopGap(normalizeLoopGap(Number((e.target as HTMLSelectElement).value)))}>
+          {LOOP_GAPS.map((g) => (
+            <option key={g} value={g}>
+              {g === 0 ? L.noRest : L.rest(g)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {loop && menu && <button onClick={() => p.clearLoop()}>✕ {L.removeLoop}</button>}
+    </>
+  );
+}
+
+/** Computer: one loop button that shows its bars (click: on/off) and a menu with the bar fields and rest. */
+function LoopMenu({ p }: { p: TabPlayer }) {
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss(open, () => setOpen(false));
+  const loop = p.loop.value;
+  const L = t().song;
+  return (
+    <div class="split loop-menu" ref={ref}>
+      <LoopToggle p={p} label={loop ? L.loopBarsLong(loop.fromBar + 1, loop.toBar + 1) : L.loop} />
+      <button class={`metro-options-button ${open ? 'active' : ''}`} aria-expanded={open} aria-label={L.loopOptions} title={L.loopOptions} onClick={() => setOpen(!open)}>
+        <span aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div class="loop-popover" role="dialog" aria-label={L.loopOptions}>
+          <LoopFields p={p} menu />
+          <p class="muted small">{L.loopHint}</p>
+        </div>
+      )}
     </div>
   );
 }
