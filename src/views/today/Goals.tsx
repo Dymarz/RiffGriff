@@ -16,6 +16,8 @@ import {
 import { existingPaths, library } from '../../lib/store';
 import { updatePlan, updatePlanUndoable } from '../../lib/actions';
 import { t } from '../../lib/i18n';
+import { Drawer } from '../Drawer';
+import { PHONE, useMedia } from '../hooks';
 
 export function Ring({ value, goal, size }: { value: number; goal: number; size: number }) {
   const r = 52;
@@ -42,6 +44,45 @@ export function GoalCard({ plan, minutes, day }: { plan: Plan; minutes: number; 
   const left = plan.dailyGoal - minutes;
   const days = goalDaysThisWeek(library.value, day, plan.dailyGoal);
   const L = t().today;
+  const phone = useMedia(PHONE);
+  const [picking, setPicking] = useState(false);
+  const choices = [...new Set([...GOAL_CHOICES, plan.dailyGoal])].sort((a, b) => a - b);
+  // Phone: a smaller ring; tapping the card changes the goal (no select on the card).
+  if (phone) {
+    return (
+      <section class="card tp-goal compact">
+        <button class="tp-goal-button" onClick={() => setPicking(true)} aria-label={L.changeGoal}>
+          <Ring value={minutes} goal={plan.dailyGoal} size={78} />
+          <span>
+            <h2>{L.dailyGoal}</h2>
+            <span class="muted small">
+              {left > 0 ? L.toGo(left) : L.reachedToday} · {L.reachedDays(days)}
+            </span>
+          </span>
+        </button>
+        {picking && (
+          <Drawer label={L.changeGoal} onClose={() => setPicking(false)} class="tp-goal-drawer">
+            <h2>{L.dailyGoal}</h2>
+            <div class="chips">
+              {choices.map((m) => (
+                <button
+                  key={m}
+                  class={plan.dailyGoal === m ? 'active' : ''}
+                  aria-pressed={plan.dailyGoal === m}
+                  onClick={() => {
+                    updatePlan((p) => ({ ...p, dailyGoal: m }));
+                    setPicking(false);
+                  }}
+                >
+                  {L.min(m)}
+                </button>
+              ))}
+            </div>
+          </Drawer>
+        )}
+      </section>
+    );
+  }
   return (
     <section class="card tp-goal">
       <Ring value={minutes} goal={plan.dailyGoal} size={110} />
@@ -61,7 +102,7 @@ export function GoalCard({ plan, minutes, day }: { plan: Plan; minutes: number; 
               updatePlan((p) => ({ ...p, dailyGoal: v }));
             }}
           >
-            {[...new Set([...GOAL_CHOICES, plan.dailyGoal])].sort((a, b) => a - b).map((m) => (
+            {choices.map((m) => (
               <option key={m} value={m}>
                 {L.min(m)}
               </option>

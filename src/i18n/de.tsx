@@ -241,6 +241,11 @@ export const de: Messages = {
   },
 
   today: {
+    planMenu: 'Plan-Optionen',
+    fromRoutine: 'Plan aus meiner Routine',
+    active: 'aktiv',
+    removeShort: 'Aus dem Plan nehmen',
+    changeGoal: 'Tagesziel ändern',
     title: 'Heute',
     ringLabel: (v, goal) => `${v} von ${goal} Minuten heute`,
     minToday: 'Min. heute',
