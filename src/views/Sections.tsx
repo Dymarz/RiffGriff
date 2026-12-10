@@ -21,7 +21,7 @@ import { setSections } from '../lib/actions';
 import { t } from '../lib/i18n';
 
 /** Loops a section; Shift chains it with the current loop. */
-function playSection(p: TabPlayer, s: Section, shift: boolean) {
+export function playSection(p: TabPlayer, s: Section, shift: boolean) {
   if (shift) {
     p.setLoop(chain(p.loopEnabled.value ? p.loop.value : null, s));
     return;

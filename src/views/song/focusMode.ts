@@ -1,22 +1,21 @@
-// Focus mode on a phone: only the score, in full screen where the browser allows it.
+// Focus mode: only the score (a phone) or the score with one slim bar (a computer).
 import { useEffect, useState } from 'preact/hooks';
 
 /**
- * On while `allowed` (phone layout). Switching on asks for full screen (Android Chrome hides its bars then);
- * leaving full screen by the system's back gesture also ends focus mode.
+ * On a phone (`fullScreen`), switching on also asks for full screen (Android Chrome hides its bars then), and
+ * leaving full screen by the system's back gesture ends focus mode. A computer stays in its window (F11 is there).
  */
-export function useFocusMode(allowed: boolean): [boolean, (on: boolean) => void] {
+export function useFocusMode(fullScreen: boolean): [boolean, (on: boolean) => void] {
   const [focus, setFocusState] = useState(false);
-  const on = focus && allowed;
 
   const setFocus = (next: boolean) => {
     setFocusState(next);
-    if (next) void document.documentElement.requestFullscreen?.().catch(() => {});
-    else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    if (next && fullScreen) void document.documentElement.requestFullscreen?.().catch(() => {});
+    else if (!next && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
   };
 
   useEffect(() => {
-    if (!on) return;
+    if (!focus || !fullScreen) return;
     // Ends focus mode only when full screen really ended; browsers without it keep it until the button.
     let wasFull = !!document.fullscreenElement;
     const handler = () => {
@@ -29,7 +28,7 @@ export function useFocusMode(allowed: boolean): [boolean, (on: boolean) => void]
       document.removeEventListener('fullscreenchange', handler);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
-  }, [on]);
+  }, [focus, fullScreen]);
 
-  return [on, setFocus];
+  return [focus, setFocus];
 }
