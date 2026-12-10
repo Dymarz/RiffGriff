@@ -140,21 +140,29 @@ def flow_sections(p: Page) -> None:
 
 
 def flow_routine(p: Page) -> None:
-    """Today: edit the routine, add Iron Gallop's solo, done, start today with the routine, tick off an item."""
-    p.wait_for_timeout(400)
-    click(p, p.locator(".tp-actions button").last, 800, 700)
-    click(p, p.locator(".tp-actions button").first, 600, 400)
-    form = p.locator(".tp-add")
-    click(p, form.locator("select").first, 600, 150)
-    form.locator("select").first.select_option(label="Iron Gallop")
-    p.wait_for_timeout(300)
-    click(p, form.locator("select").nth(1), 500, 150)
-    form.locator("select").nth(1).select_option(label="Solo")
-    p.wait_for_timeout(300)
-    click(p, form.locator("button.primary"), 600, 800)
-    click(p, p.locator(".tp-actions button.primary"), 700, 600)
-    click(p, p.locator(".tp-plan .segmented button").first, 700, 900)  # start today with the routine
-    click(p, p.locator(".tp-list .tp-check:not(.on)").first, 800, 1500)
+    """Plan: suggest songs for today, then tick off the first two items."""
+    p.wait_for_timeout(600)
+    click(p, p.locator(".today-plan .segmented button").nth(1), 900, 1300)
+    click(p, p.locator(".tp-check:not(.on)").first, 800, 900)
+    click(p, p.locator(".tp-check:not(.on)").first, 700, 1600)
+
+
+def flow_notation(p: Page) -> None:
+    """Romance: switch the head's view: tab → notation → notation + tab."""
+    p.wait_for_timeout(600)
+    seg = p.locator(".notation-view button")
+    for i in (2, 1, 0):
+        click(p, seg.nth(i), 800, 1500)
+
+
+def flow_focus(p: Page) -> None:
+    """Iron Gallop: focus mode, play, a step faster, ✓ Clean."""
+    p.wait_for_timeout(600)
+    click(p, p.locator(".score-tools button").last, 900, 1200)
+    bar = p.locator(".focus-bar")
+    click(p, bar.locator(".play"), 800, 2200)
+    click(p, bar.locator("button[aria-label^='Faster']"), 700, 900)
+    click(p, bar.locator(".clean-button"), 700, 1800)
 
 
 SCROLL = """(y) => new Promise((done) => { const e = [...document.querySelectorAll('*')].find((x) => x.scrollHeight > x.clientHeight + 50
@@ -295,6 +303,8 @@ def flow_phone(p: Page) -> None:
 FLOWS = {
     "d_sections": (False, "song:gallop", flow_sections),
     "d_routine": (False, "#/", flow_routine),
+    "d_notation": (False, "song:romance", flow_notation),
+    "d_focus": (False, "song:gallop", flow_focus),
     "p_flow": (True, "#/", flow_phone),
     "d_libflow": (False, "#/library", flow_library),
     "d_histflow": (False, "#/history", flow_history),

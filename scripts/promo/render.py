@@ -25,6 +25,8 @@ STYLES = {
           "p_libflow", "p_sections", "p_routine", "p_histflow"]),
     "e": ("Metal/Iron Gallop.gp", 5, ["p_gallop", "p_sections", "p_notation", "p_focus", "p_routine", "p_histflow", "p_libflow",
           "d_sections"]),
+    "e-wide": ("Metal/Iron Gallop.gp", 5, ["d_gallop", "d_sections", "d_notation", "d_focus", "d_routine", "d_histflow", "d_libflow",
+               "p_flow"]),
 }
 
 
@@ -32,7 +34,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("foot", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--style", default="a", choices=STYLES)
+    ap.add_argument("--style", default="a", choices=["a", "b", "c", "d", "e"])
     ap.add_argument("--fmt", default="wide", choices=["wide", "tall"])
     ap.add_argument("--lang", default="de")
     ap.add_argument("--music", type=Path, help="style c: the track")
@@ -42,7 +44,7 @@ def main():
     ap.add_argument("--hook", default="ask", choices=["ask", "show"], help="style e: how it opens")
     a = ap.parse_args()
     if a.style in ("c", "d", "e") and not (a.music and a.beats): ap.error("styles c, d and e need --music and --beats")
-    song, bar, shots = STYLES[a.style]
+    song, bar, shots = STYLES["e-wide" if a.style == "e" and a.fmt == "wide" else a.style]
     foot = (a.foot / a.lang).resolve()
     tmp = Path(tempfile.mkdtemp(prefix="promo-"))
 

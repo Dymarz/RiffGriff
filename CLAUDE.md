@@ -326,7 +326,8 @@ npm run preview    # serve dist/ on :4173
   (everything a pure function of `t`; styles a–d, `fmt` wide 1920×1080 / tall 1080×1920), `render.py` screenshots it
   frame by frame into ffmpeg and adds the music (loudnorm −14 LUFS). Current style: `e` (~59 s, tall first: a hook
   that says what the app is for, `--hook ask` (question to beginners) or `show` (the app playing at once), then the
-  guide tour's features in its order, why, end card); `d` is the older ~50 s tour. `--stills 1,5,9` writes PNGs of
+  guide tour's features in its order, why, end card; the chosen ads are English with `--hook show`; wide shows the
+  computer recordings with the text on the left and ends with the phone, tall the phone and ends with the computer); `d` is the older ~50 s tour. `--stills 1,5,9` writes PNGs of
   those clip times instead of a video, to check a layout. Tall layouts keep text and the phone out of what
   Reels/Shorts cover: top ~220 px, bottom ~400 px. capture.py hides the demo bar and toasts. Run: `CHROMIUM=/usr/bin/chromium uv run --with playwright python scripts/promo/capture.py OUT [--lang en]`,
   then `uv run --with librosa python scripts/promo/beats.py TRACK.mp3 beats.json` and
