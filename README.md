@@ -1,32 +1,53 @@
 # Riff ’n’ Griff
 
-(Repository: RiffGriff)
+**Your own tabs and sheet music, with a clear plan for learning them.**
+Free, open source, no account, no tracking. Runs in your browser: **https://riffgriff.com**
 
-Eigene Guitar-Pro-Tabs ablegen, organisieren und damit üben – als statische Web-App, die komplett lokal läuft.
+[![Watch the 1-minute video](.github/readme-video.jpg)](https://riffgriff.com/video/riffgriff-wide.mp4)
 
-**Online:** https://riffgriff.com
-Details und Planung: [SPEC.md](SPEC.md).
+Tab sites give you songs. What they don’t give you is an overview: which pieces you are working on, which parts
+already sit, how fast you can play them and when you last practiced. Riff ’n’ Griff brings no tabs of its own. It
+takes the Guitar Pro files, PDFs and photos of sheet music you already have and puts your practice in order.
 
-## Funktionen (MVP)
-- **Ordner öffnen:** Guitar-Pro-Dateien (.gp3, .gp4, .gp5, .gpx, .gp) PDFs und Fotos von Noten inkl. Unterordner (ein Ordner nur mit Fotos = ein Stück mit mehreren Seiten; Ordnernamen werden zu Tags)
-- **Library:** Suche, Filter nach Dateityp (Tabs / Noten), Status und Tag, Tags ausblenden (NOT-Filter), Tags, Herkunft, Notizen
-- **Noten (PDF/Foto):** Notenständer mit zwei Seiten oder Scrollen, Zoom, Blättern per Taste oder Fußschalter, Übungs-Timer
-- **Player:** Tab und Noten, Loop über Takte (ziehen, Shift-Klick, Eingabefelder), Tempo 25–150 %, Metronom, Einzähler
-- **Plan** (Reiter, früher „Today“): Songs mit Status „Learning“ und „Needs refresh“, am längsten nicht geübte zuerst; Klick springt zur letzten Stelle
-- **Abschnitte:** Songs in Teile wie Intro oder Solo gliedern, je Abschnitt Status, Zieltempo und erreichtes Tempo; per Klick loopen, mit Shift verketten
-- **Tempo-Trainer:** spielt den Loop und erhöht das Tempo schrittweise (Start, Ziel, Schritt, Wiederholungen je Stufe)
-- **History:** Streak, Woche/Monat/Gesamt; Reiter „Overview“ (Minuten pro Woche, Zeit pro Song, Status der Bibliothek, Monatskalender mit Sessions je Tag) und „Songs“ (Zeitleiste je Song mit Status-Phasen, Warnung bei liegengebliebenen Songs, aufklappbarer Tempo-Verlauf); Zeitraum 4 Wochen bis 12 Monate
-- **Protokoll:** Die Spielzeit wird automatisch gemessen; ab 1 Minute Wiedergabe wird eine Session gespeichert
-- **Themes:** Amp (Standard, Röhrenverstärker), Manuscript (Notenpapier), Studio (schlicht dunkel); Umschalter in der Kopfleiste, Wahl gilt pro Gerät
-- **Sprache:** Englisch oder Deutsch, beim ersten Besuch nach Browsersprache; Umschalter in der Kopfleiste und auf der Startseite
-- **Startseite** mit Feature-Tour, Anleitung und Impressum (auch in der App über „?“)
-- **Offline nutzbar** (PWA)
+## Features
 
-Alle Daten liegen in einer `library.json` im gewählten Tab-Ordner. Es wird nichts hochgeladen.
+- **Your files:** Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp), PDFs and photos of sheet music, straight from a folder
+  on your computer or phone; subfolders become tags
+- **Practice:** play along, loop any bars, tempo from 25 %, metronome, count-in, and a tempo trainer that speeds
+  the loop up step by step
+- **Sections:** split a song into intro, verse, solo …, each with the tempo you confirmed as clean (✓ Clean)
+- **Notation or tab:** both, only notation or only tab; a focus mode that hides everything but the score
+- **Plan:** a status for every song, a daily goal and a plan from the songs you are learning
+- **Analysis:** every minute in a practice calendar, every song with its status and tempo over time
+- **Sheet music:** music stand with two pages, page turns by key or foot pedal, a metronome with accents
+- **Phone:** the same app laid out for one hand
+- **Yours:** no account, no upload, no ads; works offline (PWA); English and German
 
-**Browser:** Chrome oder Edge am Desktop, da die File System Access API benötigt wird.
+| | |
+|---|---|
+| ![A song with its sections](public/screenshots/song-sections.webp) | ![Plan](public/screenshots/today.webp) |
+| ![Practice history](public/screenshots/analysis.webp) | ![On your phone](public/screenshots/phones.webp) |
+
+## Where your data lives
+
+Your tabs never leave your device. In Chrome and Edge (computer and Android) the app reads your folder directly
+and keeps its own data in a `library.json` inside it. Firefox and Safari on a computer pick the folder on each
+visit and keep that data in the browser. iPhone and iPad can’t open a folder in the browser, so there you can try
+the built-in demo. Visitor numbers come only from the host’s aggregated statistics; there is no tracking script.
+
+## Support
+
+Riff ’n’ Griff is free and stays free. Bug reports and ideas are welcome as
+[issues](https://github.com/Dymarz/RiffGriff/issues). If it helps your practice, you can chip in on
+[Ko-fi](https://ko-fi.com/dymi42).
+
+---
+
+*Below: notes for development, in German.*
 
 ## Entwicklung
+Details und Planung: [SPEC.md](SPEC.md).
+
 Voraussetzung: Node.js 22 oder neuer.
 
 ```bash
