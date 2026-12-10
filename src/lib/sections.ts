@@ -15,7 +15,6 @@ export interface Section {
   fromBar: number; // 0-based, inclusive
   toBar: number;
   status: SectionStatus;
-  targetTempo?: number; // percent
   cleanTempo?: number; // highest tempo you confirmed as played cleanly ("✓ Clean")
   cleanAt?: string; // local ISO date-time of the last confirmation
   lastTempo?: number; // tempo of the last completed repetition (played back, not necessarily by you)
@@ -66,6 +65,16 @@ export function barsLabel(r: BarRange): string {
 export function addSection(list: Section[], range: BarRange, name = ''): Section[] {
   const s: Section = { id: newSectionId(), name, fromBar: range.fromBar, toBar: range.toBar, status: 'new' };
   return sortSections([...list, s]);
+}
+
+/**
+ * Where the next section probably goes after adding `range`: right behind it and just as long, cut at
+ * the song's end. Null when the song ends there.
+ */
+export function followingRange(range: BarRange, barCount: number): BarRange | null {
+  const from = range.toBar + 1;
+  if (from >= barCount) return null;
+  return { fromBar: from, toBar: Math.min(from + range.toBar - range.fromBar, barCount - 1) };
 }
 
 export function updateSection(list: Section[], id: string, patch: Partial<Section>): Section[] {
@@ -141,8 +150,14 @@ export function confirmClean(list: Section[], loop: BarRange, tempo: number, now
   return changed ? next : list;
 }
 
+/**
+ * A section's goal is always the original tempo. (Until 2026-12 it could be set per section as `targetTempo`;
+ * old files keep that field, it is no longer read.)
+ */
+export const SECTION_TARGET = 100;
+
 export function targetReached(s: Section): boolean {
-  return s.targetTempo !== undefined && (s.cleanTempo ?? 0) >= s.targetTempo;
+  return (s.cleanTempo ?? 0) >= SECTION_TARGET;
 }
 
 /**

@@ -8,12 +8,13 @@ type LibCount = { songs: number; sessions: number };
 const s = (n: number) => (n === 1 ? '' : 's');
 
 export const en = {
-  nav: { today: 'Today', library: 'Library', history: 'History' },
+  nav: { today: 'Plan', library: 'Library', history: 'History' },
   duration: {
     min: (n: number) => `${n} min`,
     hours: (h: number, m: number) => (m ? `${h} h ${m} min` : `${h} h`),
   },
   top: {
+    rescan: 'Scan the folder again',
     save: { saved: 'Saved', pending: 'Unsaved changes', saving: 'Saving…', error: 'Saving failed – retry' },
     saveTitle: 'Save library.json now',
     saveTitleBrowser: 'Your data is saved in this browser. Back it up in the library: “Download library.json”.',
@@ -34,7 +35,7 @@ export const en = {
   statusLabel: 'Status',
   sectionStatus: { new: 'New', learning: 'Learning', mastered: 'Mastered' },
   mood: { tough: 'Tough', ok: 'Okay', good: 'Went great' },
-  fileKind: { tab: 'Tabs', sheet: 'Sheet music' },
+  fileKind: { tab: 'Guitar Pro', sheet: 'PDF & photos' },
   photosLabel: 'PHOTOS',
   learningLimit: (n: number) =>
     `You're already learning ${n} songs. Fewer at a time usually works better, but nothing is blocked.`,
@@ -156,6 +157,11 @@ export const en = {
   },
 
   library: {
+    edit: 'Edit',
+    filter: 'Filter',
+    filterTitle: 'Filter and sort',
+    removeFilter: 'Remove this filter',
+    showSongs: (n: number) => `Show ${n} song${s(n)}`,
     all: 'All',
     fileType: 'File type',
     search: 'Search title, artist, tag…',
@@ -237,7 +243,12 @@ export const en = {
   },
 
   today: {
-    title: 'Today',
+    planMenu: 'Plan options',
+    fromRoutine: 'Plan from my routine',
+    active: 'active',
+    removeShort: 'Remove from the plan',
+    changeGoal: 'Change the daily goal',
+    title: 'Plan',
     ringLabel: (v: number, goal: number) => `${v} of ${goal} minutes today`,
     minToday: 'min today',
     dailyGoal: 'Daily goal',
@@ -277,7 +288,7 @@ export const en = {
     save: 'Save',
     myRoutine: 'My routine',
     planToday: 'Plan for today',
-    routineHint: 'Today starts from this list every day.',
+    routineHint: 'Every day’s plan starts from this list.',
     planSource: 'Plan source',
     routineTitle: 'Start today from your routine',
     suggest: 'Suggest for me',
@@ -381,12 +392,32 @@ export const en = {
     note: 'The time signature comes from the tab. Count-in keeps its own click.',
   },
   song: {
+    drawerTabs: { practice: 'Practice', sections: 'Sections', sound: 'Sound', notes: 'Notes' },
+    editSections: 'Edit',
+    editDone: 'Done',
+    restShort: 'Rest after loop',
     focus: 'Focus mode: only the score',
     focusExit: 'Leave focus mode',
+    wholeSong: 'Whole song',
+    sectionPick: 'Section to loop',
+    cleanShort: '✓ Clean',
+    notationView: 'Show',
+    notationViews: { both: 'Notation + tab', score: 'Notation', tab: 'Tab' },
+    notationViewTitle: 'Standard notation, tab or both (for all songs)',
     notationSize: 'Size',
     notationSmaller: 'Smaller notation (more bars on screen)',
     notationLarger: 'Larger notation',
     player: 'Player',
+    toStart: 'Back to the start (Esc)',
+    loopBarsLong: (from: number, to: number) => `⟳ Bars ${from}–${to}`,
+    loopOptions: 'Loop bars and rest',
+    loopHint: 'Or drag across bars in the tab; Shift-click extends.',
+    sound: 'Sound',
+    soundTitle: 'Track, mix, capo and guitar sound',
+    capoShort: (fret: number) => (fret ? `Capo ${fret}` : 'No capo'),
+    panelHide: 'Hide side panel',
+    panelShow: 'Show side panel',
+    keys: 'Keyboard shortcuts (?)',
     loopBars: (from: number, to: number) => `⟳ ${from}–${to}`,
     moreControls: 'More controls, sections and notes',
     readError: (msg: string) => `Could not read file: ${msg}`,
@@ -395,8 +426,6 @@ export const en = {
     notFound: 'Song not found',
     notInFolder: 'is not in the folder (anymore).',
     backToLibrary: 'Back to the library',
-    panel: 'Panel',
-    panelTitle: 'Show or hide the side panel',
     loadingTab: 'Loading tab…',
     error: (msg: string) => `Error: ${msg}`,
     sections: 'Sections',
@@ -406,7 +435,7 @@ export const en = {
       <>
         <b>Loop:</b> drag across bars, Shift-click to extend.
         <br />
-        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean
+        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc back to start · T timer · C clean · F focus
       </>
     ),
     keySpace: 'Space',
@@ -471,6 +500,7 @@ export const en = {
     chipTitle: (bars: string, status: string) => `${bars} · ${status}. Click to loop, Shift-click to chain.`,
     cleanTitle: (tempo: number) => `Played it cleanly at ${tempo}%? Confirm it (C). Only confirmed tempos count as your best.`,
     cleanAt: (tempo: number) => `✓ Clean at ${tempo}%`,
+    exists: (bars: string) => `${bars} is already a section`,
     addTitle: (bars: string) => `Add ${bars} as a section`,
     add: '+ Add loop as section',
     importMarkers: (n: number) => `Import ${n} ${n === 1 ? 'marker' : 'markers'}`,
@@ -482,13 +512,12 @@ export const en = {
     confirmDelete: (name: string) => `Delete section “${name}”?`,
     bars: 'Bars',
     status: 'Section status',
-    target: 'Target',
     bestTitle: (last: number | undefined) =>
       `Highest tempo you confirmed with “✓ Clean”${last ? `. Last played back at ${last}%.` : '.'}`,
     clean: (n: number) => `Clean ${n}%`,
     played: (n: number) => `Played back ${n}%`,
     notPlayed: 'Not confirmed yet',
-    footer: 'Played a loop cleanly? Press “✓ Clean” (C): it counts for every section the loop covers. Shift-click to chain sections.',
+    footer: 'Played a loop cleanly? Press ✓ on its chip above the score (or C): it counts for every section the loop covers. Shift-click to chain sections.',
   },
   trainer: {
     title: 'Tempo trainer',
@@ -650,10 +679,193 @@ export const en = {
     cleanDot: (day: string, n: number) => `${day}: clean at ${n}%`,
   },
 
+  guide: {
+    title: 'Guide',
+    startTitle: 'Get going in 3 steps',
+    steps: [
+      {
+        title: 'Open your folder',
+        text: 'Pick the folder with your tabs, PDFs and photos. In Chrome or Edge, allow reading and writing.',
+        note: 'Just looking first? “Try the demo” on the start page.',
+      },
+      { title: 'Set songs to “Learning”', text: 'In the library, mark what you are learning now. Keep the rest on your wishlist.' },
+      {
+        title: 'Press ▶ in Plan',
+        text: (
+          <>
+            Plan suggests songs and opens each at its next section. Loop, slow down, and confirm what you play cleanly
+            with <b>✓ Clean</b>.
+          </>
+        ),
+      },
+    ] as GuideStep[],
+    groups: [
+      {
+        title: 'Setting up',
+        questions: [
+          [
+            'Which files does the app show?',
+            <>
+              Guitar Pro files (<code>.gp3</code>, <code>.gp4</code>, <code>.gp5</code>, <code>.gpx</code>,{' '}
+              <code>.gp</code>), PDFs and photos (<code>.jpg</code>, <code>.png</code>) from your folder and all its
+              subfolders. Folder names become tags: <code>Classical/Tarrega/Lagrima.pdf</code> gets Classical and
+              Tarrega (see the next question). A folder with only photos is one piece; its pages are the photos, sorted by file name.
+            </>,
+          ],
+          [
+            'How should I organise my folder?',
+            <>
+              Sort by what you want to filter by later: every folder name becomes a tag. A first level by style
+              (Classical, Folk, Metal, Studies) and a second level by composer or band works well. Then “Classical” or
+              “Tarrega” in the library filter shows exactly those pieces, and ✕ leaves them out. Weekly goals such as
+              “Classical: 2 songs” count by these tags too. You can change tags later.
+              <pre class="tree">{`Guitar/
+├─ Classical/
+│  ├─ Romance.gp5         → Classical
+│  └─ Tarrega/
+│     └─ Lagrima.pdf      → Classical, Tarrega
+├─ Folk/
+│  └─ Greensleeves.gp     → Folk
+├─ Metal/
+│  └─ Iron Gallop.gp      → Metal
+├─ Studies/
+│  └─ Carcassi No. 7/     ← only photos: one piece
+│     ├─ 1.jpg
+│     └─ 2.jpg
+└─ library.json           ← written by the app`}</pre>
+            </>,
+          ],
+          [
+            'I renamed or moved a file. What now?',
+            'Files are known by their path, so the old entry shows up as orphaned. At the bottom of the library you clean up orphaned entries and unused tags in one go.',
+          ],
+          [
+            'Where is my practice data kept?',
+            <>
+              With Chrome or Edge in <code>library.json</code> in your folder. Firefox and other browsers can only read
+              the folder: pick it again on every visit; your practice data stays in the browser. If you clear its site
+              data, it is gone, so back it up now and then with “Download library.json” at the bottom of the library.
+              Nothing leaves your computer.
+            </>,
+          ],
+          [
+            'What exactly is recorded?',
+            <ul>
+              <li>
+                <b>Sessions</b>: playing time per piece while playback or the practice timer runs (start the timer by hand
+                to count playing along without playback), saved from 1 minute.
+              </li>
+              <li>
+                <b>Tempo</b>: the highest tempo played per session and the tempos you confirmed with ✓ Clean.
+              </li>
+              <li>
+                <b>Plan</b>, <b>status</b> with the date of each change, <b>sections</b>, where you left off, and your
+                notes and details.
+              </li>
+            </ul>,
+          ],
+          [
+            'Can I practice on several computers or on my phone?',
+            'Put your tab folder in a cloud folder (OneDrive, Dropbox, Nextcloud…); with Chrome or Edge library.json travels along. With Firefox, take it along via “Download library.json” and “Load library.json”. On a phone (Chrome on Android) you open a folder on the phone; it keeps its own practice data.',
+          ],
+        ],
+      },
+      {
+        title: 'Practising',
+        questions: [
+          [
+            'How do I loop a passage?',
+            <>
+              Drag across bars, or click one bar and Shift-click another. <kbd>L</kbd> turns the loop on and off. With{' '}
+              <b>▾</b> next to it you type in bars and set a rest between repetitions. The small button next to Play
+              (<kbd>Esc</kbd>) goes back to the start of the loop.
+            </>,
+          ],
+          [
+            'How do I practice slower?',
+            <>
+              Tempo from 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in (<b>▾</b> next to
+              the metronome: count-in, sound, accents, volume). The <b>tempo trainer</b> starts slow and speeds up after
+              a set number of repetitions.
+            </>,
+          ],
+          [
+            'How do I split a song into sections?',
+            'Save a loop as a section or take over the song’s markers. Click a section to loop it, Shift-click to chain several. Each section has its own status and best clean tempo.',
+          ],
+          [
+            'When does a tempo count as done?',
+            <>
+              Only when you confirm it with <b>✓ Clean</b> (<kbd>C</kbd>; on a phone under ⋯ → Practice). Playback alone
+              never counts as your best.
+            </>,
+          ],
+          [
+            'How do I see only tab or only notation?',
+            <>
+              <b>Notation + tab · Notation · Tab</b> next to the title (on a phone under ⋯ → Sound). With tab only, the
+              rhythm stays visible as stems and beams under the fret numbers. The choice applies to all songs on this
+              device.
+            </>,
+          ],
+          [
+            'Can I play with a capo or another guitar sound?',
+            <>
+              Under <b>Sound</b> next to the title (on a phone ⋯ → Sound): <b>Capo</b> sets how playback sounds, with or
+              without a capo, whatever the tab says; <b>Guitar</b> plays the guitar tracks as acoustic, nylon, clean,
+              crunch or distorted. The tab itself never changes.
+            </>,
+          ],
+          [
+            'How do I hide everything else?',
+            <>
+              The <b>focus mode</b> button at the bottom right of the score (<kbd>F</kbd>) shows only the notes and a
+              small bar with play, tempo, sections and ✓ Clean. <b>− 100 % +</b> makes the notes smaller or larger, from
+              70 to 175 %.
+            </>,
+          ],
+          [
+            'How do I practice from PDFs or photos?',
+            'Two pages side by side like on a music stand, or one scrolling column. Turn pages with the arrow keys or Page up/down, which most foot pedals send. The metronome there knows meters like 6/8 or 7/8, accents and subdivisions.',
+          ],
+        ],
+      },
+      {
+        title: 'Planning',
+        questions: [
+          [
+            'What should I practice today?',
+            'Plan builds today’s list from your own routine or from suggestions: songs you are learning or refreshing, first those that help an open weekly goal, then the longest-neglected. ▶ opens a piece at its next section. Give an item a time and the player reminds you when it is up.',
+          ],
+          [
+            'How do I set goals?',
+            'A daily goal in minutes and weekly goals such as “Classical: 2 songs”; they count by themselves, or you tick them off. When you reach your goal, rate the day: tough, okay or great.',
+          ],
+          [
+            'Where do I see my progress?',
+            'In History: every minute in the calendar, and per song its status phases, sessions and tempo curve.',
+          ],
+        ],
+      },
+    ] as GuideGroup[],
+    keysTitle: 'Keys',
+    keys: [
+      [['Space'], 'Play / pause'],
+      [['Esc'], 'Back to the loop start'],
+      [['L'], 'Loop on / off'],
+      [['+', '−'], 'Tempo'],
+      [['C'], '✓ Clean'],
+      [['F'], 'Focus mode'],
+      [['T'], 'Practice timer'],
+      [['M'], 'Metronome (sheet music)'],
+      [['←', '→'], 'Turn pages (sheet music, foot pedal)'],
+      [['?'], 'All keys'],
+    ] as [string[], string][],
+  },
+
   info: {
     tabs: { why: 'Why Riff ’n’ Griff', guide: 'Guide', imprint: 'Imprint', privacy: 'Privacy' },
     about: 'About Riff ’n’ Griff',
-    openFull: 'Open full size',
     supportTitle: 'Support Riff ’n’ Griff',
     supportText:
       'Riff ’n’ Griff is free and stays free: no ads, no account, no tracking. If it helps your practice, you can chip in for hosting and new features. Any amount helps, and so does a bug report or an idea on GitHub.',
@@ -664,52 +876,34 @@ export const en = {
     next: 'Next',
     slideOf: (i: number, n: number, title: string) => `${i} of ${n}: ${title}`,
     tour: [
-      { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25 %, metronome and count-in.' },
-      { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the fastest tempo you have confirmed as clean.' },
-      { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
-      { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
-      { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal, weekly goals and a plan: your own routine, or suggestions from the songs you are learning, each at its next section.' },
-      { shot: 'library', label: 'Library', title: 'A library that stays in order', text: 'Status, tags from your folders, source and notes. Tabs, PDFs and photos of sheet music side by side.' },
-      { shot: 'history', label: 'Calendar', title: 'Every minute counted', text: 'Practice time is logged while you play: calendar, streak, minutes per week, time per song.' },
-      { shot: 'history-songs', label: 'Progress', title: 'Progress per song', text: 'From wishlist to mastered: status phases, sessions and the tempo you reached, song by song.' },
-    ],
-    advantages: [
-      {
-        title: 'You always know what you are learning',
-        text: 'Every piece has a status: “Wishlist”, “Learning”, “Mastered” or “Needs refresh”. A nudge keeps you to five songs in progress, and Today plans your practice around a daily goal and your weekly goals.',
-      },
-      {
-        title: 'Sections with their own tempo',
-        text: 'Split a song into intro, verse or solo. Each section shows how well it sits, the tempo you aim for and the fastest tempo you played cleanly. You confirm that yourself, so listening along never counts.',
-      },
-      {
-        title: 'A tempo trainer that ramps up',
-        text: 'Set start tempo, target, step and repetitions. The trainer loops the passage and speeds up step by step, so you never jump to full speed too early.',
-      },
-      {
-        title: 'A library that stays in order',
-        text: 'Folders become tags. Filter by status, tag or type, hide tags you don’t want to see, and keep the source and your notes with every piece.',
-      },
-      {
-        title: 'Every session in the calendar',
-        text: 'Playing time is logged on its own. See your streak, minutes per week and a timeline per song with its status and tempo.',
-      },
-      {
-        title: 'Your files stay yours',
-        text: 'No account, no upload. Your data stays on your computer: in one library.json in your folder (Firefox: in the browser), so you can back it up and it works offline.',
-      },
-    ],
+      { shot: 'song-sections', label: 'Practice', title: 'Your own tabs, ready to practice', text: 'Loop any bars, slow down to 25 %, metronome and tempo trainer. Split a song into sections, each with the tempo you confirmed as clean.' },
+      { shot: 'notation', label: 'Notation or tab', title: 'Read it your way', text: 'Notation and tab, only notation or only tab: one switch for all your songs.' },
+      { shot: 'focus', label: 'Focus', title: 'Just you and the score', text: 'One key hides everything else. A slim bar keeps play, tempo, sections and ✓ Clean at hand.' },
+      { shot: 'today', label: 'Plan', title: 'Always know what to practice', text: 'A daily goal and a plan from the songs you are learning, each at its next section.' },
+      { shot: 'analysis', label: 'Analysis', title: 'See yourself getting better', text: 'Every minute in the calendar, every song with its status and tempo over time.' },
+      { shot: 'library', label: 'Library', title: 'Everything in one place', text: 'Tabs, PDFs and photos of sheet music, sorted by status and by tags from your folders.' },
+      { shot: 'phones', only: 'computer', label: 'On your phone', title: 'Practice anywhere', text: 'The same app on your phone: plan, player and progress, laid out for one hand.' },
+      { shot: 'computer', only: 'phone', label: 'On a computer', title: 'More room on a big screen', text: 'On a computer you see more bars, your sections beside the score and the whole history at a glance.' },
+    ] as TourSlide[],
+    pillars: [
+      { icon: 'practice', title: 'Practice', lead: 'Every passage until it sits.', points: ['Loops, tempo from 25 %, metronome', 'Sections with a clean tempo', 'Notation or tab, focus mode'] },
+      { icon: 'plan', title: 'Plan', lead: 'Know what is next today.', points: ['A status for every song', 'Daily goal and plan', 'Calendar and progress'] },
+      { icon: 'yours', title: 'Yours', lead: 'Your tabs, your computer.', points: ['No account, no upload', 'Works offline', 'Free, no ads'] },
+    ] as WhyPillar[],
+    /** Things a typical tab site doesn't have (✕), with an optional word on what it has instead; we have all (✓). */
     compare: [
-      ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
-      ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
-      ['Progress within a song', '–', 'Sections with status, target and confirmed clean tempo'],
-      ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
-      ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
-      ['Your data', 'An account on their servers', 'On your computer: library.json in your folder (Firefox: in the browser)'],
-    ] as [string, string, string][],
+      ['Your own tabs, PDFs, photos', 'their catalogue'],
+      ['A status for every song', 'favourites'],
+      ['Progress per section', ''],
+      ['Raise the tempo step by step', 'a slider'],
+      ['Practice history', ''],
+      ['No account', ''],
+    ] as [string, string][],
+    yes: 'yes',
+    no: 'no',
     ready: (
       <>
-        <b>Ready?</b> Open your tab folder, set a few songs to “Learning”, and Today plans your practice.{' '}
+        <b>Ready?</b> Open your tab folder, set a few songs to “Learning”, and Plan sets up your practice.{' '}
         <a href="#/guide">Guide</a>
       </>
     ),
@@ -734,5 +928,15 @@ export const en = {
 };
 
 export type Messages = typeof en;
+
+/** A pillar on the Why page: icon (see WhyPillars), title, one line and a few short points. */
+export type WhyPillar = { icon: 'practice' | 'plan' | 'yours'; title: string; lead: string; points: string[] };
+
+/** One slide of the feature tour; `only` limits it to the tour on a phone or on a computer. */
+export type TourSlide = { shot: string; label: string; title: string; text: string; only?: 'phone' | 'computer' };
+/** A step of the guide's quick start. */
+export type GuideStep = { title: string; text: Rich; note?: string };
+/** A group of questions on the guide page: [question, answer]. */
+export type GuideGroup = { title: string; questions: [string, Rich][] };
 /** Rich text: a message that is markup rather than a plain string. */
 export type Rich = ComponentChildren;

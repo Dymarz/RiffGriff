@@ -29,6 +29,7 @@ import { TagFilter } from './library/TagFilter';
 import { Orphans, TagManager } from './library/Cleanup';
 import { DataBackup } from './library/DataBackup';
 import { PhoneList } from './library/PhoneList';
+import { PhoneToolbar } from './library/PhoneToolbar';
 import { PHONE, useMedia } from './hooks';
 
 type Row = { path: string; song: SongEntry; stats?: SongStats };
@@ -85,74 +86,68 @@ export function LibraryView() {
   return (
     <div class={`page library ${sel ? 'with-detail' : ''}`}>
       <div class="library-main">
-        <h1 class="sr-only">{t().nav.library}</h1>
-        <div class="toolbar">
-          <div class="segmented" role="group" aria-label={L.fileType}>
-            {(['', 'tab', 'sheet'] as const).map((k) => (
-              <button key={k} class={f.kind === k ? 'active' : ''} aria-pressed={f.kind === k} onClick={() => setF({ kind: k })}>
-                {k ? fileKindLabel(k) : L.all}
-                <span class="count">{kindCount(k)}</span>
-              </button>
-            ))}
-          </div>
-          <input
-            type="search"
-            placeholder={L.search}
-            value={f.query}
-            onInput={(e) => setF({ query: (e.target as HTMLInputElement).value })}
-            autoFocus
-          />
-          <select value={f.status} onChange={(e) => setF({ status: (e.target as HTMLSelectElement).value as Status | '' })}>
-            <option value="">{L.allStatuses}</option>
-            {STATUSES.map((s) => (
-              <option value={s}>{statusLabel(s)}</option>
-            ))}
-          </select>
-          <TagFilter />
-          {/* Phones show a list without the table's sortable header, so sorting is a select there. */}
-          <label class="sort-select">
-            <span class="sr-only">{L.sortBy}</span>
-            <select value={sortKey.value} onChange={(e) => (sortKey.value = e.currentTarget.value as typeof sortKey.value)}>
-              {(['title', 'artist', 'status', 'last'] as const).map((k) => (
-                <option value={k}>{L.sortOption(L.col[k])}</option>
+        {phone && <PhoneToolbar shown={rows.length} kindCount={kindCount} />}
+        {!phone && <h1 class="sr-only">{t().nav.library}</h1>}
+        {!phone && (
+          <div class="toolbar">
+            <div class="segmented" role="group" aria-label={L.fileType}>
+              {(['', 'tab', 'sheet'] as const).map((k) => (
+                <button key={k} class={f.kind === k ? 'active' : ''} aria-pressed={f.kind === k} onClick={() => setF({ kind: k })}>
+                  {k ? fileKindLabel(k) : L.all}
+                  <span class="count">{kindCount(k)}</span>
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              placeholder={L.search}
+              value={f.query}
+              onInput={(e) => setF({ query: (e.target as HTMLInputElement).value })}
+              autoFocus
+            />
+            <select value={f.status} onChange={(e) => setF({ status: (e.target as HTMLSelectElement).value as Status | '' })}>
+              <option value="">{L.allStatuses}</option>
+              {STATUSES.map((s) => (
+                <option value={s}>{statusLabel(s)}</option>
               ))}
             </select>
-          </label>
-          {f.tags.length > 1 && (
-            <button
-              class="tag-mode"
-              onClick={() => setF({ tagMode: f.tagMode === 'all' ? 'any' : 'all' })}
-              title={L.tagModeTitle}
-            >
-              {f.tagMode === 'all' ? L.tagModeAll : L.tagModeAny}
+            <TagFilter />
+            {f.tags.length > 1 && (
+              <button
+                class="tag-mode"
+                onClick={() => setF({ tagMode: f.tagMode === 'all' ? 'any' : 'all' })}
+                title={L.tagModeTitle}
+              >
+                {f.tagMode === 'all' ? L.tagModeAll : L.tagModeAny}
+              </button>
+            )}
+            {f.tags.map((t) => (
+              <button key={t} class="tag included" onClick={() => includeTag(t)} title={L.removeFromFilter(t)}>
+                <span aria-hidden="true">✓</span> {t} <span aria-hidden="true">✕</span>
+              </button>
+            ))}
+            {f.exclude.map((t) => (
+              <button key={t} class="tag excluded" onClick={() => excludeTag(t)} title={L.showAgain(t)}>
+                <span class="tag-not">{L.not}</span> {t} <span aria-hidden="true">✕</span>
+              </button>
+            ))}
+            <div class="spacer" />
+            {metadataProgress.value && (
+              <span class="muted" role="status">
+                {L.readingTitles(metadataProgress.value.done, metadataProgress.value.total)}
+              </span>
+            )}
+            <span class="muted">{L.count(rows.length, files.value.size)}</span>
+            {filtered && (
+              <button class="small" onClick={() => (filter.value = EMPTY_FILTER)}>
+                {L.clearFilters}
+              </button>
+            )}
+            <button onClick={() => void rescan()} title={folder.value?.refreshAsks ? L.rescanTitleBrowser : L.rescanTitle}>
+              {L.rescan}
             </button>
-          )}
-          {f.tags.map((t) => (
-            <button key={t} class="tag included" onClick={() => includeTag(t)} title={L.removeFromFilter(t)}>
-              <span aria-hidden="true">✓</span> {t} <span aria-hidden="true">✕</span>
-            </button>
-          ))}
-          {f.exclude.map((t) => (
-            <button key={t} class="tag excluded" onClick={() => excludeTag(t)} title={L.showAgain(t)}>
-              <span class="tag-not">{L.not}</span> {t} <span aria-hidden="true">✕</span>
-            </button>
-          ))}
-          <div class="spacer" />
-          {metadataProgress.value && (
-            <span class="muted" role="status">
-              {L.readingTitles(metadataProgress.value.done, metadataProgress.value.total)}
-            </span>
-          )}
-          <span class="muted">{L.count(rows.length, files.value.size)}</span>
-          {filtered && (
-            <button class="small" onClick={() => (filter.value = EMPTY_FILTER)}>
-              {L.clearFilters}
-            </button>
-          )}
-          <button onClick={() => void rescan()} title={folder.value?.refreshAsks ? L.rescanTitleBrowser : L.rescanTitle}>
-            {L.rescan}
-          </button>
-        </div>
+          </div>
+        )}
 
         {files.value.size === 0 ? (
           <div class="empty">

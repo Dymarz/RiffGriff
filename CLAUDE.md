@@ -101,8 +101,9 @@ npm run preview    # serve dist/ on :4173
   Lib functions that return UI text (`statusLabel`, `formatRelativeDay`, `itemDetail`, `defaultGoalLabel`, …)
   call `t()` too; tests run in English (node env, no window), `lang.value = 'de'` switches in a test.
   Dates via `locale()`, never a fixed `'en-GB'`. German: "du", statuses Merkliste · In Arbeit · Sitzt ·
-  Auffrischen, "✓ Sauber" for "✓ Clean". German about pages are separate components in `InfoDe.tsx`
-  (Guide, Imprint, Privacy): change them together with the English ones in `Info.tsx`. Language: first visit
+  Auffrischen, "✓ Sauber" for "✓ Clean". German Imprint and Privacy are separate components in `InfoDe.tsx`:
+  change them together with the English ones in `Info.tsx`. The Guide (`GuidePage`: 3-step quick start, questions
+  to open, keys on a computer only) takes all its texts from `guide` in en/de. Language: first visit
   from the browser (`detectLang`), then localStorage `riffgriff.lang`; `<html lang>` follows. German labels are
   longer: check the song control bar (must stay one line at 1440 px in every theme) and the top bar (fits at
   1024 px) after adding texts. Screenshots stay English (`screenshots.py` sets `riffgriff.lang`).
@@ -124,6 +125,10 @@ npm run preview    # serve dist/ on :4173
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
   `library/state.ts`. Keep view files below ~300 lines; split by part of the screen, not by kind of code.
+- Song view on a computer: `Controls` is the calm bar (stop joined to Play, loop bars and rest in
+  `LoopMenu`, count-in in the metronome menu, trainer + metronome at the right end); track, mix, capo and guitar are
+  in `SoundMenu` next to the title (`Controls` is the computer's bar only; a phone has `PhonePlayer`). The side
+  panel (`song/SidePanel.tsx`) starts folded to a rail for songs without sections; key help is its "?" (key ?).
 - Shared view code: `src/views/hooks.ts` has `useShortcuts` (single-key shortcuts; the rules — not in fields,
   not with Ctrl/Cmd/Alt, Space on a focused button presses the button — are `shortcutKey` in `lib/shortcuts.ts`,
   tested), `useDismiss` (close a popover on outside click / Escape) and `usePracticeTimer` (the visit's
@@ -170,6 +175,9 @@ npm run preview    # serve dist/ on :4173
   Settings per device in localStorage `riffgriff.tabClick`.
 - alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
   one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
+- Notation / tab view (`notationView.ts`, `TabPlayer.setNotationView`): set per `Staff` (`showStandardNotation`,
+  `showTablature`) on stringed staves only, then `api.render()`; `display.staveProfile` is deprecated. Leave
+  `notation.rhythmMode` on Automatic: with notation hidden alphaTab draws stems and beams under the tab by itself.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
@@ -206,9 +214,8 @@ npm run preview    # serve dist/ on :4173
   tempo chart line up; positions are percentages from one `XScale`. Stretched SVGs
   (`preserveAspectRatio="none"`) need `vector-effect="non-scaling-stroke"` and an absolutely
   positioned svg inside a sized box, otherwise they grow to their viewBox ratio.
-- Track picker (Song.tsx): sits in the control bar next to Play while it fits on one line, else next
-  to the title. `useTrackPickerFit` measures the bar's items (themes differ in button widths), so
-  don't replace it with a media query. Only shown for files with more than one track.
+- Track picker: in `SoundMenu` on a computer, in the drawer's Sound tab on a phone. Only shown for files with
+  more than one track.
 - Sheet music = PDFs and photos (`isSheetFile`, `fileKind` = `tab | sheet` in library.ts); they open
   `SheetView` instead of the player (app.tsx). `src/lib/sheet.ts` puts both behind one `SheetDoc`
   (pages, size at 100 %, render to canvas); photos are 595 px wide at 100 % like an A4 PDF.
@@ -222,12 +229,15 @@ npm run preview    # serve dist/ on :4173
 - Start page (`Start.tsx`): side panel with the open button, collapsed to a rail below 1200 px
   (`useSidePanel`). About pages live in `Info.tsx` (Why with the swipeable `FeatureTour`, Guide, Imprint);
   routes `#/why`, `#/guide`, `#/imprint`, `#/privacy` work with and without a folder (the `?` link in the top bar).
-- Screenshots for the tour and the guide are generated, never hand-made: build, start the preview, then
+- Screenshots for the tour are generated, never hand-made: build, start the preview, then
   `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
   `public/screenshots/*.webp` (committed, precached). It loads the demo library (see "Demo" below) into OPFS,
   dated 2026-12-05 with the clock frozen there. Regenerate after UI changes.
-  `--phone` writes the phone set for the tour on phones to `public/screenshots/phone/` (412×915 touch, stored at
-  1.5×); `FeatureTour` picks it with `useMedia(PHONE)`. Regenerate both after UI changes.
+  One run writes both sets: computer (1440×900) and the phone set for the tour on phones in
+  `public/screenshots/phone/` (412×915 touch, stored at 1.5×); `FeatureTour` picks it with `useMedia(PHONE)`.
+  Tour slides that combine captures (analysis, notation views, the other device) are laid out in
+  `scripts/tour_stage.html` and rendered by `compose()`; `--raw <dir>` keeps the captures to tune that layout.
+  Tour slides live in `info.tour` (en/de, `TourSlide`); `only: 'phone' | 'computer'` limits a slide to one tour.
   Sheet music: the generator renders notation to SVG in Node (alphaTab `ScoreRenderer`, engine `svg`, Bravura
   via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
   `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.
@@ -256,21 +266,29 @@ npm run preview    # serve dist/ on :4173
   `refresh()` cancelled there just stays pending.
 - Phone layout: `PHONE` (max-width 700px, or a touch screen under 500 px high = phone turned sideways) and
   `useMedia` in `views/hooks.ts`; CSS repeats that query as `@media (max-width: 700px), (max-height: 500px) and (pointer: coarse)`. Structural changes go through
-  `useMedia(PHONE)` (app.tsx: top bar shows logo + save state only, `TabBar` from `PhoneNav.tsx` at the bottom,
+  `useMedia(PHONE)` (app.tsx: no top bar, only `PhoneSaveAlert` when saving failed; `TabBar` from `PhoneNav.tsx` at the bottom,
   hidden on a song page); pure layout through that `@media` query in the area's CSS file. Drawers that
   slide up from the bottom: `<Drawer>` (`Drawer.tsx`, styles in `styles/phone.css`). The shell is `100dvh`, so
   the tab bar stays above Chrome's address bar. On a phone the library is `library/PhoneList.tsx` (grouped by
-  status, titles cut off with an ellipsis, ⋯ opens the details); sorting is then the `sort-select`. History → Songs
-  is a ranking with a minutes bar (`.tl-phone`) instead of the timeline. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
+  status, titles cut off with an ellipsis, ⋯ opens the details: a short summary with status chips, the form behind
+  "Edit"). Its head is `library/PhoneToolbar.tsx`: title, search + "Filter" (a drawer with file type, status, sort and
+  `TagList` from TagFilter.tsx), active filters as chips. "Scan the folder again" is in the More drawer. History → Songs
+  is a ranking with a minutes bar (`.tl-phone`) instead of the timeline; the four History stats become one card (CSS only). Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
   `document.documentElement.scrollWidth` stays 412 (a too wide element makes Chrome zoom the whole page out).
   Song pages on a phone: no tab bar; `song/PhonePlayer.tsx` (tabs) and the `phone-player` bar in SheetView put
   play/loop/tempo (or timer/pages) at the bottom and everything else in a `<Drawer open={…}>` that stays mounted
-  while closed (a running sheet metronome would stop on unmount). Drawers sit at z-index 10000+, above alphaTab's
+  while closed (a running sheet metronome would stop on unmount). The drawer has tabs (`DrawerTabs`, `Row`,
+  `Toggle` in `song/PhoneDrawer.tsx`): tabs Practice · Sections · Sound · Notes, sheet music Metronome · View ·
+  Notes (the metronome tab stays mounted, only `hidden`). Sections there are a list to tap (loops it, closes the
+  drawer), editing behind "Edit". The song status stays in the song head as a small pill (often changed right on opening). Drawers sit at z-index 10000+, above alphaTab's
   cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
   `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
-  (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.
-  ✓ Clean is in the drawer on a phone, not in the section bar. Sideways, the app's top bar is hidden on song pages.
-  Today on a phone: daily goal, plan, week (folded, `WeekCard collapsible`), mood last.
+  (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen; the score keeps
+  `FocusBar` (phone: `phone` prop, compact tempo; held upright ▶ only and no notation size).
+  ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar.
+  Today on a phone: daily goal (compact; tap it to change the goal), plan, week (folded, `WeekCard collapsible`), mood
+  last. The plan has one short line per item (`today/PhonePlan.tsx`: tap opens time/practice/remove, ▶ practises);
+  routine and suggestions are behind ⋯ (`PlanMenu`). Editing the routine uses the computer's rows.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.

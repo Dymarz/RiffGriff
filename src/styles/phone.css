@@ -140,12 +140,22 @@
   margin-right: 0.3rem;
 }
 
-/* ---------- top bar on a phone: logo and save state only */
+/* ---------- no top bar on a phone; the save state only when saving failed */
+.save-alert {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--danger);
+}
+.save-alert .save {
+  min-height: 2.5rem;
+  font-size: 0.9rem;
+  color: var(--danger);
+  border-color: var(--danger);
+}
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
-  .topbar {
-    gap: 0.6rem;
-    padding: 0.4rem 0.9rem;
-  }
   .demo-bar {
     padding: 0.4rem 0.9rem;
     font-size: 0.8rem;
@@ -194,22 +204,6 @@
   gap: 0.5rem;
   margin: 0.25rem 0 0.75rem;
 }
-/* the full control bar inside the drawer: play and tempo buttons are in the bar below already */
-.song-drawer .controls {
-  margin: 0 -1rem 0.75rem;
-  padding: 0.75rem 1rem;
-}
-.song-drawer .controls .play {
-  display: none;
-}
-.song-drawer .controls .tempo input[type='range'] {
-  flex: 1;
-  width: auto;
-}
-.song-drawer .controls .tempo {
-  flex: 1 1 100%;
-}
-.song-drawer .controls button,
 .song-drawer .drawer-line button,
 .song-drawer .drawer-line select {
   min-height: 2.75rem;
@@ -244,11 +238,6 @@
   .section-bar > * {
     flex: none;
   }
-}
-/* control groups in a drawer wrap instead of running off the screen */
-.song-drawer .controls .group,
-.song-drawer .sheet-metronome {
-  flex-wrap: wrap;
 }
 .phone-player .practice-timer {
   flex: 1 1 auto;
@@ -285,9 +274,6 @@
 
 /* ---------- phone turned sideways: every pixel of height for the score */
 @media (max-height: 500px) and (pointer: coarse) {
-  .shell:has(.song) .topbar {
-    display: none;
-  }
   .song-head {
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
@@ -346,11 +332,337 @@
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-.score-tools.focus-exit {
-  opacity: 0.55;
-}
-/* focus mode: only the score */
+/* focus mode: only the score and the focus bar */
 .song.focus > :not(.song-body),
 .shell:has(.song.focus) .topbar {
   display: none;
+}
+
+/* ---------- focus bar (focus mode): floats at the bottom of the score.
+   .controls.focus-bar: beats the themes' .controls background and borders, keeps their buttons. */
+.controls.focus-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 5000; /* above alphaTab's cursor layers */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 0.5rem;
+  flex-wrap: nowrap;
+  background: color-mix(in srgb, var(--bg2) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 0.5rem 1.6rem rgb(0 0 0 / 0.4);
+  white-space: nowrap;
+}
+.controls.focus-bar .tempo-value {
+  min-width: 7.2rem; /* room for "100% · 240 BPM", without the main bar's extra width */
+}
+.focus-bar .focus-sections select {
+  max-width: 12rem;
+}
+.focus-bar .clean-button {
+  font-weight: 650;
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+.controls.focus-bar .focus-leave {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg);
+}
+/* room below the last line of the score, so the bar doesn't cover it */
+.song.focus:has(.focus-bar) .score {
+  padding-bottom: 5rem;
+}
+/* the focus button (computer) sits inside the score's paper, not on its edge or the side panel */
+.score-tools.focus-toggle {
+  right: 1.6rem;
+  bottom: 1.2rem;
+}
+.song-body:has(> aside.notes) > .score-tools.focus-toggle {
+  right: calc(20rem + 1.6rem); /* .notes is 20rem (sections.css) */
+}
+.song-body:has(> .panel-rail) > .score-tools.focus-toggle {
+  right: calc(3rem + 1.6rem);
+}
+/* notation size in the focus bar (computer): the same − 100 % + as on the score */
+.focus-bar .focus-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+}
+.focus-bar .focus-zoom button {
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg);
+}
+.focus-bar .focus-zoom .zoom-value {
+  min-width: 2.8rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* focus bar on a phone: compact tempo; held upright it spans the width, Play shows only ▶ and the
+   section picker takes what is left; the notation size only when turned sideways (there is room) */
+.controls.focus-bar-phone {
+  gap: 0.3rem;
+  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  max-width: calc(100% - 1rem);
+}
+.focus-bar-phone .focus-sections select {
+  max-width: 7.5rem;
+}
+.focus-bar-phone .phone-tempo {
+  display: grid;
+  flex: none;
+  min-width: 3rem;
+  text-align: center;
+  line-height: 1.1;
+}
+@media (max-width: 560px) {
+  .controls.focus-bar-phone {
+    left: 0.5rem;
+    right: 0.5rem;
+    transform: none;
+    max-width: none;
+    padding: 0.3rem 0.4rem;
+  }
+  .focus-bar-phone .focus-zoom,
+  .focus-bar-phone .play .word {
+    display: none;
+  }
+  .focus-bar-phone .play {
+    min-width: 2.8rem;
+  }
+  .focus-bar-phone .focus-sections {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .focus-bar-phone .focus-sections select {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 389px) {
+  .focus-bar-phone .clean-button .word {
+    display: none;
+  }
+}
+
+/* ---------- the ⋯ drawer of the tab player: four tabs (song/PhoneDrawer.tsx) */
+.drawer-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 0 0.75rem;
+}
+.drawer-tabs button {
+  flex: 1;
+  min-height: 2.5rem;
+  padding: 0 0.3rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.drawer-pane {
+  min-height: 17rem; /* the drawer keeps its height when switching tabs */
+}
+.drawer-row-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.drawer-row-control select {
+  min-height: 2.5rem;
+}
+/* on/off switch */
+.toggle {
+  position: relative;
+  width: 3.1rem;
+  min-width: 3.1rem;
+  height: 1.8rem;
+  min-height: 1.8rem;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+}
+.toggle-knob {
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: -0.65rem;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: left 0.12s ease-out;
+}
+.toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.toggle.active .toggle-knob {
+  left: calc(100% - 1.5rem);
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle-knob {
+    transition: none;
+  }
+}
+.song-drawer .drawer-row .metro-options-button {
+  min-height: 2.5rem;
+}
+.pane-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.pane-head button {
+  min-height: 2.75rem;
+}
+.pane-head button:only-child {
+  margin-left: auto;
+}
+/* sections as a list to tap */
+.phone-sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.phone-sections button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 0.25rem;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.phone-sections li:last-child button {
+  border-bottom: 0;
+}
+.phone-sections button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.phone-sections button.active {
+  background: var(--bg3);
+  border-radius: var(--radius);
+}
+.phone-sections .dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--sec);
+}
+.phone-sections .sec-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.phone-sections .best {
+  min-width: 3.2rem;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.phone-sections .best.reached {
+  color: var(--ok);
+}
+/* track, capo, guitar, view: one labelled select per line */
+.sound-pane {
+  display: flex;
+  flex-direction: column;
+}
+.sound-pane > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.sound-pane > *:last-child {
+  border-bottom: 0;
+}
+.sound-pane .sound-select {
+  margin: 0;
+  font-size: 1rem;
+}
+.sound-pane .sound-select select {
+  font-size: 1rem;
+}
+.sound-pane select {
+  min-height: 2.5rem;
+  max-width: 60%;
+}
+.sound-pane .track-picker label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 0;
+}
+.sound-pane .track-picker select {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+.sound-pane .muted {
+  color: var(--fg);
+}
+/* the key and Shift-click hint under the sections is for a computer */
+.song-drawer .sections-panel > .muted.small:last-child {
+  display: none;
+}
+/* sheet music drawer: the metronome as labelled lines */
+.sheet-metronome.rows .drawer-row-control .bpm input {
+  width: 4.5rem;
+}
+.sheet-metronome.rows .drawer-row > span:first-child button {
+  min-height: 2.75rem;
+}
+.song-drawer .drawer-row .segmented {
+  margin: 0;
+}
+.song-drawer .drawer-row .segmented button,
+.song-drawer .drawer-row .zoom button,
+.song-drawer .drawer-row .zoom select {
+  min-height: 2.5rem;
+}
+/* the song's status in the song head: a small pill, one tap to change */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .song-head select.status {
+    flex: none;
+    margin-left: auto;
+    max-width: 8.5rem;
+    min-height: 2.25rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
 }

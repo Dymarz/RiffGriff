@@ -8,6 +8,7 @@ import {
   removeSongs,
   removeTags,
   tagUsage,
+  byFrequency,
   fileKind,
   displayTitle,
   folderTags,
@@ -352,6 +353,7 @@ describe('file kinds', () => {
       { tag: 'Metal', songs: 2, orphans: 0 },
       { tag: 'Old', songs: 1, orphans: 1 },
     ]);
+    expect(byFrequency(tagUsage(lib, existing)).map((u) => u.tag)).toEqual(['Metal', 'Old', 'Gone']);
     expect(allTags(lib, existing)).toEqual(['Metal', 'Old']);
     expect(allTags(lib)).toEqual(['Gone', 'Metal', 'Old']);
     const next = removeTags(lib, ['Old', 'Gone']);

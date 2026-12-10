@@ -15,7 +15,7 @@ import {
   type SongRow,
 } from '../lib/history';
 import { displayTitle, isSheetFile, type Library } from '../lib/library';
-import { masteredCount } from '../lib/sections';
+import { SECTION_TARGET, masteredCount } from '../lib/sections';
 import { existingPaths } from '../lib/store';
 import { songHref } from '../lib/router';
 import { PhaseTrack, StatusLegend, TempoTrack, fmtDay, niceMax, type XScale } from './charts';
@@ -150,7 +150,7 @@ function SongLine({ lib, row, from, todayKey, x, marks, phoneMax }: { lib: Libra
 function SongDetail({ lib, row, x }: { lib: Library; row: SongRow; x: XScale }) {
   const song = lib.songs[row.path];
   const secs = song.sections ?? [];
-  const target = Math.max(100, ...secs.map((s) => s.targetTempo ?? 0));
+  const target = SECTION_TARGET;
   // Only tempos you confirmed with "✓ Clean" count as your best; played-back tempos are shown as such.
   const clean = Math.max(0, ...row.sessions.map((s) => s.cleanTempoPercent ?? 0), ...secs.map((s) => s.cleanTempo ?? 0));
   const played = Math.max(0, ...row.sessions.map((s) => s.maxTempoPercent));

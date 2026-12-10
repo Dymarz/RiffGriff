@@ -56,6 +56,8 @@
 
   .controls, .trainer { background: #fff; border-color: var(--fg); border-width: 0 0 1px; }
   .controls .play { border-radius: 999px; }
+  .controls .play-split > .play { border-radius: 999px 0 0 999px; }
+  .controls .play-split > .to-start { border-radius: 0 999px 999px 0; }
   .tempo input[type='range'] { accent-color: var(--fg); }
   .score-scroll { background: #fff; }
   .notes { border-left: 1px solid var(--fg); }
@@ -73,6 +75,7 @@
   }
   .chip.active .chip-name { background: var(--mark); }
   .chip.sec-mastered .chip-name { border-color: var(--ok); color: var(--ok); }
+  .chip-clean { border: 2px solid var(--ok); border-radius: 0; margin-left: 0.25rem; padding: 0 0.45rem; background: transparent; }
   .section-row { border-radius: 0; border-left-width: 4px; }
   .section-row.active { background: #fff8d4; border-color: var(--fg); border-left-color: var(--sec); }
   .tabs button.active, .tabs a.active { border-bottom-color: var(--fg); }

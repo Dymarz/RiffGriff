@@ -23,6 +23,8 @@ import { updatePlan, updatePlanUndoable } from '../../lib/actions';
 import { songHref } from '../../lib/router';
 import { showToast } from '../../lib/toast';
 import { t } from '../../lib/i18n';
+import { PHONE, useMedia } from '../hooks';
+import { PhonePlanRow, PlanMenu } from './PhonePlan';
 
 export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
   const [editRoutine, setEditRoutine] = useState(false);
@@ -33,6 +35,8 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
   const next = editRoutine ? null : nextItem(items, done);
   const ownList = entry.items !== undefined;
   const L = t().today;
+  // Phones: short lines and the plan's actions behind ⋯ (not while editing the routine).
+  const compact = useMedia(PHONE) && !editRoutine;
 
   const edit = (fn: (l: PlanItem[]) => PlanItem[]) =>
     updatePlan((p) => (editRoutine ? { ...p, routine: fn(p.routine) } : editToday(p, day, fn)));
@@ -49,22 +53,38 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
     );
   };
 
+  const useRoutine = () =>
+    ownList
+      ? updatePlanUndoable(L.replacedByRoutine, (p) => setDay(p, day, { items: undefined }))
+      : updatePlan((p) => setDay(p, day, { items: undefined }));
+  const saveRoutine = () =>
+    confirm(L.confirmRoutine) && updatePlan((p) => ({ ...p, routine: itemsFor(p, day).map(({ suggested: _s, ...rest }) => rest) }));
+  const toggleRoutine = () => {
+    setEditRoutine(!editRoutine);
+    setAdding(false);
+  };
+
   return (
-    <section class="card tp-plan">
+    <section class={`card tp-plan ${compact ? 'compact' : ''}`}>
       <div class="card-head">
         <h2>{editRoutine ? L.myRoutine : L.planToday}</h2>
         {editRoutine ? (
           <span class="muted small">{L.routineHint}</span>
+        ) : compact ? (
+          <PlanMenu
+            ownList={ownList}
+            hasItems={items.length > 0}
+            useRoutine={useRoutine}
+            suggest={suggest}
+            saveRoutine={saveRoutine}
+            editRoutine={toggleRoutine}
+          />
         ) : (
           <div class="segmented" role="group" aria-label={L.planSource}>
             <button
               class={!ownList ? 'active' : ''}
               aria-pressed={!ownList}
-              onClick={() =>
-                ownList
-                  ? updatePlanUndoable(L.replacedByRoutine, (p) => setDay(p, day, { items: undefined }))
-                  : updatePlan((p) => setDay(p, day, { items: undefined }))
-              }
+              onClick={useRoutine}
               title={L.routineTitle}
             >
               {L.myRoutine}
@@ -89,19 +109,23 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
         </div>
       ) : (
         <ol class="tp-list">
-          {items.map((item, i) => (
-            <PlanRow
-              key={item.id}
-              item={item}
-              day={day}
-              routine={editRoutine}
-              done={done.includes(item.id)}
-              now={next?.id === item.id}
-              first={i === 0}
-              last={i === items.length - 1}
-              edit={edit}
-            />
-          ))}
+          {items.map((item, i) =>
+            compact ? (
+              <PhonePlanRow key={item.id} item={item} day={day} done={done.includes(item.id)} now={next?.id === item.id} edit={edit} />
+            ) : (
+              <PlanRow
+                key={item.id}
+                item={item}
+                day={day}
+                routine={editRoutine}
+                done={done.includes(item.id)}
+                now={next?.id === item.id}
+                first={i === 0}
+                last={i === items.length - 1}
+                edit={edit}
+              />
+            ),
+          )}
         </ol>
       )}
 
@@ -109,32 +133,19 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
 
       <div class="tp-actions">
         {!adding && <button onClick={() => setAdding(true)}>{L.addItem}</button>}
-        {!editRoutine && (
+        {!editRoutine && !compact && (
           <button onClick={() => suggest(false)} title={L.fillUpTitle}>
             {L.fillUp}
           </button>
         )}
-        {!editRoutine && ownList && items.length > 0 && (
-          <button
-            onClick={() =>
-              confirm(L.confirmRoutine) &&
-              updatePlan((p) => ({ ...p, routine: itemsFor(p, day).map(({ suggested: _s, ...rest }) => rest) }))
-            }
-          >
-            {L.saveRoutine}
+        {!editRoutine && !compact && ownList && items.length > 0 && <button onClick={saveRoutine}>{L.saveRoutine}</button>}
+        {!compact && (
+          <button class={editRoutine ? 'primary' : ''} onClick={toggleRoutine}>
+            {editRoutine ? L.done : L.editRoutine}
           </button>
         )}
-        <button
-          class={editRoutine ? 'primary' : ''}
-          onClick={() => {
-            setEditRoutine(!editRoutine);
-            setAdding(false);
-          }}
-        >
-          {editRoutine ? L.done : L.editRoutine}
-        </button>
       </div>
-      {!editRoutine && items.length > 0 && <p class="muted small tp-hint">{L.timeHint}</p>}
+      {!editRoutine && !compact && items.length > 0 && <p class="muted small tp-hint">{L.timeHint}</p>}
     </section>
   );
 }

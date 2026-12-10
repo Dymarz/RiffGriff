@@ -5,6 +5,7 @@ import {
   chain,
   confirmClean,
   creditLoop,
+  followingRange,
   nextSection,
   normalizeSections,
   removeSection,
@@ -61,6 +62,14 @@ describe('editing', () => {
     expect(list.map((s) => s.fromBar)).toEqual([10, 20]);
     list = removeSection(list, id);
     expect(list).toHaveLength(1);
+  });
+
+  it('suggests the next range right behind, just as long', () => {
+    expect(followingRange({ fromBar: 0, toBar: 9 }, 40)).toEqual({ fromBar: 10, toBar: 19 });
+    expect(followingRange({ fromBar: 4, toBar: 4 }, 40)).toEqual({ fromBar: 5, toBar: 5 });
+    // cut at the song's end, nothing after the last bar
+    expect(followingRange({ fromBar: 30, toBar: 37 }, 40)).toEqual({ fromBar: 38, toBar: 39 });
+    expect(followingRange({ fromBar: 30, toBar: 39 }, 40)).toBeNull();
   });
 
   it('labels unnamed sections by their bars (1-based)', () => {
@@ -129,11 +138,11 @@ describe('loops and progress', () => {
     expect(chain(null, { fromBar: 8, toBar: 11 })).toEqual({ fromBar: 8, toBar: 11 });
   });
 
-  it('knows when the target tempo is reached', () => {
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, cleanTempo: 100 }))).toBe(true);
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, cleanTempo: 95 }))).toBe(false);
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, lastTempo: 100 }))).toBe(false);
+  it('reaches the target at a confirmed 100 %, whatever an old file set as target', () => {
+    expect(targetReached(sec('a', 0, 1, { cleanTempo: 100 }))).toBe(true);
     expect(targetReached(sec('a', 0, 1, { cleanTempo: 95 }))).toBe(false);
+    expect(targetReached(sec('a', 0, 1, { lastTempo: 100 }))).toBe(false); // played back, not confirmed
+    expect(targetReached(sec('a', 0, 1, { targetTempo: 80, cleanTempo: 85 }))).toBe(false);
   });
 });
 

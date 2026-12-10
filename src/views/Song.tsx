@@ -17,11 +17,14 @@ import { TrainerPanel } from './Trainer';
 import { PlanNudge } from './PlanNudge';
 import { t } from '../lib/i18n';
 import { Controls } from './song/Controls';
-import { CapoSelect, GuitarSelect, TrackPicker } from './song/Sound';
+import { SoundMenu } from './song/Sound';
+import { NotationViewSwitch } from './song/NotationView';
+import { KeysHelp, PanelNav, PanelRail, type PanelTab } from './song/SidePanel';
 import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
 import { PhonePlayer, ScoreTools } from './song/PhonePlayer';
 import { useFocusMode } from './song/focusMode';
+import { FocusBar, FocusToggle } from './song/FocusBar';
 import { loadScoreScale } from './song/scoreScale';
 
 export function SongView({ path, sectionId }: { path: string; sectionId?: string }) {
@@ -30,11 +33,13 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const hostRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<TabPlayer | null>(null);
-  const [showPanel, setShowPanel] = useState(true);
-  const [panelTab, setPanelTab] = useState<'sections' | 'notes'>('sections');
+  // The side panel starts open only for songs with sections; without them it stays folded.
+  const hasSections = () => (library.peek().songs[path]?.sections?.length ?? 0) > 0;
+  const [showPanel, setShowPanel] = useState(hasSections);
+  useEffect(() => setShowPanel(hasSections()), [path]);
+  const [panelTab, setPanelTab] = useState<PanelTab>('sections');
+  const [keysOpen, setKeysOpen] = useState(false);
   const [showTrainer, setShowTrainer] = useState(false);
-  // The track picker sits next to Play while the control bar has room for it, else next to the title.
-  const [trackInBar, setTrackInBar] = useState(true);
   // Practice time also counts without playback once the timer is started by hand (playing along).
   const manual = useMemo(() => signal(false), [path]);
   // A new visit (and session) when the song, its file or the section it was opened at changes.
@@ -44,7 +49,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
 
   useEffect(() => {
     if (!file || !hostRef.current || !scrollRef.current) return;
-    const p = new TabPlayer(hostRef.current, scrollRef.current, phone ? loadScoreScale() : 1);
+    const p = new TabPlayer(hostRef.current, scrollRef.current, loadScoreScale(phone));
     const initial = library.value.songs[path]?.lastPractice;
     // Opened from Today with a section: start right there, at its last tempo.
     const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;
@@ -123,8 +128,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       manual.value = false;
     };
   }, [path, file, sectionId, manual, timer]);
-  // Turning the phone (or resizing the window) across the phone width: its zoom, or 100 % on a computer.
-  useEffect(() => player?.setScale(phone ? loadScoreScale() : 1), [player, phone]);
+  // Turning the phone (or resizing the window) across the phone width: the zoom stored for that layout.
+  useEffect(() => player?.setScale(loadScoreScale(phone)), [player, phone]);
 
   // "✓ Clean": you played the loop (or the song) cleanly at the current tempo.
   const onClean = () => {
@@ -151,6 +156,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       Escape: () => player.stop(),
       t: () => (manual.value = !manual.value),
       c: onClean,
+      f: () => setFocus(!focus),
+      '?': () => setKeysOpen(!keysOpen),
     },
   );
   const sections = song?.sections ?? [];
@@ -167,9 +174,18 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     );
   }
 
-  // Sections and notes: the side panel on a computer, part of the player's drawer on a phone.
-  const panel = (
-    <>
+  const notesField = (
+    <label class="notes-field">
+      <span class="sr-only">{L.notes}</span>
+      <textarea
+        value={song.notes}
+        placeholder={L.notesPlaceholder}
+        onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
+      />
+    </label>
+  );
+  // Sections and notes in the side panel on a computer (on a phone: tabs of the player's drawer).
+  const tabs = (
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
           <ChordIcon size={17} />
@@ -179,17 +195,13 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {L.notes}
         </button>
       </div>
+  );
+  const keys = (side: 'below' | 'left') => <KeysHelp open={keysOpen} setOpen={setKeysOpen} side={side} />;
+  const panel = (
+    <>
+      <PanelNav tabs={tabs} onFold={() => setShowPanel(false)} keys={keys('below')} />
       {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
-      {panelTab === 'notes' && (
-        <label class="notes-field">
-          <span class="sr-only">{L.notes}</span>
-          <textarea
-            value={song.notes}
-            placeholder={L.notesPlaceholder}
-            onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
-          />
-        </label>
-      )}
+      {panelTab === 'notes' && notesField}
     </>
   );
 
@@ -203,32 +215,19 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
-          {player && !phone && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
-          {player && !phone && <CapoSelect p={player} path={path} />}
-          {player && !phone && <GuitarSelect p={player} path={path} />}
+          {player && !phone && <SoundMenu p={player} path={path} />}
+          {player && !phone && <NotationViewSwitch p={player} />}
         </div>
         {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
         <StatusSelect path={path} status={song.status} />
-        {!phone && (
-          <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.panelTitle}>
-            {L.panel}
-          </button>
-        )}
       </div>
 
-      {player && !phone && (
-        <Controls
-          p={player}
-          path={path}
-          trainerOpen={showTrainer}
-          toggleTrainer={() => setShowTrainer(!showTrainer)}
-          trackInBar={trackInBar}
-          setTrackInBar={setTrackInBar}
-        />
+      {player && !phone && !focus && (
+        <Controls p={player} trainerOpen={showTrainer} toggleTrainer={() => setShowTrainer(!showTrainer)} />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
-      {/* A phone has ✓ Clean in the drawer, so without sections the bar would be empty. */}
-      {player && (!phone || sections.length > 0) && <SectionBar p={player} sections={sections} onClean={phone ? null : onClean} />}
+      {/* Without sections the bar stays away; ✓ Clean is still key C (and in the drawer on a phone). */}
+      {player && sections.length > 0 && <SectionBar p={player} sections={sections} onClean={phone ? null : onClean} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
@@ -237,11 +236,23 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <div ref={hostRef} class="score" />
         </div>
         {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
-        {showPanel && !phone && (
-          <aside class="notes">
-            {panel}
-            <div class="help muted small">{L.help}</div>
-          </aside>
+        {player && !phone && !focus && <FocusToggle p={player} focus={focus} setFocus={setFocus} />}
+        {player && focus && (
+          <FocusBar p={player} sections={sections} onClean={onClean} exit={() => setFocus(false)} phone={phone} />
+        )}
+        {showPanel && !phone && !focus && (
+          <aside class="notes">{panel}</aside>
+        )}
+        {!showPanel && !phone && !focus && (
+          <PanelRail
+            count={sections.length}
+            hasNotes={!!song.notes?.trim()}
+            openAt={(tab) => {
+              setPanelTab(tab);
+              setShowPanel(true);
+            }}
+            keys={keys('left')}
+          />
         )}
       </div>
       {player && phone && (
@@ -252,10 +263,9 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           timer={timer}
           trainerOpen={showTrainer}
           toggleTrainer={() => setShowTrainer(!showTrainer)}
-          trackInBar={trackInBar}
-          setTrackInBar={setTrackInBar}
           onClean={onClean}
-          panel={<div class="notes phone-notes">{panel}</div>}
+          sections={sections}
+          notes={notesField}
         />
       )}
     </div>

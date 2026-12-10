@@ -6,6 +6,7 @@ import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram
 import { playClicks } from './click';
 import { type TabClickSettings, CLICK_PROGRAMS, beatsPerBar, clickChannel, clickNote, denominatorOf, loadTabClick, restClickSound, saveTabClick } from './tabclick';
 import { clampTempo } from './trainer';
+import { type NotationView, loadNotationView, staffVisibility } from './notationView';
 import { t } from './i18n';
 
 export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
@@ -19,6 +20,10 @@ export class TabPlayer {
   readonly loading = signal(true);
   /** Size of the notation (alphaTab's display scale). */
   readonly scale = signal(1);
+  /** Notation and tab, or only one of them (stringed tracks). */
+  readonly notationView = signal<NotationView>(loadNotationView());
+  /** The file has a stringed staff, so notation and tab can be switched. */
+  readonly hasStrings = signal(false);
   readonly ready = signal(false); // sound font + midi loaded
   readonly playing = signal(false);
   readonly error = signal<string | null>(null);
@@ -80,7 +85,7 @@ export class TabPlayer {
 
   constructor(
     private readonly container: HTMLElement,
-    scrollElement: HTMLElement,
+    private readonly scrollElement: HTMLElement,
     scale = 1,
   ) {
     this.scale.value = scale;
@@ -126,6 +131,8 @@ export class TabPlayer {
       }
       this.hasGuitar.value = score.tracks.some((tr) => !tr.staves[0]?.isPercussion && isGuitarProgram(tr.playbackInfo.program));
       this.setPrograms();
+      this.hasStrings.value = score.tracks.some((tr) => tr.staves.some(isStringStaff));
+      this.applyNotationView(score);
       this.loading.value = false;
       this.applyMix();
       this.applyCapo();
@@ -294,6 +301,26 @@ export class TabPlayer {
     if (this.api.score) this.api.render();
   }
 
+  /** Shows notation and tab, or only one of them, and renders the score again. */
+  setNotationView(view: NotationView) {
+    if (view === this.notationView.peek()) return;
+    this.notationView.value = view;
+    const score = this.api.score;
+    if (!score) return;
+    this.applyNotationView(score);
+    this.api.render();
+  }
+
+  private applyNotationView(score: alphaTab.model.Score) {
+    const { standard, tab } = staffVisibility(this.notationView.peek());
+    for (const tr of score.tracks)
+      for (const staff of tr.staves) {
+        if (!isStringStaff(staff)) continue;
+        staff.showStandardNotation = standard;
+        staff.showTablature = tab;
+      }
+  }
+
   setTempo(percent: number) {
     const p = clampTempo(percent);
     this.tempo.value = p;
@@ -372,6 +399,22 @@ export class TabPlayer {
 
   loopWholeSong() {
     this.setLoop({ fromBar: 0, toBar: this.barCount.value - 1 });
+  }
+
+  /**
+   * Scrolls the score so the line with `bar` is in view, unless it already is. alphaTab follows the cursor only
+   * while playing, so jumping to a section 100 bars on would otherwise leave the view where it was.
+   */
+  revealBar(bar: number) {
+    const bounds = this.api.boundsLookup?.findMasterBarByIndex(bar);
+    if (!bounds) return;
+    const box = bounds.staffSystemBounds?.visualBounds ?? bounds.visualBounds;
+    const el = this.scrollElement;
+    const top = this.container.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop + box.y;
+    if (top >= el.scrollTop && top + box.h <= el.scrollTop + el.clientHeight) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The first line: all the way up, so the score's title and tempo stay in view too.
+    el.scrollTo({ top: bounds.staffSystemBounds?.index === 0 ? 0 : Math.max(0, top - 16), behavior: smooth ? 'smooth' : 'auto' });
   }
 
   clearLoop() {
@@ -593,4 +636,8 @@ export function trackKind(track: alphaTab.model.Track): string {
   const instrument = program >= 32 && program <= 39 ? m.bass : program >= 24 && program <= 31 ? m.guitar : '';
   if (strings && instrument) return m.nString(strings, instrument);
   return instrument ? instrument[0].toUpperCase() + instrument.slice(1) : strings ? m.nStrings(strings) : '';
+}
+
+function isStringStaff(staff: alphaTab.model.Staff): boolean {
+  return !staff.isPercussion && staff.tuning.length > 0;
 }

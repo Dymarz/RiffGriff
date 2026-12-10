@@ -441,6 +441,11 @@ export function tagUsage(lib: Library, existing: Set<LibraryKey>): TagUse[] {
   return [...map.values()].sort((a, b) => a.tag.localeCompare(b.tag));
 }
 
+/** Tag uses with the most songs first; equal counts stay sorted by tag. */
+export function byFrequency(usage: TagUse[]): TagUse[] {
+  return [...usage].sort((a, b) => b.songs - a.songs || a.tag.localeCompare(b.tag));
+}
+
 /** Removes the given tags from every entry. Entries without those tags stay the same object. */
 export function removeTags(lib: Library, tags: string[]): Library {
   const gone = new Set(tags);

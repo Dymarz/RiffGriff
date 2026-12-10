@@ -4,9 +4,10 @@
 import { useRef, useState } from 'preact/hooks';
 import type { InfoPage } from '../lib/router';
 import { lang, t } from '../lib/i18n';
-import { HeartIcon, KOFI, LicenseTable, Mail, Shot, Support } from './InfoParts';
-import { GuideDe, ImprintDe, PrivacyDe } from './InfoDe';
+import { HeartIcon, KOFI, LicenseTable, Mail, Support } from './InfoParts';
+import { ImprintDe, PrivacyDe } from './InfoDe';
 import { PHONE, useMedia } from './hooks';
+import type { WhyPillar } from '../i18n/en';
 
 const INFO_PAGES: InfoPage[] = ['why', 'guide', 'imprint', 'privacy'];
 
@@ -28,7 +29,7 @@ export function InfoTabs({ page }: { page: InfoPage }) {
 /** Why, Guide, Imprint or Privacy in the current language. */
 export function InfoContent({ page }: { page: InfoPage }) {
   const de = lang.value === 'de';
-  if (page === 'guide') return de ? <GuideDe /> : <GuidePage />;
+  if (page === 'guide') return <GuidePage />;
   if (page === 'imprint') return de ? <ImprintDe /> : <ImprintPage />;
   if (page === 'privacy') return de ? <PrivacyDe /> : <PrivacyPage />;
   return <WhyPage />;
@@ -40,7 +41,7 @@ export function FeatureTour() {
   const L = t().info;
   // Phones get phone screenshots (scripts/screenshots.py --phone), computers the desktop ones.
   const phone = useMedia(PHONE);
-  const TOUR = L.tour;
+  const TOUR = L.tour.filter((s) => s.only !== (phone ? 'computer' : 'phone'));
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const go = (i: number) => {
@@ -97,16 +98,76 @@ export function FeatureTour() {
 }
 
 
-export function WhyCards() {
+const PILLAR_ICONS: Record<WhyPillar['icon'], preact.JSX.Element> = {
+  practice: <path d="M7 4.5l12 7.5-12 7.5z" />,
+  plan: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" />
+    </>
+  ),
+  yours: (
+    <>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+};
+
+/** Practice, plan, yours: what the tour shows, summed up in three columns of short points. */
+export function WhyPillars() {
   return (
-    <div class="why-grid">
-      {t().info.advantages.map((a) => (
-        <section key={a.title}>
-          <h3>{a.title}</h3>
-          <p>{a.text}</p>
+    <div class="why-pillars">
+      {t().info.pillars.map((p) => (
+        <section key={p.icon}>
+          <span class="why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              {PILLAR_ICONS[p.icon]}
+            </svg>
+          </span>
+          <h3>{p.title}</h3>
+          <p>{p.lead}</p>
+          <ul>
+            {p.points.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+/** Tab sites against Riff ’n’ Griff, ✕ against ✓, with at most a word on what a tab site has instead. */
+function CompareDuel() {
+  const L = t().info;
+  const mark = (yes: boolean) => (
+    <span class={yes ? 'mark yes' : 'mark no'} role="img" aria-label={yes ? L.yes : L.no}>
+      {yes ? '✓' : '✕'}
+    </span>
+  );
+  return (
+    <table class="duel">
+      <thead>
+        <tr>
+          <th />
+          <th>{L.typicalSite}</th>
+          <th class="ours">Riff ’n’ Griff</th>
+        </tr>
+      </thead>
+      <tbody>
+        {L.compare.map(([what, instead]) => (
+          <tr key={what}>
+            <th>{what}</th>
+            <td>
+              {mark(false)}
+              {instead && <small>{instead}</small>}
+            </td>
+            <td class="ours">{mark(true)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -120,27 +181,10 @@ export function WhyPage() {
 
       <FeatureTour />
 
-      <WhyCards />
+      <WhyPillars />
 
       <h3>{L.compareTitle}</h3>
-      <table class="compare">
-        <thead>
-          <tr>
-            <th />
-            <th>{L.typicalSite}</th>
-            <th>Riff ’n’ Griff</th>
-          </tr>
-        </thead>
-        <tbody>
-          {L.compare.map(([what, site, ours]) => (
-            <tr key={what}>
-              <th>{what}</th>
-              <td>{site}</td>
-              <td>{ours}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <CompareDuel />
 
       <p class="info-ready">{L.ready}</p>
 
@@ -149,167 +193,61 @@ export function WhyPage() {
   );
 }
 
+/**
+ * Guide: a quick start in three steps, then questions to open (most people come back with a concrete one) and,
+ * on a computer, the keys.
+ */
 export function GuidePage() {
+  const L = t().guide;
+  const phone = useMedia(PHONE);
   return (
-    <article class="info">
-      <h2 class="info-title">Guide</h2>
-      <nav class="info-toc">
-        <a href="#guide-setup">1 · Set up your folder</a>
-        <a href="#guide-tracked">2 · What is tracked</a>
-        <a href="#guide-practice">3 · How to practice</a>
-      </nav>
-      <p>
-        <strong>Just looking?</strong> “Try the demo” on the start page opens example songs with a made-up practice
-        history, nothing to set up. What you change there stays in this browser; “Start over” brings back the example
-        data. Open your own folder whenever you’re ready.
-      </p>
-
-      <section id="guide-setup">
-        <h3>1 · Set up your folder</h3>
-        <p>
-          Riff ’n’ Griff reads one folder and all its subfolders. It shows Guitar Pro files (<code>.gp3</code>,{' '}
-          <code>.gp4</code>, <code>.gp5</code>, <code>.gpx</code>, <code>.gp</code>), PDFs and photos (<code>.jpg</code>,{' '}
-          <code>.png</code>). A layout that works well:
-        </p>
-        <pre class="tree">{`Guitar/
-├─ Classical/
-│  ├─ Romance.gp5
-│  └─ Tarrega/
-│     └─ Lagrima.pdf
-├─ Folk/
-│  └─ Greensleeves.gp
-├─ Metal/
-│  └─ Iron Gallop.gp
-├─ Etudes/
-│  └─ Carcassi Op. 60 No. 7/     ← only photos: one piece
-│     ├─ 1.jpg
-│     └─ 2.jpg
-└─ library.json                  ← written by Riff ’n’ Griff`}</pre>
-        <ul>
-          <li>
-            <strong>Folder names become tags.</strong> <code>Classical/Tarrega/Lagrima.pdf</code> gets the tags
-            Classical and Tarrega. You can change them later.
-          </li>
-          <li>
-            <strong>A folder with only photos is one piece.</strong> Its pages are the photos, sorted by file name
-            (2 before 10).
-          </li>
-          <li>
-            <strong>Files are known by their path.</strong> If you move or rename a file, its entry shows up as
-            orphaned in the library.
-          </li>
-          <li>
-            <strong>Chrome or Edge:</strong> allow reading and writing. Your data goes into library.json in your
-            folder, and next time one click opens it again.
-          </li>
-          <li>
-            <strong>Firefox</strong> and other browsers can only read the folder: choose it again on each visit. Your
-            tabs stay on your disk, but your practice data is kept only in the browser. Clearing the browser’s site
-            data (by hand or automatically when Firefox closes) deletes it, so back it up now and then with “Download
-            library.json” at the bottom of the library.
-          </li>
-          <li>
-            <strong>Several computers:</strong> keep your tab folder in a cloud folder (OneDrive, Dropbox,
-            Nextcloud…); with Chrome or Edge your library.json travels along. With Firefox, take it along with
-            “Download library.json” and “Load library.json”.
-          </li>
-        </ul>
-        <Shot name="library" alt="Library with tags, status and minutes practiced" caption="The library: search, filter by type, status and tag. Under “Tags”, ✓ shows only songs with a tag and ✕ leaves them out (or Alt+click a tag). At the bottom you clear old tags and orphaned entries in one go." />
+    <article class="info guide">
+      <h2 class="info-title">{L.title}</h2>
+      <section class="guide-start">
+        <h3>{L.startTitle}</h3>
+        <ol class="guide-steps">
+          {L.steps.map((s, i) => (
+            <li key={i}>
+              <span class="guide-n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <strong>{s.title}</strong>
+                <p>{s.text}</p>
+                {s.note && <p class="muted small">{s.note}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
-
-      <section id="guide-tracked">
-        <h3>2 · What is tracked</h3>
-        <p>
-          With Chrome or Edge everything goes into <code>library.json</code> in your folder, with Firefox into the
-          browser (back it up with “Download library.json”). Nothing leaves your computer.
-        </p>
-        <table class="compare">
-          <tbody>
-            <tr>
-              <th>Sessions</th>
-              <td>Playing time per piece, counted while playback or the practice timer runs (start the timer by hand to count playing along without playback). Saved from 1 minute on.</td>
-            </tr>
-            <tr>
-              <th>Tempo</th>
-              <td>The highest tempo played back in each session, and the tempos you confirmed with “✓ Clean” per session and per section.</td>
-            </tr>
-            <tr>
-              <th>Plan</th>
-              <td>Daily goal, your routine, weekly goals, today’s checklist and how each day went (with your note).</td>
-            </tr>
-            <tr>
-              <th>Status</th>
-              <td>“Wishlist”, “Learning”, “Mastered” or “Needs refresh”, with the date of every change.</td>
-            </tr>
-            <tr>
-              <th>Sections</th>
-              <td>Name, bars, status, target tempo and your fastest clean tempo.</td>
-            </tr>
-            <tr>
-              <th>Where you left off</th>
-              <td>Track, loop and tempo for tabs; the page for sheet music.</td>
-            </tr>
-            <tr>
-              <th>Details</th>
-              <td>Title, artist, tags, source and your notes.</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="muted small">
-          Besides, the browser remembers your theme, your language, the rest between loop repetitions and which folder
-          you opened last.
-        </p>
-      </section>
-
-      <section id="guide-practice">
-        <h3>3 · How to practice</h3>
-        <ul>
-          <li>
-            <strong>Today</strong> is your plan: a daily goal in minutes, weekly goals such as “Classical: 2 songs” (they
-            count by themselves, or you tick them off) and a checklist for today. Start from your own routine or let it
-            suggest songs you are learning or refreshing: first those that help an open weekly goal, then the
-            longest-neglected. One click opens a piece at its next section. Give
-            an item a time and the player reminds you when it is up. When you reach your goal, rate the day: tough,
-            okay or great.
-          </li>
-          <li>
-            <strong>Loop:</strong> drag across bars or click one bar and Shift-click another. <kbd>L</kbd> turns the
-            loop on and off.
-          </li>
-          <li>
-            <strong>Tempo:</strong> 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in;{' '}
-            <strong>▾</strong> next to “Metronome” sets the click's sound, accents and volume. The{' '}
-            <strong>tempo trainer</strong> starts slow and speeds up after a set number of repetitions at each tempo.
-          </li>
-          <li>
-            <strong>Capo:</strong> next to the title, <strong>Capo</strong> sets how playback sounds: without a capo
-            or with one on another fret, however the tab is written. Play a piece with capo 2 and it sounds two
-            semitones higher; the tab itself stays as written.
-          </li>
-          <li>
-            <strong>Guitar sound:</strong> next to it, <strong>Guitar</strong> plays the guitar tracks as acoustic,
-            nylon, clean, crunch or distorted instead of the instrument in the file.
-          </li>
-          <li>
-            <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,
-            Shift-click to chain several. Played the loop cleanly? Press <strong>✓ Clean</strong> (<kbd>C</kbd>): only
-            tempos you confirm count as your best.
-          </li>
-          <li>
-            <strong>Sheet music:</strong> two pages side by side like a music stand, or one scrolling column. Turn pages
-            with the arrow keys or Page Up/Down, which is what most foot switches send. The <strong>metronome</strong>{' '}
-            there knows time signatures such as 6/8 or 7/8 (tempo always in quarter notes); under{' '}
-            <strong>Sound &amp; accents</strong> you accent or silence single beats, add subdivisions and pick the click
-            sound.
-          </li>
-          <li>
-            <strong>Keys:</strong> <kbd>Space</kbd> play/pause, <kbd>Esc</kbd> stop, <kbd>T</kbd> practice timer,{' '}
-            <kbd>C</kbd> clean, <kbd>M</kbd> metronome for sheet music.
-          </li>
-        </ul>
-        <Shot name="song-sections" alt="Song with intro, verse and chorus sections and their tempos" caption="Sections with status, target and the tempo you confirmed as clean." />
-        <Shot name="history-songs" alt="Timeline per song with status phases and sessions" caption="History per song: status phases, sessions and tempo." />
-      </section>
+      {L.groups.map((g) => (
+        <section key={g.title}>
+          <h3>{g.title}</h3>
+          {g.questions.map(([q, a]) => (
+            <details key={q} class="guide-q">
+              <summary>{q}</summary>
+              <div class="guide-a">{a}</div>
+            </details>
+          ))}
+        </section>
+      ))}
+      {!phone && (
+        <section>
+          <h3>{L.keysTitle}</h3>
+          <ul class="guide-keys">
+            {L.keys.map(([keys, label]) => (
+              <li key={label}>
+                <span>
+                  {keys.map((k) => (
+                    <kbd key={k}>{k}</kbd>
+                  ))}
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

@@ -4,12 +4,13 @@ import type { Messages } from './en';
 const n1 = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const de: Messages = {
-  nav: { today: 'Heute', library: 'Bibliothek', history: 'Verlauf' },
+  nav: { today: 'Plan', library: 'Bibliothek', history: 'Verlauf' },
   duration: {
     min: (n) => `${n} Min.`,
     hours: (h, m) => (m ? `${h} Std. ${m} Min.` : `${h} Std.`),
   },
   top: {
+    rescan: 'Ordner neu einlesen',
     save: { saved: 'Gespeichert', pending: 'Ungespeichert', saving: 'Speichert…', error: 'Speichern fehlgeschlagen – erneut' },
     saveTitle: 'library.json jetzt speichern',
     saveTitleBrowser: 'Deine Daten sind in diesem Browser gespeichert. Sichere sie in der Bibliothek: „library.json herunterladen“.',
@@ -30,7 +31,7 @@ export const de: Messages = {
   statusLabel: 'Status',
   sectionStatus: { new: 'Neu', learning: 'In Arbeit', mastered: 'Sitzt' },
   mood: { tough: 'Zäh', ok: 'Okay', good: 'Lief super' },
-  fileKind: { tab: 'Tabs', sheet: 'Noten' },
+  fileKind: { tab: 'Guitar Pro', sheet: 'PDF & Fotos' },
   photosLabel: 'FOTOS',
   learningLimit: (n) =>
     `Du hast schon ${n} Songs in Arbeit. Weniger auf einmal klappt meist besser, gesperrt wird aber nichts.`,
@@ -154,6 +155,11 @@ export const de: Messages = {
   },
 
   library: {
+    edit: 'Bearbeiten',
+    filter: 'Filter',
+    filterTitle: 'Filtern und sortieren',
+    removeFilter: 'Diesen Filter entfernen',
+    showSongs: (n) => `${n} ${n === 1 ? 'Song' : 'Songs'} zeigen`,
     all: 'Alle',
     fileType: 'Dateityp',
     search: 'Titel, Interpret, Tag suchen…',
@@ -235,7 +241,12 @@ export const de: Messages = {
   },
 
   today: {
-    title: 'Heute',
+    planMenu: 'Plan-Optionen',
+    fromRoutine: 'Plan aus meiner Routine',
+    active: 'aktiv',
+    removeShort: 'Aus dem Plan nehmen',
+    changeGoal: 'Tagesziel ändern',
+    title: 'Plan',
     ringLabel: (v, goal) => `${v} von ${goal} Minuten heute`,
     minToday: 'Min. heute',
     dailyGoal: 'Tagesziel',
@@ -376,12 +387,32 @@ export const de: Messages = {
     note: 'Die Taktart kommt aus dem Tab. Das Einzählen behält seinen eigenen Klick.',
   },
   song: {
+    drawerTabs: { practice: 'Üben', sections: 'Abschnitte', sound: 'Klang', notes: 'Notizen' },
+    editSections: 'Bearbeiten',
+    editDone: 'Fertig',
+    restShort: 'Pause nach dem Loop',
     focus: 'Fokusmodus: nur die Noten',
     focusExit: 'Fokusmodus beenden',
+    wholeSong: 'Ganzer Song',
+    sectionPick: 'Abschnitt zum Loopen',
+    cleanShort: '✓ Sauber',
+    notationView: 'Ansicht',
+    notationViews: { both: 'Noten + Tabs', score: 'Noten', tab: 'Tabs' },
+    notationViewTitle: 'Noten, Tabs oder beides (gilt für alle Songs)',
     notationSize: 'Größe',
     notationSmaller: 'Noten kleiner (mehr Takte im Bild)',
     notationLarger: 'Noten größer',
     player: 'Player',
+    toStart: 'Zurück zum Anfang (Esc)',
+    loopBarsLong: (from, to) => `⟳ Takte ${from}–${to}`,
+    loopOptions: 'Loop-Takte und Pause',
+    loopHint: 'Oder im Tab über Takte ziehen; Shift-Klick erweitert.',
+    sound: 'Klang',
+    soundTitle: 'Spur, Mix, Capo und Gitarrenklang',
+    capoShort: (fret) => (fret ? `Capo ${fret}` : 'Ohne Capo'),
+    panelHide: 'Seitenleiste einklappen',
+    panelShow: 'Seitenleiste ausklappen',
+    keys: 'Tastenkürzel (?)',
     loopBars: (from, to) => `⟳ ${from}–${to}`,
     moreControls: 'Weitere Regler, Abschnitte und Notizen',
     readError: (msg) => `Datei konnte nicht gelesen werden: ${msg}`,
@@ -390,8 +421,6 @@ export const de: Messages = {
     notFound: 'Song nicht gefunden',
     notInFolder: 'ist nicht (mehr) im Ordner.',
     backToLibrary: 'Zurück zur Bibliothek',
-    panel: 'Seitenleiste',
-    panelTitle: 'Seitenleiste zeigen oder ausblenden',
     loadingTab: 'Tab wird geladen…',
     error: (msg) => `Fehler: ${msg}`,
     sections: 'Abschnitte',
@@ -401,7 +430,7 @@ export const de: Messages = {
       <>
         <b>Loop:</b> über Takte ziehen, Shift-Klick erweitert.
         <br />
-        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc Stopp · T Timer · C sauber
+        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc zum Anfang · T Timer · C sauber · F Fokus
       </>
     ),
     keySpace: 'Leertaste',
@@ -465,6 +494,7 @@ export const de: Messages = {
     chipTitle: (bars, status) => `${bars} · ${status}. Klick zum Loopen, Shift-Klick zum Verketten.`,
     cleanTitle: (tempo) => `Sauber bei ${tempo}% gespielt? Bestätige es (C). Nur bestätigte Tempi zählen als deine Bestmarke.`,
     cleanAt: (tempo) => `✓ Sauber bei ${tempo}%`,
+    exists: (bars) => `${bars} ist schon ein Abschnitt`,
     addTitle: (bars) => `${bars} als Abschnitt hinzufügen`,
     add: '+ Loop als Abschnitt',
     importMarkers: (n) => `${n} ${n1(n, 'Marker', 'Marker')} übernehmen`,
@@ -476,13 +506,12 @@ export const de: Messages = {
     confirmDelete: (name) => `Abschnitt „${name}“ löschen?`,
     bars: 'Takte',
     status: 'Status des Abschnitts',
-    target: 'Ziel',
     bestTitle: (last) =>
       `Höchstes Tempo, das du mit „✓ Sauber“ bestätigt hast${last ? `. Zuletzt abgespielt bei ${last}%.` : '.'}`,
     clean: (n) => `Sauber ${n}%`,
     played: (n) => `Abgespielt ${n}%`,
     notPlayed: 'Noch nicht bestätigt',
-    footer: 'Einen Loop sauber gespielt? Drück „✓ Sauber“ (C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
+    footer: 'Einen Loop sauber gespielt? Drück das ✓ an seinem Chip über den Noten (oder C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
   },
   trainer: {
     title: 'Tempo-Trainer',
@@ -642,10 +671,193 @@ export const de: Messages = {
     cleanDot: (day, n) => `${day}: sauber bei ${n}%`,
   },
 
+  guide: {
+    title: 'Anleitung',
+    startTitle: 'In 3 Schritten loslegen',
+    steps: [
+      {
+        title: 'Ordner öffnen',
+        text: 'Wähle den Ordner mit deinen Tabs, PDFs und Fotos. In Chrome oder Edge erlaubst du Lesen und Schreiben.',
+        note: 'Erst mal nur schauen? „Demo ausprobieren“ auf der Startseite.',
+      },
+      { title: 'Songs auf „In Arbeit“ setzen', text: 'In der Bibliothek wählst du, was du gerade lernst. Den Rest merkst du dir auf der Merkliste.' },
+      {
+        title: 'Im Plan auf ▶ drücken',
+        text: (
+          <>
+            Der Plan schlägt dir Songs vor und öffnet sie beim nächsten Abschnitt. Loopen, langsamer stellen, und was
+            sauber klappt, mit <b>✓ Sauber</b> bestätigen.
+          </>
+        ),
+      },
+    ],
+    groups: [
+      {
+        title: 'Einrichten',
+        questions: [
+          [
+            'Welche Dateien zeigt die App?',
+            <>
+              Guitar-Pro-Dateien (<code>.gp3</code>, <code>.gp4</code>, <code>.gp5</code>, <code>.gpx</code>,{' '}
+              <code>.gp</code>), PDFs und Fotos (<code>.jpg</code>, <code>.png</code>) aus deinem Ordner und allen
+              Unterordnern. Ordnernamen werden zu Tags: <code>Klassik/Tarrega/Lagrima.pdf</code> bekommt Klassik und
+              Tarrega (siehe nächste Frage). Ein Ordner nur mit Fotos ist ein Stück; seine Seiten sind die Fotos, sortiert nach Dateiname.
+            </>,
+          ],
+          [
+            'Wie lege ich meinen Ordner am besten an?',
+            <>
+              Sortiere nach dem, wonach du später filtern willst: Jeder Ordnername wird zum Tag. Bewährt hat sich eine
+              erste Ebene nach Stil (Klassik, Folk, Metal, Etüden) und eine zweite nach Komponist oder Band. Dann zeigt
+              „Klassik“ oder „Tarrega“ im Filter der Bibliothek genau diese Stücke, und ✕ lässt sie weg. Auch
+              Wochenziele wie „Klassik: 2 Songs“ zählen nach diesen Tags. Ändern kannst du Tags jederzeit.
+              <pre class="tree">{`Gitarre/
+├─ Klassik/
+│  ├─ Romance.gp5         → Klassik
+│  └─ Tarrega/
+│     └─ Lagrima.pdf      → Klassik, Tarrega
+├─ Folk/
+│  └─ Greensleeves.gp     → Folk
+├─ Metal/
+│  └─ Iron Gallop.gp      → Metal
+├─ Etüden/
+│  └─ Carcassi Nr. 7/     ← nur Fotos: ein Stück
+│     ├─ 1.jpg
+│     └─ 2.jpg
+└─ library.json           ← schreibt die App`}</pre>
+            </>,
+          ],
+          [
+            'Ich habe eine Datei umbenannt oder verschoben. Und jetzt?',
+            'Dateien werden über ihren Pfad erkannt, der alte Eintrag erscheint deshalb als verwaist. Ganz unten in der Bibliothek räumst du verwaiste Einträge und alte Tags in einem Rutsch auf.',
+          ],
+          [
+            'Wo landen meine Übungsdaten?',
+            <>
+              Mit Chrome oder Edge in der <code>library.json</code> in deinem Ordner. Firefox und andere Browser können
+              den Ordner nur lesen: Wähle ihn bei jedem Besuch neu; deine Übungsdaten bleiben im Browser. Löschst du
+              seine Website-Daten, sind sie weg; sichere sie deshalb ab und zu mit „library.json herunterladen“ unten in
+              der Bibliothek. Nichts verlässt deinen Computer.
+            </>,
+          ],
+          [
+            'Was genau wird erfasst?',
+            <ul>
+              <li>
+                <b>Sessions</b>: Spielzeit pro Stück, solange die Wiedergabe oder der Übungstimer läuft (starte den Timer
+                von Hand, damit auch Mitspielen ohne Wiedergabe zählt), gespeichert ab 1 Minute.
+              </li>
+              <li>
+                <b>Tempo</b>: das höchste gespielte Tempo jeder Session und die Tempi, die du mit ✓ Sauber bestätigt
+                hast.
+              </li>
+              <li>
+                <b>Plan</b>, <b>Status</b> mit dem Datum jeder Änderung, <b>Abschnitte</b>, wo du aufgehört hast, deine
+                Notizen und Angaben.
+              </li>
+            </ul>,
+          ],
+          [
+            'Kann ich an mehreren Computern oder am Handy üben?',
+            'Leg deinen Tab-Ordner in einen Cloud-Ordner (OneDrive, Dropbox, Nextcloud…); mit Chrome oder Edge wandert die library.json mit. Mit Firefox nimmst du sie per „library.json herunterladen“ und „library.json einlesen“ mit. Am Handy (Chrome auf Android) öffnest du einen Ordner auf dem Handy; er hat seine eigenen Übungsdaten.',
+          ],
+        ],
+      },
+      {
+        title: 'Üben',
+        questions: [
+          [
+            'Wie loope ich eine Stelle?',
+            <>
+              Über Takte ziehen, oder einen Takt anklicken und einen anderen mit Shift-Klick. <kbd>L</kbd> schaltet den
+              Loop an und aus. Mit <b>▾</b> daneben tippst du die Takte ein und stellst eine Pause zwischen den
+              Wiederholungen ein. Der kleine Knopf neben Play (<kbd>Esc</kbd>) springt zurück an den Anfang des Loops.
+            </>,
+          ],
+          [
+            'Wie übe ich langsamer?',
+            <>
+              Tempo von 25 bis 150 % mit <kbd>+</kbd> und <kbd>−</kbd>, mit Metronom und Einzählen (<b>▾</b> neben dem
+              Metronom: Einzählen, Klang, Akzente, Lautstärke). Der <b>Tempo-Trainer</b> fängt langsam an und wird nach
+              einer festen Zahl von Wiederholungen schneller.
+            </>,
+          ],
+          [
+            'Wie teile ich einen Song in Abschnitte?',
+            'Speichere einen Loop als Abschnitt oder übernimm die Marker des Songs. Klick auf einen Abschnitt loopt ihn, Shift-Klick verkettet mehrere. Jeder Abschnitt hat seinen eigenen Status und sein schnellstes sauberes Tempo.',
+          ],
+          [
+            'Wann zählt ein Tempo als geschafft?',
+            <>
+              Nur wenn du es mit <b>✓ Sauber</b> bestätigst (<kbd>C</kbd>; am Handy unter ⋯ → Üben). Abspielen allein
+              zählt nie als Bestmarke.
+            </>,
+          ],
+          [
+            'Wie sehe ich nur Tabs oder nur Noten?',
+            <>
+              <b>Noten + Tabs · Noten · Tabs</b> neben dem Titel (am Handy unter ⋯ → Klang). Bei Tabs allein bleibt der
+              Rhythmus sichtbar: Hälse und Balken unter den Bundzahlen. Die Wahl gilt auf diesem Gerät für alle Songs.
+            </>,
+          ],
+          [
+            'Kann ich mit Capo oder anderem Gitarrenklang spielen?',
+            <>
+              Unter <b>Klang</b> neben dem Titel (am Handy ⋯ → Klang): <b>Capo</b> stellt ein, wie die Wiedergabe
+              klingt, mit oder ohne Capo, egal wie der Tab notiert ist; <b>Gitarre</b> spielt die Gitarrenspuren als
+              Akustik, Nylon, Clean, Crunch oder Verzerrt. Der Tab selbst bleibt unverändert.
+            </>,
+          ],
+          [
+            'Wie blende ich alles andere aus?',
+            <>
+              Der Knopf für den <b>Fokusmodus</b> unten rechts im Tab (<kbd>F</kbd>) zeigt nur die Noten und eine kleine
+              Leiste mit Play, Tempo, Abschnitten und ✓ Sauber. <b>− 100 % +</b> macht die Noten kleiner oder größer, von
+              70 bis 175 %.
+            </>,
+          ],
+          [
+            'Wie übe ich mit PDFs oder Fotos?',
+            'Zwei Seiten nebeneinander wie auf dem Notenständer oder eine scrollende Spalte. Umblättern mit den Pfeiltasten oder Bild auf/ab, das senden die meisten Fußschalter. Das Metronom dort kennt Taktarten wie 6/8 oder 7/8, Akzente und Unterteilungen.',
+          ],
+        ],
+      },
+      {
+        title: 'Planen',
+        questions: [
+          [
+            'Was übe ich heute?',
+            'Der Plan stellt die Liste für heute aus deiner Routine oder aus Vorschlägen zusammen: Songs, die du lernst oder auffrischst, zuerst die, die einem offenen Wochenziel helfen, dann die am längsten liegengebliebenen. ▶ öffnet ein Stück beim nächsten Abschnitt. Gib einem Eintrag eine Zeit, dann erinnert dich der Player, wenn sie um ist.',
+          ],
+          [
+            'Wie setze ich mir Ziele?',
+            'Ein Tagesziel in Minuten und Wochenziele wie „Klassik: 2 Songs“; sie zählen von selbst, oder du hakst sie ab. Hast du dein Ziel erreicht, bewerte den Tag: zäh, okay oder super.',
+          ],
+          [
+            'Wo sehe ich meinen Fortschritt?',
+            'Im Verlauf: jede Minute im Kalender, und pro Song Status-Phasen, Sessions und Tempo-Kurve.',
+          ],
+        ],
+      },
+    ],
+    keysTitle: 'Tasten',
+    keys: [
+      [['Leertaste'], 'Play / Pause'],
+      [['Esc'], 'Zurück zum Loop-Anfang'],
+      [['L'], 'Loop an / aus'],
+      [['+', '−'], 'Tempo'],
+      [['C'], '✓ Sauber'],
+      [['F'], 'Fokusmodus'],
+      [['T'], 'Übungstimer'],
+      [['M'], 'Metronom (Noten)'],
+      [['←', '→'], 'Umblättern (Noten, Fußschalter)'],
+      [['?'], 'Alle Tasten'],
+    ],
+  },
+
   info: {
     tabs: { why: 'Warum Riff ’n’ Griff', guide: 'Anleitung', imprint: 'Impressum', privacy: 'Datenschutz' },
     about: 'Über Riff ’n’ Griff',
-    openFull: 'In voller Größe öffnen',
     supportTitle: 'Riff ’n’ Griff unterstützen',
     supportText:
       'Riff ’n’ Griff ist kostenlos und bleibt es: keine Werbung, kein Konto, kein Tracking. Wenn es dir beim Üben hilft, kannst du etwas zu Hosting und neuen Funktionen beitragen. Jeder Betrag hilft, genauso wie ein Fehlerbericht oder eine Idee auf GitHub.',
@@ -656,52 +868,33 @@ export const de: Messages = {
     next: 'Weiter',
     slideOf: (i, n, title) => `${i} von ${n}: ${title}`,
     tour: [
-      { shot: 'song', label: 'Player', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Tab und Notenschrift aus deinen Guitar-Pro-Dateien. Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Einzählen.' },
-      { shot: 'song-sections', label: 'Abschnitte', title: 'Einen Song Teil für Teil lernen', text: 'Intro, Strophe, Solo: Jeder Abschnitt hat seinen eigenen Status, ein Zieltempo und das schnellste Tempo, das du als sauber bestätigt hast.' },
-      { shot: 'trainer', label: 'Tempo-Trainer', title: 'Schritt für Schritt schneller', text: 'Fang langsam an. Der Trainer loopt die Stelle und erhöht das Tempo nach einer festen Zahl von Wiederholungen, bis zu deinem Ziel.' },
-      { shot: 'sheet', label: 'Noten', title: 'PDFs und Fotos auf dem Notenständer', text: 'Noten neben deinen Tabs: zwei Seiten nebeneinander, Umblättern per Pfeiltaste oder Fußschalter, ein Übungstimer.' },
-      { shot: 'today', label: 'Heute', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel, Wochenziele und ein Plan: deine eigene Routine oder Vorschläge aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
-      { shot: 'library', label: 'Bibliothek', title: 'Eine Bibliothek, die Ordnung hält', text: 'Status, Tags aus deinen Ordnern, Quelle und Notizen. Tabs, PDFs und Fotos von Noten nebeneinander.' },
-      { shot: 'history', label: 'Kalender', title: 'Jede Minute zählt', text: 'Übungszeit wird beim Spielen erfasst: Kalender, Serie, Minuten pro Woche, Zeit pro Song.' },
-      { shot: 'history-songs', label: 'Fortschritt', title: 'Fortschritt pro Song', text: 'Von der Merkliste bis „sitzt“: Status-Phasen, Sessions und das erreichte Tempo, Song für Song.' },
+      { shot: 'song-sections', label: 'Üben', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Tempo-Trainer. Teile einen Song in Abschnitte, jeder mit dem Tempo, das du als sauber bestätigt hast.' },
+      { shot: 'notation', label: 'Noten oder Tabs', title: 'Lies, wie du willst', text: 'Noten und Tabs, nur Noten oder nur Tabs: ein Schalter für alle deine Songs.' },
+      { shot: 'focus', label: 'Fokus', title: 'Nur du und die Noten', text: 'Eine Taste blendet alles andere aus. Eine schmale Leiste behält Play, Tempo, Abschnitte und ✓ Sauber griffbereit.' },
+      { shot: 'today', label: 'Plan', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel und ein Plan aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
+      { shot: 'analysis', label: 'Analyse', title: 'Sieh, wie du besser wirst', text: 'Jede Minute im Kalender, jeder Song mit Status und Tempo über die Zeit.' },
+      { shot: 'library', label: 'Bibliothek', title: 'Alles an einem Ort', text: 'Tabs, PDFs und Fotos von Noten, sortiert nach Status und nach Tags aus deinen Ordnern.' },
+      { shot: 'phones', only: 'computer', label: 'Am Handy', title: 'Üben, wo du willst', text: 'Dieselbe App auf dem Handy: Plan, Player und Fortschritt, für eine Hand gemacht.' },
+      { shot: 'computer', only: 'phone', label: 'Am Computer', title: 'Mehr Platz am großen Bildschirm', text: 'Am Computer siehst du mehr Takte, deine Abschnitte neben den Noten und den ganzen Verlauf auf einen Blick.' },
     ],
-    advantages: [
-      {
-        title: 'Du weißt immer, was du gerade lernst',
-        text: 'Jedes Stück hat einen Status: „Merkliste“, „In Arbeit“, „Sitzt“ oder „Auffrischen“. Ein Hinweis hält dich bei fünf Songs gleichzeitig, und „Heute“ plant dein Üben rund um ein Tagesziel und deine Wochenziele.',
-      },
-      {
-        title: 'Abschnitte mit eigenem Tempo',
-        text: 'Teile einen Song in Intro, Strophe oder Solo. Jeder Abschnitt zeigt, wie gut er sitzt, welches Tempo du anpeilst und das schnellste, das du sauber gespielt hast. Das bestätigst du selbst, bloßes Mithören zählt also nie.',
-      },
-      {
-        title: 'Ein Tempo-Trainer, der steigert',
-        text: 'Lege Starttempo, Ziel, Schrittweite und Wiederholungen fest. Der Trainer loopt die Stelle und wird Schritt für Schritt schneller, so springst du nie zu früh aufs volle Tempo.',
-      },
-      {
-        title: 'Eine Bibliothek, die Ordnung hält',
-        text: 'Ordner werden zu Tags. Filtere nach Status, Tag oder Typ, blende Tags aus, die du nicht sehen willst, und behalte Quelle und Notizen bei jedem Stück.',
-      },
-      {
-        title: 'Jede Session im Kalender',
-        text: 'Spielzeit wird von selbst erfasst. Sieh deine Serie, Minuten pro Woche und eine Zeitleiste pro Song mit Status und Tempo.',
-      },
-      {
-        title: 'Deine Dateien bleiben deine',
-        text: 'Kein Konto, kein Upload. Deine Daten bleiben auf deinem Computer: in einer library.json in deinem Ordner (Firefox: im Browser), du kannst sie sichern, und alles funktioniert offline.',
-      },
+    pillars: [
+      { icon: 'practice', title: 'Üben', lead: 'Jede Stelle, bis sie sitzt.', points: ['Loops, Tempo ab 25 %, Metronom', 'Abschnitte mit sauberem Tempo', 'Noten oder Tabs, Fokusmodus'] },
+      { icon: 'plan', title: 'Planen', lead: 'Wissen, was heute dran ist.', points: ['Status für jeden Song', 'Tagesziel und Plan', 'Kalender und Fortschritt'] },
+      { icon: 'yours', title: 'Deins', lead: 'Deine Tabs, dein Rechner.', points: ['Kein Konto, kein Upload', 'Funktioniert offline', 'Kostenlos, ohne Werbung'] },
     ],
     compare: [
-      ['Musik', 'Der Katalog der Seite', 'Die Tabs, PDFs und Fotos, die du schon hast'],
-      ['Was du gerade lernst', 'Eine Favoritenliste', 'Status für jedes Stück, ein Hinweis bei mehr als fünf, ein Plan für heute'],
-      ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status, Ziel und bestätigtem sauberen Tempo'],
-      ['Schneller werden', 'Ein Tempo-Regler', 'Tempo-Trainer, der Schritt für Schritt steigert'],
-      ['Übungsverlauf', '–', 'Jede Session erfasst: Kalender, Serie, Zeitleiste pro Song'],
-      ['Deine Daten', 'Ein Konto auf ihren Servern', 'Auf deinem Computer: library.json in deinem Ordner (Firefox: im Browser)'],
+      ['Deine eigenen Tabs, PDFs, Fotos', 'ihr Katalog'],
+      ['Status für jeden Song', 'Favoriten'],
+      ['Fortschritt pro Abschnitt', ''],
+      ['Tempo Schritt für Schritt steigern', 'Regler'],
+      ['Übungsverlauf', ''],
+      ['Ohne Konto', ''],
     ],
+    yes: 'ja',
+    no: 'nein',
     ready: (
       <>
-        <b>Bereit?</b> Öffne deinen Tab-Ordner, setz ein paar Songs auf „In Arbeit“, und „Heute“ plant dein Üben.{' '}
+        <b>Bereit?</b> Öffne deinen Tab-Ordner, setz ein paar Songs auf „In Arbeit“, und „Plan“ stellt dein Üben zusammen.{' '}
         <a href="#/guide">Anleitung</a>
       </>
     ),
