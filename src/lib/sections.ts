@@ -68,6 +68,16 @@ export function addSection(list: Section[], range: BarRange, name = ''): Section
   return sortSections([...list, s]);
 }
 
+/**
+ * Where the next section probably goes after adding `range`: right behind it and just as long, cut at
+ * the song's end. Null when the song ends there.
+ */
+export function followingRange(range: BarRange, barCount: number): BarRange | null {
+  const from = range.toBar + 1;
+  if (from >= barCount) return null;
+  return { fromBar: from, toBar: Math.min(from + range.toBar - range.fromBar, barCount - 1) };
+}
+
 export function updateSection(list: Section[], id: string, patch: Partial<Section>): Section[] {
   return sortSections(list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
 }

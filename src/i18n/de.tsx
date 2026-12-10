@@ -465,6 +465,7 @@ export const de: Messages = {
     chipTitle: (bars, status) => `${bars} · ${status}. Klick zum Loopen, Shift-Klick zum Verketten.`,
     cleanTitle: (tempo) => `Sauber bei ${tempo}% gespielt? Bestätige es (C). Nur bestätigte Tempi zählen als deine Bestmarke.`,
     cleanAt: (tempo) => `✓ Sauber bei ${tempo}%`,
+    exists: (bars) => `${bars} ist schon ein Abschnitt`,
     addTitle: (bars) => `${bars} als Abschnitt hinzufügen`,
     add: '+ Loop als Abschnitt',
     importMarkers: (n) => `${n} ${n1(n, 'Marker', 'Marker')} übernehmen`,
