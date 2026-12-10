@@ -13,4 +13,6 @@ applyTheme();
 applyLang();
 registerSW({ immediate: true });
 void tryResume();
-render(<App />, document.getElementById('app')!);
+const root = document.getElementById('app')!;
+root.replaceChildren(); // index.html's static intro (for crawlers) gives way to the app
+render(<App />, root);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The app has one page; its views are hash routes (#/library …), which search engines don't index separately. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://riffgriff.com/</loc>
+  </url>
+</urlset>

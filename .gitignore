@@ -24,3 +24,8 @@ public/pdfjs/
 __pycache__/
 # The demo library the app ships (self-written or public domain, built by scripts/demo_files.py)
 !public/demo/**
+# Link preview image and PNG app icons (scripts/social/social_images.py)
+!public/og-image.jpg
+!public/apple-touch-icon.png
+!public/icon-192.png
+!public/icon-512.png
