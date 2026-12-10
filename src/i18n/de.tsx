@@ -685,14 +685,14 @@ export const de: Messages = {
     next: 'Weiter',
     slideOf: (i, n, title) => `${i} von ${n}: ${title}`,
     tour: [
-      { shot: 'song', label: 'Player', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Tab und Notenschrift aus deinen Guitar-Pro-Dateien. Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Einzählen.' },
-      { shot: 'song-sections', label: 'Abschnitte', title: 'Einen Song Teil für Teil lernen', text: 'Intro, Strophe, Solo: Jeder Abschnitt hat seinen eigenen Status und das schnellste Tempo, das du als sauber bestätigt hast.' },
-      { shot: 'trainer', label: 'Tempo-Trainer', title: 'Schritt für Schritt schneller', text: 'Fang langsam an. Der Trainer loopt die Stelle und erhöht das Tempo nach einer festen Zahl von Wiederholungen, bis zu deinem Ziel.' },
-      { shot: 'sheet', label: 'Noten', title: 'PDFs und Fotos auf dem Notenständer', text: 'Noten neben deinen Tabs: zwei Seiten nebeneinander, Umblättern per Pfeiltaste oder Fußschalter, ein Übungstimer.' },
-      { shot: 'today', label: 'Heute', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel, Wochenziele und ein Plan: deine eigene Routine oder Vorschläge aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
-      { shot: 'library', label: 'Bibliothek', title: 'Eine Bibliothek, die Ordnung hält', text: 'Status, Tags aus deinen Ordnern, Quelle und Notizen. Tabs, PDFs und Fotos von Noten nebeneinander.' },
-      { shot: 'history', label: 'Kalender', title: 'Jede Minute zählt', text: 'Übungszeit wird beim Spielen erfasst: Kalender, Serie, Minuten pro Woche, Zeit pro Song.' },
-      { shot: 'history-songs', label: 'Fortschritt', title: 'Fortschritt pro Song', text: 'Von der Merkliste bis „sitzt“: Status-Phasen, Sessions und das erreichte Tempo, Song für Song.' },
+      { shot: 'song-sections', label: 'Üben', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Tempo-Trainer. Teile einen Song in Abschnitte, jeder mit dem Tempo, das du als sauber bestätigt hast.' },
+      { shot: 'notation', label: 'Noten oder Tabs', title: 'Lies, wie du willst', text: 'Noten und Tabs, nur Noten oder nur Tabs: ein Schalter für alle deine Songs.' },
+      { shot: 'focus', label: 'Fokus', title: 'Nur du und die Noten', text: 'Eine Taste blendet alles andere aus. Eine schmale Leiste behält Play, Tempo, Abschnitte und ✓ Sauber griffbereit.' },
+      { shot: 'today', label: 'Heute', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel und ein Plan aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
+      { shot: 'analysis', label: 'Analyse', title: 'Sieh, wie du besser wirst', text: 'Jede Minute im Kalender, jeder Song mit Status und Tempo über die Zeit.' },
+      { shot: 'library', label: 'Bibliothek', title: 'Alles an einem Ort', text: 'Tabs, PDFs und Fotos von Noten, sortiert nach Status und nach Tags aus deinen Ordnern.' },
+      { shot: 'phones', only: 'computer', label: 'Am Handy', title: 'Üben, wo du willst', text: 'Dieselbe App auf dem Handy: Plan, Player und Fortschritt, für eine Hand gemacht.' },
+      { shot: 'computer', only: 'phone', label: 'Am Computer', title: 'Mehr Platz am großen Bildschirm', text: 'Am Computer siehst du mehr Takte, deine Abschnitte neben den Noten und den ganzen Verlauf auf einen Blick.' },
     ],
     advantages: [
       {

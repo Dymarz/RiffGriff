@@ -232,8 +232,11 @@ npm run preview    # serve dist/ on :4173
   `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
   `public/screenshots/*.webp` (committed, precached). It loads the demo library (see "Demo" below) into OPFS,
   dated 2026-12-05 with the clock frozen there. Regenerate after UI changes.
-  `--phone` writes the phone set for the tour on phones to `public/screenshots/phone/` (412×915 touch, stored at
-  1.5×); `FeatureTour` picks it with `useMedia(PHONE)`. Regenerate both after UI changes.
+  One run writes both sets: computer (1440×900) and the phone set for the tour on phones in
+  `public/screenshots/phone/` (412×915 touch, stored at 1.5×); `FeatureTour` picks it with `useMedia(PHONE)`.
+  Tour slides that combine captures (analysis, notation views, the other device) are laid out in
+  `scripts/tour_stage.html` and rendered by `compose()`; `--raw <dir>` keeps the captures to tune that layout.
+  Tour slides live in `info.tour` (en/de, `TourSlide`); `only: 'phone' | 'computer'` limits a slide to one tour.
   Sheet music: the generator renders notation to SVG in Node (alphaTab `ScoreRenderer`, engine `svg`, Bravura
   via `@font-face`) into `<out>/.render/*.pdf.html`; screenshots.py prints those to PDF with Chromium. Set
   `staff.displayTranspositionPitch = 0` for non-guitar notation, else it is written an octave up.

@@ -693,15 +693,15 @@ export const en = {
     next: 'Next',
     slideOf: (i: number, n: number, title: string) => `${i} of ${n}: ${title}`,
     tour: [
-      { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25 %, metronome and count-in.' },
-      { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status and the fastest tempo you have confirmed as clean.' },
-      { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
-      { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
-      { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal, weekly goals and a plan: your own routine, or suggestions from the songs you are learning, each at its next section.' },
-      { shot: 'library', label: 'Library', title: 'A library that stays in order', text: 'Status, tags from your folders, source and notes. Tabs, PDFs and photos of sheet music side by side.' },
-      { shot: 'history', label: 'Calendar', title: 'Every minute counted', text: 'Practice time is logged while you play: calendar, streak, minutes per week, time per song.' },
-      { shot: 'history-songs', label: 'Progress', title: 'Progress per song', text: 'From wishlist to mastered: status phases, sessions and the tempo you reached, song by song.' },
-    ],
+      { shot: 'song-sections', label: 'Practice', title: 'Your own tabs, ready to practice', text: 'Loop any bars, slow down to 25 %, metronome and tempo trainer. Split a song into sections, each with the tempo you confirmed as clean.' },
+      { shot: 'notation', label: 'Notation or tab', title: 'Read it your way', text: 'Notation and tab, only notation or only tab: one switch for all your songs.' },
+      { shot: 'focus', label: 'Focus', title: 'Just you and the score', text: 'One key hides everything else. A slim bar keeps play, tempo, sections and ✓ Clean at hand.' },
+      { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal and a plan from the songs you are learning, each at its next section.' },
+      { shot: 'analysis', label: 'Analysis', title: 'See yourself getting better', text: 'Every minute in the calendar, every song with its status and tempo over time.' },
+      { shot: 'library', label: 'Library', title: 'Everything in one place', text: 'Tabs, PDFs and photos of sheet music, sorted by status and by tags from your folders.' },
+      { shot: 'phones', only: 'computer', label: 'On your phone', title: 'Practice anywhere', text: 'The same app on your phone: plan, player and progress, laid out for one hand.' },
+      { shot: 'computer', only: 'phone', label: 'On a computer', title: 'More room on a big screen', text: 'On a computer you see more bars, your sections beside the score and the whole history at a glance.' },
+    ] as TourSlide[],
     advantages: [
       {
         title: 'You always know what you are learning',
@@ -763,5 +763,8 @@ export const en = {
 };
 
 export type Messages = typeof en;
+
+/** One slide of the feature tour; `only` limits it to the tour on a phone or on a computer. */
+export type TourSlide = { shot: string; label: string; title: string; text: string; only?: 'phone' | 'computer' };
 /** Rich text: a message that is markup rather than a plain string. */
 export type Rich = ComponentChildren;

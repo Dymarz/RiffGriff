@@ -3,10 +3,11 @@
 Needs a running build: `npm run build && npm run preview` (http://localhost:4173/).
 Run with uv, which brings Playwright along:
 
-    uv run --with playwright --with pillow scripts/screenshots.py [--url URL] [--theme ID ...] [--out DIR] [--phone]
+    uv run --with playwright --with pillow scripts/screenshots.py [--url URL] [--theme ID ...] [--out DIR]
 
-Without --out the images go to public/screenshots/ as WebP; with --phone (a 412x915 touch screen, for the tour
-on phones) to public/screenshots/phone/. Chromium: the one Playwright installed
+Without --out the images go to public/screenshots/ as WebP, the phone set (a 412x915 touch screen, for the tour
+on phones) to public/screenshots/phone/. Some tour slides are composed from several captures (analysis,
+notation views, the other device): tour_stage.html lays them out, compose() renders them. Chromium: the one Playwright installed
 (`uv run --with playwright playwright install chromium`) or the path in $CHROMIUM.
 """
 
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TODAY = "2026-12-05"  # fixed, so the history charts look the same on every run
 SIZE = {"width": 1440, "height": 900}
 PHONE = {"width": 412, "height": 915}
-# Phone shots are taken at 2x and stored at 1.5x: sharp enough on a phone, and small for the precache.
+# All shots are taken at 2x; computer shots are stored at 1x, phone shots at 1.5x (small for the precache).
 PHONE_STORED = (618, 1372)
 
 # showDirectoryPicker can't be automated: hand the app a folder in the origin private file system.
@@ -81,16 +82,24 @@ def demo_files(browser: Browser) -> list[tuple[str, str]]:
     return files
 
 
-def save(page: Page, out: Path, name: str, clip=None, phone=False) -> None:
+def save(page: Page, out: Path, name: str, phone=False) -> None:
+    """Saves the viewport as <name>.webp: computers at 1440x900, phones at 618x1372 (both taken at 2x)."""
     if not phone:
         page.mouse.move(SIZE["width"] - 1, SIZE["height"] - 1)  # no hover highlights
     page.wait_for_timeout(400)
-    png = page.screenshot(clip=clip, animations="disabled")
-    img = Image.open(io.BytesIO(png))
-    if phone:
-        img = img.convert("RGB").resize(PHONE_STORED, Image.LANCZOS)
+    img = Image.open(io.BytesIO(page.screenshot(animations="disabled"))).convert("RGB")
+    img = img.resize(PHONE_STORED if phone else (SIZE["width"], SIZE["height"]), Image.LANCZOS)
     img.save(out / f"{name}.webp", quality=82 if phone else 86, method=6)
     print(f"  {name}.webp {img.width}x{img.height}")
+
+
+def raw(page: Page, raw_dir: Path, name: str, locator=None) -> None:
+    """A 2x PNG for the composed slides (tour_stage.html): the viewport or one element."""
+    vp = page.viewport_size
+    page.mouse.move(vp["width"] - 1, vp["height"] - 1)  # no hover highlights
+    page.wait_for_timeout(400)
+    target = locator if locator is not None else page
+    target.screenshot(path=str(raw_dir / f"{name}.png"), animations="disabled")
 
 
 def wait_for_score(page: Page) -> None:
@@ -98,7 +107,40 @@ def wait_for_score(page: Page) -> None:
     page.wait_for_timeout(1500)
 
 
-def shoot(page: Page, url: str, out: Path) -> None:
+def with_view(page: Page, url: str, path: str, view: str) -> None:
+    """Opens a song with notation + tab, notation only or tab only (the per-device setting)."""
+    page.evaluate(f"localStorage.setItem('riffgriff.notationView', '{view}')")
+    page.goto(url + "#/song/" + path)
+    page.reload()
+    wait_for_score(page)
+    # Start at the top: where the player scrolls to (the last loop) differs between the views.
+    page.evaluate("document.querySelector('.score-scroll').scrollTop = 0")
+
+
+ROMANCE = "Classical%2FRomance.gp"
+GALLOP = "Metal%2FIron%20Gallop.gp"
+
+
+def history_pieces(page: Page, url: str, raw_dir: Path, prefix: str) -> None:
+    """Calendar (November, a full month), the Songs timeline over 4 weeks with Iron Gallop opened."""
+    page.goto(url + "#/history")
+    page.wait_for_selector(".history-bar")
+    page.get_by_role("tab", name="Overview").click()
+    page.wait_for_timeout(500)
+    if prefix == "d":
+        page.screenshot(path=str(raw_dir / "d-history-bar.png"), clip={"x": 0, "y": 0, "width": 1440, "height": 50})
+        raw(page, raw_dir, "d-stats", page.locator(".stats"))
+        raw(page, raw_dir, "d-weeks", page.locator(".history section").first)
+    page.get_by_role("button", name="Previous month").click()
+    raw(page, raw_dir, f"{prefix}-calendar", page.locator(".calendar-card"))
+    page.get_by_role("tab", name="Songs").click()
+    page.get_by_role("button", name="4 weeks").click()
+    page.locator(".tl-row", has_text="Iron Gallop").first.click()
+    page.wait_for_timeout(500)
+    raw(page, raw_dir, f"{prefix}-timeline", page.locator(".timeline-card"))
+
+
+def shoot(page: Page, url: str, out: Path, raw_dir: Path) -> None:
     page.goto(url)
     page.wait_for_selector(".start")
     page.get_by_role("button", name="Choose your tab folder").click()
@@ -109,85 +151,92 @@ def shoot(page: Page, url: str, out: Path) -> None:
     page.wait_for_selector("table.songs")
     save(page, out, "library")
 
-    page.goto(url + "#/song/" + "Classical%2FRomance.gp")
+    page.goto(url + "#/song/" + ROMANCE)
     wait_for_score(page)
-    save(page, out, "song")
+    save(page, out, "song")  # also the Open Graph image (index.html)
 
-    page.goto(url + "#/song/" + "Metal%2FIron%20Gallop.gp")
+    page.goto(url + "#/song/" + GALLOP)
     wait_for_score(page)
     save(page, out, "song-sections")
-
-    page.goto(url + "#/song/" + "Folk%2FHouse%20of%20the%20Rising%20Sun.gp")
-    wait_for_score(page)
-    page.get_by_role("button", name="Tempo trainer").click()
-    save(page, out, "trainer")
-
-    page.goto(url + "#/song/" + "Classical%2FPetzold%2FMinuet%20in%20G.pdf")
-    page.wait_for_selector("canvas", timeout=30000)
+    page.keyboard.press("f")
     page.wait_for_timeout(1500)
-    save(page, out, "sheet")
+    save(page, out, "focus")
+    page.keyboard.press("f")
+
+    for view in ["both", "score", "tab"]:
+        with_view(page, url, ROMANCE, view)
+        raw(page, raw_dir, f"d-romance-{view}")
+    page.evaluate("localStorage.setItem('riffgriff.notationView', 'both')")
 
     page.goto(url + "#/history")
     page.wait_for_selector(".history-bar")
-    save(page, out, "history")
     page.get_by_role("tab", name="Songs").click()
-    save(page, out, "history-songs")
+    save(page, out, "history-songs")  # for the Guide
+    history_pieces(page, url, raw_dir, "d")
 
 
-def shoot_phone(page: Page, url: str, out: Path) -> None:
-    """The same tour slides on a phone: player bar at the bottom, the rest in the ⋯ drawer."""
-    save_ = lambda name: save(page, out, name, phone=True)
+def shoot_phone(page: Page, url: str, out: Path, raw_dir: Path) -> None:
+    """The phone tour: player bar at the bottom, the rest in the ⋯ drawer."""
     page.goto(url)
     page.wait_for_selector(".start")
     page.get_by_role("button", name="Choose your tab folder").click()
     page.wait_for_selector(".today-plan")
-    save_("today")
+    save(page, out, "today", phone=True)
+    raw(page, raw_dir, "p-today")
 
     page.goto(url + "#/library")
     page.wait_for_selector(".phone-list")
-    save_("library")
+    save(page, out, "library", phone=True)
 
-    page.goto(url + "#/song/" + "Classical%2FRomance.gp")
+    # Practice: the player with the section chips on top.
+    page.goto(url + "#/song/" + ROMANCE)
     wait_for_score(page)
-    save_("song")
+    save(page, out, "song-sections", phone=True)
+    raw(page, raw_dir, "p-song")
 
-    # Sections: the ⋯ drawer's Sections tab.
-    page.goto(url + "#/song/" + "Metal%2FIron%20Gallop.gp")
+    page.goto(url + "#/song/" + GALLOP)
     wait_for_score(page)
-    page.locator(".phone-player .more").click()
-    page.locator(".song-drawer").get_by_role("tab", name="Sections").click()
-    save_("song-sections")
-    page.locator(".song-drawer .drawer-close").click()
-
-    page.goto(url + "#/song/" + "Folk%2FHouse%20of%20the%20Rising%20Sun.gp")
-    wait_for_score(page)
-    page.locator(".phone-player .more").click()
-    page.locator(".song-drawer").get_by_role("switch", name="Tempo trainer").click()
-    page.locator(".song-drawer .drawer-close").click()
-    save_("trainer")
-
-    page.goto(url + "#/song/" + "Classical%2FPetzold%2FMinuet%20in%20G.pdf")
-    page.wait_for_selector("canvas", timeout=30000)
+    page.get_by_role("button", name="Focus mode: only the score").click()
     page.wait_for_timeout(1500)
-    save_("sheet")
+    save(page, out, "focus", phone=True)
+
+    for view in ["both", "score", "tab"]:
+        with_view(page, url, ROMANCE, view)
+        raw(page, raw_dir, f"p-romance-{view}")
+    page.evaluate("localStorage.setItem('riffgriff.notationView', 'both')")
 
     page.goto(url + "#/history")
     page.wait_for_selector(".history-bar")
-    save_("history")
     page.get_by_role("tab", name="Songs").click()
-    page.evaluate("document.querySelector('.timeline-card').scrollIntoView({block: 'start'})")
-    save_("history-songs")
+    raw(page, raw_dir, "p-history-songs")
+    history_pieces(page, url, raw_dir, "p")
+
+
+def compose(browser: Browser, raw_dir: Path, out: Path) -> None:
+    """Renders the composed slides of tour_stage.html from the raw captures."""
+    shutil.copy(ROOT / "scripts/tour_stage.html", raw_dir / "stage.html")
+    page = browser.new_page(viewport={"width": 1500, "height": 1400}, device_scale_factor=2)
+    page.goto((raw_dir / "stage.html").as_uri())
+    page.wait_for_timeout(800)
+    for section in page.locator("section[id]").all():
+        name = section.get_attribute("id")
+        phone = name.endswith("-phone")
+        img = Image.open(io.BytesIO(section.screenshot())).convert("RGB")
+        img = img.resize(PHONE_STORED if phone else (SIZE["width"], SIZE["height"]), Image.LANCZOS)
+        target = out / "phone" if phone else out
+        file = name.removesuffix("-phone")
+        img.save(target / f"{file}.webp", quality=82 if phone else 86, method=6)
+        print(f"  {'phone/' if phone else ''}{file}.webp {img.width}x{img.height}")
+    page.close()
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:4173/")
     ap.add_argument("--theme", action="append", help="theme id(s); default: amp")
-    ap.add_argument("--out", type=Path, default=None)
-    ap.add_argument("--phone", action="store_true", help="phone screenshots (412x915, touch) for the tour on phones")
+    ap.add_argument("--out", type=Path, default=ROOT / "public/screenshots")
+    ap.add_argument("--raw", type=Path, help="keep the raw captures for tour_stage.html here (to tune its layout)")
     args = ap.parse_args()
-    if args.out is None:
-        args.out = ROOT / ("public/screenshots/phone" if args.phone else "public/screenshots")
 
     with sync_playwright() as pw:
         exe = os.environ.get("CHROMIUM")
@@ -195,19 +244,25 @@ def main() -> None:
         files = demo_files(browser)
         for theme in args.theme or ["amp"]:
             out = args.out if not args.theme or len(args.theme) == 1 else args.out / theme
-            out.mkdir(parents=True, exist_ok=True)
+            (out / "phone").mkdir(parents=True, exist_ok=True)
+            raw_dir = args.raw or Path(tempfile.mkdtemp(prefix="riffgriff-tour-"))
+            raw_dir.mkdir(parents=True, exist_ok=True)
             print(f"{theme} -> {out}")
-            if args.phone:
-                ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
-            else:
-                ctx = browser.new_context(viewport=SIZE, device_scale_factor=1, service_workers="block")
-            # Screenshots are English in every language of the app.
-            ctx.add_init_script(INIT + CLOCK + f"localStorage.setItem('riffgriff.theme', '{theme}'); localStorage.setItem('riffgriff.lang', 'en');")
-            page = ctx.new_page()
-            page.goto(args.url)
-            page.evaluate(WRITE_FILES, files)
-            (shoot_phone if args.phone else shoot)(page, args.url, out)
-            ctx.close()
+            for phone in (False, True):
+                if phone:
+                    ctx = browser.new_context(viewport=PHONE, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
+                else:
+                    ctx = browser.new_context(viewport=SIZE, device_scale_factor=2, service_workers="block")
+                # Screenshots are English in every language of the app.
+                ctx.add_init_script(INIT + CLOCK + f"localStorage.setItem('riffgriff.theme', '{theme}'); localStorage.setItem('riffgriff.lang', 'en');")
+                page = ctx.new_page()
+                page.goto(args.url)
+                page.evaluate(WRITE_FILES, files)
+                (shoot_phone if phone else shoot)(page, args.url, out / "phone" if phone else out, raw_dir)
+                ctx.close()
+            compose(browser, raw_dir, out)
+            if not args.raw:
+                shutil.rmtree(raw_dir)
         browser.close()
 
 
