@@ -6,7 +6,7 @@ Each playing shot becomes OUTDIR/<lang>/<shot>/ with 30 fps JPEG frames (f00000.
 becomes OUTDIR/<lang>/<still>.png. meta.json holds `bar2`: the time (s, in the clip) at which the second bar played
 starts, so the separately rendered audio (render_audio.mjs) lines up with the moving cursor.
 """
-import argparse, base64, json, os, shutil, time
+import argparse, base64, json, os, re, shutil, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright, Page
 
@@ -69,6 +69,9 @@ SHOTS = {
 }
 # A visible pointer for the recordings (headless screenshots have none): an arrow that follows the mouse and a
 # ring on every press; on touch screens only the ring.
+HIDE = """addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');
+  s.textContent = '.demo-bar, .toast { display: none !important; }'; document.head.append(s); });"""
+
 POINTER = """
 addEventListener('DOMContentLoaded', () => {
   const st = document.createElement('style');
@@ -133,7 +136,7 @@ def flow_sections(p: Page) -> None:
     click(p, p.locator(".section-bar .chip", has_text="Chorus"), 800, 1500)
     click(p, p.locator(".controls button", has_text="Trainer"), 800, 500)
     click(p, p.locator(".trainer button.primary"), 700, 2000)
-    click(p, p.locator(".section-bar .clean-button"), 800, 1800)
+    click(p, p.locator(".section-bar .chip-clean"), 800, 1800)
 
 
 def flow_routine(p: Page) -> None:
@@ -203,14 +206,13 @@ def ptap(p: Page, target, pause: int = 500) -> None:
 
 
 def flow_p_library(p: Page) -> None:
-    """Phone library: filter by status and tag, open a song's details."""
-    p.wait_for_timeout(500)
-    st = p.locator(".toolbar select").first
-    ptap(p, st, 200)
-    st.select_option(value="learning"); p.wait_for_timeout(1100)
-    ptap(p, p.locator(".tag-filter > button"), 700)
-    ptap(p, p.locator(".tag-list li", has_text="Classical").locator("button.tri.inc"), 900)
-    p.keyboard.press("Escape"); p.wait_for_timeout(500)
+    """Phone library: Filter → status Learning and tag Classical, show, open a song's details."""
+    p.wait_for_timeout(600)
+    ptap(p, p.locator(".filter-button"), 900)
+    d = p.locator(".filter-drawer")
+    ptap(p, d.locator(".status-learning"), 700)
+    ptap(p, d.locator(".tag-list li", has_text="Classical").locator("button.tri.inc"), 800)
+    ptap(p, d.locator(".filter-drawer-actions .primary"), 1100)
     ptap(p, p.locator(".phone-list li", has_text="Romance").locator(".pl-more"), 2000)
 
 
@@ -221,26 +223,46 @@ def flow_p_sections(p: Page) -> None:
     ptap(p, p.locator(".phone-player .play"), 1500)
     ptap(p, p.locator(".phone-player .more"), 800)
     d = p.locator(".song-drawer")
-    ptap(p, d.locator("button", has_text="Trainer").first, 700)
-    ptap(p, p.locator(".trainer button.primary"), 1800)
+    ptap(p, d.locator(".drawer-row", has_text=re.compile("trainer", re.I)).locator(".toggle"), 700)
+    ptap(p, d.locator(".drawer-close"), 700)
+    ptap(p, p.locator(".trainer button.primary"), 2200)
+    if not d.locator(".clean-button").is_visible():  # starting the trainer on the score closed the drawer
+        ptap(p, p.locator(".phone-player .more"), 800)
+        ptap(p, d.locator(".drawer-tabs button").first, 600)
     ptap(p, d.locator(".clean-button"), 1600)
     ptap(p, d.locator(".drawer-close"), 1200)
 
 
 def flow_p_routine(p: Page) -> None:
-    """Phone Today: edit the routine, add Iron Gallop's solo, done, start today with the routine, tick an item."""
-    p.wait_for_timeout(500)
-    ptap(p, p.locator(".tp-actions button").last, 900)
-    ptap(p, p.locator(".tp-actions button").first, 600)
-    form = p.locator(".tp-add")
-    ptap(p, form.locator("select").first, 200)
-    form.locator("select").first.select_option(label="Iron Gallop"); p.wait_for_timeout(400)
-    ptap(p, form.locator("select").nth(1), 200)
-    form.locator("select").nth(1).select_option(label="Solo"); p.wait_for_timeout(400)
-    ptap(p, form.locator("button.primary"), 900)
-    ptap(p, p.locator(".tp-actions button.primary"), 900)
-    ptap(p, p.locator(".tp-plan .segmented button").first, 1100)
-    ptap(p, p.locator(".tp-list .tp-check:not(.on)").first, 1600)
+    """Phone Plan: ⋯ → suggest songs for today, then tick off the first item."""
+    p.wait_for_timeout(700)
+    ptap(p, p.locator(".tp-menu"), 900)
+    ptap(p, p.locator(".tp-menu-drawer .drawer-row").nth(1), 1300)
+    ptap(p, p.locator(".tp-check:not(.on)").first, 900)
+    ptap(p, p.locator(".tp-check:not(.on)").first, 1600)
+
+
+def flow_p_notation(p: Page) -> None:
+    """Phone, Romance: ⋯ → Sound, switch Show: tab → notation → both, close the drawer."""
+    p.wait_for_timeout(600)
+    ptap(p, p.locator(".phone-player .more"), 800)
+    d = p.locator(".song-drawer")
+    ptap(p, d.locator(".drawer-tabs button").nth(2), 800)
+    sel = d.locator(".notation-view-select select")
+    for v in ["tab", "score", "both"]:
+        ptap(p, sel, 150)
+        sel.select_option(value=v); p.wait_for_timeout(1500)
+    ptap(p, d.locator(".drawer-close"), 1000)
+
+
+def flow_p_focus(p: Page) -> None:
+    """Phone, Iron Gallop: focus mode, play, a step faster, ✓ Clean."""
+    p.wait_for_timeout(600)
+    ptap(p, p.locator(".score-tools button").last, 1200)
+    bar = p.locator(".focus-bar")
+    ptap(p, bar.locator(".play"), 2200)
+    ptap(p, bar.locator(".phone-tempo + button"), 900)
+    ptap(p, bar.locator(".clean-button"), 1800)
 
 
 def flow_p_history(p: Page) -> None:
@@ -262,8 +284,7 @@ def flow_phone(p: Page) -> None:
                " const go = (n) => { const k = Math.min(1, (n - s) / 900); e.scrollTop = 250 * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(go); };"
                " requestAnimationFrame(go); })()")
     p.wait_for_timeout(1200)
-    row = p.locator(".tp-list li", has_text="Iron Gallop")
-    tap(p, row.locator("a, button", has_text="Üben").first if p.locator("html[lang=de]").count() else row.locator("a, button", has_text="Practice").first, 400)
+    tap(p, p.locator(".tp-row", has_text="Iron Gallop").locator(".tp-go"), 400)
     p.wait_for_selector(".at-surface svg, .at-surface > div", timeout=30000)
     p.wait_for_function("!document.querySelector('.play.primary').disabled", timeout=30000)
     p.wait_for_timeout(1300)
@@ -281,6 +302,8 @@ FLOWS = {
     "p_sections": (True, "song:gallop", flow_p_sections),
     "p_routine": (True, "#/", flow_p_routine),
     "p_histflow": (True, "#/history", flow_p_history),
+    "p_notation": (True, "song:romance", flow_p_notation),
+    "p_focus": (True, "song:gallop", flow_p_focus),
 }
 
 # Still pictures: name: (phone, route, selector to wait for)
@@ -297,6 +320,8 @@ STILLS = {
 def context(browser, phone: bool, lang: str):
     ctx = browser.new_context(service_workers="block", **(PHONE if phone else DESKTOP))
     ctx.add_init_script(f"localStorage.setItem('riffgriff.theme','amp');localStorage.setItem('riffgriff.lang','{lang}');")
+    # The ad shows the app, not the demo's "made-up data" bar or passing toasts.
+    ctx.add_init_script(HIDE)
     return ctx
 
 

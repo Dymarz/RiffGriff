@@ -1,7 +1,8 @@
 """Renders a promo clip from stage.html and the footage of capture.py, with the demo song as music.
 
     uv run --with playwright python scripts/promo/render.py FOOTDIR OUT.mp4 --style a|b --fmt wide|tall [--lang de|en]
-    uv run --with playwright python scripts/promo/render.py FOOTDIR OUT.mp4 --style c|d --music TRACK.mp3 --beats BEATS.json --start SEC
+    uv run --with playwright python scripts/promo/render.py FOOTDIR OUT.mp4 --style c|d|e --music TRACK.mp3 --beats BEATS.json --start SEC
+        [--hook ask|show]   (style e: the ~60 s tour ad, made for --fmt tall first)
 
 FOOTDIR is capture.py's output folder. Styles a and b: the music is the style's demo song, rendered by
 render_audio.mjs from the bar where the capture started playing, so the cursor in the footage and the music line up.
@@ -22,6 +23,8 @@ STYLES = {
     "c": ("Metal/Iron Gallop.gp", 5, ["d_gallop", "p_gallop"]),  # footage only; music from --music
     "d": ("Metal/Iron Gallop.gp", 5, ["d_gallop", "p_gallop", "d_libflow", "d_sections", "d_routine", "d_histflow", "p_flow",
           "p_libflow", "p_sections", "p_routine", "p_histflow"]),
+    "e": ("Metal/Iron Gallop.gp", 5, ["p_gallop", "p_sections", "p_notation", "p_focus", "p_routine", "p_histflow", "p_libflow",
+          "d_sections"]),
 }
 
 
@@ -35,8 +38,10 @@ def main():
     ap.add_argument("--music", type=Path, help="style c: the track")
     ap.add_argument("--beats", type=Path, help="style c: beats.py output for the track")
     ap.add_argument("--start", type=float, default=0, help="style c: where in the track the clip starts (s)")
+    ap.add_argument("--stills", help="only write PNGs of these clip times (s, comma-separated) next to OUT, to check a layout")
+    ap.add_argument("--hook", default="ask", choices=["ask", "show"], help="style e: how it opens")
     a = ap.parse_args()
-    if a.style in ("c", "d") and not (a.music and a.beats): ap.error("styles c and d need --music and --beats")
+    if a.style in ("c", "d", "e") and not (a.music and a.beats): ap.error("styles c, d and e need --music and --beats")
     song, bar, shots = STYLES[a.style]
     foot = (a.foot / a.lang).resolve()
     tmp = Path(tempfile.mkdtemp(prefix="promo-"))
@@ -58,9 +63,14 @@ def main():
         p = b.new_page(viewport={"width": w, "height": h})
         beats = [round(x - a.start, 4) for x in json.loads(a.beats.read_text())["beats"] if x >= a.start - 0.02] if a.beats else []
         p.add_init_script(f"window.META = {json.dumps(meta)}; window.FOOT = {json.dumps(foot.as_uri())}; window.BEATS = {json.dumps(beats)};")
-        p.goto((HERE / "stage.html").as_uri() + f"?style={a.style}&fmt={a.fmt}&lang={a.lang}")
+        p.goto((HERE / "stage.html").as_uri() + f"?style={a.style}&fmt={a.fmt}&lang={a.lang}&hook={a.hook}")
         p.evaluate("render(0)")
         dur = p.evaluate("DUR")
+        if a.stills:
+            for x in a.stills.split(","):
+                p.evaluate("t => render(t)", float(x))
+                p.screenshot(path=str(a.out.with_name(f"{a.out.stem}-{float(x):05.1f}.png")))
+            print("duration", dur); b.close(); return
         n = int(dur * FPS)
         enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(FPS),
                                 "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", str(video)],
