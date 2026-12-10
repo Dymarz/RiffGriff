@@ -98,7 +98,8 @@ npm run preview    # serve dist/ on :4173
   to `src/themes/fonts.css` and the fonts README (license!).
 
 ## Conventions
-- Code in English. SPEC.md and README.md are in German for now.
+- Code in English. SPEC.md is in German. README.md: the part for visitors (top, up to the line) is English and
+  must match the app (features, browsers, privacy); the development notes below it stay German.
 - UI texts: never hard-code them. English source in `src/i18n/en.tsx`, German in `src/i18n/de.tsx` (typed
   `Messages`, so tsc reports a missing German key). Read them with `t()` from `src/lib/i18n.ts`, usually
   `const L = t().<area>` inside a component (not module level, or a language switch won't re-render); `L`
