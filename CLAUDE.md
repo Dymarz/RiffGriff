@@ -262,7 +262,7 @@ npm run preview    # serve dist/ on :4173
   `refresh()` cancelled there just stays pending.
 - Phone layout: `PHONE` (max-width 700px, or a touch screen under 500 px high = phone turned sideways) and
   `useMedia` in `views/hooks.ts`; CSS repeats that query as `@media (max-width: 700px), (max-height: 500px) and (pointer: coarse)`. Structural changes go through
-  `useMedia(PHONE)` (app.tsx: top bar shows logo + save state only, `TabBar` from `PhoneNav.tsx` at the bottom,
+  `useMedia(PHONE)` (app.tsx: no top bar, only `PhoneSaveAlert` when saving failed; `TabBar` from `PhoneNav.tsx` at the bottom,
   hidden on a song page); pure layout through that `@media` query in the area's CSS file. Drawers that
   slide up from the bottom: `<Drawer>` (`Drawer.tsx`, styles in `styles/phone.css`). The shell is `100dvh`, so
   the tab bar stays above Chrome's address bar. On a phone the library is `library/PhoneList.tsx` (grouped by
@@ -278,7 +278,7 @@ npm run preview    # serve dist/ on :4173
   cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
   `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
   (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.
-  ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar. Sideways, the app's top bar is hidden on song pages.
+  ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar.
   Today on a phone: daily goal, plan, week (folded, `WeekCard collapsible`), mood last.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts

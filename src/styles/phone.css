@@ -140,12 +140,22 @@
   margin-right: 0.3rem;
 }
 
-/* ---------- top bar on a phone: logo and save state only */
+/* ---------- no top bar on a phone; the save state only when saving failed */
+.save-alert {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--danger);
+}
+.save-alert .save {
+  min-height: 2.5rem;
+  font-size: 0.9rem;
+  color: var(--danger);
+  border-color: var(--danger);
+}
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
-  .topbar {
-    gap: 0.6rem;
-    padding: 0.4rem 0.9rem;
-  }
   .demo-bar {
     padding: 0.4rem 0.9rem;
     font-size: 0.8rem;
@@ -264,9 +274,6 @@
 
 /* ---------- phone turned sideways: every pixel of height for the score */
 @media (max-height: 500px) and (pointer: coarse) {
-  .shell:has(.song) .topbar {
-    display: none;
-  }
   .song-head {
     padding-top: 0.2rem;
     padding-bottom: 0.2rem;
