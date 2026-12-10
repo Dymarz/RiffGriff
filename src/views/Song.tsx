@@ -237,8 +237,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         </div>
         {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
         {player && !phone && !focus && <FocusToggle p={player} focus={focus} setFocus={setFocus} />}
-        {player && !phone && focus && (
-          <FocusBar p={player} sections={sections} onClean={onClean} exit={() => setFocus(false)} />
+        {player && focus && (
+          <FocusBar p={player} sections={sections} onClean={onClean} exit={() => setFocus(false)} phone={phone} />
         )}
         {showPanel && !phone && !focus && (
           <aside class="notes">{panel}</aside>

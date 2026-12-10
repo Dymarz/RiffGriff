@@ -54,15 +54,7 @@ export function PhonePlayer({
         >
           {loop ? L.loopBars(loop.fromBar + 1, loop.toBar + 1) : L.loop}
         </button>
-        <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} aria-label={L.slower}>
-          −
-        </button>
-        <span class="phone-tempo" aria-live="polite">
-          {p.tempo.value}%<small>{Math.round((p.baseBpm.value * p.tempo.value) / 100)} BPM</small>
-        </span>
-        <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} aria-label={L.faster}>
-          +
-        </button>
+        <PhoneTempo p={p} />
         <button class={`more ${more ? 'active' : ''}`} aria-expanded={more} onClick={() => setMore(!more)} aria-label={L.moreControls} title={L.moreControls}>
           <span aria-hidden="true">⋯</span>
         </button>
@@ -92,21 +84,31 @@ export function PhonePlayer({
   );
 }
 
+/** Tempo − 75 % · 68 BPM + : the phone's compact tempo control (player bar and focus bar). */
+export function PhoneTempo({ p }: { p: TabPlayer }) {
+  const L = t().song;
+  return (
+    <>
+      <button onClick={() => p.setTempo(p.tempo.value - TEMPO_STEP)} aria-label={L.slower}>
+        −
+      </button>
+      <span class="phone-tempo" aria-live="polite">
+        {p.tempo.value}%<small>{Math.round((p.baseBpm.value * p.tempo.value) / 100)} BPM</small>
+      </span>
+      <button onClick={() => p.setTempo(p.tempo.value + TEMPO_STEP)} aria-label={L.faster}>
+        +
+      </button>
+    </>
+  );
+}
+
 /**
  * Floating buttons on the score (phones): notation size −/+ and focus mode. In focus mode only the score is
- * shown, in full screen where the browser allows it; one small button leads back.
+ * shown, in full screen where the browser allows it, with the focus bar (FocusBar.tsx) at the bottom.
  */
 export function ScoreTools({ p, focus, setFocus }: { p: TabPlayer; focus: boolean; setFocus: (on: boolean) => void }) {
   const L = t().song;
-  if (focus) {
-    return (
-      <div class="score-tools focus-exit">
-        <button class="icon" onClick={() => setFocus(false)} aria-label={L.focusExit} title={L.focusExit}>
-          <FocusIcon exit />
-        </button>
-      </div>
-    );
-  }
+  if (focus) return null; // the focus bar has the way back
   return (
     <div class="score-tools" role="group" aria-label={L.notationSize}>
       <ZoomButtons p={p} phone />
