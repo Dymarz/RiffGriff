@@ -85,7 +85,12 @@ export default defineConfig({
         theme_color: '#4d1c19',
         background_color: '#161514',
         display: 'standalone',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        // PNGs for Android's install prompt and home screen (scripts/social/social_images.py).
+        icons: [
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        ],
       },
       workbox: {
         // Soundfont (~1.3 MB) and the alphaTab bundle must be cached for offline use.

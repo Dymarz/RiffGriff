@@ -48,6 +48,11 @@ npm run preview    # serve dist/ on :4173
   only from Cloudflare's aggregated Pages metrics; no tracking script.
 - Absolute URLs to riffgriff.com belong only in crawler metadata (`canonical`, Open Graph in index.html).
   App links and assets stay relative.
+- Search engines / link previews: index.html has the title, description, Open Graph tags, JSON-LD
+  (`WebApplication`) and a static intro inside `#app` (crawlers without JS read it; `main.tsx` clears it before
+  `render`). Keep that intro in step with the Why page texts. `public/robots.txt` + `sitemap.xml` list only `/`
+  (hash routes aren't indexed separately). `og-image.jpg` and the PNG icons (apple-touch, manifest 192/512) are
+  rendered by `scripts/social/social_images.py` (`og_card.html`); rerun after changing icon.svg or the song screenshot.
 - The app may be served from a sub-path: keep `base: './'` and build asset URLs relative to
   `document.baseURI`, never from `/`. To check a sub-path locally, copy `dist/` to `<dir>/RiffGriff/`
   and serve `<dir>` with `python3 -m http.server`.

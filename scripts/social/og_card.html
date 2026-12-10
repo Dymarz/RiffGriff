@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- The link preview image (og-image.png, 1200x630): logo, name, tagline and the song screen. Rendered by social_images.py. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Oswald'; font-weight: 600; src: url('../../src/assets/fonts/oswald-latin-600-normal.woff2'); }
+  @font-face { font-family: 'Barlow'; font-weight: 500; src: url('../../src/assets/fonts/barlow-latin-500-normal.woff2'); }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.04) 1px, transparent 1.5px) 0 0 / 4px 4px,
+      linear-gradient(135deg, #2a1312 0%, #161514 55%);
+    color: #efe9dc; font-family: 'Barlow', sans-serif; position: relative;
+  }
+  .text { position: absolute; left: 64px; top: 0; bottom: 0; width: 430px; display: flex; flex-direction: column; justify-content: center; }
+  .text img { width: 96px; height: 96px; }
+  h1 { font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 64px; line-height: 1.05; margin: 28px 0 18px; letter-spacing: 0.5px; }
+  p { font-size: 29px; line-height: 1.3; color: #d8d0c2; margin: 0; }
+  .tags { margin-top: 30px; font-size: 21px; color: #cdb98d; letter-spacing: 0.3px; }
+  .shot {
+    position: absolute; left: 540px; top: 70px; width: 820px; border-radius: 12px; overflow: hidden;
+    border: 2px solid #cdb98d; box-shadow: 0 24px 70px rgb(0 0 0 / 0.6);
+  }
+  .shot img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <img src="../../public/icon.svg" alt="" />
+    <h1>Riff ’n’ Griff</h1>
+    <p>Your own tabs and sheet music, with a clear plan for learning them.</p>
+    <div class="tags">Free · No account · No tracking</div>
+  </div>
+  <div class="shot"><img src="../../public/screenshots/song-sections.webp" alt="" /></div>
+</body>
+</html>
