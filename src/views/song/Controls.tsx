@@ -1,38 +1,18 @@
-// The player's control bar: play, loop, bars, tempo, rest, metronome, count-in, trainer.
-// Phone drawer: everything inline; the track picker sits in it while everything fits (useTrackPickerFit).
-// Computer (`desktop`): a calm bar with the loop's bars and the count-in behind menus.
+// The player's control bar on a computer: a calm bar with the loop's bars and the count-in behind menus.
+// (On a phone: song/PhonePlayer.tsx and its drawer.)
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useDismiss } from '../hooks';
 import { LOOP_GAPS, normalizeLoopGap } from '../../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, type TabPlayer } from '../../lib/player';
 import { TabClickOptions } from '../TabClickOptions';
 import { t } from '../../lib/i18n';
-import { TrackPicker } from './Sound';
 
-export function Controls({
-  p,
-  path,
-  trainerOpen,
-  toggleTrainer,
-  trackInBar,
-  setTrackInBar,
-  desktop = false,
-}: {
-  p: TabPlayer;
-  path: string;
-  trainerOpen: boolean;
-  toggleTrainer: () => void;
-  trackInBar: boolean;
-  setTrackInBar: (v: boolean) => void;
-  /**
-   * The computer's calm bar: stop joins Play, the loop is one button with its bars in a menu, count-in sits in
-   * the metronome menu, trainer and metronome at the right end. The track is in the sound menu (SoundMenu).
-   */
-  desktop?: boolean;
-}) {
-  const barRef = useRef<HTMLDivElement>(null);
-  useTrackPickerFit(barRef, !desktop && p.tracks.value.length > 1, trackInBar, setTrackInBar);
+/**
+ * Stop joins Play, the loop is one button with its bars in a menu, count-in sits in the metronome menu,
+ * trainer and metronome at the right end. The track is in the sound menu (SoundMenu).
+ */
+export function Controls({ p, trainerOpen, toggleTrainer }: { p: TabPlayer; trainerOpen: boolean; toggleTrainer: () => void }) {
   const bars = p.barCount.value;
   const L = t().song;
   const countIn = (
@@ -54,54 +34,25 @@ export function Controls({
     </span>
   );
 
-  if (desktop) {
-    return (
-      <div class="controls calm" ref={barRef}>
-        <span class="split play-split">
-          <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
-            {p.active.value ? L.pause : L.play}
-          </button>
-          <button class="primary to-start" onClick={() => p.stop()} title={L.toStart} aria-label={L.toStart}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M5 4h2.5v16H5zM20 4v16L8.5 12z" />
-            </svg>
-          </button>
-        </span>
-        <span class="pos muted">{L.barOf(p.currentBar.value + 1, bars)}</span>
-        {!p.ready.value && !p.loading.value && <span class="muted small">{L.loadingSounds}</span>}
-        <LoopMenu p={p} />
-        <TempoControl p={p} />
-        <div class="group end">
-          {trainer}
-          {metronome(<section class="count-in-row">{countIn}</section>)}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div class="controls" ref={barRef}>
-      <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
-        {p.active.value ? L.pause : L.play}
-      </button>
-      <button onClick={() => p.stop()} title={L.stop} aria-label={L.stop}>
-        <span aria-hidden="true">■</span>
-      </button>
-      {trackInBar && <TrackPicker p={p} path={path} inBar />}
+    <div class="controls calm">
+      <span class="split play-split">
+        <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
+          {p.active.value ? L.pause : L.play}
+        </button>
+        <button class="primary to-start" onClick={() => p.stop()} title={L.toStart} aria-label={L.toStart}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M5 4h2.5v16H5zM20 4v16L8.5 12z" />
+          </svg>
+        </button>
+      </span>
       <span class="pos muted">{L.barOf(p.currentBar.value + 1, bars)}</span>
       {!p.ready.value && !p.loading.value && <span class="muted small">{L.loadingSounds}</span>}
-
-      <div class="group">
-        <LoopToggle p={p} label={L.loop} />
-        <LoopFields p={p} />
-      </div>
-
+      <LoopMenu p={p} />
       <TempoControl p={p} />
-
-      <div class="group">
-        {metronome()}
-        {countIn}
+      <div class="group end">
         {trainer}
+        {metronome(<section class="count-in-row">{countIn}</section>)}
       </div>
     </div>
   );
@@ -123,8 +74,8 @@ function LoopToggle({ p, label }: { p: TabPlayer; label: string }) {
   );
 }
 
-/** From/to bar fields, remove, and the rest between repetitions. */
-function LoopFields({ p, menu = false }: { p: TabPlayer; menu?: boolean }) {
+/** From/to bar fields, the rest between repetitions, and remove (in the loop menu). */
+function LoopFields({ p }: { p: TabPlayer }) {
   const loop = p.loop.value;
   const bars = p.barCount.value;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value) - 1;
@@ -153,13 +104,8 @@ function LoopFields({ p, menu = false }: { p: TabPlayer; menu?: boolean }) {
           onChange={(e) => p.setLoop({ fromBar: Math.min(num(e), loop?.fromBar ?? num(e)), toBar: num(e) })}
         />
       </label>
-      {loop && !menu && (
-        <button class="icon" onClick={() => p.clearLoop()} title={L.removeLoop} aria-label={L.removeLoop}>
-          <span aria-hidden="true">✕</span>
-        </button>
-      )}
       <label class="loop-gap" title={L.restTitle}>
-        <span class={menu ? 'muted' : 'sr-only'}>{L.restLabel}</span>
+        <span class="muted">{L.restLabel}</span>
         <select value={p.loopGap.value} onChange={(e) => p.setLoopGap(normalizeLoopGap(Number((e.target as HTMLSelectElement).value)))}>
           {LOOP_GAPS.map((g) => (
             <option key={g} value={g}>
@@ -168,7 +114,7 @@ function LoopFields({ p, menu = false }: { p: TabPlayer; menu?: boolean }) {
           ))}
         </select>
       </label>
-      {loop && menu && <button onClick={() => p.clearLoop()}>✕ {L.removeLoop}</button>}
+      {loop && <button onClick={() => p.clearLoop()}>✕ {L.removeLoop}</button>}
     </>
   );
 }
@@ -187,7 +133,7 @@ function LoopMenu({ p }: { p: TabPlayer }) {
       </button>
       {open && (
         <div class="loop-popover" role="dialog" aria-label={L.loopOptions}>
-          <LoopFields p={p} menu />
+          <LoopFields p={p} />
           <p class="muted small">{L.loopHint}</p>
         </div>
       )}
@@ -221,42 +167,4 @@ export function TempoControl({ p }: { p: TabPlayer }) {
       </span>
     </div>
   );
-}
-
-/**
- * Keeps the track picker in the control bar while everything fits on one line there. Otherwise it
- * moves next to the song title. Measures the bar's items instead of using a breakpoint, because
- * the themes have buttons of different widths.
- */
-export function useTrackPickerFit(barRef: { current: HTMLDivElement | null }, multi: boolean, inBar: boolean, setInBar: (v: boolean) => void) {
-  const pickerWidth = useRef(170);
-  const check = () => {
-    const bar = barRef.current;
-    if (!bar || !multi) return;
-    const cs = getComputedStyle(bar);
-    const gap = parseFloat(cs.columnGap) || 0;
-    const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    let need = 0;
-    let n = 0;
-    for (const el of bar.children as HTMLCollectionOf<HTMLElement>) {
-      if (el.classList.contains('track-picker')) {
-        pickerWidth.current = el.offsetWidth;
-        continue;
-      }
-      need += el.offsetWidth;
-      n++;
-    }
-    need += pickerWidth.current + gap * n;
-    // A little slack before moving back, so it doesn't flip while widths change by a pixel.
-    const fits = inBar ? need <= room : need + 16 <= room;
-    if (fits !== inBar) setInBar(fits);
-  };
-  useLayoutEffect(check); // after every render: buttons appear and labels change width
-  useEffect(() => {
-    const bar = barRef.current;
-    if (!bar) return;
-    const ro = new ResizeObserver(check);
-    ro.observe(bar);
-    return () => ro.disconnect();
-  });
 }

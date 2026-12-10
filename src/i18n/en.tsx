@@ -381,6 +381,10 @@ export const en = {
     note: 'The time signature comes from the tab. Count-in keeps its own click.',
   },
   song: {
+    drawerTabs: { practice: 'Practice', sections: 'Sections', sound: 'Sound', notes: 'Notes' },
+    editSections: 'Edit',
+    editDone: 'Done',
+    restShort: 'Rest after loop',
     focus: 'Focus mode: only the score',
     focusExit: 'Leave focus mode',
     wholeSong: 'Whole song',

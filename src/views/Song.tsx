@@ -40,8 +40,6 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const [panelTab, setPanelTab] = useState<PanelTab>('sections');
   const [keysOpen, setKeysOpen] = useState(false);
   const [showTrainer, setShowTrainer] = useState(false);
-  // The track picker sits next to Play while the control bar has room for it, else next to the title.
-  const [trackInBar, setTrackInBar] = useState(true);
   // Practice time also counts without playback once the timer is started by hand (playing along).
   const manual = useMemo(() => signal(false), [path]);
   // A new visit (and session) when the song, its file or the section it was opened at changes.
@@ -176,7 +174,17 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     );
   }
 
-  // Sections and notes: the side panel on a computer, part of the player's drawer on a phone.
+  const notesField = (
+    <label class="notes-field">
+      <span class="sr-only">{L.notes}</span>
+      <textarea
+        value={song.notes}
+        placeholder={L.notesPlaceholder}
+        onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
+      />
+    </label>
+  );
+  // Sections and notes in the side panel on a computer (on a phone: tabs of the player's drawer).
   const tabs = (
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
@@ -191,18 +199,9 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const keys = (side: 'below' | 'left') => <KeysHelp open={keysOpen} setOpen={setKeysOpen} side={side} />;
   const panel = (
     <>
-      {phone ? tabs : <PanelNav tabs={tabs} onFold={() => setShowPanel(false)} keys={keys('below')} />}
+      <PanelNav tabs={tabs} onFold={() => setShowPanel(false)} keys={keys('below')} />
       {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
-      {panelTab === 'notes' && (
-        <label class="notes-field">
-          <span class="sr-only">{L.notes}</span>
-          <textarea
-            value={song.notes}
-            placeholder={L.notesPlaceholder}
-            onChange={(e) => patchSong(path, { notes: (e.target as HTMLTextAreaElement).value })}
-          />
-        </label>
-      )}
+      {panelTab === 'notes' && notesField}
     </>
   );
 
@@ -220,19 +219,12 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {player && !phone && <NotationViewSwitch p={player} />}
         </div>
         {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
-        <StatusSelect path={path} status={song.status} />
+        {/* On a phone the status is in the drawer's Notes tab. */}
+        {!phone && <StatusSelect path={path} status={song.status} />}
       </div>
 
       {player && !phone && !focus && (
-        <Controls
-          p={player}
-          path={path}
-          trainerOpen={showTrainer}
-          toggleTrainer={() => setShowTrainer(!showTrainer)}
-          trackInBar={trackInBar}
-          setTrackInBar={setTrackInBar}
-          desktop
-        />
+        <Controls p={player} trainerOpen={showTrainer} toggleTrainer={() => setShowTrainer(!showTrainer)} />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
       {/* Without sections the bar stays away; ✓ Clean is still key C (and in the drawer on a phone). */}
@@ -272,10 +264,9 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           timer={timer}
           trainerOpen={showTrainer}
           toggleTrainer={() => setShowTrainer(!showTrainer)}
-          trackInBar={trackInBar}
-          setTrackInBar={setTrackInBar}
           onClean={onClean}
-          panel={<div class="notes phone-notes">{panel}</div>}
+          sections={sections}
+          notes={notesField}
         />
       )}
     </div>
