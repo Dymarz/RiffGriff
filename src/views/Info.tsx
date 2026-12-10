@@ -40,7 +40,7 @@ export function FeatureTour() {
   const L = t().info;
   // Phones get phone screenshots (scripts/screenshots.py --phone), computers the desktop ones.
   const phone = useMedia(PHONE);
-  const TOUR = L.tour;
+  const TOUR = L.tour.filter((s) => s.only !== (phone ? 'computer' : 'phone'));
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const go = (i: number) => {

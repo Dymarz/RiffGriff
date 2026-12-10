@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  Composed tour slides (screenshots.py renders every <section> with an id to <id>.webp).
+  The images are raw captures that screenshots.py writes next to this file (2x pixels):
+  desktop d-*.png (1440x900 viewport), phone p-*.png (412x915 viewport).
+  .wide sections become desktop slides (1440x900), .tall sections phone slides (stored 618x1372).
+-->
+<html><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #000; font-family: Barlow, system-ui, sans-serif; }
+section { position: relative; overflow: hidden; margin-bottom: 20px;
+  background: radial-gradient(ellipse 70% 60% at 30% 20%, #5a1d1d55, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 80% 90%, #7a2a2a40, transparent 70%), #151311; }
+.wide { width: 1440px; height: 900px; }
+.tall { width: 618px; height: 1372px; }
+.card { position: absolute; display: block; border-radius: 12px; }
+.crop { position: absolute; overflow: hidden; border-radius: 14px; box-shadow: 0 30px 70px #000b, 0 0 0 1px #ffffff14; }
+.crop img { position: absolute; display: block; }
+.tag { position: absolute; z-index: 3; background: #e0393e; color: #fff; font: 600 22px/1 Barlow, sans-serif;
+  padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 20px #0008; letter-spacing: .02em; }
+.tag.dark { background: #1f1c1a; border: 1px solid #ffffff30; }
+.win { position: absolute; overflow: hidden; border-radius: 12px; background: #151311; box-shadow: 0 30px 70px #000c, 0 0 0 1px #ffffff1c; }
+.win .bar { overflow: hidden; }
+.win .bar img { display: block; width: 100%; }
+.phone { position: absolute; border-radius: 44px; background: #0b0b0b; padding: 12px; box-shadow: 0 30px 70px #000c, 0 0 0 2px #3a3633; }
+.phone img { display: block; width: 100%; border-radius: 32px; }
+.laptop { position: absolute; }
+.laptop .screen { background: #0b0b0b; border-radius: 16px 16px 0 0; padding: 12px 12px 14px; box-shadow: 0 0 0 2px #3a3633; }
+.laptop .screen img { display: block; width: 100%; border-radius: 4px; }
+.laptop .base { height: 16px; margin: 0 -6%; background: linear-gradient(#4a4642, #2a2724); border-radius: 0 0 14px 14px; box-shadow: 0 30px 60px #000c; }
+</style></head><body>
+
+<!-- Analysis: History as one page in the app window, Songs timeline over 4 weeks (fewer session ticks). -->
+<section class="wide" id="analysis">
+  <div class="win" style="left:70px;top:40px;width:1300px;height:820px">
+    <div class="bar" style="height:45px"><img src="d-history-bar.png"></div>
+    <div style="position:relative;transform:scale(.86);transform-origin:0 0;width:1512px">
+      <img class="card" src="d-stats.png" style="left:60px;top:24px;width:1390px">
+      <img class="card" src="d-calendar.png" style="left:60px;top:256px;width:600px">
+      <img class="card" src="d-weeks.png" style="left:60px;top:690px;width:600px">
+      <img class="card" src="d-timeline.png" style="left:690px;top:256px;width:760px">
+    </div>
+  </div>
+</section>
+
+<!-- Notation or tab: the three views fanned out, the switch from the song head on top. -->
+<section class="wide" id="notation">
+  <div class="crop" style="left:60px;top:200px;width:660px;height:480px;transform:rotate(-3deg)"><img src="d-romance-score.png" style="width:1480px;left:-10px;top:-390px"></div>
+  <div class="crop" style="left:720px;top:200px;width:660px;height:480px;transform:rotate(3deg)"><img src="d-romance-tab.png" style="width:1480px;left:-10px;top:-390px"></div>
+  <div class="crop" style="left:360px;top:150px;width:720px;height:530px;z-index:2"><img src="d-romance-both.png" style="width:1480px;left:-10px;top:-390px"></div>
+  <span class="tag dark" style="left:120px;top:710px">Notation</span>
+  <span class="tag" style="left:620px;top:710px">Notation + tab</span>
+  <span class="tag dark" style="left:1180px;top:710px">Tab</span>
+  <div class="crop" style="left:500px;top:60px;width:440px;height:52px;z-index:3;border-radius:10px"><img src="d-romance-both.png" style="width:2034px;left:-480px;top:-95px"></div>
+</section>
+
+<!-- Last slide of the computer tour: the app on phones. -->
+<section class="wide" id="phones">
+  <div class="phone" style="left:180px;top:120px;width:320px;transform:rotate(-6deg)"><img src="p-today.png"></div>
+  <div class="phone" style="left:940px;top:120px;width:320px;transform:rotate(6deg)"><img src="p-history-songs.png"></div>
+  <div class="phone" style="left:545px;top:60px;width:350px;z-index:2"><img src="p-song.png"></div>
+</section>
+
+<!-- Phone: calendar and the Songs ranking with Iron Gallop opened (4 weeks). -->
+<section class="tall" id="analysis-phone">
+  <img class="card" src="p-calendar.png" style="left:21px;top:90px;width:576px">
+  <div class="crop" style="left:21px;top:808px;width:576px;height:482px;box-shadow:none;border-radius:12px"><img src="p-timeline.png" style="width:576px;left:0;top:0"></div>
+</section>
+
+<!-- Phone: the three views stacked. -->
+<section class="tall" id="notation-phone">
+  <div class="crop" style="left:21px;top:70px;width:576px;height:370px"><img src="p-romance-score.png" style="width:607px;left:-16px;top:-287px"></div>
+  <div class="crop" style="left:21px;top:510px;width:576px;height:370px"><img src="p-romance-both.png" style="width:607px;left:-16px;top:-287px"></div>
+  <div class="crop" style="left:21px;top:950px;width:576px;height:370px"><img src="p-romance-tab.png" style="width:607px;left:-16px;top:-287px"></div>
+  <span class="tag dark" style="left:40px;top:46px">Notation</span>
+  <span class="tag" style="left:40px;top:486px">Notation + tab</span>
+  <span class="tag dark" style="left:40px;top:926px">Tab</span>
+</section>
+
+<!-- Last slide of the phone tour: the app on a computer. -->
+<section class="tall" id="computer-phone">
+  <div class="laptop" style="left:-150px;top:330px;width:880px"><div class="screen"><img src="d-romance-both.png"></div><div class="base"></div></div>
+  <div class="phone" style="left:330px;top:700px;width:250px;z-index:2;transform:rotate(5deg)"><img src="p-song.png"></div>
+</section>
+</body></html>
