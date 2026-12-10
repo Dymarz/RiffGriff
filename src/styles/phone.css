@@ -332,16 +332,13 @@
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
-.score-tools.focus-exit {
-  opacity: 0.55;
-}
-/* focus mode: only the score (and on a computer the focus bar) */
+/* focus mode: only the score and the focus bar */
 .song.focus > :not(.song-body),
 .shell:has(.song.focus) .topbar {
   display: none;
 }
 
-/* ---------- focus bar (focus mode on a computer): floats at the bottom of the score.
+/* ---------- focus bar (focus mode): floats at the bottom of the score.
    .controls.focus-bar: beats the themes' .controls background and borders, keeps their buttons. */
 .controls.focus-bar {
   position: absolute;
@@ -418,6 +415,53 @@
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
+}
+
+/* focus bar on a phone: compact tempo; held upright it spans the width, Play shows only ▶ and the
+   section picker takes what is left; the notation size only when turned sideways (there is room) */
+.controls.focus-bar-phone {
+  gap: 0.3rem;
+  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  max-width: calc(100% - 1rem);
+}
+.focus-bar-phone .focus-sections select {
+  max-width: 7.5rem;
+}
+.focus-bar-phone .phone-tempo {
+  display: grid;
+  flex: none;
+  min-width: 3rem;
+  text-align: center;
+  line-height: 1.1;
+}
+@media (max-width: 560px) {
+  .controls.focus-bar-phone {
+    left: 0.5rem;
+    right: 0.5rem;
+    transform: none;
+    max-width: none;
+    padding: 0.3rem 0.4rem;
+  }
+  .focus-bar-phone .focus-zoom,
+  .focus-bar-phone .play .word {
+    display: none;
+  }
+  .focus-bar-phone .play {
+    min-width: 2.8rem;
+  }
+  .focus-bar-phone .focus-sections {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .focus-bar-phone .focus-sections select {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 389px) {
+  .focus-bar-phone .clean-button .word {
+    display: none;
+  }
 }
 
 /* ---------- the ⋯ drawer of the tab player: four tabs (song/PhoneDrawer.tsx) */

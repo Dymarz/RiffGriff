@@ -282,7 +282,8 @@ npm run preview    # serve dist/ on :4173
   drawer), editing behind "Edit". The song status stays in the song head as a small pill (often changed right on opening). Drawers sit at z-index 10000+, above alphaTab's
   cursor and selection layers. Notation size on a phone: `TabPlayer.setScale`, steps and the per-device value in
   `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
-  (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.
+  (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen; the score keeps
+  `FocusBar` (phone: `phone` prop, compact tempo; held upright ▶ only and no notation size).
   ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar.
   Today on a phone: daily goal (compact; tap it to change the goal), plan, week (folded, `WeekCard collapsible`), mood
   last. The plan has one short line per item (`today/PhonePlan.tsx`: tap opens time/practice/remove, ▶ practises);

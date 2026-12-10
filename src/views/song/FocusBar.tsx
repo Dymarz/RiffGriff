@@ -1,11 +1,12 @@
-// Focus mode on a computer: a floating bar at the bottom of the score (where the mouse usually is) with play,
-// tempo, a section picker, ✓ Clean and the button that leaves focus mode (also key F).
+// Focus mode: a floating bar at the bottom of the score (on a computer where the mouse usually is) with play,
+// tempo, a section picker, ✓ Clean and the button that leaves focus mode (also key F). On a phone the tempo is
+// the compact − % + and the notation size shows only when there is room (phone turned sideways).
 import { barsLabel, sectionLabel, type Section } from '../../lib/sections';
 import type { TabPlayer } from '../../lib/player';
 import { t } from '../../lib/i18n';
 import { playSection } from '../Sections';
 import { TempoControl } from './Controls';
-import { FocusIcon, ZoomButtons } from './PhonePlayer';
+import { FocusIcon, PhoneTempo, ZoomButtons } from './PhonePlayer';
 
 const OTHER_LOOP = '__loop';
 
@@ -14,11 +15,13 @@ export function FocusBar({
   sections,
   onClean,
   exit,
+  phone = false,
 }: {
   p: TabPlayer;
   sections: Section[];
   onClean: () => void;
   exit: () => void;
+  phone?: boolean;
 }) {
   const L = t().song;
   const loop = p.loopEnabled.value ? p.loop.value : null;
@@ -26,11 +29,17 @@ export function FocusBar({
   const match = loop && sections.find((s) => s.fromBar === loop.fromBar && s.toBar === loop.toBar);
   const value = match ? match.id : loop ? OTHER_LOOP : '';
   return (
-    <div class="controls focus-bar" role="toolbar" aria-label={L.focus}>
-      <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
-        {p.active.value ? L.pause : L.play}
+    <div class={`controls focus-bar ${phone ? 'focus-bar-phone' : ''}`} role="toolbar" aria-label={L.focus}>
+      <button
+        class="play primary"
+        disabled={!p.ready.value}
+        onClick={() => p.playPause()}
+        title={L.keySpace}
+        aria-label={phone ? (p.active.value ? L.pause : L.play) : undefined}
+      >
+        {phone ? <MarkWord text={p.active.value ? L.pause : L.play} /> : p.active.value ? L.pause : L.play}
       </button>
-      <TempoControl p={p} />
+      {phone ? <PhoneTempo p={p} /> : <TempoControl p={p} />}
       {sections.length > 0 && (
         <label class="focus-sections">
           <span class="sr-only">{L.sectionPick}</span>
@@ -62,8 +71,9 @@ export function FocusBar({
           (e.currentTarget as HTMLButtonElement).blur();
         }}
         title={t().sections.cleanTitle(p.tempo.value)}
+        aria-label={phone ? L.cleanShort : undefined}
       >
-        {L.cleanShort}
+        {phone ? <MarkWord text={L.cleanShort} /> : L.cleanShort}
       </button>
       <span class="focus-zoom" role="group" aria-label={L.notationSize} title={L.notationSize}>
         {/* a magnifier, so − + here isn't taken for the tempo's */}
@@ -71,12 +81,25 @@ export function FocusBar({
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="M15.5 15.5 21 21" />
         </svg>
-        <ZoomButtons p={p} phone={false} />
+        <ZoomButtons p={p} phone={phone} />
       </span>
-      <button class="icon focus-leave" onClick={exit} aria-label={`${L.focusExit} (F)`} title={`${L.focusExit} (F)`}>
+      <button class="icon focus-leave" onClick={exit} aria-label={phone ? L.focusExit : `${L.focusExit} (F)`} title={phone ? L.focusExit : `${L.focusExit} (F)`}>
         <FocusIcon exit />
       </button>
     </div>
+  );
+}
+
+/** "▶ Play" as mark + word, so a narrow phone can hide the word (CSS); the button keeps the whole label. */
+function MarkWord({ text }: { text: string }) {
+  const i = text.indexOf(' ');
+  return (
+    <>
+      <span aria-hidden="true">{text.slice(0, i)}</span>
+      <span class="word" aria-hidden="true">
+        {text.slice(i)}
+      </span>
+    </>
   );
 }
 

@@ -176,7 +176,7 @@ def shoot(page: Page, url: str, out: Path, raw_dir: Path) -> None:
 
 
 def shoot_phone(page: Page, url: str, out: Path, raw_dir: Path) -> None:
-    """The phone tour: player bar at the bottom, the rest in the ⋯ drawer."""
+    """The phone tour: full screens (412x915); analysis and the other device composed (tour_stage.html)."""
     page.goto(url)
     page.wait_for_selector(".start")
     page.get_by_role("button", name="Choose your tab folder").click()
@@ -194,11 +194,46 @@ def shoot_phone(page: Page, url: str, out: Path, raw_dir: Path) -> None:
     save(page, out, "song-sections", phone=True)
     raw(page, raw_dir, "p-song")
 
+    # Focus mode: only the score and the focus bar.
     page.goto(url + "#/song/" + GALLOP)
     wait_for_score(page)
     page.get_by_role("button", name="Focus mode: only the score").click()
     page.wait_for_timeout(1500)
     save(page, out, "focus", phone=True)
+    page.get_by_role("button", name="Leave focus mode").click()
+
+    # Notation or tab: the real switch in the drawer's Sound tab, the score behind it in tab only.
+    with_view(page, url, ROMANCE, "tab")
+    page.locator(".phone-player .more").click()
+    page.locator(".song-drawer").get_by_role("tab", name="Sound").click()
+    page.wait_for_timeout(500)
+    # A native select can't be captured open: draw the picker Chrome on Android shows for it (a dialog in the
+    # middle with the options and the chosen one marked).
+    page.evaluate("""() => {
+      const sel = document.querySelector('.song-drawer .notation-view-select select');
+      const dim = document.createElement('div');
+      dim.style.cssText = 'position:fixed;inset:0;z-index:20000;background:#000a;display:grid;place-items:center';
+      const box = document.createElement('div');
+      box.style.cssText = 'width:80%;background:var(--bg2);border-radius:18px;padding:0.5rem 0;box-shadow:0 12px 40px #000c';
+      const head = document.createElement('div');
+      head.textContent = sel.closest('label').querySelector('span').textContent;
+      head.style.cssText = 'padding:0.8rem 1.4rem 0.4rem;font-weight:600;font-size:1.1rem;color:var(--fg)';
+      box.append(head);
+      for (const o of sel.options) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:1rem;padding:0.95rem 1.4rem;font-size:1.05rem;color:var(--fg)';
+        const dot = document.createElement('span');
+        dot.style.cssText = 'width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2px solid ' +
+          (o.selected ? 'var(--accent);background:radial-gradient(var(--accent) 45%, transparent 50%)' : 'var(--muted)');
+        row.append(dot, o.text);
+        box.append(row);
+      }
+      dim.append(box);
+      document.body.append(dim);
+    }""")
+    save(page, out, "notation", phone=True)
+    page.reload()
+    wait_for_score(page)
 
     for view in ["both", "score", "tab"]:
         with_view(page, url, ROMANCE, view)
