@@ -3,7 +3,9 @@
 **Your own tabs and sheet music, with a clear plan for learning them.**
 Free, open source, no account, no tracking. Runs in your browser: **https://riffgriff.com**
 
-[![Watch the 1-minute video](.github/readme-video.jpg)](https://riffgriff.com/video/riffgriff-wide.mp4)
+[![Watch the 1-minute video](.github/readme-video.jpg)](https://www.youtube.com/watch?v=_8rHnhkikzI)
+
+▶ [Watch on YouTube](https://www.youtube.com/watch?v=_8rHnhkikzI) · [Short](https://www.youtube.com/shorts/AKXNaoDLbDs) · [Channel](https://www.youtube.com/@RiffnGriff)
 
 Tab sites give you songs. What they don’t give you is an overview: which pieces you are working on, which parts
 already sit, how fast you can play them and when you last practiced. Riff ’n’ Griff brings no tabs of its own. It
