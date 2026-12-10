@@ -488,7 +488,6 @@ export const de: Messages = {
     confirmDelete: (name) => `Abschnitt „${name}“ löschen?`,
     bars: 'Takte',
     status: 'Status des Abschnitts',
-    target: 'Ziel',
     bestTitle: (last) =>
       `Höchstes Tempo, das du mit „✓ Sauber“ bestätigt hast${last ? `. Zuletzt abgespielt bei ${last}%.` : '.'}`,
     clean: (n) => `Sauber ${n}%`,
@@ -669,7 +668,7 @@ export const de: Messages = {
     slideOf: (i, n, title) => `${i} von ${n}: ${title}`,
     tour: [
       { shot: 'song', label: 'Player', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Tab und Notenschrift aus deinen Guitar-Pro-Dateien. Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Einzählen.' },
-      { shot: 'song-sections', label: 'Abschnitte', title: 'Einen Song Teil für Teil lernen', text: 'Intro, Strophe, Solo: Jeder Abschnitt hat seinen eigenen Status, ein Zieltempo und das schnellste Tempo, das du als sauber bestätigt hast.' },
+      { shot: 'song-sections', label: 'Abschnitte', title: 'Einen Song Teil für Teil lernen', text: 'Intro, Strophe, Solo: Jeder Abschnitt hat seinen eigenen Status und das schnellste Tempo, das du als sauber bestätigt hast.' },
       { shot: 'trainer', label: 'Tempo-Trainer', title: 'Schritt für Schritt schneller', text: 'Fang langsam an. Der Trainer loopt die Stelle und erhöht das Tempo nach einer festen Zahl von Wiederholungen, bis zu deinem Ziel.' },
       { shot: 'sheet', label: 'Noten', title: 'PDFs und Fotos auf dem Notenständer', text: 'Noten neben deinen Tabs: zwei Seiten nebeneinander, Umblättern per Pfeiltaste oder Fußschalter, ein Übungstimer.' },
       { shot: 'today', label: 'Heute', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel, Wochenziele und ein Plan: deine eigene Routine oder Vorschläge aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
@@ -706,7 +705,7 @@ export const de: Messages = {
     compare: [
       ['Musik', 'Der Katalog der Seite', 'Die Tabs, PDFs und Fotos, die du schon hast'],
       ['Was du gerade lernst', 'Eine Favoritenliste', 'Status für jedes Stück, ein Hinweis bei mehr als fünf, ein Plan für heute'],
-      ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status, Ziel und bestätigtem sauberen Tempo'],
+      ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status und bestätigtem sauberen Tempo'],
       ['Schneller werden', 'Ein Tempo-Regler', 'Tempo-Trainer, der Schritt für Schritt steigert'],
       ['Übungsverlauf', '–', 'Jede Session erfasst: Kalender, Serie, Zeitleiste pro Song'],
       ['Deine Daten', 'Ein Konto auf ihren Servern', 'Auf deinem Computer: library.json in deinem Ordner (Firefox: im Browser)'],

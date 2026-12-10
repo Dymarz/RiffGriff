@@ -106,7 +106,7 @@ export function GuideDe() {
             </tr>
             <tr>
               <th>Abschnitte</th>
-              <td>Name, Takte, Status, Zieltempo und dein schnellstes sauberes Tempo.</td>
+              <td>Name, Takte, Status und dein schnellstes sauberes Tempo.</td>
             </tr>
             <tr>
               <th>Wo du aufgehört hast</th>
@@ -180,7 +180,7 @@ export function GuideDe() {
         <Shot
           name="song-sections"
           alt="Song mit den Abschnitten Intro, Strophe und Refrain und ihren Tempi"
-          caption="Abschnitte mit Status, Ziel und dem Tempo, das du als sauber bestätigt hast."
+          caption="Abschnitte mit Status und dem Tempo, das du als sauber bestätigt hast."
         />
         <Shot
           name="history-songs"

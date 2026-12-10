@@ -179,7 +179,7 @@ describe('suggestions', () => {
 describe('itemDetail', () => {
   it('describes section, sheet music and refresh', () => {
     const l = lib();
-    expect(itemDetail(l, { id: 'a', song: 'romance.gp', sectionId: 's1' }, TODAY)).toBe('Section Climb · bars 5–8 · clean 80% → 100%');
+    expect(itemDetail(l, { id: 'a', song: 'romance.gp', sectionId: 's1' }, TODAY)).toBe('Section Climb · bars 5–8 · clean 80%');
     expect(itemDetail(l, { id: 'b', song: 'minuet.pdf' }, TODAY)).toBe('Sheet music · page 2');
     expect(itemDetail(l, { id: 'c', song: 'green.gp' }, TODAY)).toBe('From where you left off · Needs refresh · not practiced for 21 days');
     expect(itemDetail(l, { id: 'd', song: 'green.gp', note: 'Warm-up' }, TODAY)).toBe('Warm-up · Needs refresh · not practiced for 21 days');

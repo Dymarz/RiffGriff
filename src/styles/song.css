@@ -164,14 +164,22 @@
 .controls.calm .group.end {
   margin-left: auto; /* trainer and metronome away from the playing controls */
 }
-.play-split .to-start {
-  margin-left: 1px;
-  padding-inline: 0.6rem;
+.play-split {
+  /* Play and back-to-start as one pill, like a section chip with its ✓ */
+  display: inline-flex;
+}
+.controls .play-split > .play {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.controls .play-split > .to-start {
+  margin-left: -1px;
+  padding-inline: 0.55rem 0.7rem;
   display: inline-flex;
   align-items: center;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
-  font-size: 0.85em;
+  border-left-color: color-mix(in srgb, currentColor 30%, transparent);
 }
 .loop-menu {
   position: relative;

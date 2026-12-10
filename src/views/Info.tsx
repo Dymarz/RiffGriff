@@ -243,7 +243,7 @@ export function GuidePage() {
             </tr>
             <tr>
               <th>Sections</th>
-              <td>Name, bars, status, target tempo and your fastest clean tempo.</td>
+              <td>Name, bars, status and your fastest clean tempo.</td>
             </tr>
             <tr>
               <th>Where you left off</th>
@@ -313,7 +313,7 @@ export function GuidePage() {
             <kbd>C</kbd> clean, <kbd>M</kbd> metronome for sheet music.
           </li>
         </ul>
-        <Shot name="song-sections" alt="Song with intro, verse and chorus sections and their tempos" caption="Sections with status, target and the tempo you confirmed as clean." />
+        <Shot name="song-sections" alt="Song with intro, verse and chorus sections and their tempos" caption="Sections with status and the tempo you confirmed as clean." />
         <Shot name="history-songs" alt="Timeline per song with status phases and sessions" caption="History per song: status phases, sessions and tempo." />
       </section>
     </article>

@@ -15,7 +15,6 @@ import {
   type Section,
   type SectionStatus,
 } from '../lib/sections';
-import { TEMPO_MAX, TEMPO_MIN } from '../lib/trainer';
 import { ChordIcon } from './Logo';
 import { setSections } from '../lib/actions';
 import { t } from '../lib/i18n';
@@ -32,8 +31,7 @@ export function playSection(p: TabPlayer, s: Section, shift: boolean) {
 }
 
 function tempoText(s: Section): string {
-  if (s.cleanTempo === undefined) return s.targetTempo ? `→ ${s.targetTempo}%` : '';
-  return s.targetTempo ? `✓${s.cleanTempo}/${s.targetTempo}%` : `✓${s.cleanTempo}%`;
+  return s.cleanTempo === undefined ? '' : `✓${s.cleanTempo}%`;
 }
 
 /**
@@ -183,25 +181,6 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
                     <option value={st}>{sectionStatusLabel(st)}</option>
                   ))}
                 </select>
-              </div>
-              <div class="section-row-fields">
-                <label class="inline">
-                  {L.target}
-                  <input
-                    type="number"
-                    min={TEMPO_MIN}
-                    max={TEMPO_MAX}
-                    value={s.targetTempo ?? ''}
-                    placeholder="–"
-                    onChange={(e) => {
-                      const v = (e.target as HTMLInputElement).value;
-                      set(s.id, {
-                        targetTempo: v === '' ? undefined : Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, Math.round(Number(v)))),
-                      });
-                    }}
-                  />
-                  %
-                </label>
                 <span
                   class={`best ${targetReached(s) ? 'reached' : ''}`}
                   title={L.bestTitle(s.lastTempo)}

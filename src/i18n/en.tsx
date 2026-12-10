@@ -494,7 +494,6 @@ export const en = {
     confirmDelete: (name: string) => `Delete section “${name}”?`,
     bars: 'Bars',
     status: 'Section status',
-    target: 'Target',
     bestTitle: (last: number | undefined) =>
       `Highest tempo you confirmed with “✓ Clean”${last ? `. Last played back at ${last}%.` : '.'}`,
     clean: (n: number) => `Clean ${n}%`,
@@ -677,7 +676,7 @@ export const en = {
     slideOf: (i: number, n: number, title: string) => `${i} of ${n}: ${title}`,
     tour: [
       { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25 %, metronome and count-in.' },
-      { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the fastest tempo you have confirmed as clean.' },
+      { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status and the fastest tempo you have confirmed as clean.' },
       { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
       { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
       { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal, weekly goals and a plan: your own routine, or suggestions from the songs you are learning, each at its next section.' },
@@ -714,7 +713,7 @@ export const en = {
     compare: [
       ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
       ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
-      ['Progress within a song', '–', 'Sections with status, target and confirmed clean tempo'],
+      ['Progress within a song', '–', 'Sections with status and confirmed clean tempo'],
       ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
       ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
       ['Your data', 'An account on their servers', 'On your computer: library.json in your folder (Firefox: in the browser)'],

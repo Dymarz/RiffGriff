@@ -195,7 +195,7 @@ export function itemDetail(lib: Library, item: PlanItem, today: string): string 
   if (sec) {
     const bars = sec.fromBar === sec.toBar ? m.bar(sec.fromBar + 1) : m.bars(sec.fromBar + 1, sec.toBar + 1);
     const tempo = sec.cleanTempo ? m.clean(sec.cleanTempo) : sec.lastTempo ? m.played(sec.lastTempo) : '';
-    parts.push(`${m.section(sec.name || bars)} · ${bars}${tempo ? ` · ${tempo}` : ''}${sec.targetTempo ? ` → ${sec.targetTempo}%` : ''}`);
+    parts.push(`${m.section(sec.name || bars)} · ${bars}${tempo ? ` · ${tempo}` : ''}`);
   } else if (isSheetFile(item.song)) {
     parts.push(song.lastPage && song.lastPage > 1 ? m.sheetPage(song.lastPage) : m.sheetStart);
   } else if (!item.note) {

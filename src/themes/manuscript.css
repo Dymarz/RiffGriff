@@ -56,6 +56,8 @@
 
   .controls, .trainer { background: #fff; border-color: var(--fg); border-width: 0 0 1px; }
   .controls .play { border-radius: 999px; }
+  .controls .play-split > .play { border-radius: 999px 0 0 999px; }
+  .controls .play-split > .to-start { border-radius: 0 999px 999px 0; }
   .tempo input[type='range'] { accent-color: var(--fg); }
   .score-scroll { background: #fff; }
   .notes { border-left: 1px solid var(--fg); }
