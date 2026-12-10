@@ -128,7 +128,7 @@ export function GuideDe() {
         <h3>3 · So übst du</h3>
         <ul>
           <li>
-            <strong>Heute</strong> ist dein Plan: ein Tagesziel in Minuten, Wochenziele wie „Klassik: 2 Songs“ (sie
+            <strong>Plan</strong>: ein Tagesziel in Minuten, Wochenziele wie „Klassik: 2 Songs“ (sie
             zählen von selbst, oder du hakst sie ab) und eine Checkliste für heute. Starte mit deiner eigenen Routine
             oder lass dir Songs vorschlagen, die du gerade lernst oder auffrischst: zuerst die, die einem offenen
             Wochenziel helfen, dann die am längsten liegengebliebenen. Ein Klick

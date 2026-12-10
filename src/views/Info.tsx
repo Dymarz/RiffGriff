@@ -309,7 +309,7 @@ export function GuidePage() {
         <h3>3 · How to practice</h3>
         <ul>
           <li>
-            <strong>Today</strong> is your plan: a daily goal in minutes, weekly goals such as “Classical: 2 songs” (they
+            <strong>Plan</strong>: a daily goal in minutes, weekly goals such as “Classical: 2 songs” (they
             count by themselves, or you tick them off) and a checklist for today. Start from your own routine or let it
             suggest songs you are learning or refreshing: first those that help an open weekly goal, then the
             longest-neglected. One click opens a piece at its next section. Give
