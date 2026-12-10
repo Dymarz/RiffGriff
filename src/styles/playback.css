@@ -160,3 +160,12 @@
   align-items: center;
   gap: 0.5rem;
 }
+
+/* ---------- notation view switch: notation + tab, notation, tab */
+.segmented.notation-view {
+  margin-bottom: 0;
+  flex: none;
+}
+.segmented.notation-view button {
+  white-space: nowrap;
+}

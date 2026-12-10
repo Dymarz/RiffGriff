@@ -12,6 +12,7 @@ import { Controls } from './Controls';
 import { PracticeClock } from './PracticeClock';
 import { CapoSelect, GuitarSelect, TrackPicker } from './Sound';
 import { saveScoreScale, stepScale } from './scoreScale';
+import { NotationViewSelect } from './NotationView';
 
 export function PhonePlayer({
   p,
@@ -82,6 +83,7 @@ export function PhonePlayer({
           {!trackInBar && <TrackPicker p={p} path={path} inBar={false} />}
           <CapoSelect p={p} path={path} />
           <GuitarSelect p={p} path={path} />
+          <NotationViewSelect p={p} />
         </div>
         {panel}
       </Drawer>
