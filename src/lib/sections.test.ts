@@ -138,11 +138,11 @@ describe('loops and progress', () => {
     expect(chain(null, { fromBar: 8, toBar: 11 })).toEqual({ fromBar: 8, toBar: 11 });
   });
 
-  it('knows when the target tempo is reached', () => {
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, cleanTempo: 100 }))).toBe(true);
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, cleanTempo: 95 }))).toBe(false);
-    expect(targetReached(sec('a', 0, 1, { targetTempo: 100, lastTempo: 100 }))).toBe(false);
+  it('reaches the target at a confirmed 100 %, whatever an old file set as target', () => {
+    expect(targetReached(sec('a', 0, 1, { cleanTempo: 100 }))).toBe(true);
     expect(targetReached(sec('a', 0, 1, { cleanTempo: 95 }))).toBe(false);
+    expect(targetReached(sec('a', 0, 1, { lastTempo: 100 }))).toBe(false); // played back, not confirmed
+    expect(targetReached(sec('a', 0, 1, { targetTempo: 80, cleanTempo: 85 }))).toBe(false);
   });
 });
 

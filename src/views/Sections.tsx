@@ -15,63 +15,69 @@ import {
   type Section,
   type SectionStatus,
 } from '../lib/sections';
-import { TEMPO_MAX, TEMPO_MIN } from '../lib/trainer';
 import { ChordIcon } from './Logo';
 import { setSections } from '../lib/actions';
 import { t } from '../lib/i18n';
 
-/** Loops a section; Shift chains it with the current loop. */
+/** Loops a section and brings it into view; Shift chains it with the current loop. */
 export function playSection(p: TabPlayer, s: Section, shift: boolean) {
   if (shift) {
     p.setLoop(chain(p.loopEnabled.value ? p.loop.value : null, s));
     return;
   }
   p.setLoop(s);
+  p.revealBar(s.fromBar);
   if (s.lastTempo) p.setTempo(s.lastTempo);
 }
 
 function tempoText(s: Section): string {
-  if (s.cleanTempo === undefined) return s.targetTempo ? `→ ${s.targetTempo}%` : '';
-  return s.targetTempo ? `✓${s.cleanTempo}/${s.targetTempo}%` : `✓${s.cleanTempo}%`;
+  return s.cleanTempo === undefined ? '' : `✓${s.cleanTempo}%`;
 }
 
 /**
- * Quick access above the score: one chip per section, and "✓ Clean" to confirm that you just
- * played the loop cleanly at the current tempo (`onClean`; null on a phone, where it is in the drawer).
- * Only shown when the song has sections; without them ✓ Clean is still key C.
+ * Quick access above the score: one chip per section. The last chip of the running loop carries a small ✓ to
+ * confirm that you just played the loop cleanly at the current tempo (`onClean`; null on a phone, where ✓ Clean
+ * is in the drawer). Only shown when the song has sections; ✓ Clean is also key C.
  */
 export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: Section[]; onClean: (() => void) | null }) {
   const loop = p.loopEnabled.value ? p.loop.value : null;
   const active = new Set(sectionsInLoop(sections, loop));
+  // ✓ Clean goes on the last chip of the loop (a chained loop covers several).
+  const lastActive = [...sections].reverse().find((s) => active.has(s.id))?.id;
   const L = t().sections;
   return (
     <div class="section-bar" role="toolbar" aria-label={L.label}>
-      {sections.map((s) => (
-        <button
-          key={s.id}
-          class={`chip sec-${s.status} ${active.has(s.id) ? 'active' : ''}`}
-          title={L.chipTitle(barsLabel(s), sectionStatusLabel(s.status))}
-          onClick={(e) => playSection(p, s, e.shiftKey)}
-        >
-          <span class="dot" aria-hidden="true" />
-          <span class="chip-name">{sectionLabel(s)}</span>
-          {tempoText(s) && (
-            <span class={`chip-tempo ${targetReached(s) ? 'reached' : ''}`}>{tempoText(s)}</span>
-          )}
-        </button>
-      ))}
-      {onClean && (
-        <button
-          class="clean-button"
-          onClick={(e) => {
-            onClean();
-            (e.currentTarget as HTMLButtonElement).blur();
-          }}
-          title={L.cleanTitle(p.tempo.value)}
-        >
-          {L.cleanAt(p.tempo.value)}
-        </button>
-      )}
+      {sections.map((s) => {
+        const chip = (
+          <button
+            key={s.id}
+            class={`chip sec-${s.status} ${active.has(s.id) ? 'active' : ''}`}
+            title={L.chipTitle(barsLabel(s), sectionStatusLabel(s.status))}
+            onClick={(e) => playSection(p, s, e.shiftKey)}
+          >
+            <span class="dot" aria-hidden="true" />
+            <span class="chip-name">{sectionLabel(s)}</span>
+            {tempoText(s) && <span class={`chip-tempo ${targetReached(s) ? 'reached' : ''}`}>{tempoText(s)}</span>}
+          </button>
+        );
+        if (!onClean || s.id !== lastActive) return chip;
+        return (
+          <span key={s.id} class="chip-with-clean">
+            {chip}
+            <button
+              class="chip-clean"
+              onClick={(e) => {
+                onClean();
+                (e.currentTarget as HTMLButtonElement).blur();
+              }}
+              title={L.cleanTitle(p.tempo.value)}
+              aria-label={L.cleanAt(p.tempo.value)}
+            >
+              ✓
+            </button>
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -175,25 +181,6 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
                     <option value={st}>{sectionStatusLabel(st)}</option>
                   ))}
                 </select>
-              </div>
-              <div class="section-row-fields">
-                <label class="inline">
-                  {L.target}
-                  <input
-                    type="number"
-                    min={TEMPO_MIN}
-                    max={TEMPO_MAX}
-                    value={s.targetTempo ?? ''}
-                    placeholder="–"
-                    onChange={(e) => {
-                      const v = (e.target as HTMLInputElement).value;
-                      set(s.id, {
-                        targetTempo: v === '' ? undefined : Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, Math.round(Number(v)))),
-                      });
-                    }}
-                  />
-                  %
-                </label>
                 <span
                   class={`best ${targetReached(s) ? 'reached' : ''}`}
                   title={L.bestTitle(s.lastTempo)}

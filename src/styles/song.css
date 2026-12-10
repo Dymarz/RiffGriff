@@ -159,3 +159,56 @@
   border-radius: 3px;
   transition: width 0.3s;
 }
+
+/* ---------- calm control bar (computer) */
+.controls.calm .group.end {
+  margin-left: auto; /* trainer and metronome away from the playing controls */
+}
+.play-split {
+  /* Play and back-to-start as one pill, like a section chip with its ✓ */
+  display: inline-flex;
+}
+.controls .play-split > .play {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.controls .play-split > .to-start {
+  margin-left: -1px;
+  padding-inline: 0.55rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+.loop-menu {
+  position: relative;
+}
+.loop-popover {
+  position: absolute;
+  z-index: 6000; /* above alphaTab's cursor and selection layers */
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: 17rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.loop-popover .loop-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.loop-popover p {
+  margin: 0;
+}
+.metro-popover .count-in-row {
+  align-items: flex-start;
+}

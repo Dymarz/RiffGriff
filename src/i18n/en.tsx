@@ -390,6 +390,16 @@ export const en = {
     notationSmaller: 'Smaller notation (more bars on screen)',
     notationLarger: 'Larger notation',
     player: 'Player',
+    toStart: 'Back to the start (Esc)',
+    loopBarsLong: (from: number, to: number) => `⟳ Bars ${from}–${to}`,
+    loopOptions: 'Loop bars and rest',
+    loopHint: 'Or drag across bars in the tab; Shift-click extends.',
+    sound: 'Sound',
+    soundTitle: 'Track, mix, capo and guitar sound',
+    capoShort: (fret: number) => (fret ? `Capo ${fret}` : 'No capo'),
+    panelHide: 'Hide side panel',
+    panelShow: 'Show side panel',
+    keys: 'Keyboard shortcuts (?)',
     loopBars: (from: number, to: number) => `⟳ ${from}–${to}`,
     moreControls: 'More controls, sections and notes',
     readError: (msg: string) => `Could not read file: ${msg}`,
@@ -398,8 +408,6 @@ export const en = {
     notFound: 'Song not found',
     notInFolder: 'is not in the folder (anymore).',
     backToLibrary: 'Back to the library',
-    panel: 'Panel',
-    panelTitle: 'Show or hide the side panel',
     loadingTab: 'Loading tab…',
     error: (msg: string) => `Error: ${msg}`,
     sections: 'Sections',
@@ -409,7 +417,7 @@ export const en = {
       <>
         <b>Loop:</b> drag across bars, Shift-click to extend.
         <br />
-        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc stop · T timer · C clean · F focus
+        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc back to start · T timer · C clean · F focus
       </>
     ),
     keySpace: 'Space',
@@ -486,13 +494,12 @@ export const en = {
     confirmDelete: (name: string) => `Delete section “${name}”?`,
     bars: 'Bars',
     status: 'Section status',
-    target: 'Target',
     bestTitle: (last: number | undefined) =>
       `Highest tempo you confirmed with “✓ Clean”${last ? `. Last played back at ${last}%.` : '.'}`,
     clean: (n: number) => `Clean ${n}%`,
     played: (n: number) => `Played back ${n}%`,
     notPlayed: 'Not confirmed yet',
-    footer: 'Played a loop cleanly? Press “✓ Clean” (C): it counts for every section the loop covers. Shift-click to chain sections.',
+    footer: 'Played a loop cleanly? Press ✓ on its chip above the score (or C): it counts for every section the loop covers. Shift-click to chain sections.',
   },
   trainer: {
     title: 'Tempo trainer',
@@ -669,7 +676,7 @@ export const en = {
     slideOf: (i: number, n: number, title: string) => `${i} of ${n}: ${title}`,
     tour: [
       { shot: 'song', label: 'Player', title: 'Your own tabs, ready to practice', text: 'Tab and notation from your Guitar Pro files. Loop any bars, slow down to 25 %, metronome and count-in.' },
-      { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status, target tempo and the fastest tempo you have confirmed as clean.' },
+      { shot: 'song-sections', label: 'Sections', title: 'Learn a song part by part', text: 'Intro, verse, solo: each section keeps its own status and the fastest tempo you have confirmed as clean.' },
       { shot: 'trainer', label: 'Tempo trainer', title: 'Speed up step by step', text: 'Start slow. The trainer loops the passage and raises the tempo after a set number of repetitions, up to your target.' },
       { shot: 'sheet', label: 'Sheet music', title: 'PDFs and photos on the music stand', text: 'Sheet music next to your tabs: two pages side by side, page turns by arrow key or foot switch, a practice timer.' },
       { shot: 'today', label: 'Today', title: 'Always know what to practice', text: 'A daily goal, weekly goals and a plan: your own routine, or suggestions from the songs you are learning, each at its next section.' },
@@ -706,7 +713,7 @@ export const en = {
     compare: [
       ['Music', 'Their catalogue', 'The tabs, PDFs and photos you already have'],
       ['What you are learning', 'A list of favourites', 'Status for every piece, a nudge to keep it to five, a plan for today'],
-      ['Progress within a song', '–', 'Sections with status, target and confirmed clean tempo'],
+      ['Progress within a song', '–', 'Sections with status and confirmed clean tempo'],
       ['Getting faster', 'A tempo slider', 'Tempo trainer that speeds up step by step'],
       ['Practice history', '–', 'Every session logged: calendar, streak, timeline per song'],
       ['Your data', 'An account on their servers', 'On your computer: library.json in your folder (Firefox: in the browser)'],

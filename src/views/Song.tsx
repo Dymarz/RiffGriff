@@ -17,7 +17,8 @@ import { TrainerPanel } from './Trainer';
 import { PlanNudge } from './PlanNudge';
 import { t } from '../lib/i18n';
 import { Controls } from './song/Controls';
-import { CapoSelect, GuitarSelect, TrackPicker } from './song/Sound';
+import { SoundMenu } from './song/Sound';
+import { KeysHelp, PanelNav, PanelRail, type PanelTab } from './song/SidePanel';
 import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
 import { PhonePlayer, ScoreTools } from './song/PhonePlayer';
@@ -31,8 +32,12 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   const hostRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<TabPlayer | null>(null);
-  const [showPanel, setShowPanel] = useState(true);
-  const [panelTab, setPanelTab] = useState<'sections' | 'notes'>('sections');
+  // The side panel starts open only for songs with sections; without them it stays folded.
+  const hasSections = () => (library.peek().songs[path]?.sections?.length ?? 0) > 0;
+  const [showPanel, setShowPanel] = useState(hasSections);
+  useEffect(() => setShowPanel(hasSections()), [path]);
+  const [panelTab, setPanelTab] = useState<PanelTab>('sections');
+  const [keysOpen, setKeysOpen] = useState(false);
   const [showTrainer, setShowTrainer] = useState(false);
   // The track picker sits next to Play while the control bar has room for it, else next to the title.
   const [trackInBar, setTrackInBar] = useState(true);
@@ -153,6 +158,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       t: () => (manual.value = !manual.value),
       c: onClean,
       f: () => setFocus(!focus),
+      '?': () => setKeysOpen(!keysOpen),
     },
   );
   const sections = song?.sections ?? [];
@@ -170,8 +176,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   }
 
   // Sections and notes: the side panel on a computer, part of the player's drawer on a phone.
-  const panel = (
-    <>
+  const tabs = (
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected={panelTab === 'sections'} class={panelTab === 'sections' ? 'active' : ''} onClick={() => setPanelTab('sections')}>
           <ChordIcon size={17} />
@@ -181,6 +186,11 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {L.notes}
         </button>
       </div>
+  );
+  const keys = (side: 'below' | 'left') => <KeysHelp open={keysOpen} setOpen={setKeysOpen} side={side} />;
+  const panel = (
+    <>
+      {phone ? tabs : <PanelNav tabs={tabs} onFold={() => setShowPanel(false)} keys={keys('below')} />}
       {panelTab === 'sections' && player && <SectionsPanel p={player} path={path} sections={sections} />}
       {panelTab === 'notes' && (
         <label class="notes-field">
@@ -205,17 +215,10 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         <div class="song-title">
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
-          {player && !phone && !trackInBar && <TrackPicker p={player} path={path} inBar={false} />}
-          {player && !phone && <CapoSelect p={player} path={path} />}
-          {player && !phone && <GuitarSelect p={player} path={path} />}
+          {player && !phone && <SoundMenu p={player} path={path} />}
         </div>
         {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
         <StatusSelect path={path} status={song.status} />
-        {!phone && (
-          <button class={showPanel ? 'active' : ''} onClick={() => setShowPanel(!showPanel)} title={L.panelTitle}>
-            {L.panel}
-          </button>
-        )}
       </div>
 
       {player && !phone && !focus && (
@@ -226,6 +229,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           toggleTrainer={() => setShowTrainer(!showTrainer)}
           trackInBar={trackInBar}
           setTrackInBar={setTrackInBar}
+          desktop
         />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
@@ -244,10 +248,18 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <FocusBar p={player} sections={sections} onClean={onClean} exit={() => setFocus(false)} />
         )}
         {showPanel && !phone && !focus && (
-          <aside class="notes">
-            {panel}
-            <div class="help muted small">{L.help}</div>
-          </aside>
+          <aside class="notes">{panel}</aside>
+        )}
+        {!showPanel && !phone && !focus && (
+          <PanelRail
+            count={sections.length}
+            hasNotes={!!song.notes?.trim()}
+            openAt={(tab) => {
+              setPanelTab(tab);
+              setShowPanel(true);
+            }}
+            keys={keys('left')}
+          />
         )}
       </div>
       {player && phone && (

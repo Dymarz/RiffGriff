@@ -95,6 +95,14 @@
     letter-spacing: 0.04em;
     box-shadow: 0 0 14px rgb(224 38 47 / 0.45);
   }
+  .controls .play-split > .play { border-radius: 999px 0 0 999px; }
+  .controls .play-split > .to-start {
+    background: linear-gradient(#ef3a44, var(--red));
+    color: #fff;
+    border-color: #7a0918;
+    border-left-color: rgb(255 255 255 / 0.3);
+    border-radius: 0 999px 999px 0;
+  }
   .tempo input[type='range'] { accent-color: var(--led); }
   .progress { background: #3a3632; }
   .progress > div { background: var(--led); }

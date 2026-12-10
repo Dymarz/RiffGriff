@@ -385,6 +385,16 @@ export const de: Messages = {
     notationSmaller: 'Noten kleiner (mehr Takte im Bild)',
     notationLarger: 'Noten größer',
     player: 'Player',
+    toStart: 'Zurück zum Anfang (Esc)',
+    loopBarsLong: (from, to) => `⟳ Takte ${from}–${to}`,
+    loopOptions: 'Loop-Takte und Pause',
+    loopHint: 'Oder im Tab über Takte ziehen; Shift-Klick erweitert.',
+    sound: 'Klang',
+    soundTitle: 'Spur, Mix, Capo und Gitarrenklang',
+    capoShort: (fret) => (fret ? `Capo ${fret}` : 'Ohne Capo'),
+    panelHide: 'Seitenleiste einklappen',
+    panelShow: 'Seitenleiste ausklappen',
+    keys: 'Tastenkürzel (?)',
     loopBars: (from, to) => `⟳ ${from}–${to}`,
     moreControls: 'Weitere Regler, Abschnitte und Notizen',
     readError: (msg) => `Datei konnte nicht gelesen werden: ${msg}`,
@@ -393,8 +403,6 @@ export const de: Messages = {
     notFound: 'Song nicht gefunden',
     notInFolder: 'ist nicht (mehr) im Ordner.',
     backToLibrary: 'Zurück zur Bibliothek',
-    panel: 'Seitenleiste',
-    panelTitle: 'Seitenleiste zeigen oder ausblenden',
     loadingTab: 'Tab wird geladen…',
     error: (msg) => `Fehler: ${msg}`,
     sections: 'Abschnitte',
@@ -404,7 +412,7 @@ export const de: Messages = {
       <>
         <b>Loop:</b> über Takte ziehen, Shift-Klick erweitert.
         <br />
-        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc Stopp · T Timer · C sauber · F Fokus
+        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc zum Anfang · T Timer · C sauber · F Fokus
       </>
     ),
     keySpace: 'Leertaste',
@@ -480,13 +488,12 @@ export const de: Messages = {
     confirmDelete: (name) => `Abschnitt „${name}“ löschen?`,
     bars: 'Takte',
     status: 'Status des Abschnitts',
-    target: 'Ziel',
     bestTitle: (last) =>
       `Höchstes Tempo, das du mit „✓ Sauber“ bestätigt hast${last ? `. Zuletzt abgespielt bei ${last}%.` : '.'}`,
     clean: (n) => `Sauber ${n}%`,
     played: (n) => `Abgespielt ${n}%`,
     notPlayed: 'Noch nicht bestätigt',
-    footer: 'Einen Loop sauber gespielt? Drück „✓ Sauber“ (C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
+    footer: 'Einen Loop sauber gespielt? Drück das ✓ an seinem Chip über den Noten (oder C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
   },
   trainer: {
     title: 'Tempo-Trainer',
@@ -661,7 +668,7 @@ export const de: Messages = {
     slideOf: (i, n, title) => `${i} von ${n}: ${title}`,
     tour: [
       { shot: 'song', label: 'Player', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Tab und Notenschrift aus deinen Guitar-Pro-Dateien. Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Einzählen.' },
-      { shot: 'song-sections', label: 'Abschnitte', title: 'Einen Song Teil für Teil lernen', text: 'Intro, Strophe, Solo: Jeder Abschnitt hat seinen eigenen Status, ein Zieltempo und das schnellste Tempo, das du als sauber bestätigt hast.' },
+      { shot: 'song-sections', label: 'Abschnitte', title: 'Einen Song Teil für Teil lernen', text: 'Intro, Strophe, Solo: Jeder Abschnitt hat seinen eigenen Status und das schnellste Tempo, das du als sauber bestätigt hast.' },
       { shot: 'trainer', label: 'Tempo-Trainer', title: 'Schritt für Schritt schneller', text: 'Fang langsam an. Der Trainer loopt die Stelle und erhöht das Tempo nach einer festen Zahl von Wiederholungen, bis zu deinem Ziel.' },
       { shot: 'sheet', label: 'Noten', title: 'PDFs und Fotos auf dem Notenständer', text: 'Noten neben deinen Tabs: zwei Seiten nebeneinander, Umblättern per Pfeiltaste oder Fußschalter, ein Übungstimer.' },
       { shot: 'today', label: 'Heute', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel, Wochenziele und ein Plan: deine eigene Routine oder Vorschläge aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
@@ -698,7 +705,7 @@ export const de: Messages = {
     compare: [
       ['Musik', 'Der Katalog der Seite', 'Die Tabs, PDFs und Fotos, die du schon hast'],
       ['Was du gerade lernst', 'Eine Favoritenliste', 'Status für jedes Stück, ein Hinweis bei mehr als fünf, ein Plan für heute'],
-      ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status, Ziel und bestätigtem sauberen Tempo'],
+      ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status und bestätigtem sauberen Tempo'],
       ['Schneller werden', 'Ein Tempo-Regler', 'Tempo-Trainer, der Schritt für Schritt steigert'],
       ['Übungsverlauf', '–', 'Jede Session erfasst: Kalender, Serie, Zeitleiste pro Song'],
       ['Deine Daten', 'Ein Konto auf ihren Servern', 'Auf deinem Computer: library.json in deinem Ordner (Firefox: im Browser)'],
