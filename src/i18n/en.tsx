@@ -679,10 +679,193 @@ export const en = {
     cleanDot: (day: string, n: number) => `${day}: clean at ${n}%`,
   },
 
+  guide: {
+    title: 'Guide',
+    startTitle: 'Get going in 3 steps',
+    steps: [
+      {
+        title: 'Open your folder',
+        text: 'Pick the folder with your tabs, PDFs and photos. In Chrome or Edge, allow reading and writing.',
+        note: 'Just looking first? “Try the demo” on the start page.',
+      },
+      { title: 'Set songs to “Learning”', text: 'In the library, mark what you are learning now. Keep the rest on your wishlist.' },
+      {
+        title: 'Press ▶ in Plan',
+        text: (
+          <>
+            Plan suggests songs and opens each at its next section. Loop, slow down, and confirm what you play cleanly
+            with <b>✓ Clean</b>.
+          </>
+        ),
+      },
+    ] as GuideStep[],
+    groups: [
+      {
+        title: 'Setting up',
+        questions: [
+          [
+            'Which files does the app show?',
+            <>
+              Guitar Pro files (<code>.gp3</code>, <code>.gp4</code>, <code>.gp5</code>, <code>.gpx</code>,{' '}
+              <code>.gp</code>), PDFs and photos (<code>.jpg</code>, <code>.png</code>) from your folder and all its
+              subfolders. Folder names become tags: <code>Classical/Tarrega/Lagrima.pdf</code> gets Classical and
+              Tarrega (see the next question). A folder with only photos is one piece; its pages are the photos, sorted by file name.
+            </>,
+          ],
+          [
+            'How should I organise my folder?',
+            <>
+              Sort by what you want to filter by later: every folder name becomes a tag. A first level by style
+              (Classical, Folk, Metal, Studies) and a second level by composer or band works well. Then “Classical” or
+              “Tarrega” in the library filter shows exactly those pieces, and ✕ leaves them out. Weekly goals such as
+              “Classical: 2 songs” count by these tags too. You can change tags later.
+              <pre class="tree">{`Guitar/
+├─ Classical/
+│  ├─ Romance.gp5         → Classical
+│  └─ Tarrega/
+│     └─ Lagrima.pdf      → Classical, Tarrega
+├─ Folk/
+│  └─ Greensleeves.gp     → Folk
+├─ Metal/
+│  └─ Iron Gallop.gp      → Metal
+├─ Studies/
+│  └─ Carcassi No. 7/     ← only photos: one piece
+│     ├─ 1.jpg
+│     └─ 2.jpg
+└─ library.json           ← written by the app`}</pre>
+            </>,
+          ],
+          [
+            'I renamed or moved a file. What now?',
+            'Files are known by their path, so the old entry shows up as orphaned. At the bottom of the library you clean up orphaned entries and unused tags in one go.',
+          ],
+          [
+            'Where is my practice data kept?',
+            <>
+              With Chrome or Edge in <code>library.json</code> in your folder. Firefox and other browsers can only read
+              the folder: pick it again on every visit; your practice data stays in the browser. If you clear its site
+              data, it is gone, so back it up now and then with “Download library.json” at the bottom of the library.
+              Nothing leaves your computer.
+            </>,
+          ],
+          [
+            'What exactly is recorded?',
+            <ul>
+              <li>
+                <b>Sessions</b>: playing time per piece while playback or the practice timer runs (start the timer by hand
+                to count playing along without playback), saved from 1 minute.
+              </li>
+              <li>
+                <b>Tempo</b>: the highest tempo played per session and the tempos you confirmed with ✓ Clean.
+              </li>
+              <li>
+                <b>Plan</b>, <b>status</b> with the date of each change, <b>sections</b>, where you left off, and your
+                notes and details.
+              </li>
+            </ul>,
+          ],
+          [
+            'Can I practice on several computers or on my phone?',
+            'Put your tab folder in a cloud folder (OneDrive, Dropbox, Nextcloud…); with Chrome or Edge library.json travels along. With Firefox, take it along via “Download library.json” and “Load library.json”. On a phone (Chrome on Android) you open a folder on the phone; it keeps its own practice data.',
+          ],
+        ],
+      },
+      {
+        title: 'Practising',
+        questions: [
+          [
+            'How do I loop a passage?',
+            <>
+              Drag across bars, or click one bar and Shift-click another. <kbd>L</kbd> turns the loop on and off. With{' '}
+              <b>▾</b> next to it you type in bars and set a rest between repetitions. The small button next to Play
+              (<kbd>Esc</kbd>) goes back to the start of the loop.
+            </>,
+          ],
+          [
+            'How do I practice slower?',
+            <>
+              Tempo from 25 to 150 % with <kbd>+</kbd> and <kbd>−</kbd>, with metronome and count-in (<b>▾</b> next to
+              the metronome: count-in, sound, accents, volume). The <b>tempo trainer</b> starts slow and speeds up after
+              a set number of repetitions.
+            </>,
+          ],
+          [
+            'How do I split a song into sections?',
+            'Save a loop as a section or take over the song’s markers. Click a section to loop it, Shift-click to chain several. Each section has its own status and best clean tempo.',
+          ],
+          [
+            'When does a tempo count as done?',
+            <>
+              Only when you confirm it with <b>✓ Clean</b> (<kbd>C</kbd>; on a phone under ⋯ → Practice). Playback alone
+              never counts as your best.
+            </>,
+          ],
+          [
+            'How do I see only tab or only notation?',
+            <>
+              <b>Notation + tab · Notation · Tab</b> next to the title (on a phone under ⋯ → Sound). With tab only, the
+              rhythm stays visible as stems and beams under the fret numbers. The choice applies to all songs on this
+              device.
+            </>,
+          ],
+          [
+            'Can I play with a capo or another guitar sound?',
+            <>
+              Under <b>Sound</b> next to the title (on a phone ⋯ → Sound): <b>Capo</b> sets how playback sounds, with or
+              without a capo, whatever the tab says; <b>Guitar</b> plays the guitar tracks as acoustic, nylon, clean,
+              crunch or distorted. The tab itself never changes.
+            </>,
+          ],
+          [
+            'How do I hide everything else?',
+            <>
+              The <b>focus mode</b> button at the bottom right of the score (<kbd>F</kbd>) shows only the notes and a
+              small bar with play, tempo, sections and ✓ Clean. <b>− 100 % +</b> makes the notes smaller or larger, from
+              70 to 175 %.
+            </>,
+          ],
+          [
+            'How do I practice from PDFs or photos?',
+            'Two pages side by side like on a music stand, or one scrolling column. Turn pages with the arrow keys or Page up/down, which most foot pedals send. The metronome there knows meters like 6/8 or 7/8, accents and subdivisions.',
+          ],
+        ],
+      },
+      {
+        title: 'Planning',
+        questions: [
+          [
+            'What should I practice today?',
+            'Plan builds today’s list from your own routine or from suggestions: songs you are learning or refreshing, first those that help an open weekly goal, then the longest-neglected. ▶ opens a piece at its next section. Give an item a time and the player reminds you when it is up.',
+          ],
+          [
+            'How do I set goals?',
+            'A daily goal in minutes and weekly goals such as “Classical: 2 songs”; they count by themselves, or you tick them off. When you reach your goal, rate the day: tough, okay or great.',
+          ],
+          [
+            'Where do I see my progress?',
+            'In History: every minute in the calendar, and per song its status phases, sessions and tempo curve.',
+          ],
+        ],
+      },
+    ] as GuideGroup[],
+    keysTitle: 'Keys',
+    keys: [
+      [['Space'], 'Play / pause'],
+      [['Esc'], 'Back to the loop start'],
+      [['L'], 'Loop on / off'],
+      [['+', '−'], 'Tempo'],
+      [['C'], '✓ Clean'],
+      [['F'], 'Focus mode'],
+      [['T'], 'Practice timer'],
+      [['M'], 'Metronome (sheet music)'],
+      [['←', '→'], 'Turn pages (sheet music, foot pedal)'],
+      [['?'], 'All keys'],
+    ] as [string[], string][],
+  },
+
   info: {
     tabs: { why: 'Why Riff ’n’ Griff', guide: 'Guide', imprint: 'Imprint', privacy: 'Privacy' },
     about: 'About Riff ’n’ Griff',
-    openFull: 'Open full size',
     supportTitle: 'Support Riff ’n’ Griff',
     supportText:
       'Riff ’n’ Griff is free and stays free: no ads, no account, no tracking. If it helps your practice, you can chip in for hosting and new features. Any amount helps, and so does a bug report or an idea on GitHub.',
@@ -751,5 +934,9 @@ export type WhyPillar = { icon: 'practice' | 'plan' | 'yours'; title: string; le
 
 /** One slide of the feature tour; `only` limits it to the tour on a phone or on a computer. */
 export type TourSlide = { shot: string; label: string; title: string; text: string; only?: 'phone' | 'computer' };
+/** A step of the guide's quick start. */
+export type GuideStep = { title: string; text: Rich; note?: string };
+/** A group of questions on the guide page: [question, answer]. */
+export type GuideGroup = { title: string; questions: [string, Rich][] };
 /** Rich text: a message that is markup rather than a plain string. */
 export type Rich = ComponentChildren;

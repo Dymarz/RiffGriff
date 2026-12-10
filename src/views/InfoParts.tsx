@@ -38,19 +38,6 @@ export function Support() {
   );
 }
 
-/** Screenshots stay English in every language. */
-export function Shot({ name, alt, caption }: { name: string; alt: string; caption?: string }) {
-  const src = `screenshots/${name}.webp`;
-  return (
-    <figure class="shot">
-      <a href={src} target="_blank" rel="noopener" title={t().info.openFull}>
-        <img src={src} alt={alt} width={1440} height={900} loading="lazy" />
-      </a>
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
-  );
-}
-
 /**
  * Short list for the Imprint page; licenses.txt (vite.config.ts) has the full texts. The names are
  * translated in `info.licenses` (same order); `null` license = `info.licenseParts`.
