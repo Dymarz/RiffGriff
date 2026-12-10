@@ -694,40 +694,21 @@ export const de: Messages = {
       { shot: 'phones', only: 'computer', label: 'Am Handy', title: 'Üben, wo du willst', text: 'Dieselbe App auf dem Handy: Plan, Player und Fortschritt, für eine Hand gemacht.' },
       { shot: 'computer', only: 'phone', label: 'Am Computer', title: 'Mehr Platz am großen Bildschirm', text: 'Am Computer siehst du mehr Takte, deine Abschnitte neben den Noten und den ganzen Verlauf auf einen Blick.' },
     ],
-    advantages: [
-      {
-        title: 'Du weißt immer, was du gerade lernst',
-        text: 'Jedes Stück hat einen Status: „Merkliste“, „In Arbeit“, „Sitzt“ oder „Auffrischen“. Ein Hinweis hält dich bei fünf Songs gleichzeitig, und „Heute“ plant dein Üben rund um ein Tagesziel und deine Wochenziele.',
-      },
-      {
-        title: 'Abschnitte mit eigenem Tempo',
-        text: 'Teile einen Song in Intro, Strophe oder Solo. Jeder Abschnitt zeigt, wie gut er sitzt, welches Tempo du anpeilst und das schnellste, das du sauber gespielt hast. Das bestätigst du selbst, bloßes Mithören zählt also nie.',
-      },
-      {
-        title: 'Ein Tempo-Trainer, der steigert',
-        text: 'Lege Starttempo, Ziel, Schrittweite und Wiederholungen fest. Der Trainer loopt die Stelle und wird Schritt für Schritt schneller, so springst du nie zu früh aufs volle Tempo.',
-      },
-      {
-        title: 'Eine Bibliothek, die Ordnung hält',
-        text: 'Ordner werden zu Tags. Filtere nach Status, Tag oder Typ, blende Tags aus, die du nicht sehen willst, und behalte Quelle und Notizen bei jedem Stück.',
-      },
-      {
-        title: 'Jede Session im Kalender',
-        text: 'Spielzeit wird von selbst erfasst. Sieh deine Serie, Minuten pro Woche und eine Zeitleiste pro Song mit Status und Tempo.',
-      },
-      {
-        title: 'Deine Dateien bleiben deine',
-        text: 'Kein Konto, kein Upload. Deine Daten bleiben auf deinem Computer: in einer library.json in deinem Ordner (Firefox: im Browser), du kannst sie sichern, und alles funktioniert offline.',
-      },
+    pillars: [
+      { icon: 'practice', title: 'Üben', lead: 'Jede Stelle, bis sie sitzt.', points: ['Loops, Tempo ab 25 %, Metronom', 'Abschnitte mit sauberem Tempo', 'Noten oder Tabs, Fokusmodus'] },
+      { icon: 'plan', title: 'Planen', lead: 'Wissen, was heute dran ist.', points: ['Status für jeden Song', 'Tagesziel und Plan', 'Kalender und Fortschritt'] },
+      { icon: 'yours', title: 'Deins', lead: 'Deine Tabs, dein Rechner.', points: ['Kein Konto, kein Upload', 'Funktioniert offline', 'Kostenlos, ohne Werbung'] },
     ],
     compare: [
-      ['Musik', 'Der Katalog der Seite', 'Die Tabs, PDFs und Fotos, die du schon hast'],
-      ['Was du gerade lernst', 'Eine Favoritenliste', 'Status für jedes Stück, ein Hinweis bei mehr als fünf, ein Plan für heute'],
-      ['Fortschritt innerhalb eines Songs', '–', 'Abschnitte mit Status und bestätigtem sauberen Tempo'],
-      ['Schneller werden', 'Ein Tempo-Regler', 'Tempo-Trainer, der Schritt für Schritt steigert'],
-      ['Übungsverlauf', '–', 'Jede Session erfasst: Kalender, Serie, Zeitleiste pro Song'],
-      ['Deine Daten', 'Ein Konto auf ihren Servern', 'Auf deinem Computer: library.json in deinem Ordner (Firefox: im Browser)'],
+      ['Deine eigenen Tabs, PDFs, Fotos', 'ihr Katalog'],
+      ['Status für jeden Song', 'Favoriten'],
+      ['Fortschritt pro Abschnitt', ''],
+      ['Tempo Schritt für Schritt steigern', 'Regler'],
+      ['Übungsverlauf', ''],
+      ['Ohne Konto', ''],
     ],
+    yes: 'ja',
+    no: 'nein',
     ready: (
       <>
         <b>Bereit?</b> Öffne deinen Tab-Ordner, setz ein paar Songs auf „In Arbeit“, und „Heute“ plant dein Üben.{' '}

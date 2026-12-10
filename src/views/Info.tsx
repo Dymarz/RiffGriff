@@ -7,6 +7,7 @@ import { lang, t } from '../lib/i18n';
 import { HeartIcon, KOFI, LicenseTable, Mail, Shot, Support } from './InfoParts';
 import { GuideDe, ImprintDe, PrivacyDe } from './InfoDe';
 import { PHONE, useMedia } from './hooks';
+import type { WhyPillar } from '../i18n/en';
 
 const INFO_PAGES: InfoPage[] = ['why', 'guide', 'imprint', 'privacy'];
 
@@ -97,16 +98,76 @@ export function FeatureTour() {
 }
 
 
-export function WhyCards() {
+const PILLAR_ICONS: Record<WhyPillar['icon'], preact.JSX.Element> = {
+  practice: <path d="M7 4.5l12 7.5-12 7.5z" />,
+  plan: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5" />
+    </>
+  ),
+  yours: (
+    <>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+};
+
+/** Practice, plan, yours: what the tour shows, summed up in three columns of short points. */
+export function WhyPillars() {
   return (
-    <div class="why-grid">
-      {t().info.advantages.map((a) => (
-        <section key={a.title}>
-          <h3>{a.title}</h3>
-          <p>{a.text}</p>
+    <div class="why-pillars">
+      {t().info.pillars.map((p) => (
+        <section key={p.icon}>
+          <span class="why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              {PILLAR_ICONS[p.icon]}
+            </svg>
+          </span>
+          <h3>{p.title}</h3>
+          <p>{p.lead}</p>
+          <ul>
+            {p.points.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
         </section>
       ))}
     </div>
+  );
+}
+
+/** Tab sites against Riff ’n’ Griff, ✕ against ✓, with at most a word on what a tab site has instead. */
+function CompareDuel() {
+  const L = t().info;
+  const mark = (yes: boolean) => (
+    <span class={yes ? 'mark yes' : 'mark no'} role="img" aria-label={yes ? L.yes : L.no}>
+      {yes ? '✓' : '✕'}
+    </span>
+  );
+  return (
+    <table class="duel">
+      <thead>
+        <tr>
+          <th />
+          <th>{L.typicalSite}</th>
+          <th class="ours">Riff ’n’ Griff</th>
+        </tr>
+      </thead>
+      <tbody>
+        {L.compare.map(([what, instead]) => (
+          <tr key={what}>
+            <th>{what}</th>
+            <td>
+              {mark(false)}
+              {instead && <small>{instead}</small>}
+            </td>
+            <td class="ours">{mark(true)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -120,27 +181,10 @@ export function WhyPage() {
 
       <FeatureTour />
 
-      <WhyCards />
+      <WhyPillars />
 
       <h3>{L.compareTitle}</h3>
-      <table class="compare">
-        <thead>
-          <tr>
-            <th />
-            <th>{L.typicalSite}</th>
-            <th>Riff ’n’ Griff</th>
-          </tr>
-        </thead>
-        <tbody>
-          {L.compare.map(([what, site, ours]) => (
-            <tr key={what}>
-              <th>{what}</th>
-              <td>{site}</td>
-              <td>{ours}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <CompareDuel />
 
       <p class="info-ready">{L.ready}</p>
 
