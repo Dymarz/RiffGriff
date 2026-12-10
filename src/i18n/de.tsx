@@ -30,7 +30,7 @@ export const de: Messages = {
   statusLabel: 'Status',
   sectionStatus: { new: 'Neu', learning: 'In Arbeit', mastered: 'Sitzt' },
   mood: { tough: 'Zäh', ok: 'Okay', good: 'Lief super' },
-  fileKind: { tab: 'Tabs', sheet: 'Noten' },
+  fileKind: { tab: 'Guitar Pro', sheet: 'PDF & Fotos' },
   photosLabel: 'FOTOS',
   learningLimit: (n) =>
     `Du hast schon ${n} Songs in Arbeit. Weniger auf einmal klappt meist besser, gesperrt wird aber nichts.`,

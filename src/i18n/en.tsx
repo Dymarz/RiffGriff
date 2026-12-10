@@ -34,7 +34,7 @@ export const en = {
   statusLabel: 'Status',
   sectionStatus: { new: 'New', learning: 'Learning', mastered: 'Mastered' },
   mood: { tough: 'Tough', ok: 'Okay', good: 'Went great' },
-  fileKind: { tab: 'Tabs', sheet: 'Sheet music' },
+  fileKind: { tab: 'Guitar Pro', sheet: 'PDF & photos' },
   photosLabel: 'PHOTOS',
   learningLimit: (n: number) =>
     `You're already learning ${n} songs. Fewer at a time usually works better, but nothing is blocked.`,
