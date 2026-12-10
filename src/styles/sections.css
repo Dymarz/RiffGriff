@@ -16,7 +16,6 @@
   padding: 0.5rem 1.25rem;
   border-bottom: 1px solid var(--line);
 }
-.section-bar .clean-button,
 .song-drawer .clean-button {
   margin-left: auto;
   padding: 0.25rem 0.8rem;
@@ -31,6 +30,26 @@
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
   font-size: 0.9rem;
+}
+/* the running loop's chip with its ✓ Clean, joined into one pill */
+.chip-with-clean {
+  display: inline-flex;
+}
+.chip-with-clean > .chip {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.chip-clean {
+  margin-left: -1px;
+  padding: 0.25rem 0.6rem 0.25rem 0.5rem;
+  border-radius: 0 999px 999px 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+.chip-clean:hover {
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
 }
 .chip .dot {
   width: 8px;

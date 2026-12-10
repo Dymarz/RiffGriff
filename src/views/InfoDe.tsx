@@ -158,8 +158,8 @@ export function GuideDe() {
           </li>
           <li>
             <strong>Abschnitte:</strong> Speichere einen Loop als Abschnitt oder übernimm die Marker des Songs. Klick
-            auf einen Abschnitt loopt ihn, Shift-Klick verkettet mehrere. Den Loop sauber gespielt? Drück{' '}
-            <strong>✓ Sauber</strong> (<kbd>C</kbd>): Nur Tempi, die du bestätigst, zählen als deine Bestmarke.
+            auf einen Abschnitt loopt ihn, Shift-Klick verkettet mehrere. Den Loop sauber gespielt? Drück das{' '}
+            <strong>✓</strong> an seinem Chip (<kbd>C</kbd>): Nur Tempi, die du bestätigst, zählen als deine Bestmarke.
           </li>
           <li>
             <strong>Fokusmodus:</strong> Der Knopf unten rechts im Tab (<kbd>F</kbd>) blendet alles aus außer den Noten

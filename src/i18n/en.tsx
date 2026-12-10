@@ -500,7 +500,7 @@ export const en = {
     clean: (n: number) => `Clean ${n}%`,
     played: (n: number) => `Played back ${n}%`,
     notPlayed: 'Not confirmed yet',
-    footer: 'Played a loop cleanly? Press “✓ Clean” (C): it counts for every section the loop covers. Shift-click to chain sections.',
+    footer: 'Played a loop cleanly? Press ✓ on its chip above the score (or C): it counts for every section the loop covers. Shift-click to chain sections.',
   },
   trainer: {
     title: 'Tempo trainer',

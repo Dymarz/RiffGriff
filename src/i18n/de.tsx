@@ -494,7 +494,7 @@ export const de: Messages = {
     clean: (n) => `Sauber ${n}%`,
     played: (n) => `Abgespielt ${n}%`,
     notPlayed: 'Noch nicht bestätigt',
-    footer: 'Einen Loop sauber gespielt? Drück „✓ Sauber“ (C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
+    footer: 'Einen Loop sauber gespielt? Drück das ✓ an seinem Chip über den Noten (oder C): Es zählt für jeden Abschnitt im Loop. Shift-Klick verkettet Abschnitte.',
   },
   trainer: {
     title: 'Tempo-Trainer',

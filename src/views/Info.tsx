@@ -294,7 +294,7 @@ export function GuidePage() {
           </li>
           <li>
             <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,
-            Shift-click to chain several. Played the loop cleanly? Press <strong>✓ Clean</strong> (<kbd>C</kbd>): only
+            Shift-click to chain several. Played the loop cleanly? Press the <strong>✓</strong> on its chip (<kbd>C</kbd>): only
             tempos you confirm count as your best.
           </li>
           <li>

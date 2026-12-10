@@ -80,7 +80,7 @@ export class TabPlayer {
 
   constructor(
     private readonly container: HTMLElement,
-    scrollElement: HTMLElement,
+    private readonly scrollElement: HTMLElement,
     scale = 1,
   ) {
     this.scale.value = scale;
@@ -372,6 +372,22 @@ export class TabPlayer {
 
   loopWholeSong() {
     this.setLoop({ fromBar: 0, toBar: this.barCount.value - 1 });
+  }
+
+  /**
+   * Scrolls the score so the line with `bar` is in view, unless it already is. alphaTab follows the cursor only
+   * while playing, so jumping to a section 100 bars on would otherwise leave the view where it was.
+   */
+  revealBar(bar: number) {
+    const bounds = this.api.boundsLookup?.findMasterBarByIndex(bar);
+    if (!bounds) return;
+    const box = bounds.staffSystemBounds?.visualBounds ?? bounds.visualBounds;
+    const el = this.scrollElement;
+    const top = this.container.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop + box.y;
+    if (top >= el.scrollTop && top + box.h <= el.scrollTop + el.clientHeight) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The first line: all the way up, so the score's title and tempo stay in view too.
+    el.scrollTo({ top: bounds.staffSystemBounds?.index === 0 ? 0 : Math.max(0, top - 16), behavior: smooth ? 'smooth' : 'auto' });
   }
 
   clearLoop() {
