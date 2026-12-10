@@ -471,6 +471,7 @@ export const en = {
     chipTitle: (bars: string, status: string) => `${bars} · ${status}. Click to loop, Shift-click to chain.`,
     cleanTitle: (tempo: number) => `Played it cleanly at ${tempo}%? Confirm it (C). Only confirmed tempos count as your best.`,
     cleanAt: (tempo: number) => `✓ Clean at ${tempo}%`,
+    exists: (bars: string) => `${bars} is already a section`,
     addTitle: (bars: string) => `Add ${bars} as a section`,
     add: '+ Add loop as section',
     importMarkers: (n: number) => `Import ${n} ${n === 1 ? 'marker' : 'markers'}`,

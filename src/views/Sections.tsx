@@ -5,6 +5,7 @@ import {
   addSection,
   barsLabel,
   chain,
+  followingRange,
   removeSection,
   sectionLabel,
   sectionsFromMarkers,
@@ -37,9 +38,9 @@ function tempoText(s: Section): string {
 /**
  * Quick access above the score: one chip per section, and "✓ Clean" to confirm that you just
  * played the loop cleanly at the current tempo (`onClean`; null on a phone, where it is in the drawer).
+ * Only shown when the song has sections; without them ✓ Clean is still key C.
  */
 export function SectionBar({ p, sections, onClean }: { p: TabPlayer; sections: Section[]; onClean: (() => void) | null }) {
-  // Always shown (✓ Clean works for the whole song too), so the score doesn't jump when a loop is set.
   const loop = p.loopEnabled.value ? p.loop.value : null;
   const active = new Set(sectionsInLoop(sections, loop));
   const L = t().sections;
@@ -85,15 +86,22 @@ export function SectionsPanel({ p, path, sections }: { p: TabPlayer; path: strin
   const bar = (e: Event) => Math.min(bars, Math.max(1, Number((e.target as HTMLInputElement).value) || 1)) - 1;
   const set = (id: string, patch: Partial<Section>) => setSections(path, (l) => updateSection(l, id, patch));
   const L = t().sections;
+  const exists = !!loop && sections.some((s) => s.fromBar === loop.fromBar && s.toBar === loop.toBar);
 
   return (
     <div class="sections-panel">
       <div class="sections-actions">
         <button
           class="primary"
-          disabled={!loop}
-          title={loop ? L.addTitle(barsLabel(loop)) : t().song.selectBarsFirst}
-          onClick={() => loop && setSections(path, (l) => addSection(l, loop))}
+          disabled={!loop || exists}
+          title={!loop ? t().song.selectBarsFirst : exists ? L.exists(barsLabel(loop)) : L.addTitle(barsLabel(loop))}
+          onClick={() => {
+            if (!loop) return;
+            // Ready for the next one: the loop moves on to the bars right behind, just as many.
+            const next = followingRange(loop, bars);
+            setSections(path, (l) => addSection(l, loop));
+            if (next) p.setLoop(next);
+          }}
         >
           {L.add}
         </button>

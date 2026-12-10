@@ -227,8 +227,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         />
       )}
       {player && showTrainer && <TrainerPanel p={player} path={path} />}
-      {/* A phone has ✓ Clean in the drawer, so without sections the bar would be empty. */}
-      {player && (!phone || sections.length > 0) && <SectionBar p={player} sections={sections} onClean={phone ? null : onClean} />}
+      {/* Without sections the bar stays away; ✓ Clean is still key C (and in the drawer on a phone). */}
+      {player && sections.length > 0 && <SectionBar p={player} sections={sections} onClean={phone ? null : onClean} />}
 
       <div class="song-body">
         <div class="score-scroll" ref={scrollRef}>
