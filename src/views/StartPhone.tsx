@@ -1,12 +1,13 @@
-// The start page on a phone: an app-like start screen (logo, the open button in thumb reach, two tiles to
-// "Why Riff 'n' Griff" and the guide, small links to imprint and privacy). The about pages open as pages
-// of their own with a way back.
+// The start page on a phone: an app-like start screen (logo, the open button in thumb reach, a card with the
+// promo video, two tiles to "Why Riff 'n' Griff" and the guide, small links to imprint and privacy). The about
+// pages open as pages of their own with a way back.
 import type { ComponentChildren } from 'preact';
 import type { InfoPage } from '../lib/router';
 import { t } from '../lib/i18n';
 import { Logo } from './Logo';
 import { LangSelect, ThemeSelect } from './Chrome';
 import { InfoContent, InfoTabs } from './Info';
+import { VideoCard } from './PromoVideo';
 
 /** `page`: an about page from the address (#/why, #/guide, …), else the start screen. */
 export function StartPhone({ page, openPanel }: { page: InfoPage | null; openPanel: ComponentChildren }) {
@@ -32,6 +33,7 @@ export function StartPhone({ page, openPanel }: { page: InfoPage | null; openPan
         <p class="lead">{L.tagline}</p>
       </div>
       {openPanel}
+      <VideoCard />
       <nav class="phone-tiles" aria-label={I.about}>
         <a class="phone-tile" href="#/why">
           <TourIcon />
