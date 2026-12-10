@@ -269,7 +269,7 @@ npm run preview    # serve dist/ on :4173
   status, titles cut off with an ellipsis, ⋯ opens the details: a short summary with status chips, the form behind
   "Edit"). Its head is `library/PhoneToolbar.tsx`: title, search + "Filter" (a drawer with file type, status, sort and
   `TagList` from TagFilter.tsx), active filters as chips. "Scan the folder again" is in the More drawer. History → Songs
-  is a ranking with a minutes bar (`.tl-phone`) instead of the timeline. Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
+  is a ranking with a minutes bar (`.tl-phone`) instead of the timeline; the four History stats become one card (CSS only). Test with a 412×915 viewport, `is_mobile` and `has_touch`, and check
   `document.documentElement.scrollWidth` stays 412 (a too wide element makes Chrome zoom the whole page out).
   Song pages on a phone: no tab bar; `song/PhonePlayer.tsx` (tabs) and the `phone-player` bar in SheetView put
   play/loop/tempo (or timer/pages) at the bottom and everything else in a `<Drawer open={…}>` that stays mounted
