@@ -243,6 +243,11 @@ export const en = {
   },
 
   today: {
+    planMenu: 'Plan options',
+    fromRoutine: 'Plan from my routine',
+    active: 'active',
+    removeShort: 'Remove from the plan',
+    changeGoal: 'Change the daily goal',
     title: 'Today',
     ringLabel: (v: number, goal: number) => `${v} of ${goal} minutes today`,
     minToday: 'min today',

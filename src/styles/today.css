@@ -434,3 +434,145 @@
     justify-self: start;
   }
 }
+
+/* ---------- phone: one short line per plan item (today/PhonePlan.tsx) */
+.tp-plan.compact .tp-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.tp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.tp-row:last-child {
+  border-bottom: 0;
+}
+.tp-row .tp-check {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.tp-row-main {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+.tp-row-main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tp-row .tp-title,
+.tp-row .tp-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-row .tp-detail {
+  display: block;
+}
+.tp-row .tp-min {
+  margin-right: 0.4rem;
+  color: var(--fg);
+}
+.tp-row.done .tp-row-main {
+  opacity: 0.55;
+}
+.tp-row.done .tp-title {
+  text-decoration: line-through;
+}
+.tp-row.now .tp-title {
+  color: var(--accent);
+}
+.tp-row.missing .tp-detail {
+  color: var(--danger);
+}
+.tp-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.tp-row .tp-go {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.tp-menu {
+  margin-left: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 1.2rem;
+  background: transparent;
+  border-color: transparent;
+}
+.tp-plan.compact .tp-actions {
+  margin-top: 0.5rem;
+}
+.tp-item-drawer h2,
+.tp-goal-drawer h2 {
+  margin: 0 0 0.25rem;
+}
+.tp-item-drawer h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.tp-item-drawer .tp-open {
+  display: block;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+.tp-item-drawer .chips,
+.tp-goal-drawer .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tp-item-drawer .chips button,
+.tp-goal-drawer .chips button {
+  min-height: 2.5rem;
+  border-radius: 999px;
+}
+.tp-goal-drawer .chips {
+  margin: 0.75rem 0 0.5rem;
+}
+.tp-remove-wide {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+}
+/* the daily goal on a phone: one compact button */
+.tp-goal.compact {
+  padding: 0.75rem 1rem;
+}
+.tp-goal-button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  cursor: pointer;
+}
+.tp-goal-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.tp-goal-button h2 {
+  margin: 0 0 0.2rem;
+}

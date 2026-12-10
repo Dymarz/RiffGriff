@@ -281,7 +281,9 @@ npm run preview    # serve dist/ on :4173
   `song/scoreScale.ts` (a computer always uses 100 %); its −/+ and the focus-mode button float on the score
   (`ScoreTools`). Focus mode (`song/focusMode.ts`) hides everything but the score and asks for full screen.
   ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar.
-  Today on a phone: daily goal, plan, week (folded, `WeekCard collapsible`), mood last.
+  Today on a phone: daily goal (compact; tap it to change the goal), plan, week (folded, `WeekCard collapsible`), mood
+  last. The plan has one short line per item (`today/PhonePlan.tsx`: tap opens time/practice/remove, ▶ practises);
+  routine and suggestions are behind ⋯ (`PlanMenu`). Editing the routine uses the computer's rows.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.
