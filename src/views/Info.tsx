@@ -297,7 +297,7 @@ export function GuidePage() {
           </li>
           <li>
             <strong>Focus mode:</strong> the button at the bottom right of the tab (<kbd>F</kbd>) hides everything but the
-            score and one slim bar with Play, tempo, a section picker and <strong>✓ Clean</strong>.
+            score and a small bar at its bottom with Play, tempo, a section picker and <strong>✓ Clean</strong>.
           </li>
           <li>
             <strong>Sheet music:</strong> two pages side by side like a music stand, or one scrolling column. Turn pages

@@ -350,25 +350,53 @@
   opacity: 0.55;
 }
 /* focus mode: only the score (and on a computer the focus bar) */
-.song.focus > :not(.song-body, .focus-bar),
+.song.focus > :not(.song-body),
 .shell:has(.song.focus) .topbar {
   display: none;
 }
 
-/* ---------- focus bar (focus mode on a computer) */
-.focus-bar .focus-where {
-  margin-left: auto;
+/* ---------- focus bar (focus mode on a computer): floats at the bottom of the score.
+   .controls.focus-bar: beats the themes' .controls background and borders, keeps their buttons. */
+.controls.focus-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 5000; /* above alphaTab's cursor layers */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 0.5rem;
+  flex-wrap: nowrap;
+  background: color-mix(in srgb, var(--bg2) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 0.5rem 1.6rem rgb(0 0 0 / 0.4);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.controls.focus-bar .tempo-value {
+  min-width: 7.2rem; /* room for "100% · 240 BPM", without the main bar's extra width */
 }
 .focus-bar .focus-sections select {
-  max-width: 14rem;
+  max-width: 12rem;
 }
 .focus-bar .clean-button {
   font-weight: 650;
   color: var(--ok);
   border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+.controls.focus-bar .focus-leave {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg);
+}
+/* room below the last line of the score, so the bar doesn't cover it */
+.song.focus:has(.focus-bar) .score {
+  padding-bottom: 5rem;
 }
 /* the focus button (computer) sits inside the score's paper, not on its edge or the side panel */
 .score-tools.focus-toggle {
@@ -376,5 +404,5 @@
   bottom: 1.2rem;
 }
 .song-body:has(> aside.notes) > .score-tools.focus-toggle {
-  right: calc(18rem + 3rem);
+  right: calc(20rem + 1.6rem); /* .notes is 20rem (sections.css) */
 }

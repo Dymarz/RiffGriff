@@ -1,9 +1,7 @@
-// Focus mode on a computer: one slim bar above the score with play, tempo, a section picker and ✓ Clean.
-// It is left with the button on the score (FocusToggle) or key F.
-import { displayTitle } from '../../lib/library';
+// Focus mode on a computer: a floating bar at the bottom of the score (where the mouse usually is) with play,
+// tempo, a section picker, ✓ Clean and the button that leaves focus mode (also key F).
 import { barsLabel, sectionLabel, type Section } from '../../lib/sections';
 import type { TabPlayer } from '../../lib/player';
-import { library } from '../../lib/store';
 import { t } from '../../lib/i18n';
 import { playSection } from '../Sections';
 import { TempoControl } from './Controls';
@@ -13,28 +11,24 @@ const OTHER_LOOP = '__loop';
 
 export function FocusBar({
   p,
-  path,
   sections,
   onClean,
+  exit,
 }: {
   p: TabPlayer;
-  path: string;
   sections: Section[];
   onClean: () => void;
+  exit: () => void;
 }) {
   const L = t().song;
-  const song = library.value.songs[path];
   const loop = p.loopEnabled.value ? p.loop.value : null;
   // The picker shows the section the loop is on; a loop of other bars gets an entry of its own.
   const match = loop && sections.find((s) => s.fromBar === loop.fromBar && s.toBar === loop.toBar);
   const value = match ? match.id : loop ? OTHER_LOOP : '';
   return (
-    <div class="controls focus-bar">
+    <div class="controls focus-bar" role="toolbar" aria-label={L.focus}>
       <button class="play primary" disabled={!p.ready.value} onClick={() => p.playPause()} title={L.keySpace}>
         {p.active.value ? L.pause : L.play}
-      </button>
-      <button onClick={() => p.stop()} title={L.stop} aria-label={L.stop}>
-        <span aria-hidden="true">■</span>
       </button>
       <TempoControl p={p} />
       {sections.length > 0 && (
@@ -71,9 +65,9 @@ export function FocusBar({
       >
         {L.cleanShort}
       </button>
-      <span class="focus-where muted">
-        <span class="focus-title">{song ? displayTitle(path, song) : ''}</span> · {L.barOf(p.currentBar.value + 1, p.barCount.value)}
-      </span>
+      <button class="icon focus-leave" onClick={exit} aria-label={`${L.focusExit} (F)`} title={`${L.focusExit} (F)`}>
+        <FocusIcon exit />
+      </button>
     </div>
   );
 }

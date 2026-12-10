@@ -161,7 +161,7 @@ export function GuideDe() {
           </li>
           <li>
             <strong>Fokusmodus:</strong> Der Knopf unten rechts im Tab (<kbd>F</kbd>) blendet alles aus außer den Noten
-            und einer schmalen Leiste mit Play, Tempo, Abschnittswahl und <strong>✓ Sauber</strong>.
+            und einer kleinen Leiste unten mit Play, Tempo, Abschnittswahl und <strong>✓ Sauber</strong>.
           </li>
           <li>
             <strong>Noten:</strong> zwei Seiten nebeneinander wie auf dem Notenständer oder eine scrollende Spalte.

@@ -218,9 +218,6 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
         )}
       </div>
 
-      {player && !phone && focus && (
-        <FocusBar p={player} path={path} sections={sections} onClean={onClean} />
-      )}
       {player && !phone && !focus && (
         <Controls
           p={player}
@@ -242,7 +239,10 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <div ref={hostRef} class="score" />
         </div>
         {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
-        {player && !phone && <FocusToggle focus={focus} setFocus={setFocus} />}
+        {player && !phone && !focus && <FocusToggle focus={focus} setFocus={setFocus} />}
+        {player && !phone && focus && (
+          <FocusBar p={player} sections={sections} onClean={onClean} exit={() => setFocus(false)} />
+        )}
         {showPanel && !phone && !focus && (
           <aside class="notes">
             {panel}
