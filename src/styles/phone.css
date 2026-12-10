@@ -409,3 +409,27 @@
 .song-body:has(> .panel-rail) > .score-tools.focus-toggle {
   right: calc(3rem + 1.6rem);
 }
+/* notation size in the focus bar (computer): the same − 100 % + as on the score */
+.focus-bar .focus-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+}
+.focus-bar .focus-zoom button {
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg);
+}
+.focus-bar .focus-zoom .zoom-value {
+  min-width: 2.8rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}

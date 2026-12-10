@@ -166,6 +166,10 @@ export function GuideDe() {
             und einer kleinen Leiste unten mit Play, Tempo, Abschnittswahl und <strong>✓ Sauber</strong>.
           </li>
           <li>
+            <strong>Notengröße:</strong> Mit <strong>− 100 % +</strong> neben diesem Knopf (und in der Fokus-Leiste) machst
+            du die Noten kleiner oder größer, von 70 bis 175 %. Das bleibt auf diesem Gerät für alle Songs so.
+          </li>
+          <li>
             <strong>Noten:</strong> zwei Seiten nebeneinander wie auf dem Notenständer oder eine scrollende Spalte.
             Umblättern mit den Pfeiltasten oder Bild auf/ab, das senden die meisten Fußschalter. Das{' '}
             <strong>Metronom</strong> dort kennt Taktarten wie 6/8 oder 7/8 (Tempo immer in Vierteln); unter{' '}

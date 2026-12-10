@@ -50,7 +50,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
 
   useEffect(() => {
     if (!file || !hostRef.current || !scrollRef.current) return;
-    const p = new TabPlayer(hostRef.current, scrollRef.current, phone ? loadScoreScale() : 1);
+    const p = new TabPlayer(hostRef.current, scrollRef.current, loadScoreScale(phone));
     const initial = library.value.songs[path]?.lastPractice;
     // Opened from Today with a section: start right there, at its last tempo.
     const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;
@@ -129,8 +129,8 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
       manual.value = false;
     };
   }, [path, file, sectionId, manual, timer]);
-  // Turning the phone (or resizing the window) across the phone width: its zoom, or 100 % on a computer.
-  useEffect(() => player?.setScale(phone ? loadScoreScale() : 1), [player, phone]);
+  // Turning the phone (or resizing the window) across the phone width: the zoom stored for that layout.
+  useEffect(() => player?.setScale(loadScoreScale(phone)), [player, phone]);
 
   // "✓ Clean": you played the loop (or the song) cleanly at the current tempo.
   const onClean = () => {
@@ -243,7 +243,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <div ref={hostRef} class="score" />
         </div>
         {player && phone && <ScoreTools p={player} focus={focus} setFocus={setFocus} />}
-        {player && !phone && !focus && <FocusToggle focus={focus} setFocus={setFocus} />}
+        {player && !phone && !focus && <FocusToggle p={player} focus={focus} setFocus={setFocus} />}
         {player && !phone && focus && (
           <FocusBar p={player} sections={sections} onClean={onClean} exit={() => setFocus(false)} />
         )}
