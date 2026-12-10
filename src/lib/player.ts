@@ -6,6 +6,7 @@ import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram
 import { playClicks } from './click';
 import { type TabClickSettings, CLICK_PROGRAMS, beatsPerBar, clickChannel, clickNote, denominatorOf, loadTabClick, restClickSound, saveTabClick } from './tabclick';
 import { clampTempo } from './trainer';
+import { type NotationView, loadNotationView, staffVisibility } from './notationView';
 import { t } from './i18n';
 
 export { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP } from './trainer';
@@ -19,6 +20,10 @@ export class TabPlayer {
   readonly loading = signal(true);
   /** Size of the notation (alphaTab's display scale). */
   readonly scale = signal(1);
+  /** Notation and tab, or only one of them (stringed tracks). */
+  readonly notationView = signal<NotationView>(loadNotationView());
+  /** The file has a stringed staff, so notation and tab can be switched. */
+  readonly hasStrings = signal(false);
   readonly ready = signal(false); // sound font + midi loaded
   readonly playing = signal(false);
   readonly error = signal<string | null>(null);
@@ -126,6 +131,8 @@ export class TabPlayer {
       }
       this.hasGuitar.value = score.tracks.some((tr) => !tr.staves[0]?.isPercussion && isGuitarProgram(tr.playbackInfo.program));
       this.setPrograms();
+      this.hasStrings.value = score.tracks.some((tr) => tr.staves.some(isStringStaff));
+      this.applyNotationView(score);
       this.loading.value = false;
       this.applyMix();
       this.applyCapo();
@@ -292,6 +299,26 @@ export class TabPlayer {
     this.api.settings.display.scale = scale;
     this.api.updateSettings();
     if (this.api.score) this.api.render();
+  }
+
+  /** Shows notation and tab, or only one of them, and renders the score again. */
+  setNotationView(view: NotationView) {
+    if (view === this.notationView.peek()) return;
+    this.notationView.value = view;
+    const score = this.api.score;
+    if (!score) return;
+    this.applyNotationView(score);
+    this.api.render();
+  }
+
+  private applyNotationView(score: alphaTab.model.Score) {
+    const { standard, tab } = staffVisibility(this.notationView.peek());
+    for (const tr of score.tracks)
+      for (const staff of tr.staves) {
+        if (!isStringStaff(staff)) continue;
+        staff.showStandardNotation = standard;
+        staff.showTablature = tab;
+      }
   }
 
   setTempo(percent: number) {
@@ -609,4 +636,8 @@ export function trackKind(track: alphaTab.model.Track): string {
   const instrument = program >= 32 && program <= 39 ? m.bass : program >= 24 && program <= 31 ? m.guitar : '';
   if (strings && instrument) return m.nString(strings, instrument);
   return instrument ? instrument[0].toUpperCase() + instrument.slice(1) : strings ? m.nStrings(strings) : '';
+}
+
+function isStringStaff(staff: alphaTab.model.Staff): boolean {
+  return !staff.isPercussion && staff.tuning.length > 0;
 }

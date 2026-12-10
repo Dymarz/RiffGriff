@@ -174,6 +174,9 @@ npm run preview    # serve dist/ on :4173
   Settings per device in localStorage `riffgriff.tabClick`.
 - alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
   one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
+- Notation / tab view (`notationView.ts`, `TabPlayer.setNotationView`): set per `Staff` (`showStandardNotation`,
+  `showTablature`) on stringed staves only, then `api.render()`; `display.staveProfile` is deprecated. Leave
+  `notation.rhythmMode` on Automatic: with notation hidden alphaTab draws stems and beams under the tab by itself.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

@@ -293,6 +293,11 @@ export function GuidePage() {
             nylon, clean, crunch or distorted instead of the instrument in the file.
           </li>
           <li>
+            <strong>Notation or tab:</strong> next to it, <strong>Notation + tab · Notation · Tab</strong> picks what the
+            guitar tracks show (on a phone: <strong>Show</strong> in the ⋯ drawer). Tab alone keeps the rhythm: stems and beams
+            under the fret numbers. The choice holds for all songs on this device.
+          </li>
+          <li>
             <strong>Sections:</strong> save a loop as a section, or import the song’s markers. Click a section to loop it,
             Shift-click to chain several. Played the loop cleanly? Press the <strong>✓</strong> on its chip (<kbd>C</kbd>): only
             tempos you confirm count as your best.

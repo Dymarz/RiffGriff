@@ -29,6 +29,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* On a narrow computer screen the artist and the sound summary give way first, then the title. */
+.song-title > .muted {
+  flex-shrink: 1000; /* gives way before the title */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.song-title > .sound-menu {
+  flex-shrink: 2;
+}
 .controls {
   display: flex;
   flex-wrap: wrap;

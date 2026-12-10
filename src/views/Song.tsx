@@ -18,6 +18,7 @@ import { PlanNudge } from './PlanNudge';
 import { t } from '../lib/i18n';
 import { Controls } from './song/Controls';
 import { SoundMenu } from './song/Sound';
+import { NotationViewSwitch } from './song/NotationView';
 import { KeysHelp, PanelNav, PanelRail, type PanelTab } from './song/SidePanel';
 import { loadLoopGap, saveLoopGap } from './song/loopGap';
 import { PracticeClock } from './song/PracticeClock';
@@ -216,6 +217,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           <h1>{displayTitle(path, song)}</h1>
           {song.artist && <span class="muted">{song.artist}</span>}
           {player && !phone && <SoundMenu p={player} path={path} />}
+          {player && !phone && <NotationViewSwitch p={player} />}
         </div>
         {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
         <StatusSelect path={path} status={song.status} />

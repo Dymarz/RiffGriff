@@ -157,6 +157,11 @@ export function GuideDe() {
             Nylon, Clean, Crunch oder Verzerrt statt mit dem Instrument aus der Datei.
           </li>
           <li>
+            <strong>Noten oder Tabs:</strong> Daneben wählst du mit <strong>Noten + Tabs · Noten · Tabs</strong>, was die
+            Gitarrenspuren zeigen (am Handy: <strong>Ansicht</strong> im Fach ⋯). Bei Tabs allein bleibt der Rhythmus
+            sichtbar: Hälse und Balken unter den Bundzahlen. Die Wahl gilt auf diesem Gerät für alle Songs.
+          </li>
+          <li>
             <strong>Abschnitte:</strong> Speichere einen Loop als Abschnitt oder übernimm die Marker des Songs. Klick
             auf einen Abschnitt loopt ihn, Shift-Klick verkettet mehrere. Den Loop sauber gespielt? Drück das{' '}
             <strong>✓</strong> an seinem Chip (<kbd>C</kbd>): Nur Tempi, die du bestätigst, zählen als deine Bestmarke.
