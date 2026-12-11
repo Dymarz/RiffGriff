@@ -460,7 +460,7 @@ export const de: Messages = {
       tie: 'Haltebogen',
       tieTitle: 'Diese Note mit demselben Ton in der nächsten Zählzeit verbinden, auch über den Taktstrich (L). Nochmal: lösen.',
       slur: 'Bindebogen',
-      slurTitle: 'Bindebogen über die markierten Noten, sonst von dieser Note zur nächsten (Shift+L). Nochmal: entfernen.',
+      slurTitle: 'Bindebogen über die markierten Noten, sonst von dieser Note zur nächsten (Shift+L). Nochmal: entfernen. Auf einer Saite wird daraus Hammer-on (H) oder Pull-off (P).',
       tieNeedsNote: 'Wähl eine Note für den Haltebogen aus.',
       cantTie: 'Geht nicht: Es gibt keine nächste Zählzeit, oder die Note passt dort nicht hin.',
       cantSlur: 'Ein Bindebogen braucht an beiden Enden Noten: markier sie mit Shift ← →.',

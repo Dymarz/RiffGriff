@@ -243,6 +243,8 @@ npm run preview    # serve dist/ on :4173
   Ties and slurs (`lib/ties.ts`, keys L / Shift+L, panel row `editor/ArcRow.tsx`): a tie is `isTieDestination` on the
   same pitch in the next beat (`beatAfter` crosses the bar line; a rest there becomes that note, same string); a slur is
   Guitar Pro's legato, `Beat.isLegatoOrigin` on every beat but the last (over the marked notes, else this and the next).
+  Slurred notes going on to another fret of the same string get `Note.isHammerPullOrigin` (H/P in the tab, played
+  legato); `tidyHammerPulls` (in `apply`/`restructure`) drops one whose string doesn't go on in the next beat.
   New pieces (`lib/newscore.ts`, "+ New" = `views/library/NewPiece.tsx`, panel section `views/editor/PieceTools.tsx`):
   `buildScore` makes an empty guitar/bass score on the model (`Score.tempo` is a getter: the tempo is the tempo
   automation of master bar 0); `createTabFile` (store.ts) writes it into the folder, or keeps it only in `files` where

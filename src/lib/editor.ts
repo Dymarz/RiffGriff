@@ -1,5 +1,6 @@
 // The notation editor's session: renders one track with alphaTab (no player), keeps the selection, applies
 // edits from edit.ts and keeps an undo history of the file as it would be saved (Guitar Pro 7 bytes).
+import { tidyHammerPulls } from './ties';
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
 import {
@@ -230,6 +231,7 @@ export class EditorSession {
     }
     const picked = noteAt(score, next);
     tidyVoices(score, next);
+    tidyHammerPulls(score);
     const { score: fresh, bytes: gp } = roundTrip(score);
     // The file may list a chord's notes in another order: find the edited note again by its place.
     if (picked) {
@@ -265,6 +267,7 @@ export class EditorSession {
     const r = change(this.score);
     if (!r) return false;
     tidyVoices(r.score);
+    tidyHammerPulls(r.score);
     const { score: fresh, bytes: gp } = roundTrip(r.score);
     this.push({ gp, bars: nextIds(this.history.value[this.pos.value].bars, r.from, r.changed) });
     this.anchor.value = null;

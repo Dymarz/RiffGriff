@@ -465,7 +465,7 @@ export const en = {
       tie: 'Tie',
       tieTitle: 'Tie this note to the same pitch in the next beat, also across the bar line (L). Again: untie.',
       slur: 'Slur',
-      slurTitle: 'Slur over the marked notes, or from this note to the next (Shift+L). Again: remove it.',
+      slurTitle: 'Slur over the marked notes, or from this note to the next (Shift+L). Again: remove it. On one string it’s a hammer-on (H) or pull-off (P).',
       tieNeedsNote: 'Select a note to tie.',
       cantTie: "Can't tie it: there is no next beat, or the note doesn't fit there.",
       cantSlur: 'A slur needs notes at both ends: mark them with Shift ← →.',
