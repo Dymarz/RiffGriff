@@ -6,6 +6,7 @@ import { type EditorSession, barClipboard } from '../../lib/editor';
 import type { EditAction } from '../../lib/editkeys';
 import { refOfBeat } from '../../lib/edit';
 import { BeatNotes } from './BeatNotes';
+import { RepeatTools } from './RepeatTools';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
 
@@ -53,6 +54,7 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
         )}
       </section>
       {sel && score && <BarTools s={s} run={run} />}
+      {sel && score && <RepeatTools s={s} />}
       <section>
         <h2>{L.hints}</h2>
         {problems.length === 0 ? (

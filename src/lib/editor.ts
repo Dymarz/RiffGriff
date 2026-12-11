@@ -240,6 +240,14 @@ export class EditorSession {
     return true;
   }
 
+  /** Changes master bar marks (repeats, voltas) and keeps the marked bars marked. False if the change refused. */
+  changeMarks(change: (score: Score) => boolean): boolean {
+    const anchor = this.anchor.value;
+    const ok = this.apply((score, sel) => change(score) && sel);
+    if (ok) this.anchor.value = anchor;
+    return ok;
+  }
+
   /** Applies a change of whole bars (bars.ts); selects the bar it names. False if it can't be done. */
   restructure(change: (score: Score) => BarsResult | null): boolean {
     if (!this.score) return false;
