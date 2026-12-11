@@ -10,6 +10,7 @@ import { RepeatTools } from './RepeatTools';
 import { TupletRow } from './TupletRow';
 import { ArcRow } from './ArcRow';
 import { PieceTools } from './PieceTools';
+import { BarChanges } from './BarChanges';
 import type { LibraryKey } from '../../lib/library';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
@@ -148,6 +149,7 @@ function BarTools({ s, run }: { s: EditorSession; run: (a: EditAction) => void }
           !s.range.value && L.markHint
         )}
       </p>
+      {!s.range.value && <BarChanges s={s} bar={bars.from} />}
     </section>
   );
 }

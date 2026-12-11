@@ -696,3 +696,29 @@
 .edit-piece-fields .small {
   margin-top: 0.2rem;
 }
+
+/* Changes inside the piece (time, tempo, key from the selected bar on), in the bar section. */
+.edit-bar-changes {
+  margin-top: 0.7rem;
+}
+.edit-bar-changes h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.edit-change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.6rem;
+  align-items: center;
+  gap: 0.25rem;
+}
+.edit-change.changed label span {
+  color: var(--accent);
+  font-weight: 600;
+}
+.edit-change-remove {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  line-height: 1;
+}

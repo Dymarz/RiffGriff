@@ -93,16 +93,24 @@ export function sameSetup(a: Setup, b: Setup): boolean {
   );
 }
 
-/** The rests that fill a bar of this time signature. */
-function barRests(num: number, den: number): Duration[] {
-  return restsFor(ticksOf(den as Duration) * num);
+/** A rest: its length and dots. */
+type Rest = { d: Duration; dots: number };
+
+/**
+ * The rests that fill a bar of this time signature: one dotted quarter per beat in 6/8, 9/8 and 12/8 (how those
+ * bars are counted), else the longest plain rests first.
+ */
+export function barRests(num: number, den: number): Rest[] {
+  if (den === 8 && num % 3 === 0 && num > 3) return Array.from({ length: num / 3 }, () => ({ d: 4 as Duration, dots: 1 }));
+  return restsFor(ticksOf(den as Duration) * num).map((d) => ({ d, dots: 0 }));
 }
 
-function fillWithRests(voice: alphaTab.model.Voice, rests: Duration[]) {
+function fillWithRests(voice: alphaTab.model.Voice, rests: Rest[]) {
   voice.beats.length = 0;
-  for (const d of rests) {
+  for (const r of rests) {
     const b = new alphaTab.model.Beat();
-    b.duration = d;
+    b.duration = r.d;
+    b.dots = r.dots;
     voice.addBeat(b);
   }
 }
@@ -216,34 +224,71 @@ export function tuningPreset(pitches: number[]): TuningPreset | null {
   return TUNINGS.find((t) => sameList(t.pitches, pitches)) ?? null;
 }
 
-// ---------------------------------------------------------------- changes from bar 1
+// ---------------------------------------------------------------- changes from a bar on
 
-/** How many bars from the first one have the same value as the first: the span a change "from bar 1" covers. */
-function spanFromStart<T>(n: number, valueAt: (i: number) => T): number {
-  const first = valueAt(0);
-  let i = 1;
+/**
+ * The span a change at bar `from` covers: up to (not including) the first later bar that already had another value
+ * than `from` had. Returns that end index.
+ */
+function spanFrom<T>(from: number, n: number, valueAt: (i: number) => T): number {
+  const first = valueAt(from);
+  let i = from + 1;
   while (i < n && valueAt(i) === first) i++;
   return i;
 }
 
-export function setTempo(score: Score, bpm: number) {
-  const value = clamp(bpm, MIN_TEMPO, MAX_TEMPO);
-  const mb = score.masterBars[0];
-  if (!mb) return;
-  const a = mb.tempoAutomations.find((x) => x.ratioPosition === 0);
-  if (a) a.value = value;
-  else mb.tempoAutomations.unshift(alphaTab.model.Automation.buildTempoAutomation(false, 0, value, 2));
+const meterAt = (score: Score, i: number) => `${score.masterBars[i].timeSignatureNumerator}/${score.masterBars[i].timeSignatureDenominator}`;
+
+/** The tempo in force at the start of a bar (the last tempo mark at or before it). */
+export function tempoAt(score: Score, bar: number): number {
+  for (let i = Math.min(bar, score.masterBars.length - 1); i >= 0; i--) {
+    const marks = score.masterBars[i].tempoAutomations;
+    // within the bar before, the last mark counts; in the bar itself only one at its start
+    const a = i === bar ? marks.find((x) => x.ratioPosition === 0) : [...marks].sort((x, y) => x.ratioPosition - y.ratioPosition).pop();
+    if (a) return Math.round(a.value);
+  }
+  return score.tempo;
+}
+
+/** What changes at a bar compared with the bar before (bar 1 never counts: that's the piece's own setting). */
+export function changesAt(score: Score, bar: number, track = 0): { meter: boolean; key: boolean; tempo: boolean } {
+  if (bar <= 0 || bar >= score.masterBars.length) return { meter: false, key: false, tempo: false };
+  const bars = score.tracks[track]?.staves[0]?.bars;
+  return {
+    meter: meterAt(score, bar) !== meterAt(score, bar - 1),
+    key: !!bars && bars[bar].keySignature !== bars[bar - 1].keySignature,
+    tempo: score.masterBars[bar].tempoAutomations.some((a) => a.ratioPosition === 0),
+  };
 }
 
 /**
- * A new time signature from bar 1. Bars that hold only rests are filled with rests of the new length; bars with
- * notes stay as they are (the bar check then shows where they no longer add up).
+ * The tempo from a bar on (bar 0: the piece's tempo). A mark that equals the tempo already in force is left out, so
+ * setting a bar back to it removes the change.
  */
-export function setMeter(score: Score, num: number, den: number) {
+export function setTempo(score: Score, bpm: number, from = 0) {
+  const value = clamp(bpm, MIN_TEMPO, MAX_TEMPO);
+  const mb = score.masterBars[from];
+  if (!mb) return;
+  const marks = mb.tempoAutomations;
+  const i = marks.findIndex((x) => x.ratioPosition === 0);
+  if (from > 0 && value === tempoAt(score, from - 1) && marks.every((x) => x.ratioPosition === 0)) {
+    if (i >= 0) marks.splice(i, 1);
+    return;
+  }
+  if (i >= 0) marks[i].value = value;
+  else marks.unshift(alphaTab.model.Automation.buildTempoAutomation(false, 0, value, 2));
+}
+
+/**
+ * A new time signature from a bar on, up to the next change. Bars that hold only rests are filled with rests of the
+ * new length; bars with notes stay as they are (the bar check then shows where they no longer add up).
+ */
+export function setMeter(score: Score, num: number, den: number, from = 0) {
   const mbs = score.masterBars;
-  const n = spanFromStart(mbs.length, (i) => `${mbs[i].timeSignatureNumerator}/${mbs[i].timeSignatureDenominator}`);
+  if (!mbs[from]) return;
+  const end = spanFrom(from, mbs.length, (i) => meterAt(score, i));
   const rests = barRests(num, den);
-  for (let i = 0; i < n; i++) {
+  for (let i = from; i < end; i++) {
     mbs[i].timeSignatureNumerator = num;
     mbs[i].timeSignatureDenominator = den;
     mbs[i].timeSignatureCommon = false;
@@ -256,15 +301,34 @@ export function setMeter(score: Score, num: number, den: number) {
   }
 }
 
-/** A new key signature from bar 1, in every track (major or minor stays). */
-export function setKey(score: Score, key: number) {
-  const ks = clamp(key, -7, 7) as alphaTab.model.KeySignature;
+/**
+ * A new key signature from a bar on, up to the next change, in every track (major or minor stays). `null` takes the
+ * key of the bar before (removes a change).
+ */
+export function setKey(score: Score, key: number | null, from = 0) {
   for (const track of score.tracks) {
     for (const staff of track.staves) {
       const bars = staff.bars;
-      const n = spanFromStart(bars.length, (i) => bars[i].keySignature);
-      for (let i = 0; i < n; i++) bars[i].keySignature = ks;
+      if (!bars[from]) continue;
+      const ks = (key === null ? (bars[from - 1]?.keySignature ?? bars[from].keySignature) : clamp(key, -7, 7)) as alphaTab.model.KeySignature;
+      const end = spanFrom(from, bars.length, (i) => bars[i].keySignature);
+      for (let i = from; i < end; i++) bars[i].keySignature = ks;
     }
+  }
+}
+
+/** Takes away the change of time signature, key or tempo at a bar: it goes on like the bar before. */
+export function removeChange(score: Score, bar: number, what: 'meter' | 'key' | 'tempo') {
+  if (bar <= 0 || !score.masterBars[bar]) return;
+  if (what === 'tempo') {
+    const marks = score.masterBars[bar].tempoAutomations;
+    const i = marks.findIndex((x) => x.ratioPosition === 0);
+    if (i >= 0) marks.splice(i, 1);
+  } else if (what === 'key') {
+    setKey(score, null, bar);
+  } else {
+    const prev = score.masterBars[bar - 1];
+    setMeter(score, prev.timeSignatureNumerator, prev.timeSignatureDenominator, bar);
   }
 }
 
