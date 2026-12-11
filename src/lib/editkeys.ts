@@ -36,6 +36,8 @@ export type EditAction =
   | 'octaveUp'
   | 'octaveDown'
   | 'nextString'
+  | 'switchVoice'
+  | 'noteToVoice'
   | { letter: string; add: boolean }
   | { duration: number };
 
@@ -48,7 +50,8 @@ const FIELDS = 'input, textarea, select, [contenteditable]';
  * checked after all), Esc leaves it; 1–5 whole … sixteenth; Ctrl/Cmd+Z, +Y (or +Shift+Z) and +S undo, redo and save.
  * Bars: Shift+←/→ marks beat by beat (with Ctrl bar by bar); Ctrl+C, +X, +V copy, cut and paste after the marked
  * bars, Ctrl+Shift+V writes over them; Ctrl+Delete deletes them, Ctrl+Insert adds an empty bar after (with Shift: before).
- * Ctrl+↑/↓ move the note an octave, S plays it on the next string that has it.
+ * Ctrl+↑/↓ move the note an octave, S plays it on the next string that has it. V goes to the other voice at the same
+ * time (to write there), Shift+V moves the selected note into the other voice.
  * Nothing while typing in a field; Alt combinations stay with the browser.
  */
 export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | null {
@@ -101,6 +104,8 @@ export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | nul
       return 'check';
     case 's':
       return 'nextString';
+    case 'v':
+      return e.shiftKey ? 'noteToVoice' : 'switchVoice';
   }
   if (/^[a-g]$/.test(k)) return { letter: k.toUpperCase(), add: e.shiftKey };
   if (k === 'h') return { letter: 'B', add: e.shiftKey };

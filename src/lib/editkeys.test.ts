@@ -36,6 +36,8 @@ describe('editAction', () => {
     expect(key('Z', { metaKey: true, shiftKey: true })).toBe('redo');
     expect(key('y', { ctrlKey: true })).toBe('redo');
     expect(key('s', { ctrlKey: true })).toBe('save');
+    expect(key('v')).toBe('switchVoice');
+    expect(key('V', { shiftKey: true })).toBe('noteToVoice');
     expect(key('ArrowUp', { altKey: true })).toBeNull();
   });
 
@@ -58,6 +60,8 @@ describe('editAction', () => {
     expect(key('ArrowDown', { metaKey: true })).toBe('octaveDown');
     expect(key('s')).toBe('nextString');
     expect(key('s', { ctrlKey: true })).toBe('save');
+    expect(key('v')).toBe('switchVoice');
+    expect(key('V', { shiftKey: true })).toBe('noteToVoice');
   });
 
   it('leaves fields alone', () => {
