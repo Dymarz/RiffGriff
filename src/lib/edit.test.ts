@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as alphaTab from '@coderline/alphatab';
 import {
   addNote, barProblems, handPosition, moveToString, stringChoices, beatAt, deleteAt, insertRest, letterPitch, neighbour, noteAt, pitchName, pitchOf, placeOnString,
-  pitchAtStep, pitchBefore, restsFor, roundTrip, scalePitchClasses, setPitch, stepPitch, ticksOf, toggleDot, typeNote,
+  needsNewBar, pitchAtStep, pitchBefore, restsFor, roundTrip, scalePitchClasses, setPitch, stepPitch, ticksOf, toggleDot, typeNote,
   writeNote, type NoteRef,
 } from './edit';
 
@@ -145,6 +145,22 @@ describe('note input', () => {
     const back = roundTrip(s).score;
     expect(back.tracks[0].staves[0].bars[0].voices[0].beats.map((b) => b.notes.map(pitchOf))).toEqual([[55], [60], [57], [59], [], []]);
     expect(barProblems(back, 0)).toEqual([{ bar: 0, voice: 0, got: 5, expected: 4 }]);
+  });
+
+  it('at the end of a full bar goes on in the next bar', () => {
+    const s = roundTrip(score(['0.3.2 0.3.2', 'r.1'])).score;
+    expect(needsNewBar(s, at(0, 1))).toBe(false);
+    const r = typeNote(s, at(0, 1), 57, alphaTab.model.Duration.Quarter)!;
+    expect(r).toEqual({ ...at(1, 0), note: 0 });
+    const back = roundTrip(s).score;
+    expect(barProblems(back, 0)).toEqual([]);
+    expect(back.tracks[0].staves[0].bars[1].voices[0].beats.map((b) => b.notes.map(pitchOf))).toEqual([[57], [], []]);
+  });
+
+  it('at the end of the full last bar asks for a new bar', () => {
+    const s = roundTrip(score(['r.1', '0.3.1'])).score;
+    expect(needsNewBar(s, at(1, 0))).toBe(true);
+    expect(needsNewBar(s, at(0, 0, -1))).toBe(false);
   });
 
   it('writes into an empty second voice', () => {

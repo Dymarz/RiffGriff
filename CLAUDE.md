@@ -126,7 +126,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -243,6 +243,15 @@ npm run preview    # serve dist/ on :4173
   Ties and slurs (`lib/ties.ts`, keys L / Shift+L, panel row `editor/ArcRow.tsx`): a tie is `isTieDestination` on the
   same pitch in the next beat (`beatAfter` crosses the bar line; a rest there becomes that note, same string); a slur is
   Guitar Pro's legato, `Beat.isLegatoOrigin` on every beat but the last (over the marked notes, else this and the next).
+  New pieces (`lib/newscore.ts`, "+ New" = `views/library/NewPiece.tsx`, panel section `views/editor/PieceTools.tsx`):
+  `buildScore` makes an empty guitar/bass score on the model (`Score.tempo` is a getter: the tempo is the tempo
+  automation of master bar 0); `createTabFile` (store.ts) writes it into the folder, or keeps it only in `files` where
+  the folder can't be written (no library entry; the editor works without one). Guitar Pro also stores the sound as an
+  Instrument automation on the first beat, which wins over `playbackInfo.program`: change both. "From bar 1" changes
+  (key, time) reach up to the first bar that already had another value. "Last used" and the paths created on this device
+  are localStorage `riffgriff.newPiece`; saving a piece made here skips the originals copy. `middlePitch` follows the
+  clef (bass clef starts typed notes around D3 written). Typing at the end of a full bar goes on in the next bar
+  (`typeNote`); at the end of the full last bar `needsNewBar` makes the editor add a bar first.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

@@ -28,6 +28,7 @@ import { Detail } from './library/Detail';
 import { TagFilter } from './library/TagFilter';
 import { Orphans, TagManager } from './library/Cleanup';
 import { DataBackup } from './library/DataBackup';
+import { NewPiece } from './library/NewPiece';
 import { PhoneList } from './library/PhoneList';
 import { PhoneToolbar } from './library/PhoneToolbar';
 import { PHONE, useMedia } from './hooks';
@@ -143,6 +144,7 @@ export function LibraryView() {
                 {L.clearFilters}
               </button>
             )}
+            <NewPiece />
             <button onClick={() => void rescan()} title={folder.value?.refreshAsks ? L.rescanTitleBrowser : L.rescanTitle}>
               {L.rescan}
             </button>

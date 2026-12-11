@@ -138,3 +138,58 @@ button.tag-mode {
   margin: 0;
   max-width: 60rem;
 }
+
+/* "+ New" in the library toolbar: a small popover that creates an empty piece. */
+.new-piece {
+  position: relative;
+}
+.new-piece-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: 22rem;
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  background: var(--bg2);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.new-piece-popover label,
+.new-piece-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.new-piece-popover input,
+.new-piece-popover select {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--fg);
+}
+.new-piece-popover .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.new-piece-popover .chips button {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: transparent;
+}
+.new-piece-popover .chips button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.new-piece-popover p {
+  margin: 0;
+}
+.new-piece-actions {
+  display: flex;
+  justify-content: flex-end;
+}

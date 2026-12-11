@@ -329,17 +329,42 @@ async function applyRescan(f: Folder, tell = true): Promise<void> {
  * a .gp file is overwritten after its original was copied to the backup folder once; other formats get a new .gp
  * file next to them, which then joins the library. Elsewhere the file is offered as a download.
  */
-export async function saveTabFile(path: LibraryKey, bytes: Uint8Array): Promise<{ path: LibraryKey; downloaded: boolean }> {
+export async function saveTabFile(
+  path: LibraryKey,
+  bytes: Uint8Array,
+  /** False for a piece made here from scratch: its empty first version isn't worth keeping. */
+  keepOriginal = true,
+): Promise<{ path: LibraryKey; downloaded: boolean }> {
   const f = folder.value;
   const target = editedPath(path, existingPaths.value);
   if (!f?.writeFile) {
     download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }), target.split('/').pop()!);
     return { path: target, downloaded: true };
   }
-  if (target === path) await f.backupFile?.(path);
+  if (target === path && keepOriginal) await f.backupFile?.(path);
   await f.writeFile(target, bytes);
   if (target !== path && folder.value === f) await applyRescan(f, false);
   return { path: target, downloaded: false };
+}
+
+/**
+ * Creates a new tab file (a new piece from the editor). Where the app may write into the folder it is written
+ * there and joins the library. Elsewhere (Firefox, Safari, the demo) it only lives in this tab until the editor
+ * saves it, which downloads it; it isn't put into the library, as a later scan wouldn't find it.
+ */
+export async function createTabFile(path: LibraryKey, bytes: Uint8Array): Promise<{ inFolder: boolean }> {
+  const f = folder.value;
+  if (!f) throw new Error('No folder open');
+  if (f.writeFile) {
+    await f.writeFile(path, bytes);
+    if (folder.value === f) await applyRescan(f, false);
+    return { inFolder: true };
+  }
+  const name = path.split('/').pop()!;
+  const data = bytes as Uint8Array<ArrayBuffer>;
+  const file: FileRef = { name, getFile: async () => new File([data], name, { type: 'application/octet-stream' }) };
+  files.value = new Map(files.value).set(path, file);
+  return { inFolder: false };
 }
 
 /** Downloads the current library.json, e.g. as a backup of the data a browser folder keeps. */
