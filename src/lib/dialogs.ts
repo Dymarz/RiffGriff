@@ -2,10 +2,15 @@
 
 /** Offers library.json as a download. */
 export function downloadLibrary(text: string, folderName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  download(new Blob([text], { type: 'application/json' }), `library-${folderName.replace(/[^\w.-]+/g, '_')}.json`);
+}
+
+/** Offers data as a download under a file name. */
+export function download(data: Blob, fileName: string): void {
+  const url = URL.createObjectURL(data);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `library-${folderName.replace(/[^\w.-]+/g, '_')}.json`;
+  a.download = fileName;
   document.body.append(a);
   a.click();
   a.remove();

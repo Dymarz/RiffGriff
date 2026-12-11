@@ -3,7 +3,7 @@
 // (after the browser asks for permission again).
 import { get, set } from 'idb-keyval';
 import { isLibraryFile, type LibraryKey } from '../library';
-import { BACKUP_FILE, LIBRARY_FILE, sortedByPath, type Folder, type FolderSource } from './folder';
+import { BACKUP_DIR, BACKUP_FILE, LIBRARY_FILE, sortedByPath, type Folder, type FolderSource } from './folder';
 import { t } from '../i18n';
 
 const HANDLE_KEY = 'rootDir';
@@ -67,6 +67,33 @@ async function writeText(dir: FileSystemDirectoryHandle, name: string, text: str
   await w.close();
 }
 
+/** The folder of a '/'-separated path and the file name in it; folders are created if `create`. */
+async function parentOf(dir: FileSystemDirectoryHandle, path: string, create: boolean) {
+  const parts = path.split('/');
+  const name = parts.pop()!;
+  let d = dir;
+  for (const p of parts) d = await d.getDirectoryHandle(p, { create });
+  return { dir: d, name };
+}
+
+async function writeBytes(dir: FileSystemDirectoryHandle, path: string, data: Uint8Array<ArrayBuffer> | Blob): Promise<void> {
+  const { dir: d, name } = await parentOf(dir, path, true);
+  const w = await (await d.getFileHandle(name, { create: true })).createWritable();
+  await w.write(data);
+  await w.close();
+}
+
+async function exists(dir: FileSystemDirectoryHandle, path: string): Promise<boolean> {
+  try {
+    const { dir: d, name } = await parentOf(dir, path, false);
+    await d.getFileHandle(name);
+    return true;
+  } catch (e) {
+    if (e instanceof DOMException && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError')) return false;
+    throw e;
+  }
+}
+
 function handleFolder(dir: FileSystemDirectoryHandle): Folder {
   return {
     source: 'handle',
@@ -77,6 +104,13 @@ function handleFolder(dir: FileSystemDirectoryHandle): Folder {
     readLibrary: () => readText(dir, LIBRARY_FILE),
     writeLibrary: (text) => writeText(dir, LIBRARY_FILE, text),
     writeBackup: (text) => writeText(dir, BACKUP_FILE, text),
+    writeFile: (path, data) => writeBytes(dir, path, data as Uint8Array<ArrayBuffer>),
+    async backupFile(path) {
+      const copy = `${BACKUP_DIR}/${path}`;
+      if (await exists(dir, copy)) return;
+      const { dir: d, name } = await parentOf(dir, path, false);
+      await writeBytes(dir, copy, await (await d.getFileHandle(name)).getFile());
+    },
     refreshAsks: false,
     refresh: async () => ({}), // scan() reads the folder again
     remember: () => set(HANDLE_KEY, dir),

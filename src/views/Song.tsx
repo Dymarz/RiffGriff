@@ -16,6 +16,7 @@ import { ChordIcon } from './Logo';
 import { TrainerPanel } from './Trainer';
 import { PlanNudge } from './PlanNudge';
 import { t } from '../lib/i18n';
+import { editHref } from '../lib/router';
 import { Controls } from './song/Controls';
 import { SoundMenu } from './song/Sound';
 import { NotationViewSwitch } from './song/NotationView';
@@ -218,6 +219,11 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
           {player && !phone && <SoundMenu p={player} path={path} />}
           {player && !phone && <NotationViewSwitch p={player} />}
         </div>
+        {player && !phone && (
+          <a class="button edit-link" href={editHref(path)} title={t().editor.editTitle}>
+            {t().editor.edit}
+          </a>
+        )}
         {player && !phone && <PracticeClock p={player} manual={manual} timer={timer} />}
         <StatusSelect path={path} status={song.status} />
       </div>

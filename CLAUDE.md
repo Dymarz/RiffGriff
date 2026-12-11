@@ -126,8 +126,8 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`). DOM, file system and
-  alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`). DOM, file system and
+  alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
   `library/state.ts`. Keep view files below ~300 lines; split by part of the screen, not by kind of code.
@@ -184,6 +184,16 @@ npm run preview    # serve dist/ on :4173
 - Notation / tab view (`notationView.ts`, `TabPlayer.setNotationView`): set per `Staff` (`showStandardNotation`,
   `showTablature`) on stringed staves only, then `api.render()`; `display.staveProfile` is deprecated. Leave
   `notation.rhythmMode` on Automatic: with notation hidden alphaTab draws stems and beams under the tab by itself.
+- Notation editor (`#/edit/<path>`, `views/Editor.tsx` + `views/editor/`): `lib/edit.ts` changes the alphaTab model
+  in place (pitch, string/fret choice, length, dot, delete/insert, bar check); alphaTab's model has derived fields,
+  so after every edit `EditorSession` (`lib/editor.ts`) exports to GP7 and reads it back (`roundTrip`) instead of
+  patching them. The history holds those GP7 bytes (undo = load an older one). Strings are numbered 1 = lowest in
+  alphaTab; show musicians' numbers (1 = highest). Pitches in edit.ts include the capo, not the staff transposition.
+  Rendering runs in a worker: the bounds lookup's notes are copies, compare by index, never by identity; draw the
+  selection on `postRenderFinished` (the lookup isn't ready at `renderFinished`). alphaTab's `beatMouseDown` gives
+  one beat at the spot, not necessarily of the clicked voice, so clicks pick the nearest note head of any voice. Saving: `saveTabFile`
+  (store.ts) via `Folder.writeFile`/`backupFile` (handle source only; originals go to `.riffgriff/originals/`),
+  else a download; older formats become a new `.gp` next to them (`editedPath`).
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

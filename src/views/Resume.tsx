@@ -13,7 +13,7 @@ type Offer = Extract<ResumeState, { state: 'offer' }>;
 /** The page you were on, for "You were in: …". */
 function whereLabel(r: Route): string | null {
   const nav = t().nav;
-  if (r.name === 'song') return displayTitle(r.path);
+  if (r.name === 'song' || r.name === 'edit') return displayTitle(r.path);
   if (r.name === 'info') return null;
   return nav[r.name];
 }

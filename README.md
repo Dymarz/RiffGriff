@@ -19,6 +19,8 @@ takes the Guitar Pro files, PDFs and photos of sheet music you already have and 
   the loop up step by step
 - **Sections:** split a song into intro, verse, solo …, each with the tempo you confirmed as clean (✓ Clean)
 - **Notation or tab:** both, only notation or only tab; a focus mode that hides everything but the score
+- **Edit:** fix notes in standard notation on a computer (pitch, length, rests), with a check for bars that don't add
+  up; saves back into your folder as Guitar Pro 7 and keeps the original
 - **Plan:** a status for every song, a daily goal and a plan from the songs you are learning
 - **Analysis:** every minute in a practice calendar, every song with its status and tempo over time
 - **Sheet music:** music stand with two pages, page turns by key or foot pedal, a metronome with accents

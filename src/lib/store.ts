@@ -3,13 +3,14 @@
 import { computed, signal } from '@preact/signals';
 import { LIBRARY_FILE, rememberOpened, type FileRef, type Folder } from './sources';
 import { demoFolder, resetDemo } from './sources/demo';
-import { downloadLibrary } from './dialogs';
+import { download, downloadLibrary } from './dialogs';
 import { t } from './i18n';
 import { showToast } from './toast';
 import { createSaver, type SaveState } from './saver';
 import type { ScoreMeta } from './meta';
 import { mergeLibrary } from './merge';
 import {
+  editedPath,
   emptyLibrary,
   isSheetFile,
   libraryItems,
@@ -287,16 +288,34 @@ export async function rescan(): Promise<void> {
   await applyRescan(f);
 }
 
-async function applyRescan(f: Folder): Promise<void> {
+async function applyRescan(f: Folder, tell = true): Promise<void> {
   const items = applyScan(await f.scan(), library.value);
   const { library: synced, added } = syncWithFiles(library.value, items);
   if (added.length) {
     mutate(() => synced);
-    showToast(foundMessage(added.length));
-  } else {
+    if (tell) showToast(foundMessage(added.length));
+  } else if (tell) {
     showToast(t().store.noNew);
   }
   void fillMissingMetadata();
+}
+
+/**
+ * Saves an edited tab file (Guitar Pro 7 bytes) for the file at `path`. Into the folder where the app may write:
+ * a .gp file is overwritten after its original was copied to the backup folder once; other formats get a new .gp
+ * file next to them, which then joins the library. Elsewhere the file is offered as a download.
+ */
+export async function saveTabFile(path: LibraryKey, bytes: Uint8Array): Promise<{ path: LibraryKey; downloaded: boolean }> {
+  const f = folder.value;
+  const target = editedPath(path, existingPaths.value);
+  if (!f?.writeFile) {
+    download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/octet-stream' }), target.split('/').pop()!);
+    return { path: target, downloaded: true };
+  }
+  if (target === path) await f.backupFile?.(path);
+  await f.writeFile(target, bytes);
+  if (target !== path && folder.value === f) await applyRescan(f, false);
+  return { path: target, downloaded: false };
 }
 
 /** Downloads the current library.json, e.g. as a backup of the data a browser folder keeps. */
