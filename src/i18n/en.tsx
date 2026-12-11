@@ -31,6 +31,7 @@ export const en = {
     folder: 'Folder',
     settings: 'Settings',
     supportLink: 'Support',
+    soundSettings: 'Guitar sound…',
   },
 
   status: { wishlist: 'Wishlist', learning: 'Learning', mastered: 'Mastered', refresh: 'Needs refresh' },
@@ -881,6 +882,31 @@ export const en = {
     volume: 'Volume',
   },
 
+
+  settings: {
+    title: 'Settings',
+    soundTitle: 'Guitar sound',
+    soundIntro: 'On this device. Songs you open from now on sound like this; bass and drums stay as they are.',
+    guitars: { 24: 'Nylon', 25: 'Acoustic (steel)', 26: 'Jazz', 27: 'Clean electric', 28: 'Muted', 29: 'Crunch', 30: 'Distorted', 31: 'Harmonics' } as Record<number, string>,
+    more: 'More guitars (only when a tab uses them)',
+    samples: 'Sound',
+    samplesNew: 'Natural',
+    samplesOld: 'Retro',
+    samplesTitle: 'Natural: detailed guitar samples (GeneralUser GS). Retro: the small, simple soundfont, without settings.',
+    volume: 'Volume',
+    brightness: 'Brightness',
+    release: 'Ring-out',
+    dark: 'dark',
+    bright: 'bright',
+    short: 'short',
+    long: 'long',
+    db: (v: number) => `${v > 0 ? '+' : ''}${v} dB`,
+    listen: '▶ Listen',
+    stop: '■ Stop',
+    reset: 'Reset',
+    resetAll: 'Reset all guitars',
+    changed: 'changed',
+  },
 
   history: {
     title: 'History',

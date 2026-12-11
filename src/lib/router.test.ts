@@ -10,6 +10,7 @@ describe('parseHash', () => {
   it('knows the main views and falls back to today', () => {
     expect(parseHash('#/library')).toEqual({ name: 'library' });
     expect(parseHash('#/history')).toEqual({ name: 'history' });
+    expect(parseHash('#/settings')).toEqual({ name: 'settings' });
     expect(parseHash('#/guide')).toEqual({ name: 'info', page: 'guide' });
     expect(parseHash('')).toEqual({ name: 'today' });
     expect(parseHash('#/nonsense')).toEqual({ name: 'today' });

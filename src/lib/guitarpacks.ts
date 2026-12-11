@@ -5,7 +5,7 @@
 // Sonivox for its program and everything else (bass, drums, clicks) stays Sonivox. Pure logic.
 
 /** Bump when the packs change, so cached copies (service worker, browser) are replaced. */
-export const GUITAR_PACK_VERSION = 1;
+export const GUITAR_PACK_VERSION = 2;
 
 /** General MIDI guitars (0-based programs 24–31): nylon … harmonics. */
 export const PACK_PROGRAMS: readonly number[] = [24, 25, 26, 27, 28, 29, 30, 31];

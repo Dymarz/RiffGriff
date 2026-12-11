@@ -7,6 +7,7 @@ import { playClicks } from './click';
 import { type TabClickSettings, CLICK_PROGRAMS, beatsPerBar, clickChannel, clickNote, denominatorOf, loadTabClick, restClickSound, saveTabClick } from './tabclick';
 import { clampTempo } from './trainer';
 import { packPath, packsNeeded } from './guitarpacks';
+import { loadTones, tunePack } from './guitartone';
 import { type NotationView, loadNotationView, staffVisibility } from './notationView';
 import { t } from './i18n';
 
@@ -88,7 +89,7 @@ export class TabPlayer {
   /** Guitar packs asked for in this player (loaded or on their way), see guitarpacks.ts. */
   private packsRequested = new Set<number>();
   /** Fetched packs waiting for a pause: appending a SoundFont pauses the synthesizer. */
-  private packsWaiting: Uint8Array[] = [];
+  private packsWaiting: { program: number; bytes: Uint8Array }[] = [];
   private destroyed = false;
   private readonly stopPackEffect = effect(() => {
     if (!this.active.value && this.ready.value) this.appendPacks();
@@ -459,7 +460,9 @@ export class TabPlayer {
     const programs = score.tracks
       .filter((tr) => !tr.staves[0]?.isPercussion)
       .flatMap((tr) => [tr.playbackInfo.program, ...instrumentAutomations(tr).map((a) => a.value)]);
-    for (const program of packsNeeded(programs, this.packsRequested)) {
+    const tones = loadTones();
+    const old = new Set(Object.entries(tones).filter(([, v]) => v.samples === 'old').map(([k]) => Number(k)));
+    for (const program of packsNeeded(programs, new Set([...this.packsRequested, ...old]))) {
       this.packsRequested.add(program);
       const bytes = await fetchPack(program);
       if (this.destroyed) return;
@@ -467,7 +470,7 @@ export class TabPlayer {
         this.packsRequested.delete(program); // offline: try again with the next MIDI
         continue;
       }
-      this.packsWaiting.push(bytes);
+      this.packsWaiting.push({ program, bytes });
       this.appendPacks();
     }
   }
@@ -475,8 +478,9 @@ export class TabPlayer {
   /** Appends the fetched packs while the player is off (alphaTab pauses while it loads a SoundFont). */
   private appendPacks() {
     if (!this.packsWaiting.length || this.active.peek() || !this.ready.peek() || performance.now() < this.previewUntil) return;
-    // A copy each time: the bytes may be transferred to the worker, and the next song needs them again.
-    for (const bytes of this.packsWaiting.splice(0)) this.api.loadSoundFont(bytes.slice(), true);
+    // tunePack copies: the bytes may be transferred to the worker, and the next song needs them again.
+    const tones = loadTones();
+    for (const { program, bytes } of this.packsWaiting.splice(0)) this.api.loadSoundFont(tunePack(bytes, tones[program]), true);
   }
 
   private gapActive(): boolean {
@@ -677,7 +681,7 @@ function instrumentAutomations(track: alphaTab.model.Track): alphaTab.model.Auto
 export /** Fetched guitar packs, shared by every song opened during the visit (null: not available, e.g. offline). */
 const packBytes = new Map<number, Promise<Uint8Array | null>>();
 
-function fetchPack(program: number): Promise<Uint8Array | null> {
+export function fetchPack(program: number): Promise<Uint8Array | null> {
   let bytes = packBytes.get(program);
   if (!bytes) {
     bytes = fetch(new URL(packPath(program), document.baseURI))

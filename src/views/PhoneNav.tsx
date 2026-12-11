@@ -50,6 +50,10 @@ function MoreDrawer({ close }: { close: () => void }) {
         <span>{L.theme}</span>
         <ThemeSelect />
       </div>
+      <a class="drawer-row" href="#/settings" onClick={close}>
+        <span>{L.soundSettings}</span>
+        <span class="muted" aria-hidden="true">›</span>
+      </a>
       <button
         class="drawer-row"
         onClick={() => {

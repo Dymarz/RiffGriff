@@ -10,6 +10,7 @@ import { LibraryView } from './views/Library';
 import { SongView } from './views/Song';
 import { EditorView } from './views/Editor';
 import { HistoryView } from './views/History';
+import { SettingsView } from './views/Settings';
 import { SheetView } from './views/SheetView';
 import { isSheetFile } from './lib/library';
 import { Logo } from './views/Logo';
@@ -87,6 +88,7 @@ export function App() {
         {r.name === 'today' && <Today />}
         {r.name === 'library' && <LibraryView />}
         {r.name === 'history' && <HistoryView />}
+        {r.name === 'settings' && <SettingsView />}
         {r.name === 'info' && (
           <div class="page narrow">
             <InfoTabs page={r.page} />
