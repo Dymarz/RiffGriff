@@ -391,3 +391,68 @@
 .edit-original-bar .edit-original-clean {
   white-space: nowrap;
 }
+/* Bar checking: strip above the score, frame around the selected bar, ticks on checked bars. */
+.edit-check {
+  padding: 0.45rem 1.25rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg2);
+}
+.edit-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.edit-check-warn {
+  color: var(--danger, #e0533d);
+}
+.edit-check-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.edit-check-actions button {
+  padding: 0.2rem 0.7rem;
+}
+.edit-check-bars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.edit-check-bars button {
+  width: 14px;
+  height: 14px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.edit-check-bars button.ok {
+  background: #3f9a5b;
+  border-color: #3f9a5b;
+}
+.edit-check-bars button.bad {
+  border: 2px solid var(--danger, #e0533d);
+}
+.edit-check-bars button.current {
+  outline: 2px solid #d9891a;
+  outline-offset: 1px;
+}
+.edit-bar {
+  position: absolute;
+  border: 2px solid rgb(217 137 26 / 0.7);
+  border-radius: 4px;
+}
+.edit-bar-ok {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #3f9a5b;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}

@@ -21,6 +21,7 @@ import { t } from '../lib/i18n';
 import { PHONE, useMedia } from './hooks';
 import { EditorPanel, EditorRail } from './editor/Panel';
 import { OriginalPane } from './editor/Original';
+import { CheckStrip, useBarCheck } from './editor/CheckStrip';
 
 /** Side panel open or folded, per device. */
 const PANEL_KEY = 'riffgriff.editPanel';
@@ -54,6 +55,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
     localStorage.setItem(PANEL_KEY, open ? 'open' : 'folded');
   };
   const usable = !!file && !phone && isTabFile(path);
+  const check = useBarCheck(path, session);
 
   useEffect(() => {
     if (!usable || !hostRef.current || !scrollRef.current || !overlayRef.current) return;
@@ -107,6 +109,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'input') return session.setInputMode(!session.inputMode.value);
     if (a === 'escape') return session.setInputMode(false);
     if (a === 'original') return setShowOriginal((v) => !v);
+    if (a === 'check') return check.toggle();
+    if (a === 'barOk' || a === 'barNotOk') return void (check.on && (a === 'barOk' ? check.ok() : check.notOk()));
     const input = session.inputMode.value;
     // In note input the length buttons and keys set the length of the next note, not of the selected one.
     if (input && typeof a === 'object' && 'duration' in a) return void (session.inputDuration.value = DURATIONS[a.duration]);
@@ -177,6 +181,9 @@ export function EditorView({ path }: { path: LibraryKey }) {
         <div class="edit-actions">
           <button class={showOriginal ? 'active' : ''} aria-pressed={showOriginal} title={L.originalTitle} onClick={() => setShowOriginal((v) => !v)}>
             {L.originalButton}
+          </button>
+          <button class={check.on ? 'active' : ''} aria-pressed={check.on} title={L.check.toggleTitle} onClick={check.toggle}>
+            {L.check.toggle}
           </button>
           <span class="edit-sep" />
           <button onClick={() => s?.undo()} disabled={!s?.canUndo.value} title={L.undoTitle}>
@@ -255,6 +262,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
         <button disabled={!beat} title={L.deleteTitle} onClick={() => run('delete')}>{L.delete}</button>
       </div>
 
+      {check.on && s && !s.loading.value && <CheckStrip s={s} c={check} />}
       {input && s && (
         <p class="edit-input-hint" role="status">
           {L.inputHint(L.durations[DURATIONS.indexOf(s.inputDuration.value as (typeof DURATIONS)[number])] ?? '', sel ? sel.voice + 1 : 1)}
@@ -281,7 +289,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
  * The model change behind each editing action (moving the selection is not one). `input` is the length of new
  * notes while note input is on (letters then write a new note), else null (letters change the selected note).
  */
-function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original'>, input: Duration | null): Edit {
+function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original' | 'check' | 'barOk' | 'barNotOk'>, input: Duration | null): Edit {
   return (score, sel) => {
     const beat = beatAt(score, sel)!;
     const staff = beat.voice.bar.staff;

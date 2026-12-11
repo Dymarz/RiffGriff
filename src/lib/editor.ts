@@ -38,6 +38,9 @@ export class EditorSession {
   /** Note input: letters and clicks write new notes (with `inputDuration`) instead of changing the selected one. */
   readonly inputMode = signal(false);
   readonly inputDuration = signal<alphaTab.model.Duration>(alphaTab.model.Duration.Quarter);
+  /** Bar checking: the selected bar is framed, checked bars get a tick (`checked` is set by the view). */
+  readonly checking = signal(false);
+  readonly checked = signal<ReadonlySet<number>>(new Set());
   /** In note input, where a click would write a note (drawn as a ghost note). */
   readonly spot = signal<Spot | null>(null);
 
@@ -174,6 +177,18 @@ export class EditorSession {
     this.drawSelection();
   }
 
+  /** Selects the first note or rest of a bar (in a voice of the shown track's first staff). */
+  goToBar(bar: number, voice = 0) {
+    const b = this.score?.tracks[this.trackIndex.value]?.staves[0]?.bars[bar]?.voices[voice]?.beats[0];
+    if (b) this.select(refOfBeat(b, b.notes.length ? 0 : -1));
+  }
+
+  setChecking(on: boolean, checked: ReadonlySet<number>) {
+    this.checking.value = on;
+    this.checked.value = checked;
+    this.drawSelection();
+  }
+
   select(ref: NoteRef | null) {
     this.selection.value = ref;
     this.drawSelection();
@@ -267,7 +282,36 @@ export class EditorSession {
         this.overlay.append(caret);
       }
     }
+    if (this.checking.value) this.drawCheck(lookup, sel.bar);
     this.drawGhost();
+  }
+
+  /** The selected bar framed, a tick on each checked bar. Drawn after the selection (it scrolls to the first child). */
+  private drawCheck(lookup: alphaTab.rendering.BoundsLookup, current: number) {
+    const checked = this.checked.value;
+    for (const sys of lookup.staffSystems) {
+      for (const mb of sys.bars) {
+        // The staff's bar, not the master bar: that one also spans tempo marks and texts above the staff.
+        const r = mb.bars[0]?.visualBounds ?? mb.visualBounds;
+        if (mb.index === current) {
+          const el = document.createElement('div');
+          el.className = 'edit-bar';
+          el.style.left = `${r.x}px`;
+          el.style.top = `${r.y - 14}px`;
+          el.style.width = `${r.w}px`;
+          el.style.height = `${(mb.visualBounds.y + mb.visualBounds.h) - r.y + 28}px`;
+          this.overlay.append(el);
+        }
+        if (checked.has(mb.index)) {
+          const ok = document.createElement('div');
+          ok.className = 'edit-bar-ok';
+          ok.textContent = '✓';
+          ok.style.left = `${r.x + r.w - 16}px`;
+          ok.style.top = `${r.y - 22}px`;
+          this.overlay.append(ok);
+        }
+      }
+    }
   }
 
   private drawGhost() {
