@@ -8,6 +8,7 @@ import { resume } from './lib/resume';
 import { Today } from './views/Today';
 import { LibraryView } from './views/Library';
 import { SongView } from './views/Song';
+import { EditorView } from './views/Editor';
 import { HistoryView } from './views/History';
 import { SheetView } from './views/SheetView';
 import { isSheetFile } from './lib/library';
@@ -35,7 +36,7 @@ function useFocusOnRouteChange(key: string) {
 export function App() {
   const f = folder.value;
   const r = route.value;
-  useFocusOnRouteChange(`${f ? 'open' : 'start'}:${r.name}:${r.name === 'song' ? r.path : r.name === 'info' ? r.page : ''}`);
+  useFocusOnRouteChange(`${f ? 'open' : 'start'}:${r.name}:${r.name === 'song' || r.name === 'edit' ? r.path : r.name === 'info' ? r.page : ''}`);
   const phone = useMedia(PHONE);
   if (!f) {
     const rs = resume.value;
@@ -83,7 +84,7 @@ export function App() {
         </header>
       )}
       {/* The demo says so on every page but a song's, where the player needs the room. */}
-      {f.demo && r.name !== 'song' && <DemoBar />}
+      {f.demo && r.name !== 'song' && r.name !== 'edit' && <DemoBar />}
       <main>
         {r.name === 'today' && <Today />}
         {r.name === 'library' && <LibraryView />}
@@ -94,6 +95,7 @@ export function App() {
             <InfoContent page={r.page} />
           </div>
         )}
+        {r.name === 'edit' && <EditorView key={r.path} path={r.path} />}
         {r.name === 'song' &&
           (isSheetFile(r.path) ? (
             <SheetView key={r.path} path={r.path} />
@@ -102,7 +104,7 @@ export function App() {
           ))}
       </main>
       {/* A song is a page of its own on a phone: back with ←, its player bar takes the bottom. */}
-      {phone && r.name !== 'song' && <TabBar />}
+      {phone && r.name !== 'song' && r.name !== 'edit' && <TabBar />}
       <Toast />
     </div>
   );

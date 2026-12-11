@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { statusChanges } from './history';
 import {
+  editedPath,
   NewerLibraryError,
   changeStatus,
   emptyLibrary,
@@ -43,6 +44,19 @@ function lib(songs: Record<string, Partial<ReturnType<typeof newSong>>>, session
   out.sessions = sessions;
   return out;
 }
+
+describe('editedPath', () => {
+  it('keeps a .gp file and puts a .gp next to older formats', () => {
+    expect(editedPath('Metal/Song.gp', new Set())).toBe('Metal/Song.gp');
+    expect(editedPath('Metal/Song.GP', new Set())).toBe('Metal/Song.GP');
+    expect(editedPath('Metal/Song.gp5', new Set(['Metal/Song.gp5']))).toBe('Metal/Song.gp');
+    expect(editedPath('a.b/Song.gpx', new Set())).toBe('a.b/Song.gp');
+  });
+
+  it('does not take a name that is already there', () => {
+    expect(editedPath('Song.gp4', new Set(['Song.gp', 'Song (2).gp']))).toBe('Song (3).gp');
+  });
+});
 
 describe('isTabFile', () => {
   it('accepts Guitar Pro extensions case-insensitively', () => {

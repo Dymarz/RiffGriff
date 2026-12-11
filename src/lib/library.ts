@@ -98,6 +98,19 @@ export function isTabFile(name: string): boolean {
   return GP_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
+/**
+ * Where the editor saves a tab file: a .gp file stays where it is; older formats (.gp3/.gp4/.gp5/.gpx) get a .gp
+ * file next to them, since alphaTab only writes Guitar Pro 7. A name already taken gets " (2)", " (3)", ….
+ */
+export function editedPath(path: LibraryKey, existing: Set<LibraryKey>): LibraryKey {
+  if (path.toLowerCase().endsWith('.gp')) return path;
+  const base = path.replace(/\.[^./]+$/, '');
+  for (let i = 1; ; i++) {
+    const candidate = `${base}${i === 1 ? '' : ` (${i})`}.gp`;
+    if (!existing.has(candidate)) return candidate;
+  }
+}
+
 /** Sheet music as PDF: shown as pages, practiced with a manual timer instead of playback. */
 export function isPdfFile(name: string): boolean {
   return name.toLowerCase().endsWith('.pdf');

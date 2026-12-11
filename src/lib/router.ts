@@ -1,4 +1,5 @@
-// Hash routes: #/today, #/library, #/history, #/song/<encoded library key>?section=…&plan=…, and the about pages.
+// Hash routes: #/today, #/library, #/history, #/song/<encoded library key>?section=…&plan=…, #/edit/<encoded key>
+// (the notation editor), and the about pages.
 import { signal } from '@preact/signals';
 import type { LibraryKey } from './library';
 
@@ -7,6 +8,7 @@ export type Route =
   | { name: 'library' }
   | { name: 'history' }
   | { name: 'song'; path: LibraryKey; section?: string; plan?: string }
+  | { name: 'edit'; path: LibraryKey }
   | { name: 'info'; page: InfoPage };
 
 /** About pages: on the start screen, and reachable as #/why etc. with a folder open too. */
@@ -21,6 +23,7 @@ export function parseHash(hash: string): Route {
     const q = new URLSearchParams(query);
     return { name: 'song', path: decodeURIComponent(encPath), section: q.get('section') ?? undefined, plan: q.get('plan') ?? undefined };
   }
+  if (h.startsWith('edit/')) return { name: 'edit', path: decodeURIComponent(h.slice(5).split('?')[0]) };
   if (h === 'library') return { name: 'library' };
   if (h === 'history') return { name: 'history' };
   if ((INFO_PAGES as readonly string[]).includes(h)) return { name: 'info', page: h as InfoPage };
@@ -40,4 +43,9 @@ export function songHref(path: LibraryKey, sectionId?: string, planItem?: string
   if (planItem) q.set('plan', planItem);
   const query = q.toString();
   return `#/song/${encodeURIComponent(path)}${query ? `?${query}` : ''}`;
+}
+
+/** Link to the notation editor for a tab file. */
+export function editHref(path: LibraryKey): string {
+  return `#/edit/${encodeURIComponent(path)}`;
 }

@@ -165,9 +165,33 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 - [x] **Stimmung:** Ist das Tagesziel erreicht, fragt Today einmal „Wie lief’s?“ (Tough / Okay / Went great, eine Zeile Notiz); jederzeit über „Rate today“. Die Woche zeigt die Gesichter.
 - Gespeichert in `library.json` unter `plan`: `dailyGoal`, `routine`, `weekGoals`, `days` (je Tag `items`, `done`, `mood`, `note`, `asked`), `ticks` (Wochenbeginn → Ziel → Anzahl).
 
+## Noteneditor (ab 11. Dezember 2026)
+Anlass: Fotos alter Notenbücher werden mit einem LLM zu GP-Dateien; einzelne Noten sind danach falsch erkannt.
+TuxGuitar ist dafür zu umständlich (vor allem mehrere Notenlängen über Stimme 1/2). Entschieden nach drei Runden
+Varianten (Artifact „Tab-Editor: Stimmen und Notenlängen“): ein allgemeiner Noteneditor (G), Vergleich mit dem
+Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar. Ein PR pro Stufe.
+
+- **Stufe G (umgesetzt):** Route `#/edit/<pfad>`, Knopf „Bearbeiten“ im Song (nur Computer). Eine Spur, Noten,
+  Noten + Tabs oder Tabs. Note oder Pause anklicken (auch Stimme 2) oder mit ←/→ wandern; ↑/↓ eine Stufe in der
+  Tonart, Shift ↑/↓ Halbton, A–G (H) setzt den Ton, 1–5 Ganze bis 16tel, `.` Punkt, Entf löscht (Note → Pause →
+  weg), Einfg fügt eine Pause ein, Strg+Z/Y, Strg+S. Saite und Bund wählt die App (die bisherige Saite, wenn möglich).
+  Takte, die nicht aufgehen, stehen in der Seitenleiste mit Sprung dorthin.
+- **Noten eingeben** (Knopf „✎ Noten eingeben“, Taste N): Länge wählen, A–H tippen oder ins Notensystem klicken
+  (eine Vorschau-Note zeigt Tonhöhe und Stelle) schreibt eine neue Note: eine Pause an der Stelle wird gefüllt
+  (der Rest bleibt Pause), sonst wird eingefügt. Shift + Buchstabe legt einen Ton zum Akkord dazu. Esc beendet.
+  Ohne Eingabemodus ändert ein Buchstabe die ausgewählte Note (Korrigieren). Ein zu langer Takt bleibt ein Hinweis;
+  automatisches Verschieben in den nächsten Takt kommt später.
+- **Speichern:** alphaTab schreibt nur Guitar Pro 7. Eine `.gp` wird überschrieben, das Original vorher einmal nach
+  `.riffgriff/originals/<pfad>` kopiert; `.gp3/.gp4/.gp5/.gpx` werden als `.gp` daneben gespeichert (Original
+  bleibt). Firefox, Safari und die Demo laden die `.gp` herunter.
+- **Stufe H (nächster PR):** „Original daneben“: ein Foto/PDF aus der Bibliothek links neben den Noten, pro Song gemerkt.
+- **Stufe I:** „Takte prüfen“: Fortschritt pro Takt (✓), Enter = Takt stimmt, „Nächster Fehler“.
+- Später: Note in die andere Stimme verschieben, Bindebögen, Fingersätze, Wiedergabe im Editor, Tab-Eingabe (Konzept B
+  „Länge pro Note“).
+
 ## Spätere Stufen
 2. Abschnitte (benannte Taktbereiche mit Status und erreichtem Tempo), Tempo-Trainer, Verketten, Kalender und Timeline
-3. Kleine Korrekturen (Bund, Notenwert), weitere Formate, evtl. weitere Browser über IndexedDB plus Export
+3. Weitere Formate, evtl. weitere Browser über IndexedDB plus Export
 
 ## Backlog (Ideen, noch nicht eingeplant)
 - **Verwaiste Einträge neu zuordnen:** Einträge in library.json, deren Datei umbenannt oder verschoben wurde, einer neuen Datei zuordnen (Abschnitte, Sessions und Notizen bleiben erhalten). Bis dahin: nur anzeigen und löschen.

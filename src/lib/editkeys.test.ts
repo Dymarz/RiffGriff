@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { editAction } from './editkeys';
+
+const key = (key: string, mods: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }> = {}, target: EventTarget | null = null) =>
+  editAction({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target, ...mods });
+
+describe('editAction', () => {
+  it('moves and changes pitch with the arrows', () => {
+    expect(key('ArrowRight')).toBe('next');
+    expect(key('ArrowUp')).toBe('up');
+    expect(key('ArrowDown', { shiftKey: true })).toBe('semiDown');
+  });
+
+  it('takes letters, lengths, dot, delete and insert', () => {
+    expect(key('f')).toEqual({ letter: 'F', add: false });
+    expect(key('C', { shiftKey: true })).toEqual({ letter: 'C', add: true });
+    expect(key('h')).toEqual({ letter: 'B', add: false }); // German name of B
+    expect(key('n')).toBe('input');
+    expect(key('Escape')).toBe('escape');
+    expect(key('x')).toBeNull();
+    expect(key('4')).toEqual({ duration: 3 });
+    expect(key('6')).toBeNull();
+    expect(key('.')).toBe('dot');
+    expect(key('Backspace')).toBe('delete');
+    expect(key('Insert')).toBe('insert');
+  });
+
+  it('undoes, redoes and saves with Ctrl or Cmd', () => {
+    expect(key('z', { ctrlKey: true })).toBe('undo');
+    expect(key('Z', { metaKey: true, shiftKey: true })).toBe('redo');
+    expect(key('y', { ctrlKey: true })).toBe('redo');
+    expect(key('s', { ctrlKey: true })).toBe('save');
+    expect(key('c', { ctrlKey: true })).toBeNull();
+    expect(key('ArrowUp', { altKey: true })).toBeNull();
+  });
+
+  it('leaves fields alone', () => {
+    const field = { closest: (sel: string) => (sel.includes('input') ? {} : null) } as unknown as EventTarget;
+    expect(key('a', {}, field)).toBeNull();
+  });
+});

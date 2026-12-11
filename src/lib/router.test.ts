@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseHash, songHref } from './router';
+import { editHref, parseHash, songHref } from './router';
 
 describe('parseHash', () => {
+  it('reads the editor route with any path', () => {
+    const path = 'Klassik/Danza? (Foto) #1.gp5';
+    expect(parseHash(editHref(path))).toEqual({ name: 'edit', path });
+  });
+
   it('knows the main views and falls back to today', () => {
     expect(parseHash('#/library')).toEqual({ name: 'library' });
     expect(parseHash('#/history')).toEqual({ name: 'history' });

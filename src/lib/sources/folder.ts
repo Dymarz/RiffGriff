@@ -6,6 +6,8 @@ import type { LibraryKey } from '../library';
 
 export const LIBRARY_FILE = 'library.json';
 export const BACKUP_FILE = 'library.backup.json';
+/** Where the originals of edited tab files are kept (a dot folder: the scan skips it). */
+export const BACKUP_DIR = '.riffgriff/originals';
 
 /** What the app needs from a file: a FileSystemFileHandle and a picked File both fit. */
 export interface FileRef {
@@ -34,6 +36,13 @@ export interface Folder {
   writeLibrary(text: string): Promise<void>;
   /** Keeps a copy of the library before it is replaced (library.backup.json, or next to it in the browser). */
   writeBackup(text: string): Promise<void>;
+  /**
+   * Writes a tab file into the folder (the editor saves with it), creating subfolders as needed. Absent where the
+   * app can only read the folder (Firefox, Safari, the demo): the editor offers a download there instead.
+   */
+  writeFile?(path: LibraryKey, data: Uint8Array): Promise<void>;
+  /** Copies a file to `BACKUP_DIR` before it is overwritten for the first time; an existing copy is kept. */
+  backupFile?(path: LibraryKey): Promise<void>;
   /** True if looking for new files needs the user to pick the folder again (`refresh` must run from a click). */
   refreshAsks: boolean;
   /**
