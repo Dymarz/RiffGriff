@@ -4,8 +4,8 @@ import * as alphaTab from '@coderline/alphatab';
 import { computed, effect, signal } from '@preact/signals';
 import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram, isGuitarProgram, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
-import { type TabClickSettings, beatsPerBar, clickChannel, clickNote, clickProgram, denominatorOf, loadTabClick, saveTabClick } from './tabclick';
-import { CLICKS_PATH, clickKit, customKit } from './clickkit';
+import { type TabClickSettings, beatsPerBar, clickChannel, clickNotes, clickProgram, denominatorOf, loadTabClick, saveTabClick } from './tabclick';
+import { CLICKS_PATH, clickKit, isPreset, ownKits } from './clickkit';
 import { clampTempo } from './trainer';
 import { packPath, packsNeeded } from './guitarpacks';
 import { loadTones, tunePack } from './guitartone';
@@ -99,12 +99,12 @@ export class TabPlayer {
     if (!this.active.value && this.ready.value) this.appendPacks();
   });
   /** A new metronome sound (chosen here or in the sheet music metronome): written into the MIDI. */
-  private kitSeen: unknown[] = [clickKit.peek(), customKit.peek()];
+  private kitSeen: unknown[] = [clickKit.peek(), ownKits.peek()];
   private readonly stopKitEffect = effect(() => {
     const kit = clickKit.value;
-    const custom = kit === 'custom' ? customKit.value : null; // its patterns matter only while it is chosen
-    if (kit === this.kitSeen[0] && (!custom || custom === this.kitSeen[1])) return;
-    this.kitSeen = [kit, custom ?? customKit.peek()];
+    const own = isPreset(kit) ? null : ownKits.value; // own metronomes matter only while one is chosen
+    if (kit === this.kitSeen[0] && (!own || own === this.kitSeen[1])) return;
+    this.kitSeen = [kit, own ?? ownKits.peek()];
     this.previewPending = !this.active.peek() && this.midiReady && this.kitPreview;
     this.kitPreview = false;
     this.reloadMidi();
@@ -402,11 +402,12 @@ export class TabPlayer {
     track.addEvent(new ProgramChangeEvent(0, 0, ch, prog.program));
     const v = s.volume / 100;
     track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.VolumeCoarse, Math.round(127 * Math.min(1, Math.cbrt(v * v * 1.5)))));
-    for (let i = 0; i < 4; i++) {
-      const { key, velocity } = clickNote(i, 4, 4, s, clickKit.peek(), this.clicksLoaded);
-      track.addEvent(new NoteOnEvent(0, i * 960, ch, key, velocity));
-      track.addEvent(new NoteOffEvent(0, i * 960 + 120, ch, key, 0));
-    }
+    for (let i = 0; i < 4; i++)
+      for (const { key, velocity, at } of clickNotes(i, 4, 4, s, clickKit.peek(), this.clicksLoaded)) {
+        const tick = i * 960 + Math.round(at * 960);
+        track.addEvent(new NoteOnEvent(0, tick, ch, key, velocity));
+        track.addEvent(new NoteOffEvent(0, tick + 100, ch, key, 0));
+      }
     track.addEvent(new NoteOffEvent(0, 4 * 960, ch, 0, 0));
     midi.tracks.push(track);
     player.playOneTimeMidiFile(midi);
@@ -619,9 +620,14 @@ export class TabPlayer {
     track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.PanCoarse, 64));
     const perBar = beatsPerBar(beats.map((b) => b.metronomeNumerator));
     beats.forEach((b, i) => {
-      const { key, velocity } = clickNote(b.metronomeNumerator, perBar[i], denominatorOf(b.metronomeDurationInTicks), s, kit, this.clicksLoaded);
-      track.addEvent(new NoteOnEvent(0, b.tick, ch, key, velocity));
-      track.addEvent(new NoteOffEvent(0, b.tick + Math.min(120, Math.floor(b.metronomeDurationInTicks / 2)), ch, key, 0));
+      const dur = b.metronomeDurationInTicks;
+      // Shorter than the shortest step (a sixteenth), so a note never ends the next one on the same key.
+      const len = Math.min(100, Math.floor(dur / 8));
+      for (const { key, velocity, at } of clickNotes(b.metronomeNumerator, perBar[i], denominatorOf(dur), s, kit, this.clicksLoaded)) {
+        const tick = b.tick + Math.round(at * dur);
+        track.addEvent(new NoteOnEvent(0, tick, ch, key, velocity));
+        track.addEvent(new NoteOffEvent(0, tick + len, ch, key, 0));
+      }
     });
     midi.tracks.push(track);
   }

@@ -2,7 +2,7 @@
 // timing stays exact even when the main thread is busy (e.g. rendering a PDF page). The sounds are the
 // device's click kit (clickkit.ts) as WAV files; a synthesized click stands in until one is loaded.
 import { signal } from '@preact/signals';
-import { type Drum, type Hit, type HitLevel, type KitId, clickKit, drumWavPath, hitFor, kitDrums } from './clickkit';
+import { type Drum, type Hit, type HitLevel, type KitId, beatHits, clickKit, drumWavPath, kitDrums } from './clickkit';
 import { type AccentLevel, type Click, type Meter, type MetronomeSettings, barClicks, clickLayout, isAccent, parseMeter } from './metronome';
 
 const LOOKAHEAD_S = 0.15; // schedule clicks this far ahead
@@ -93,7 +93,9 @@ export class Metronome {
     const meter = { n: 4, d: 4 } as const;
     void Promise.all(loadKit(ctx, kit)).then(() => {
       const t0 = ctx.currentTime + 0.03;
-      ([3, 2, 2, 2] as const).forEach((level, beat) => playHit(ctx, ctx.destination, t0 + beat * 0.4, hitFor({ beat, meter, level }, kit), level, this.settings.volume));
+      ([3, 2, 2, 2] as const).forEach((level, beat) => {
+        for (const h of beatHits({ beat, meter, level }, kit)) playHit(ctx, ctx.destination, t0 + (beat + h.at) * 0.4, h, level, this.settings.volume);
+      });
     });
   }
 
@@ -116,8 +118,12 @@ export class Metronome {
       const at = this.barStart + c.at;
       if (at >= ctx.currentTime + LOOKAHEAD_S) break;
       if (c.level !== 0) {
+        const kit = this.kit ?? clickKit.value;
         const meter = parseMeter(this.settings.meter) ?? { n: 4, d: 4 };
-        playHit(ctx, ctx.destination, at, hitFor({ beat: c.beat, meter, level: c.level }, this.kit ?? clickKit.value), c.level, this.settings.volume);
+        // Own metronomes: steps between the beats come from their grid, spread over the beat.
+        const beatLength = seconds / meter.n;
+        for (const h of beatHits({ beat: c.beat, meter, level: c.level }, kit))
+          playHit(ctx, ctx.destination, at + h.at * beatLength, h, c.level, this.settings.volume);
       }
       if (c.level !== 'sub') this.showBeat(at, c.beat, c.level);
       this.pos += 1;
@@ -218,7 +224,7 @@ export function playClicks(count: number, interval: number, beats: number, kit: 
   const t0 = ctx.currentTime + 0.01;
   for (let n = 0; n < count; n++) {
     const level = isAccent(n, beats) ? 3 : 2;
-    playHit(ctx, out, t0 + n * interval, hitFor({ beat: n % meter.n, meter, level }, kit), level, volume);
+    for (const h of beatHits({ beat: n % meter.n, meter, level }, kit)) playHit(ctx, out, t0 + (n + h.at) * interval, h, level, volume);
   }
   return () => {
     out.gain.setValueAtTime(0, ctx.currentTime);

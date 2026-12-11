@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { TabPlayer } from '../lib/player';
 import { TAB_ACCENTS } from '../lib/tabclick';
-import { clickKit } from '../lib/clickkit';
+import { clickKit, isPreset } from '../lib/clickkit';
 import { t } from '../lib/i18n';
 import { useDismiss } from './hooks';
 import { ClickKitChips } from './ClickKitChips';
@@ -23,7 +23,7 @@ export function TabClickOptions({ p, extra }: { p: TabPlayer; extra?: ComponentC
         <div class="metro-popover" role="dialog" aria-label={L.options}>
           {extra}
           <ClickKitChips onPick={() => (p.kitPreview = true)} />
-          {clickKit.value !== 'custom' && (
+          {isPreset(clickKit.value) && (
             <section>
               <h3>{L.accents}</h3>
               <div class="chips">
