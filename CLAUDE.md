@@ -126,7 +126,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts`, `tonepreview.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -168,15 +168,24 @@ npm run preview    # serve dist/ on :4173
   `maxTempoPercent`. Sheet music: the metronome (`click.ts`, Web Audio look-ahead scheduling) is separate
   from alphaTab's; switching it on also starts the practice timer. Its settings (`MetronomeSettings` in
   metronome.ts): tempo always in quarter notes (also in x/8), `meter` "n/4"|"n/8", `grouping`, one accent level
-  per beat (0 silent … 3 accented), `subdivision` (x/4), `sound`, `volume`; old `{ bpm, beats }` is read as
+  per beat (0 silent … 3 accented), `subdivision` (x/4), `sound` (legacy, kept but unused), `volume`; old `{ bpm, beats }` is read as
   "beats/4". `barClicks()` is the schedule of one bar and keeps silent beats (level 0), so the running
   `Metronome` can take new settings without losing its place (`clickLayout` decides when a new bar starts).
 - Tab player metronome: alphaTab's own click (one sound, no accents) stays off (`metronomeVolume` 0). On
   `midiLoad` `TabPlayer.addClicks` writes one note per alphaTab metronome event into the MIDI, on a channel of
-  its own (`clickChannel`, after the score's highest, never 9) with a melodic percussion program (tabclick.ts).
-  Drum kit notes outside channel 9 render NaN: alphaTab only loads samples for programs and channel-9 keys
-  that occur in the MIDI. On/off and volume are channel mute/volume (`applyClicks`, also solo while a track is
-  solo, so the click stays audible); sound and accents regenerate the MIDI (`reloadMidi`). The click channel
+  its own (`clickChannel`, after the score's highest, never 9) played by the clicks SoundFont (tabclick.ts).
+  Drum kit notes outside channel 9 find no samples (alphaTab only loads samples for programs and channel-9
+  keys that occur in the MIDI), so `public/sounds/clicks.sf2` (built by `scripts/soundfont/click_pack.py`
+  from GeneralUser's standard kit, drums in `click_palette.json`, each level-matched) stores the drums as a
+  melodic preset in bank 99 program 0: no song uses it, so it never replaces a song's drums. It is fetched
+  after the guitar packs and appended the same way, then the MIDI is rewritten (`clicksLoaded`); until then
+  the clicks use Sonivox's woodblock. The sound is one choice per device for both metronomes (`clickkit.ts`:
+  kits map accent levels 3/2/1/sub to a drum and velocity; localStorage `riffgriff.clickKit`, signal
+  `clickKit`, menus `ClickKitChips`). The sheet metronome and the loop-rest clicks (click.ts) play the same
+  drums as WAVs (`public/sounds/clicks/<drum>.wav`, rendered by `click_wavs.mjs`), a synthesized click until
+  loaded. Bump `CLICK_SOUNDS_VERSION` when they change; runtime cache `riffgriff-clicks`.
+  On/off and volume are channel mute/volume (`applyClicks`, also solo while a track is
+  solo, so the click stays audible); kit and accents regenerate the MIDI (`reloadMidi`). The click channel
   is not a track channel, so capo transposition doesn't move it. Count-in is still alphaTab's.
   Preview: `playOneTimeMidiFile`; while it sounds the synth ignores `play()`, so `playPause` pauses first.
   Settings per device in localStorage `riffgriff.tabClick`.

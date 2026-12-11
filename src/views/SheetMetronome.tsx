@@ -6,7 +6,6 @@ import { Metronome } from '../lib/click';
 import {
   BPM_MAX,
   BPM_MIN,
-  CLICK_SOUNDS,
   METER_PRESETS,
   NUMERATOR_MAX,
   SUBDIVISIONS,
@@ -27,6 +26,7 @@ import { patchSong } from '../lib/actions';
 import { t } from '../lib/i18n';
 import { useDismiss, useShortcuts } from './hooks';
 import { Row } from './song/PhoneDrawer';
+import { ClickKitChips } from './ClickKitChips';
 
 /** `onStart` runs when the metronome is switched on (the view starts its practice timer then). */
 export function SheetMetronome({ path, onStart, rows = false }: { path: string; onStart: () => void; /** Phone drawer: one labelled line each. */ rows?: boolean }) {
@@ -228,24 +228,7 @@ function MetronomeOptions({ m, settings, save }: { m: Metronome; settings: Metro
               </div>
             </section>
           )}
-          <section>
-            <h3>{L.sound}</h3>
-            <div class="chips">
-              {CLICK_SOUNDS.map((snd) => (
-                <button
-                  key={snd}
-                  class={settings.sound === snd ? 'active' : ''}
-                  aria-pressed={settings.sound === snd}
-                  onClick={() => {
-                    save({ ...settings, sound: snd });
-                    if (!m.running.value) m.preview(snd);
-                  }}
-                >
-                  {L.sounds[snd]}
-                </button>
-              ))}
-            </div>
-          </section>
+          <ClickKitChips onPick={(k) => !m.running.value && m.preview(k)} />
           <section class="row">
             <h3>{L.volume}</h3>
             <input

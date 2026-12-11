@@ -4,7 +4,8 @@ import * as alphaTab from '@coderline/alphatab';
 import { computed, effect, signal } from '@preact/signals';
 import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram, isGuitarProgram, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
-import { type TabClickSettings, CLICK_PROGRAMS, beatsPerBar, clickChannel, clickNote, denominatorOf, loadTabClick, restClickSound, saveTabClick } from './tabclick';
+import { type TabClickSettings, beatsPerBar, clickChannel, clickNote, clickProgram, denominatorOf, loadTabClick, saveTabClick } from './tabclick';
+import { CLICKS_PATH, clickKit } from './clickkit';
 import { clampTempo } from './trainer';
 import { packPath, packsNeeded } from './guitarpacks';
 import { loadTones, tunePack } from './guitartone';
@@ -90,10 +91,25 @@ export class TabPlayer {
   private packsRequested = new Set<number>();
   /** Fetched packs waiting for a pause: appending a SoundFont pauses the synthesizer. */
   private packsWaiting: { program: number; bytes: Uint8Array }[] = [];
+  /** The metronome's SoundFont (clickkit.ts): asked for, and appended to the synthesizer. */
+  private clicksRequested = false;
+  private clicksLoaded = false;
   private destroyed = false;
   private readonly stopPackEffect = effect(() => {
     if (!this.active.value && this.ready.value) this.appendPacks();
   });
+  /** A new metronome sound (chosen here or in the sheet music metronome): written into the MIDI. */
+  private kitSeen = clickKit.peek();
+  private readonly stopKitEffect = effect(() => {
+    const kit = clickKit.value;
+    if (kit === this.kitSeen) return;
+    this.kitSeen = kit;
+    this.previewPending = !this.active.peek() && this.midiReady && this.kitPreview;
+    this.kitPreview = false;
+    this.reloadMidi();
+  });
+  /** Set before a sound is chosen in this player's menu: play a bar of it once the MIDI is rewritten. */
+  kitPreview = false;
 
   constructor(
     private readonly container: HTMLElement,
@@ -352,15 +368,15 @@ export class TabPlayer {
   }
 
   /**
-   * New click sound, accents or volume; stored on this device. With `preview`, a stopped player plays
+   * New click accents or volume; stored on this device. With `preview`, a stopped player plays
    * one bar of clicks so the new sound can be heard.
    */
   setClickSettings(next: TabClickSettings, preview = false) {
     const prev = this.clickSettings.value;
     this.clickSettings.value = next;
     saveTabClick(next);
-    // Sound and accents are written into the MIDI; the volume is the channel's.
-    if (next.sound !== prev.sound || next.accent !== prev.accent) {
+    // Accents are written into the MIDI; the volume is the channel's.
+    if (next.accent !== prev.accent) {
       this.previewPending = preview && !this.active.value && this.midiReady;
       this.reloadMidi();
     } else {
@@ -380,11 +396,13 @@ export class TabPlayer {
     const midi = new MidiFile();
     const track = new MidiTrack();
     track.addEvent(new TempoChangeEvent(0, 500000)); // 120 BPM
-    track.addEvent(new ProgramChangeEvent(0, 0, ch, CLICK_PROGRAMS[s.sound].program));
+    const prog = clickProgram(this.clicksLoaded);
+    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.BankSelectCoarse, prog.bank));
+    track.addEvent(new ProgramChangeEvent(0, 0, ch, prog.program));
     const v = s.volume / 100;
     track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.VolumeCoarse, Math.round(127 * Math.min(1, Math.cbrt(v * v * 1.5)))));
     for (let i = 0; i < 4; i++) {
-      const { key, velocity } = clickNote(i, 4, 4, s);
+      const { key, velocity } = clickNote(i, 4, 4, s, clickKit.peek(), this.clicksLoaded);
       track.addEvent(new NoteOnEvent(0, i * 960, ch, key, velocity));
       track.addEvent(new NoteOffEvent(0, i * 960 + 120, ch, key, 0));
     }
@@ -446,6 +464,7 @@ export class TabPlayer {
   destroy() {
     this.destroyed = true;
     this.stopPackEffect();
+    this.stopKitEffect();
     this.cancelRest();
     this.container.removeEventListener('pointerdown', this.onPointerDown, true);
     this.api.destroy();
@@ -473,6 +492,17 @@ export class TabPlayer {
       this.packsWaiting.push({ program, bytes });
       this.appendPacks();
     }
+    // Then the metronome's sounds; until they are there it clicks with Sonivox's woodblock.
+    if (this.clicksRequested) return;
+    this.clicksRequested = true;
+    const clicks = await fetchClicks();
+    if (this.destroyed) return;
+    if (!clicks) {
+      this.clicksRequested = false;
+      return;
+    }
+    this.packsWaiting.push({ program: CLICKS, bytes: clicks });
+    this.appendPacks();
   }
 
   /** Appends the fetched packs while the player is off (alphaTab pauses while it loads a SoundFont). */
@@ -480,7 +510,16 @@ export class TabPlayer {
     if (!this.packsWaiting.length || this.active.peek() || !this.ready.peek() || performance.now() < this.previewUntil) return;
     // tunePack copies: the bytes may be transferred to the worker, and the next song needs them again.
     const tones = loadTones();
-    for (const { program, bytes } of this.packsWaiting.splice(0)) this.api.loadSoundFont(tunePack(bytes, tones[program]), true);
+    let clicks = false;
+    for (const { program, bytes } of this.packsWaiting.splice(0)) {
+      if (program === CLICKS) clicks = true;
+      this.api.loadSoundFont(program === CLICKS ? bytes.slice() : tunePack(bytes, tones[program]), true);
+    }
+    if (clicks) {
+      // The clicks are written for the new bank and keys.
+      this.clicksLoaded = true;
+      this.reloadMidi();
+    }
   }
 
   private gapActive(): boolean {
@@ -505,9 +544,9 @@ export class TabPlayer {
       const beats = Math.max(1, bar.timeSignatureNumerator);
       const count = this.loopGap.value * beats;
       const c = this.clickSettings.value;
-      const sound = this.metronome.value ? restClickSound(c.sound) : 'click';
+      const kit = this.metronome.value ? clickKit.value : 'metronome'; // count-in: a plain click
       const volume = this.metronome.value ? c.volume : 100;
-      this.stopRestClicks = playClicks(count, ms / count / 1000, c.accent === 'none' ? 0 : beats, sound, volume);
+      this.stopRestClicks = playClicks(count, ms / count / 1000, c.accent === 'none' ? 0 : beats, kit, volume);
     }
     this.restTimer = setTimeout(() => {
       this.restTimer = null;
@@ -568,15 +607,17 @@ export class TabPlayer {
     }
     const ch = (this.clickCh = clickChannel(used));
     const s = this.clickSettings.value;
+    const kit = clickKit.peek();
     const { MidiTrack, ProgramChangeEvent, ControlChangeEvent, NoteOnEvent, NoteOffEvent, ControllerType } = alphaTab.midi;
     const track = new MidiTrack();
-    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.BankSelectCoarse, 0));
-    track.addEvent(new ProgramChangeEvent(0, 0, ch, CLICK_PROGRAMS[s.sound].program));
+    const prog = clickProgram(this.clicksLoaded);
+    track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.BankSelectCoarse, prog.bank));
+    track.addEvent(new ProgramChangeEvent(0, 0, ch, prog.program));
     track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.VolumeCoarse, 127));
     track.addEvent(new ControlChangeEvent(0, 0, ch, ControllerType.PanCoarse, 64));
     const perBar = beatsPerBar(beats.map((b) => b.metronomeNumerator));
     beats.forEach((b, i) => {
-      const { key, velocity } = clickNote(b.metronomeNumerator, perBar[i], denominatorOf(b.metronomeDurationInTicks), s);
+      const { key, velocity } = clickNote(b.metronomeNumerator, perBar[i], denominatorOf(b.metronomeDurationInTicks), s, kit, this.clicksLoaded);
       track.addEvent(new NoteOnEvent(0, b.tick, ch, key, velocity));
       track.addEvent(new NoteOffEvent(0, b.tick + Math.min(120, Math.floor(b.metronomeDurationInTicks / 2)), ch, key, 0));
     });
@@ -677,8 +718,23 @@ function instrumentAutomations(track: alphaTab.model.Track): alphaTab.model.Auto
   return out;
 }
 
-/** "8-string guitar", "5-string bass", "Drums", … from the track's tuning and MIDI program. */
-export /** Fetched guitar packs, shared by every song opened during the visit (null: not available, e.g. offline). */
+/** Marks the clicks SoundFont in packsWaiting. */
+const CLICKS = -1;
+let clickBytes: Promise<Uint8Array | null> | null = null;
+
+/** The metronome's SoundFont, fetched once per visit (null: not available, e.g. offline). */
+function fetchClicks(): Promise<Uint8Array | null> {
+  clickBytes ??= fetch(new URL(CLICKS_PATH, document.baseURI))
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((b) => new Uint8Array(b))
+    .catch(() => {
+      clickBytes = null;
+      return null;
+    });
+  return clickBytes;
+}
+
+/** Fetched guitar packs, shared by every song opened during the visit (null: not available, e.g. offline). */
 const packBytes = new Map<number, Promise<Uint8Array | null>>();
 
 export function fetchPack(program: number): Promise<Uint8Array | null> {
@@ -696,6 +752,7 @@ export function fetchPack(program: number): Promise<Uint8Array | null> {
   return bytes;
 }
 
+/** "8-string guitar", "5-string bass", "Drums", … from the track's tuning and MIDI program. */
 function trackKind(track: alphaTab.model.Track): string {
   const staff = track.staves[0];
   const m = t().player;

@@ -1,29 +1,26 @@
-// The metronome that clicks along with tab playback: its sound, accents and volume, and the note for
-// each beat. alphaTab's own metronome has one fixed sound without accents, so we write the clicks into
-// the MIDI as notes on a channel of their own instead (melodic percussion programs: alphaTab loads only
-// the samples a file uses, and drum notes outside channel 9 would find none). Pure logic; player.ts
-// adds the notes.
-import { type ClickSound, defaultAccents, groupingsFor } from './metronome';
+// The metronome that clicks along with tab playback: its accents and volume, and the note for each beat
+// (the sound is the device's click kit, clickkit.ts). alphaTab's own metronome has one fixed sound without
+// accents, so we write the clicks into the MIDI as notes on a channel of their own instead, played by the
+// clicks SoundFont's preset (bank CLICK_BANK; drum notes outside channel 9 would find no samples in a
+// drum kit). Pure logic; player.ts adds the notes.
+import { CLICK_BANK, DRUMS, type HitLevel, type KitId, hitFor } from './clickkit';
+import { defaultAccents, groupingsFor } from './metronome';
 
-export const TAB_CLICK_SOUNDS = ['click', 'wood', 'agogo', 'marimba', 'beep'] as const;
-export type TabClickSound = (typeof TAB_CLICK_SOUNDS)[number];
 /** none: all beats alike; bar: first beat of the bar; beats: also the main beats (e.g. 1 and 4 in 6/8). */
 export const TAB_ACCENTS = ['none', 'bar', 'beats'] as const;
 export type TabAccent = (typeof TAB_ACCENTS)[number];
 
 export interface TabClickSettings {
-  sound: TabClickSound;
   accent: TabAccent;
   /** 0–100. */
   volume: number;
 }
 
-export const DEFAULT_TAB_CLICK: TabClickSettings = { sound: 'click', accent: 'bar', volume: 80 };
+export const DEFAULT_TAB_CLICK: TabClickSettings = { accent: 'bar', volume: 80 };
 
 export function normalizeTabClick(v: unknown): TabClickSettings {
   const o = (v ?? {}) as Partial<TabClickSettings>;
   return {
-    sound: (TAB_CLICK_SOUNDS as readonly unknown[]).includes(o.sound) ? (o.sound as TabClickSound) : DEFAULT_TAB_CLICK.sound,
     accent: (TAB_ACCENTS as readonly unknown[]).includes(o.accent) ? (o.accent as TabAccent) : DEFAULT_TAB_CLICK.accent,
     volume: typeof o.volume === 'number' && Number.isFinite(o.volume) ? Math.min(100, Math.max(0, Math.round(o.volume))) : DEFAULT_TAB_CLICK.volume,
   };
@@ -48,26 +45,25 @@ export function saveTabClick(s: TabClickSettings) {
   }
 }
 
-/** The closest Web Audio sound (click.ts) for the clicks during a loop rest, when no MIDI plays. */
-export function restClickSound(s: TabClickSound): ClickSound {
-  return ({ click: 'click', wood: 'wood', agogo: 'cowbell', marimba: 'wood', beep: 'beep' } as const)[s];
-}
+const FALLBACK = { program: 115, key: 84 }; // Sonivox woodblock; an accent a fifth higher
 
-/** General MIDI program and key for each sound; an accented beat sounds a fifth higher. */
-export const CLICK_PROGRAMS: Record<TabClickSound, { program: number; key: number }> = {
-  click: { program: 115, key: 84 }, // high wood block, very short
-  wood: { program: 115, key: 72 },
-  agogo: { program: 113, key: 72 },
-  marimba: { program: 12, key: 84 },
-  beep: { program: 80, key: 84 }, // square lead
-};
-const VELOCITY = { 3: 127, 2: 80, 1: 56 } as const;
+/** Bank and program for the click channel: the clicks SoundFont, or Sonivox's woodblock until it loaded. */
+export function clickProgram(packLoaded: boolean): { bank: number; program: number } {
+  return packLoaded ? { bank: CLICK_BANK, program: 0 } : { bank: 0, program: FALLBACK.program };
+}
 
 /**
  * The note for beat `beat` (0-based) of a bar with `beats` beats of `denominator` (4 = quarters,
  * 8 = eighths), as alphaTab's metronome counts them.
  */
-export function clickNote(beat: number, beats: number, denominator: number, s: TabClickSettings): { key: number; velocity: number } {
+export function clickNote(
+  beat: number,
+  beats: number,
+  denominator: number,
+  s: TabClickSettings,
+  kit: KitId,
+  packLoaded = true,
+): { key: number; velocity: number } {
   let level: 1 | 2 | 3 = 2;
   if (s.accent === 'bar') level = beat === 0 && beats > 1 ? 3 : 2;
   else if (s.accent === 'beats' && beats > 1) {
@@ -75,7 +71,9 @@ export function clickNote(beat: number, beats: number, denominator: number, s: T
     level = defaultAccents(meter, groupingsFor(meter)[0])[beat] as 1 | 2 | 3;
     if (meter.d === 4 && beat > 0) level = 2;
   }
-  return { key: CLICK_PROGRAMS[s.sound].key + (level === 3 ? 7 : 0), velocity: VELOCITY[level] };
+  const hit = hitFor(level as HitLevel, kit);
+  if (!packLoaded) return { key: FALLBACK.key + (level === 3 ? 7 : 0), velocity: hit.velocity };
+  return { key: DRUMS[hit.drum], velocity: hit.velocity };
 }
 
 /**

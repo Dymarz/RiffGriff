@@ -386,10 +386,13 @@ export const de: Messages = {
     stay: 'Noch etwas bleiben',
   },
 
+  clickKit: {
+    sound: 'Klang (zum Anhören klicken)',
+    kits: { hihat: 'Hi-Hat', woodblock: 'Holzblock', claves: 'Claves', sidestick: 'Sidestick', metronome: 'Metronom' },
+    shared: 'Gilt für beide Metronome auf diesem Gerät.',
+  },
   tabClick: {
     options: 'Metronom-Klang',
-    sound: 'Klang (antippen zum Anhören)',
-    sounds: { click: 'Klick', wood: 'Holzblock', agogo: 'Agogo', marimba: 'Marimba', beep: 'Piep' },
     accents: 'Akzente',
     accentModes: { none: 'Keine', bar: 'Taktanfang', beats: 'Hauptschläge' },
     accentHint: 'Taktanfang: der erste Schlag höher und lauter. Hauptschläge: bei 6/8 oder 7/8 auch der Anfang jeder Gruppe.',
@@ -870,8 +873,6 @@ export const de: Messages = {
     mainOnlyHint: (grouping) => `klickt nur am Anfang jeder Gruppe (${grouping})`,
     subdivision: 'Unterteilung (leise)',
     subdivisions: { 1: 'Keine', 2: 'Achtel', 3: 'Triolen', 4: 'Sechzehntel' },
-    sound: 'Klang (antippen zum Anhören)',
-    sounds: { click: 'Klick', wood: 'Holzblock', cowbell: 'Cowbell', rim: 'Rimshot', beep: 'Piep' },
     volume: 'Lautstärke',
   },
 
@@ -1211,7 +1212,7 @@ export const de: Messages = {
     licenses: [
       'alphaTab: Tab-Darstellung und Wiedergabe',
       'Sonivox-Soundfont',
-      'GeneralUser-GS-Soundfont: die Gitarren',
+      'GeneralUser-GS-Soundfont: Gitarren und Metronom',
       'Bravura-Notenschrift',
       'PDF.js: Noten-PDFs, mit seinen Schriften und Decodern',
       'Preact und Preact Signals',

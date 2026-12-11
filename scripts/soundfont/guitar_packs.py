@@ -29,7 +29,7 @@ OPEN_FILTER = 13500  # cents, = no low-pass
 # Boost per program in dB (see the docstring).
 GAIN_DB = {24: 7.5, 25: 12.5, 26: 4.5, 27: 2.5, 28: -6.0, 29: 7.0, 30: 10.0, 31: 10.0}
 
-GEN_INSTRUMENT, GEN_SAMPLE_ID, GEN_FILTER_FC, GEN_ATTENUATION, GEN_RELEASE = 41, 53, 8, 48, 38
+GEN_INSTRUMENT, GEN_SAMPLE_ID, GEN_FILTER_FC, GEN_ATTENUATION, GEN_RELEASE, GEN_KEY_RANGE = 41, 53, 8, 48, 38, 43
 
 
 def chunks(buf, off, end):
@@ -71,13 +71,27 @@ def lst(kind, payload):
     return chunk(b'LIST', kind + payload)
 
 
-def pack(sf, program, gain_db):
+def key_range(z):
+    """(lo, hi) of a zone's key range generator, else the full range."""
+    for op, a in z:
+        if op == GEN_KEY_RANGE:
+            return a & 0xFF, a >> 8
+    return 0, 127
+
+
+def pack(sf, program, gain_db, bank=0, keys=None, out=None, comment=b'one preset, low-pass opened, level matched', key_gain=None):
+    """One preset as a SoundFont of its own. keys: keep only zones that play one of these keys (drum kits).
+    out: (bank, program) to store it as (default: as it was). key_gain: extra dB per key, for preset zones
+    that play only that key (a drum each)."""
     phdr = sf['phdr']
-    p = next(i for i, r in enumerate(phdr[:-1]) if r[1] == program and r[2] == 0)
-    pzones = zones(sf['pbag'], sf['pgen'], phdr[p][3], phdr[p + 1][3])
+    p = next(i for i, r in enumerate(phdr[:-1]) if r[1] == program and r[2] == bank)
+    plays = lambda z: keys is None or any(key_range(z)[0] <= k <= key_range(z)[1] for k in keys)
+    is_glob = lambda z: not any(op == GEN_INSTRUMENT for op, _ in z)
+    pzones = [z for z in zones(sf['pbag'], sf['pgen'], phdr[p][3], phdr[p + 1][3]) if is_glob(z) or plays(z)]
     inst_ids = sorted({a for z in pzones for op, a in z if op == GEN_INSTRUMENT})
     inst_new = {old: i for i, old in enumerate(inst_ids)}
-    izones = {i: zones(sf['ibag'], sf['igen'], sf['inst'][i][1], sf['inst'][i + 1][1]) for i in inst_ids}
+    izones = {i: [z for z in zones(sf['ibag'], sf['igen'], sf['inst'][i][1], sf['inst'][i + 1][1])
+                  if plays(z) or not any(op == GEN_SAMPLE_ID for op, _ in z)] for i in inst_ids}
     sample_ids = set()
     for zl in izones.values():
         for z in zl:
@@ -98,17 +112,32 @@ def pack(sf, program, gain_db):
                      sample_new.get(link, 0), typ])
     shdr.append([b'EOS', 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
-    # Instruments: filters opened, sample ids renumbered.
+    # Instruments: filters opened, sample ids renumbered, key_gain on the zones of its keys.
+    signed = lambda v: struct.unpack('<h', struct.pack('<H', v))[0]
+    def zone_gain(z):  # the keys' common gain, 0 if the zone plays keys with different gains
+        lo, hi = key_range(z)
+        gains = {(key_gain or {}).get(k, 0) for k in (keys or ()) if lo <= k <= hi}
+        return gains.pop() if len(gains) == 1 else 0
+    # Instruments under a one-key preset zone get the gain there instead (below), never twice.
+    one_key = {a for z in pzones if key_range(z)[0] == key_range(z)[1] for op, a in z if op == GEN_INSTRUMENT}
     inst, ibag, igen = [], [], []
     for old in inst_ids:
         inst.append([sf['inst'][old][0], len(ibag)])
+        iglob = next((signed(a) for z in izones[old][:1] if not any(op == GEN_SAMPLE_ID for op, _ in z)
+                      for op, a in z if op == GEN_ATTENUATION), 0)
         for z in izones[old]:
             ibag.append([len(igen), 0])
+            extra = round(-zone_gain(z) * 10) if old not in one_key and any(op == GEN_SAMPLE_ID for op, _ in z) else 0
             for op, a in z:
                 if op == GEN_FILTER_FC:
                     a = OPEN_FILTER
+                elif op == GEN_ATTENUATION and extra:
+                    a = (signed(a) + extra) & 0xFFFF
+                    extra = 0
                 elif op == GEN_SAMPLE_ID:
                     a = sample_new[a]
+                    if extra:  # none of its own: the global zone's plus extra, before the sample id (last)
+                        igen.append([GEN_ATTENUATION, (iglob + extra) & 0xFFFF])
                 igen.append([op, a])
     inst.append([b'EOI', len(ibag)])
     ibag.append([len(igen), 0])
@@ -120,9 +149,10 @@ def pack(sf, program, gain_db):
     is_global = lambda z: not any(op == GEN_INSTRUMENT for op, _ in z)
     glob_of = lambda gen: next((a for op, a in pzones[0] if op == gen), 0) if pzones and is_global(pzones[0]) else 0
     glob = next((signed(a) for op, a in pzones[0] if op == GEN_ATTENUATION), 0) if pzones and is_global(pzones[0]) else 0
-    delta = round(-gain_db * 10)
     pbag, pgen = [], []
     for z in pzones:
+        lo, hi = key_range(z)
+        delta = round(-(gain_db + ((key_gain or {}).get(lo, 0) if lo == hi else 0)) * 10)
         pbag.append([len(pgen), 0])
         own = next((signed(a) for op, a in z if op == GEN_ATTENUATION), None)
         for op, a in z:
@@ -137,7 +167,8 @@ def pack(sf, program, gain_db):
                     pgen.append([gen, next((v for o, v in z if o == gen), glob_of(gen))])
                 a = inst_new[a]
             pgen.append([op, a])
-    phdr_out = [[phdr[p][0], program, 0, 0, 0, 0, 0], [b'EOP', 0, 0, len(pbag), 0, 0, 0]]
+    out_bank, out_program = out or (bank, program)
+    phdr_out = [[phdr[p][0], out_program, out_bank, 0, 0, 0, 0], [b'EOP', 0, 0, len(pbag), 0, 0, 0]]
     pbag.append([len(pgen), 0])
     pgen.append([0, 0])
 
@@ -147,7 +178,7 @@ def pack(sf, program, gain_db):
     info = lst(b'INFO', chunk(b'ifil', struct.pack('<HH', 2, 1)) + chunk(b'isng', b'EMU8000\0')
                + chunk(b'INAM', f'GeneralUser GS 2.0.3: {phdr[p][0].split(b"\0")[0].decode()}\0'.encode())
                + chunk(b'ICOP', b'S. Christian Collins, GeneralUser GS License v2.0\0')
-               + chunk(b'ICMT', b'Cut for Riff n Griff: one preset, low-pass opened, level matched.\0'))
+               + chunk(b'ICMT', b'Cut for Riff n Griff: ' + comment + b'.\0'))
     sdta = lst(b'sdta', chunk(b'smpl', bytes(smpl)))
     pdta = lst(b'pdta', chunk(b'phdr', pk('<20sHHHIII', phdr_out)) + chunk(b'pbag', pk('<HH', pbag))
                + chunk(b'pmod', terminal_mod) + chunk(b'pgen', pk('<HH', pgen))

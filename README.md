@@ -94,6 +94,7 @@ Domain riffgriff.com), sobald die Repo-Variable `DEPLOY_ENABLED=true` und die Se
 - [pdf.js](https://mozilla.github.io/pdf.js/) – Apache-2.0 (inkl. Standardschriften Foxit/Liberation und Decoder JBIG2/OpenJPEG/QCMS, Lizenzen in `public/pdfjs/` nach dem Build)
 - Soundfont *Sonivox* (mit alphaTab ausgeliefert) – Apache-2.0
 - Gitarren aus der Soundfont *GeneralUser GS* 2.0.3 (S. Christian Collins) – GeneralUser GS License v2.0; zugeschnitten mit `scripts/soundfont/guitar_packs.py`, Lizenz in `public/guitars/LICENSE.txt`
+- Metronom-Klänge aus dem Schlagzeug von *GeneralUser GS* 2.0.3 – gleiche Lizenz; zugeschnitten mit `scripts/soundfont/click_pack.py` und `click_wavs.mjs`, Lizenz in `public/sounds/LICENSE.txt`
 - Notenschrift *Bravura* – SIL OFL 1.1
 - Schriften der Themes (Young Serif, Figtree, Oswald, Barlow, Alegreya Sans – SIL OFL 1.1; Yellowtail – Apache-2.0), lokal ausgeliefert, siehe `src/assets/fonts/README.md`
 
