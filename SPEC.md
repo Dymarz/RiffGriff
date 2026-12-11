@@ -179,8 +179,9 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
 - **Noten eingeben** (Knopf „✎ Noten eingeben“, Taste N): Länge wählen, A–H tippen oder ins Notensystem klicken
   (eine Vorschau-Note zeigt Tonhöhe und Stelle) schreibt eine neue Note: eine Pause an der Stelle wird gefüllt
   (der Rest bleibt Pause), sonst wird eingefügt. Shift + Buchstabe legt einen Ton zum Akkord dazu. Esc beendet.
-  Ohne Eingabemodus ändert ein Buchstabe die ausgewählte Note (Korrigieren). Ein zu langer Takt bleibt ein Hinweis;
-  automatisches Verschieben in den nächsten Takt kommt später.
+  Ohne Eingabemodus ändert ein Buchstabe die ausgewählte Note (Korrigieren). Ist der Takt voll, geht es im nächsten
+  Takt weiter, wenn der mit einer Pause beginnt; am Ende des vollen letzten Takts kommt ein neuer leerer Takt dazu.
+  Sonst wird eingefügt, und ein zu langer Takt bleibt ein Hinweis.
 - **Speichern:** alphaTab schreibt nur Guitar Pro 7. Eine `.gp` wird überschrieben, das Original vorher einmal nach
   `.riffgriff/originals/<pfad>` kopiert; `.gp3/.gp4/.gp5/.gpx` werden als `.gp` daneben gespeichert (Original
   bleibt). Firefox, Safari und die Demo laden die `.gp` herunter.
@@ -200,6 +201,15 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   (Enter) hakt den Takt ab und springt zum nächsten ungeprüften; Shift + Enter nimmt den Haken weg. „Nächster
   ungeprüfter“, „Nächster Takt, der nicht aufgeht“. In den Noten: Rahmen um den aktuellen Takt, ✓ an geprüften.
   Gespeichert pro Song (`checkedBars`). Offen: Takte einfügen/löschen verschiebt die Haken noch nicht mit.
+- **Neues Stück (#91, umgesetzt):** „+ Neu“ in der Bibliothek (nur Computer) öffnet ein kleines Popover: Titel,
+  Instrument (Gitarre, Bass, „Zuletzt: …“ = die Einstellungen des letzten neuen Stücks, pro Gerät), Ordner. Angelegt
+  wird `<Titel>.gp` (belegter Name: „<Titel> 2.gp“) mit 4/4, Tempo 100 und 8 leeren Takten, dann öffnet der Editor.
+  Wo die App nicht schreiben darf (Firefox, Safari, Demo), lebt die Datei nur im Tab; Speichern lädt sie herunter.
+  Im Editor: Abschnitt „Stück“ in der Seitenleiste (bei einem Stück ohne Noten offen, sonst eingeklappt) mit Titel,
+  Interpret, Instrument, Stimmung (Vorlagen; Töne bleiben, Saite und Bund werden neu gesetzt, passt eine Note nicht,
+  ändert sich nichts), Kapo (die Tab bleibt), Tonart, Taktart (leere Takte werden neu mit Pausen gefüllt) und Tempo.
+  Alles gilt ab Takt 1 bis zum ersten Wechsel; Wechsel mitten im Stück kommen später. Titel und Interpret gehen beim
+  Speichern in die Bibliothek, wenn sie dort nicht eigens geändert wurden. Neue Stücke bekommen keine Originalkopie.
 - Später: Note in die andere Stimme verschieben, Bindebögen, Fingersätze, Wiedergabe im Editor, Tab-Eingabe (Konzept B
   „Länge pro Note“).
 

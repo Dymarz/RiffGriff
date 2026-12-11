@@ -9,6 +9,8 @@ import { BeatNotes } from './BeatNotes';
 import { RepeatTools } from './RepeatTools';
 import { TupletRow } from './TupletRow';
 import { ArcRow } from './ArcRow';
+import { PieceTools } from './PieceTools';
+import type { LibraryKey } from '../../lib/library';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
 
@@ -23,7 +25,7 @@ export function beats(n: number): string {
 /** Open or folded key list, per device. */
 const KEYS_KEY = 'riffgriff.editKeys';
 
-export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () => void; run: (a: EditAction) => void }) {
+export function EditorPanel({ s, path, onFold, run }: { s: EditorSession; path: LibraryKey; onFold: () => void; run: (a: EditAction) => void }) {
   const L = t().editor;
   void s.revision.value;
   const score = s.score;
@@ -63,6 +65,7 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
         {sel && score && (!range || inBar) && <TupletRow s={s} />}
         {sel && score && <ArcRow s={s} />}
       </section>
+      {score && <PieceTools s={s} path={path} />}
       {sel && score && <BarTools s={s} run={run} />}
       {sel && score && <RepeatTools s={s} />}
       <section>

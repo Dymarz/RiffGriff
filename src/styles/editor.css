@@ -671,3 +671,28 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
+
+/* The panel's "Piece" section: label and field side by side, so it stays short. */
+.edit-piece-fields {
+  display: grid;
+  gap: 0.3rem;
+}
+.edit-piece-fields label {
+  display: grid;
+  grid-template-columns: 5.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.edit-piece-fields input,
+.edit-piece-fields select {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 0.9rem;
+  padding: 0.2rem 0.4rem;
+  color: var(--fg);
+}
+.edit-piece-fields .small {
+  margin-top: 0.2rem;
+}

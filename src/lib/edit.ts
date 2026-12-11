@@ -207,9 +207,17 @@ export function addNote(beat: Beat, pitch: number): Note | null {
   return note;
 }
 
-/** A pitch in the middle of the staff, for a note typed into a rest: B4 as written (guitar sounds B3). */
+/**
+ * The pitch on the staff's middle line (without key signature), for a note typed into a rest: B4 as written in
+ * treble clef (a guitar sounds B3), D3 in bass clef (a bass sounds D2).
+ */
 export function middlePitch(staff: Staff): number {
-  return 71 + staff.displayTranspositionPitch;
+  const bar = staff.bars[0];
+  const top = bar ? CLEF_TOP[bar.clef] : undefined;
+  if (top === undefined) return 71 + staff.displayTranspositionPitch;
+  const di = top - 4; // the middle line: four half spaces below the top line
+  const written = 12 * (Math.floor(di / 7) + 1) + NATURALS[LETTERS[((di % 7) + 7) % 7]];
+  return written + staff.displayTranspositionPitch + OTTAVA[bar.clefOttava];
 }
 
 /** The key signature in force at a bar (-7 … 7). */
@@ -336,9 +344,20 @@ export function writeNote(voice: Voice, at: number, insert: boolean, pitch: numb
   return note ? refOfBeat(beat, beat.notes.indexOf(note)) : null;
 }
 
+/** True if a voice already fills its bar's time signature. Needs a score alphaTab has finished. */
+function barFull(voice: Voice): boolean {
+  const got = voice.beats.reduce((sum, b) => sum + (b.isEmpty ? 0 : b.playbackDuration), 0);
+  return got >= voice.bar.masterBar.calculateDuration(false);
+}
+
+/** The selected beat is the last one of a full bar: typing goes on after the bar line. */
+function atFullEnd(beat: Beat): boolean {
+  return !isFree(beat) && beat.index === beat.voice.beats.length - 1 && barFull(beat.voice);
+}
+
 /**
- * Typing a note after the selection: a selected rest is filled; else the next rest in the bar right after it,
- * else a new beat goes in after it.
+ * Typing a note after the selection: a selected rest is filled; else the next rest in the bar right after it;
+ * else, at the end of a full bar, the rest that starts the next bar; else a new beat goes in after it.
  */
 export function typeNote(score: Score, r: NoteRef, pitch: number, d: Duration): NoteRef | null {
   const beat = beatAt(score, r);
@@ -347,7 +366,17 @@ export function typeNote(score: Score, r: NoteRef, pitch: number, d: Duration): 
   if (isFree(beat)) return writeNote(voice, beat.index, false, pitch, d);
   const next = voice.beats[beat.index + 1];
   if (next && isFree(next)) return writeNote(voice, next.index, false, pitch, d);
+  if (atFullEnd(beat)) {
+    const first = voice.bar.staff.bars[voice.bar.index + 1]?.voices[voice.index]?.beats[0];
+    if (first && isFree(first)) return writeNote(first.voice, 0, false, pitch, d);
+  }
   return writeNote(voice, beat.index + 1, true, pitch, d);
+}
+
+/** Typing at the end of the full last bar: the piece needs a new bar first (then `typeNote` writes into it). */
+export function needsNewBar(score: Score, r: NoteRef): boolean {
+  const beat = beatAt(score, r);
+  return !!beat && beat.voice.bar.index === beat.voice.bar.staff.bars.length - 1 && atFullEnd(beat);
 }
 
 /** The pitch of the note before a place in the voice (for the octave of a typed letter), or null. */

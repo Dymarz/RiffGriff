@@ -20,8 +20,10 @@ import type * as alphaTab from '@coderline/alphatab';
 type Duration = alphaTab.model.Duration;
 import {
   DURATIONS, addNote, beatAt, deleteAt, insertRest, keyAt, letterPitch, middlePitch, moveToString, neighbour, noteAt,
-  pitchBefore, pitchName, pitchOf, setDuration, setPitch, stepPitch, stringChoices, toggleDot, typeNote,
+  needsNewBar, pitchBefore, pitchName, pitchOf, setDuration, setPitch, stepPitch, stringChoices, toggleDot, typeNote,
 } from '../lib/edit';
+import { insertEmptyBars } from '../lib/bars';
+import { createdHere, hasNotes } from '../lib/newscore';
 import { type EditAction, editAction } from '../lib/editkeys';
 import { NOTATION_VIEWS } from '../lib/notationView';
 import { showToast } from '../lib/toast';
@@ -44,6 +46,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<EditorSession | null>(null);
   const [saving, setSaving] = useState(false);
+  /** Title and artist in the file as last loaded or saved: the library takes changed ones over on saving. */
+  const fileMeta = useRef<{ title: string; artist: string } | null>(null);
   const [showOriginal, setShowOriginal] = useState(() => !!song?.original);
   // Files remembered from outside the folder (this device) open the original too.
   useEffect(() => {
@@ -74,7 +78,11 @@ export function EditorView({ path }: { path: LibraryKey }) {
     file!
       .getFile()
       .then((f) => f.arrayBuffer())
-      .then((buf) => live && s.load(new Uint8Array(buf)))
+      .then((buf) => {
+        if (!live) return;
+        s.load(new Uint8Array(buf));
+        fileMeta.current = s.score ? { title: s.score.title, artist: s.score.artist } : null;
+      })
       .catch((e: Error) => (s.error.value = e.message));
     return () => {
       live = false;
@@ -99,7 +107,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
       session.tidy();
       const map = session.barMap();
       const ticks = session.pendingTickBars();
-      const r = await saveTabFile(path, session.bytes());
+      const r = await saveTabFile(path, session.bytes(), !createdHere(path));
       session.markSaved();
       const name = r.path.split('/').pop()!;
       let note = '';
@@ -110,6 +118,17 @@ export function EditorView({ path }: { path: LibraryKey }) {
         patchSong(path, moved.patch);
         if (moved.removed) note = ` ${L.bars.sectionsRemoved(moved.removed)}`;
       }
+      // Title or artist changed in the "Piece" section: the library shows the new ones, unless it has its own.
+      const sc = session.score;
+      const before = fileMeta.current;
+      const saved = library.value.songs[r.path];
+      if (!r.downloaded && sc && before && saved) {
+        const patch: { title?: string; artist?: string } = {};
+        if (sc.title !== before.title && (saved.title ?? '') === before.title) patch.title = sc.title || undefined;
+        if (sc.artist !== before.artist && (saved.artist ?? '') === before.artist) patch.artist = sc.artist || undefined;
+        if (Object.keys(patch).length) patchSong(r.path, patch);
+      }
+      if (sc) fileMeta.current = { title: sc.title, artist: sc.artist };
       showToast((r.downloaded ? L.downloaded(name) : r.path === path ? L.saved(name) : L.savedAs(name)) + note);
       // A new .gp file next to an older format: keep editing that one (it holds the changes now).
       if (!r.downloaded && r.path !== path) location.hash = editHref(r.path);
@@ -158,6 +177,10 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'prev' || a === 'next') return session.select(neighbour(score, sel, a === 'next' ? 1 : -1) ?? sel);
     const pitched =
       a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || a === 'octaveUp' || a === 'octaveDown' || (typeof a === 'object' && 'letter' in a);
+    // Typing on at the end of the full last bar: a new bar first, the note goes into it.
+    if (input && typeof a === 'object' && 'letter' in a && !a.add && needsNewBar(score, sel)) {
+      session.restructure((sc) => insertEmptyBars(sc, sc.masterBars.length));
+    }
     if (session.apply(edits(a, input ? session.inputDuration.value : null, input ? session.inputTuplet.value : null))) return;
     if (pitched) showToast(L.cantPlay, 'warn');
     else if (sel.voice > 0 && (a === 'dot' || (typeof a === 'object' && 'duration' in a))) showToast(L.noRoom, 'warn');
@@ -177,7 +200,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (!song || !file) {
+  // A new piece in a folder the app can't write to has a file in this tab but no library entry: editable all the same.
+  if (!file) {
     return (
       <div class="page narrow">
         <h1>{t().song.notFound}</h1>
@@ -214,7 +238,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
   return (
     <div class="song editor">
       <div class="song-head">
-        <a href={songHref(path)} class="back" title={L.backTitle} aria-label={L.backTitle} onClick={leave}>
+        <a href={song ? songHref(path) : '#/library'} class="back" title={L.backTitle} aria-label={L.backTitle} onClick={leave}>
           <span aria-hidden="true">←</span>
         </a>
         <div class="song-title">
@@ -348,6 +372,11 @@ export function EditorView({ path }: { path: LibraryKey }) {
           {spot && score && <strong> {L.noteName(pitchName(spot.pitch, keyAt(score, spot.bar)))}</strong>}
         </p>
       )}
+      {!input && s && !s.loading.value && s.score && !hasNotes(s.score) && (
+        <p class="edit-input-hint" role="status">
+          {t().newPiece.hint}
+        </p>
+      )}
       <div class="song-body">
         {showOriginal && <OriginalPane path={path} onClose={() => setShowOriginal(false)} />}
         <div
@@ -367,7 +396,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
             <div ref={overlayRef} class="edit-overlay" aria-hidden="true" />
           </div>
         </div>
-        {s && (panelOpen ? <EditorPanel s={s} onFold={() => foldPanel(false)} run={run} /> : <EditorRail s={s} onOpen={() => foldPanel(true)} />)}
+        {s && (panelOpen ? <EditorPanel s={s} path={path} onFold={() => foldPanel(false)} run={run} /> : <EditorRail s={s} onOpen={() => foldPanel(true)} />)}
       </div>
     </div>
   );
