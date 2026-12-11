@@ -195,6 +195,10 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   Browser einmal nach; verschobene Dateien müssen neu gewählt werden), andere Browser nur für den Besuch. Die Seitenleiste rechts lässt sich wie im Player zu einer Leiste einklappen. Blättern (Bild ↑/↓), Zoom
   (−/+, Strg + Mausrad), Ziehen verschiebt; die Breite lässt sich am Rand ziehen (pro Gerät). „Aufhellen“ wie in der
   Notenansicht (Graustufen, mehr Kontrast), pro Gerät gemerkt.
+- **Wechsel mitten im Stück (umgesetzt):** Im Abschnitt „Takt n“ (ab Takt 2, ein Takt ausgewählt) stehen Taktart,
+  Tempo und Tonart „Ab Takt n“; eine Änderung gilt bis zum nächsten Wechsel. Werte, die dieser Takt ändert, sind
+  hervorgehoben und haben ✕ (weiter wie im Takt davor). Ein Tempo gleich dem bisherigen ist kein Wechsel. Leere Takte
+  bekommen passende Pausen (6/8, 9/8, 12/8: punktierte Viertel), Takte mit Noten bleiben und zeigen sich unter „Takte“.
 - **Notengröße:** − / + rechts in der Werkzeugleiste, Tasten + und −, Strg + Mausrad über den Noten; pro Gerät gemerkt.
 - **Stufe I (umgesetzt):** „Takte prüfen“ (Knopf im Kopf, Taste K): Leiste über den Noten mit einem Kästchen pro
   Takt (geprüft, geht nicht auf, aktuell; Klick springt hin), Fortschritt „n von m Takten geprüft“. „Takt stimmt“
@@ -208,7 +212,7 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   Im Editor: Abschnitt „Stück“ in der Seitenleiste (bei einem Stück ohne Noten offen, sonst eingeklappt) mit Titel,
   Interpret, Instrument, Stimmung (Vorlagen; Töne bleiben, Saite und Bund werden neu gesetzt, passt eine Note nicht,
   ändert sich nichts), Kapo (die Tab bleibt), Tonart, Taktart (leere Takte werden neu mit Pausen gefüllt) und Tempo.
-  Alles gilt ab Takt 1 bis zum ersten Wechsel; Wechsel mitten im Stück kommen später. Titel und Interpret gehen beim
+  Alles gilt ab Takt 1 bis zum ersten Wechsel. Titel und Interpret gehen beim
   Speichern in die Bibliothek, wenn sie dort nicht eigens geändert wurden. Neue Stücke bekommen keine Originalkopie.
 - **Hammer-on / Pull-off (#92, umgesetzt):** Ein Bindebogen zwischen zwei Noten auf derselben Saite wird in der Tab
   zu „H“ (aufwärts) bzw. „P“ (abwärts) und so abgespielt; Bogen weg = H/P weg; wechselt eine Note die Saite, fällt

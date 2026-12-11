@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as alphaTab from '@coderline/alphatab';
 import { barProblems, importScore, middlePitch, roundTrip, typeNote, refOfBeat } from './edit';
 import {
-  buildScore, defaultSetup, fileTitle, foldersOf, newFilePath, newScoreFile, parseSetup, retune, sameSetup, setInstrument,
+  buildScore, changesAt, defaultSetup, removeChange, tempoAt, fileTitle, foldersOf, newFilePath, newScoreFile, parseSetup, retune, sameSetup, setInstrument,
   setKey, setMeter, setTempo, setupOf, tuningPreset, TUNINGS,
 } from './newscore';
 
@@ -36,9 +36,10 @@ describe('new score', () => {
     expect(middlePitch(importScore(newScoreFile(defaultSetup('guitar'), 'x')).tracks[0].staves[0])).toBe(59);
   });
 
-  it('fills 6/8 bars with rests that add up', () => {
+  it('fills 6/8 bars with two dotted quarter rests', () => {
     const s = roundTrip(buildScore({ ...defaultSetup('guitar'), meter: [6, 8] }, 'x')).score;
     expect(barProblems(s, 0)).toEqual([]);
+    expect(bars(s)[0].voices[0].beats.map((b) => [b.duration, b.dots])).toEqual([[4, 1], [4, 1]]);
   });
 });
 
@@ -134,5 +135,50 @@ describe('changes from bar 1', () => {
     expect(r.tracks[0].name).toBe('Bass');
     expect(bars(r)[0].clef).toBe(alphaTab.model.Clef.F4);
     expect(r.tracks[0].staves[0].tuning).toHaveLength(4);
+  });
+});
+
+describe('changes inside the piece', () => {
+  const piece = () => roundTrip(buildScore(defaultSetup('guitar'), 'x')).score;
+  const meters = (s: alphaTab.model.Score) => s.masterBars.map((m) => `${m.timeSignatureNumerator}/${m.timeSignatureDenominator}`);
+
+  it('changes the time signature from a bar up to the next change, and back', () => {
+    const s = piece();
+    setMeter(s, 3, 4, 2);
+    let r = roundTrip(s).score;
+    expect(meters(r)).toEqual(['4/4', '4/4', '3/4', '3/4', '3/4', '3/4', '3/4', '3/4']);
+    setMeter(r, 6, 8, 5);
+    r = roundTrip(r).score;
+    expect(meters(r)).toEqual(['4/4', '4/4', '3/4', '3/4', '3/4', '6/8', '6/8', '6/8']);
+    expect(barProblems(r, 0)).toEqual([]);
+    expect(changesAt(r, 5)).toEqual({ meter: true, key: false, tempo: false });
+    removeChange(r, 2, 'meter');
+    r = roundTrip(r).score;
+    expect(meters(r)).toEqual(['4/4', '4/4', '4/4', '4/4', '4/4', '6/8', '6/8', '6/8']);
+  });
+
+  it('sets and removes a tempo change', () => {
+    const s = piece();
+    setTempo(s, 140, 4);
+    let r = roundTrip(s).score;
+    expect([tempoAt(r, 3), tempoAt(r, 4), tempoAt(r, 7)]).toEqual([100, 140, 140]);
+    expect(changesAt(r, 4).tempo).toBe(true);
+    setTempo(r, 100, 4); // the tempo before: no change any more
+    r = roundTrip(r).score;
+    expect(changesAt(r, 4).tempo).toBe(false);
+    setTempo(r, 80, 6);
+    removeChange(r, 6, 'tempo');
+    expect(tempoAt(roundTrip(r).score, 7)).toBe(100);
+  });
+
+  it('changes the key from a bar on and takes it back', () => {
+    const s = piece();
+    setKey(s, 2, 3);
+    let r = roundTrip(s).score;
+    expect(bars(r).map((b) => b.keySignature)).toEqual([0, 0, 0, 2, 2, 2, 2, 2]);
+    expect(changesAt(r, 3).key).toBe(true);
+    removeChange(r, 3, 'key');
+    r = roundTrip(r).score;
+    expect(bars(r).map((b) => b.keySignature)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
   });
 });

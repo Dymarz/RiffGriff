@@ -254,6 +254,9 @@ npm run preview    # serve dist/ on :4173
   are localStorage `riffgriff.newPiece`; saving a piece made here skips the originals copy. `middlePitch` follows the
   clef (bass clef starts typed notes around D3 written). Typing at the end of a full bar goes on in the next bar
   (`typeNote`); at the end of the full last bar `needsNewBar` makes the editor add a bar first.
+  Changes inside the piece (`views/editor/BarChanges.tsx` in the bar section): `setMeter` / `setKey` / `setTempo` take a
+  `from` bar and reach up to the next change; `changesAt`, `tempoAt`, `removeChange`. Tempo marks are tempo automations
+  at `ratioPosition` 0 of the master bar.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
