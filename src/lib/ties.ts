@@ -1,6 +1,9 @@
 // Ties and slurs in the notation editor. A tie (Haltebogen) joins a note to the same pitch in the next beat of its
 // voice, also across the bar line: on the model the later note has `isTieDestination`. A slur (Bindebogen, Guitar Pro's
 // legato) spans beats: `isLegatoOrigin` on every beat but the last. Both survive the GP7 round trip.
+// In the tab, a slur between two notes on the same string is a hammer-on (up) or pull-off (down): the first note gets
+// `isHammerPullOrigin` (alphaTab derives the destination and draws "H" / "P"). `tidyHammerPulls` drops one whose
+// string no longer goes on in the next beat (after a string change, a deleted note).
 import * as alphaTab from '@coderline/alphatab';
 import { type NoteRef, addNote, beatAt, moveToString, noteAt, pitchOf } from './edit';
 
@@ -82,12 +85,40 @@ export function isSlurred(beats: Beat[]): boolean {
   return beats.length > 1 && beats.slice(0, -1).every((b) => b.isLegatoOrigin);
 }
 
-/** Puts a slur over the beats (at least two, with notes at both ends), or takes it away if there is one. */
+/** The note in the next beat a hammer-on or pull-off from this one goes to: same string, another fret. */
+function hammerPullTarget(note: Note, next: Beat | null): Note | null {
+  if (!note.isStringed || !next) return null;
+  return next.notes.find((n) => n.string === note.string && n.fret !== note.fret && !n.isTieDestination) ?? null;
+}
+
+/**
+ * Puts a slur over the beats (at least two, with notes at both ends), or takes it away if there is one. Notes that
+ * go on to another fret of their string in the next slurred beat become hammer-ons / pull-offs (and plain again).
+ */
 export function toggleSlur(beats: Beat[]): boolean {
   if (beats.length < 2 || isFree(beats[0]) || isFree(beats[beats.length - 1])) return false;
   const on = !isSlurred(beats);
-  for (const b of beats.slice(0, -1)) b.isLegatoOrigin = on;
+  beats.slice(0, -1).forEach((b, i) => {
+    b.isLegatoOrigin = on;
+    for (const n of b.notes) n.isHammerPullOrigin = on && !!hammerPullTarget(n, beats[i + 1]);
+  });
   return true;
+}
+
+/** Takes away hammer-ons / pull-offs that lead nowhere (no other fret on the same string in the next beat). */
+export function tidyHammerPulls(score: Score) {
+  for (const track of score.tracks) {
+    for (const staff of track.staves) {
+      if (!staff.isStringed) continue;
+      for (const bar of staff.bars) {
+        for (const v of bar.voices) {
+          for (const b of v.beats) {
+            for (const n of b.notes) if (n.isHammerPullOrigin && !hammerPullTarget(n, beatAfter(b))) n.isHammerPullOrigin = false;
+          }
+        }
+      }
+    }
+  }
 }
 
 /** The selection's beat and the next one: what a slur goes over when no notes are marked. */

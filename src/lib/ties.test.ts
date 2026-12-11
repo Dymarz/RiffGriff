@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as alphaTab from '@coderline/alphatab';
 import { roundTrip } from './edit';
-import { beatsBetween, isSlurred, slurPair, tiedTo, toggleSlur, toggleTie } from './ties';
+import { moveToString } from './edit';
+import { beatsBetween, isSlurred, slurPair, tidyHammerPulls, tiedTo, toggleSlur, toggleTie } from './ties';
 
 /** Guitar in 2/4 (alphaTex counts strings from the highest). */
 function score(bars: string[]) {
@@ -68,5 +69,30 @@ describe('slurs', () => {
     const s = score(['0.1.4 1.1.4', 'r.2']);
     expect(toggleSlur(slurPair(s, at(0, 0)))).toBe(true);
     expect(toggleSlur(slurPair(s, at(0, 1)))).toBe(false); // the next beat is a rest
+  });
+});
+
+describe('hammer-ons and pull-offs', () => {
+  it('makes a slur on one string a hammer-on and a pull-off, and plain again', () => {
+    const s = score(['5.3.8 7.3.8 5.3.8 0.1.8']);
+    expect(toggleSlur(beatsBetween(s, at(0, 0), at(0, 3)))).toBe(true);
+    let out = fresh(s);
+    const b = beats(out, 0);
+    expect(b.map((x) => x.notes[0].isHammerPullOrigin)).toEqual([true, true, false, false]);
+    expect(b[0].notes[0].hammerPullDestination).toBe(b[1].notes[0]);
+    toggleSlur(beatsBetween(out, at(0, 0), at(0, 3)));
+    out = fresh(out);
+    expect(beats(out, 0).map((x) => x.notes[0].isHammerPullOrigin)).toEqual([false, false, false, false]);
+  });
+
+  it('drops a hammer-on when a note moves to another string', () => {
+    const s = score(['5.2.4 7.2.4']); // E on the B string, then F#
+    toggleSlur(slurPair(s, at(0, 0)));
+    const out = fresh(s);
+    expect(moveToString(beats(out, 0)[1].notes[0], 3)).toBe(true); // F# on the G string
+    tidyHammerPulls(out);
+    const back = fresh(out);
+    expect(beats(back, 0)[0].notes[0].isHammerPullOrigin).toBe(false);
+    expect(beats(back, 0)[0].isLegatoOrigin).toBe(true); // the slur stays
   });
 });

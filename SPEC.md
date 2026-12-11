@@ -210,6 +210,9 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   ändert sich nichts), Kapo (die Tab bleibt), Tonart, Taktart (leere Takte werden neu mit Pausen gefüllt) und Tempo.
   Alles gilt ab Takt 1 bis zum ersten Wechsel; Wechsel mitten im Stück kommen später. Titel und Interpret gehen beim
   Speichern in die Bibliothek, wenn sie dort nicht eigens geändert wurden. Neue Stücke bekommen keine Originalkopie.
+- **Hammer-on / Pull-off (#92, umgesetzt):** Ein Bindebogen zwischen zwei Noten auf derselben Saite wird in der Tab
+  zu „H“ (aufwärts) bzw. „P“ (abwärts) und so abgespielt; Bogen weg = H/P weg; wechselt eine Note die Saite, fällt
+  das H/P weg, der Bindebogen bleibt.
 - Später: Note in die andere Stimme verschieben, Bindebögen, Fingersätze, Wiedergabe im Editor, Tab-Eingabe (Konzept B
   „Länge pro Note“).
 
