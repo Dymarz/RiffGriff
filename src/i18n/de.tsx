@@ -700,7 +700,7 @@ export const de: Messages = {
       <>
         <b>Loop:</b> über Takte ziehen, Shift-Klick erweitert.
         <br />
-        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc zum Anfang · T Timer · C sauber · F Fokus
+        <b>Tasten:</b> Leertaste Play/Pause · L Loop an/aus · +/− Tempo · Esc zum Anfang · T Timer · C sauber · F Fokus · S Musik stumm
       </>
     ),
     keySpace: 'Leertaste',
@@ -708,6 +708,12 @@ export const de: Messages = {
     play: '▶ Play',
     barOf: (a, b) => `Takt ${a} / ${b}`,
     loadingSounds: 'Klänge werden geladen…',
+    muteMusic: 'Musik stumm (S): Cursor und Metronom laufen weiter',
+    unmuteMusic: 'Musik wieder an (S)',
+    musicMuted: 'Musik stumm',
+    music: 'Musik',
+    musicOn: 'An',
+    musicOff: 'Stumm',
     loopTitle: 'Loop an/aus (L)',
     selectBarsFirst: 'Wähle zuerst Takte im Tab',
     loop: '⟳ Loop',
@@ -1119,6 +1125,7 @@ export const de: Messages = {
       [['C'], '✓ Sauber'],
       [['F'], 'Fokusmodus'],
       [['T'], 'Übungstimer'],
+      [['S'], 'Musik stumm, Metronom läuft weiter (Tabs)'],
       [['M'], 'Metronom (Noten)'],
       [['←', '→'], 'Umblättern (Noten, Fußschalter)'],
       [['?'], 'Alle Tasten'],

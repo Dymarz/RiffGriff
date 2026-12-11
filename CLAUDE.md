@@ -161,7 +161,8 @@ npm run preview    # serve dist/ on :4173
   start), `TabPlayer` counts the repetition, waits (`resting`) and calls `play()` again. Use `p.active`
   (playing or resting) for "is the player on", not `p.playing`. With metronome or count-in on, `playClicks`
   (click.ts) keeps the beat during the rest, and alphaTab's count-in is skipped on the restart. Mute/solo: `changeTrackMute/Solo` on the
-  score's tracks, re-applied on every `scoreLoaded` (`applyMix`).
+  score's tracks, re-applied on every `scoreLoaded` (`applyMix`). "Music muted" (`musicMuted`, key S, `MuteButton` in
+  Sound.tsx) mutes every track the same way and leaves the click channel alone, so the metronome keeps going.
 - Practice time in the tab player: `PracticeTimer` runs while `p.active` or the manual timer
   (`PracticeClock` in the song head, key T) is on. Manual-only time passes tempo 0, so it never raises
   `maxTempoPercent`. Sheet music: the metronome (`click.ts`, Web Audio look-ahead scheduling) is separate

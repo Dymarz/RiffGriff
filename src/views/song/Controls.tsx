@@ -6,6 +6,7 @@ import { useDismiss } from '../hooks';
 import { LOOP_GAPS, normalizeLoopGap } from '../../lib/mix';
 import { TEMPO_MAX, TEMPO_MIN, TEMPO_STEP, type TabPlayer } from '../../lib/player';
 import { TabClickOptions } from '../TabClickOptions';
+import { MuteButton } from './Sound';
 import { t } from '../../lib/i18n';
 
 /**
@@ -46,6 +47,7 @@ export function Controls({ p, trainerOpen, toggleTrainer }: { p: TabPlayer; trai
           </svg>
         </button>
       </span>
+      <MuteButton p={p} />
       <span class="pos muted">{L.barOf(p.currentBar.value + 1, bars)}</span>
       {!p.ready.value && !p.loading.value && <span class="muted small">{L.loadingSounds}</span>}
       <LoopMenu p={p} />

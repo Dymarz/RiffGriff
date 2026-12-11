@@ -222,3 +222,14 @@
 .metro-popover .count-in-row {
   align-items: flex-start;
 }
+/* Music muted (Sound.tsx MuteButton): the player runs on silently, the metronome stays */
+.mute-music {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-inline: 0.55rem;
+}
+.mute-music.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}

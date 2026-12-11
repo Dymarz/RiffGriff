@@ -212,3 +212,30 @@ export function SoundMenu({ p, path }: { p: TabPlayer; path: string }) {
     </div>
   );
 }
+
+/** Mutes the music while the player runs on (to play along with the cursor and the metronome). */
+export function MuteButton({ p, withLabel = false }: { p: TabPlayer; withLabel?: boolean }) {
+  const L = t().song;
+  const on = p.musicMuted.value;
+  return (
+    <button
+      class={`mute-music ${on ? 'active' : ''}`}
+      aria-pressed={on}
+      onClick={() => p.setMusicMuted(!on)}
+      title={on ? L.unmuteMusic : L.muteMusic}
+      aria-label={withLabel ? undefined : L.musicMuted}
+    >
+      <SpeakerIcon muted={on} />
+      {withLabel && (on ? L.musicOff : L.musicOn)}
+    </button>
+  );
+}
+
+function SpeakerIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke-linejoin="round" />
+      {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11" />}
+    </svg>
+  );
+}

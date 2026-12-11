@@ -152,6 +152,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
     player && {
       ' ': () => player.playPause(),
       l: () => player.setLoopEnabled(!player.loopEnabled.value),
+      s: () => player.setMusicMuted(!player.musicMuted.value),
       '+': () => player.setTempo(player.tempo.value + TEMPO_STEP),
       '-': () => player.setTempo(player.tempo.value - TEMPO_STEP),
       Escape: () => player.stop(),

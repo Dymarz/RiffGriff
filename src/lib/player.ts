@@ -51,6 +51,8 @@ export class TabPlayer {
   readonly active = computed(() => this.playing.value || this.resting.value);
   /** Mute and solo per track (indices of the score's tracks). */
   readonly mix = signal<TrackMix>({ mute: [], solo: [] });
+  /** All tracks silent while the player runs on (cursor, metronome and count-in stay). */
+  readonly musicMuted = signal(false);
   /** Capo fret written in the file (highest of the fretted tracks), 0 = none. */
   readonly capo = signal(0);
   /** The file has a pitched (non-drum) track, so a capo can move its sound. */
@@ -263,6 +265,12 @@ export class TabPlayer {
 
   setMix(mix: TrackMix) {
     this.mix.value = mix;
+    this.applyMix();
+  }
+
+  /** Silences the music without changing the mix; the metronome stays as it is. */
+  setMusicMuted(on: boolean) {
+    this.musicMuted.value = on;
     this.applyMix();
   }
 
@@ -497,7 +505,7 @@ export class TabPlayer {
     // Drop indices of tracks this file doesn't have (e.g. after the file was replaced).
     const { mute, solo } = (this.mix.value = normalizeMix(this.mix.value, score.tracks.length));
     score.tracks.forEach((t, i) => {
-      this.api.changeTrackMute([t], mute.includes(i));
+      this.api.changeTrackMute([t], this.musicMuted.value || mute.includes(i));
       this.api.changeTrackSolo([t], solo.includes(i));
     });
     this.applyClicks();
