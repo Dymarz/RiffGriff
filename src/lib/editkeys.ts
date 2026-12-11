@@ -22,6 +22,17 @@ export type EditAction =
   | 'barOk'
   | 'barNotOk'
   | 'escape'
+  | 'extendPrev'
+  | 'extendNext'
+  | 'extendBarPrev'
+  | 'extendBarNext'
+  | 'copy'
+  | 'cut'
+  | 'paste'
+  | 'overwrite'
+  | 'deleteBars'
+  | 'barBefore'
+  | 'barAfter'
   | { letter: string; add: boolean }
   | { duration: number };
 
@@ -32,6 +43,8 @@ const FIELDS = 'input, textarea, select, [contenteditable]';
  * A–G set the note's letter (H too, the German name of B; with Shift: add it to the chord); N switches note input
  * on and off, O the original beside the score, K bar checking (Enter: bar is right, Shift+Enter: not
  * checked after all), Esc leaves it; 1–5 whole … sixteenth; Ctrl/Cmd+Z, +Y (or +Shift+Z) and +S undo, redo and save.
+ * Bars: Shift+←/→ marks beat by beat (with Ctrl bar by bar); Ctrl+C, +X, +V copy, cut and paste after the marked
+ * bars, Ctrl+Shift+V writes over them; Ctrl+Delete deletes them, Ctrl+Insert adds an empty bar after (with Shift: before).
  * Nothing while typing in a field; Alt combinations stay with the browser.
  */
 export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | null {
@@ -42,6 +55,12 @@ export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | nul
   // Enter on a focused button presses the button.
   if (k === 'Enter') return typeof target?.closest === 'function' && target.closest('button, a') ? null : e.shiftKey ? 'barNotOk' : 'barOk';
   if (e.ctrlKey || e.metaKey) {
+    if (k === 'ArrowLeft' || k === 'ArrowRight') return e.shiftKey ? (k === 'ArrowLeft' ? 'extendBarPrev' : 'extendBarNext') : null;
+    if (k === 'c') return 'copy';
+    if (k === 'x') return 'cut';
+    if (k === 'v') return e.shiftKey ? 'overwrite' : 'paste';
+    if (k === 'Delete' || k === 'Backspace') return 'deleteBars';
+    if (k === 'Insert') return e.shiftKey ? 'barBefore' : 'barAfter';
     if (k === 'z') return e.shiftKey ? 'redo' : 'undo';
     if (k === 'y') return 'redo';
     if (k === 's') return 'save';
@@ -49,9 +68,9 @@ export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | nul
   }
   switch (k) {
     case 'ArrowLeft':
-      return 'prev';
+      return e.shiftKey ? 'extendPrev' : 'prev';
     case 'ArrowRight':
-      return 'next';
+      return e.shiftKey ? 'extendNext' : 'next';
     case 'ArrowUp':
       return e.shiftKey ? 'semiUp' : 'up';
     case 'ArrowDown':

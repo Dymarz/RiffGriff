@@ -36,8 +36,21 @@ describe('editAction', () => {
     expect(key('Z', { metaKey: true, shiftKey: true })).toBe('redo');
     expect(key('y', { ctrlKey: true })).toBe('redo');
     expect(key('s', { ctrlKey: true })).toBe('save');
-    expect(key('c', { ctrlKey: true })).toBeNull();
     expect(key('ArrowUp', { altKey: true })).toBeNull();
+  });
+
+  it('marks and changes whole bars', () => {
+    expect(key('ArrowRight', { shiftKey: true })).toBe('extendNext');
+    expect(key('ArrowLeft', { shiftKey: true })).toBe('extendPrev');
+    expect(key('ArrowRight', { shiftKey: true, ctrlKey: true })).toBe('extendBarNext');
+    expect(key('ArrowLeft', { ctrlKey: true })).toBeNull();
+    expect(key('c', { ctrlKey: true })).toBe('copy');
+    expect(key('x', { metaKey: true })).toBe('cut');
+    expect(key('v', { ctrlKey: true })).toBe('paste');
+    expect(key('V', { ctrlKey: true, shiftKey: true })).toBe('overwrite');
+    expect(key('Delete', { ctrlKey: true })).toBe('deleteBars');
+    expect(key('Insert', { ctrlKey: true })).toBe('barAfter');
+    expect(key('Insert', { ctrlKey: true, shiftKey: true })).toBe('barBefore');
   });
 
   it('leaves fields alone', () => {

@@ -3,6 +3,7 @@
 // unchecked bar or the next bar that doesn't add up. Checked bars are stored per song (`checkedBars`).
 import { useEffect, useState } from 'preact/hooks';
 import { checkedIn, markBar, nextOf, nextUnchecked } from '../../lib/barcheck';
+import { moveBars } from '../../lib/barmap';
 import type { EditorSession } from '../../lib/editor';
 import type { LibraryKey } from '../../lib/library';
 import { library } from '../../lib/store';
@@ -28,7 +29,11 @@ export function useBarCheck(path: LibraryKey, s: EditorSession | null): BarCheck
   const [on, setOn] = useState(() => (song?.checkedBars?.length ?? 0) > 0);
   void s?.revision.value;
   const total = s?.score?.masterBars.length ?? 0;
-  const checked = checkedIn(song?.checkedBars, total);
+  // While bars moved and the file isn't saved, the ticks follow them here; the library gets them on saving.
+  const map = s?.barMap() ?? null;
+  const pending = s?.pendingTickBars() ?? null;
+  const stored = map && song?.checkedBars ? moveBars(song.checkedBars, map, true) : song?.checkedBars;
+  const checked = checkedIn(pending ?? stored, total);
   const key = [...checked].join(',');
 
   useEffect(() => {
@@ -36,7 +41,7 @@ export function useBarCheck(path: LibraryKey, s: EditorSession | null): BarCheck
   }, [s, on, key]);
 
   const current = () => s?.selection.value?.bar ?? null;
-  const store = (list: number[]) => patchSong(path, { checkedBars: list });
+  const store = (list: number[]) => (map || pending ? s!.setPendingTicks(list) : patchSong(path, { checkedBars: list }));
   return {
     on,
     checked,

@@ -2,8 +2,10 @@
 // edits from edit.ts and keeps an undo history of the file as it would be saved (Guitar Pro 7 bytes).
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
-import { type BarProblem, type NoteRef, barProblems, beatAt, importScore, noteAt, refOfBeat, refOfNote, roundTrip, writeNote } from './edit';
+import { type BarProblem, type NoteRef, barProblems, beatAt, importScore, neighbour, noteAt, refOfBeat, refOfNote, roundTrip, writeNote } from './edit';
 import { type Spot, spotAt } from './editplace';
+import { type BarIds, type BarMap, barMap, indexesOf, nextIds, startIds } from './barmap';
+import type { BarsResult, Clip } from './bars';
 import { type NotationView, staffVisibility } from './notationView';
 
 type Score = alphaTab.model.Score;
@@ -13,6 +15,21 @@ type Score = alphaTab.model.Score;
 export type Edit = (score: Score, sel: NoteRef) => NoteRef | false;
 
 const HISTORY_LIMIT = 200;
+
+/** A state of the file: as it would be saved, and which bar is which (to move data kept per bar on saving). */
+interface Entry {
+  gp: Uint8Array;
+  bars: BarIds;
+}
+
+/** Bars copied in the editor (Ctrl+C); kept while the app is open, also for another file. */
+export const barClipboard = signal<Clip | null>(null);
+
+/** First and last bar of a marked range (0-based, inclusive). */
+export interface Bars {
+  from: number;
+  to: number;
+}
 /** Notation sizes of the editor (alphaTab's display scale) and where the chosen one is kept (per device). */
 export const EDIT_SCALES = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5];
 const SCALE_KEY = 'riffgriff.editScoreScale';
@@ -43,7 +60,7 @@ export class EditorSession {
   readonly scale = signal(loadScale());
   /** Bumped after each change, so views that read the score re-render. */
   readonly revision = signal(0);
-  private readonly history = signal<Uint8Array[]>([]);
+  private readonly history = signal<Entry[]>([]);
   private readonly pos = signal(-1);
   private readonly savedPos = signal(0);
   readonly canUndo = computed(() => this.pos.value > 0);
@@ -56,13 +73,26 @@ export class EditorSession {
   /** Bar checking: the selected bar is framed, checked bars get a tick (`checked` is set by the view). */
   readonly checking = signal(false);
   readonly checked = signal<ReadonlySet<number>>(new Set());
+  /** Where Shift + arrows or Shift + click started marking: the range runs from here to the selection. */
+  readonly anchor = signal<NoteRef | null>(null);
+  /** The marked bars, or null if nothing is marked beyond the selected note. */
+  readonly range = computed<Bars | null>(() => {
+    const a = this.anchor.value;
+    const sel = this.selection.value;
+    if (!a || !sel || (a.bar === sel.bar && a.beat === sel.beat)) return null;
+    return { from: Math.min(a.bar, sel.bar), to: Math.max(a.bar, sel.bar) };
+  });
+  /** Checked bars set while bars moved and the file isn't saved yet, by bar id (written to the library on saving). */
+  readonly pendingTicks = signal<number[] | null>(null);
   /** In note input, where a click would write a note (drawn as a ghost note). */
   readonly spot = signal<Spot | null>(null);
 
   score: Score | null = null;
   private lastPointer: { x: number; y: number } | null = null;
+  private lastShift = false;
   private readonly onPointerDown = (e: PointerEvent) => {
     this.lastPointer = this.toSurface(e);
+    this.lastShift = e.shiftKey;
   };
   private readonly onPointerMove = (e: PointerEvent) => {
     if (!this.inputMode.value) return;
@@ -119,7 +149,8 @@ export class EditorSession {
   load(bytes: Uint8Array) {
     try {
       const { score, bytes: gp } = roundTrip(importScore(bytes));
-      this.history.value = [gp];
+      this.history.value = [{ gp, bars: startIds(score.masterBars.length) }];
+      this.pendingTicks.value = null;
       this.pos.value = 0;
       this.savedPos.value = 0;
       this.tracks.value = score.tracks.map((tr, i) => tr.name.trim() || `${i + 1}`);
@@ -133,11 +164,38 @@ export class EditorSession {
 
   /** The file as it is now, Guitar Pro 7. */
   bytes(): Uint8Array {
-    return this.history.value[this.pos.value];
+    return this.history.value[this.pos.value].gp;
   }
 
   markSaved() {
     this.savedPos.value = this.pos.value;
+    this.pendingTicks.value = null;
+  }
+
+  /** How the bars of the saved file moved in the edited one, or null if they didn't. */
+  barMap(): BarMap | null {
+    const h = this.history.value;
+    const saved = h[this.savedPos.value];
+    const now = h[this.pos.value];
+    return saved && now ? barMap(saved.bars, now.bars) : null;
+  }
+
+  /** The bars marked, or the selected note's bar. */
+  marked(): Bars | null {
+    const sel = this.selection.value;
+    return this.range.value ?? (sel ? { from: sel.bar, to: sel.bar } : null);
+  }
+
+  /** Checked bars (indexes now) while bars have moved since saving: kept here until the file is saved. */
+  setPendingTicks(list: number[]) {
+    const ids = this.history.value[this.pos.value].bars.ids;
+    this.pendingTicks.value = list.map((i) => ids[i]);
+  }
+
+  /** The pending checked bars as indexes now, or null if there are none. */
+  pendingTickBars(): number[] | null {
+    const p = this.pendingTicks.value;
+    return p ? indexesOf(p, this.history.value[this.pos.value].bars) : null;
   }
 
   /** Applies an edit to the selection. False if there is no selection (unless `anywhere`) or the edit refused. */
@@ -158,14 +216,34 @@ export class EditorSession {
       const i = beatAt(fresh, next)?.notes.findIndex((n) => sameNote(n, picked)) ?? -1;
       if (i >= 0) next = { ...next, note: i };
     }
+    this.push({ gp, bars: this.history.value[this.pos.value].bars });
+    this.anchor.value = null;
+    this.show(fresh, next);
+    return true;
+  }
+
+  /** Applies a change of whole bars (bars.ts); selects the bar it names. False if it can't be done. */
+  restructure(change: (score: Score) => BarsResult | null): boolean {
+    if (!this.score) return false;
+    const r = change(this.score);
+    if (!r) return false;
+    const { score: fresh, bytes: gp } = roundTrip(r.score);
+    this.push({ gp, bars: nextIds(this.history.value[this.pos.value].bars, r.from, r.changed) });
+    this.anchor.value = null;
+    const sel = this.selection.value;
+    const b = fresh.tracks[this.trackIndex.value]?.staves[sel?.staff ?? 0]?.bars[r.select]?.voices[0]?.beats[0];
+    this.show(fresh, b ? refOfBeat(b, b.notes.length ? 0 : -1) : null);
+    this.scrollToSelection();
+    return true;
+  }
+
+  private push(e: Entry) {
     const kept = this.history.value.slice(0, this.pos.value + 1);
-    kept.push(gp);
+    kept.push(e);
     const drop = Math.max(0, kept.length - HISTORY_LIMIT);
     this.history.value = kept.slice(drop);
     this.savedPos.value -= drop;
     this.pos.value = kept.length - 1 - drop;
-    this.show(fresh, next);
-    return true;
   }
 
   undo() {
@@ -179,7 +257,8 @@ export class EditorSession {
   private goTo(pos: number) {
     this.pos.value = pos;
     const sel = this.selection.value;
-    this.show(importScore(this.history.value[pos]), sel);
+    this.anchor.value = null;
+    this.show(importScore(this.history.value[pos].gp), sel);
   }
 
   setInputMode(on: boolean) {
@@ -204,10 +283,35 @@ export class EditorSession {
     this.drawSelection();
   }
 
-  select(ref: NoteRef | null) {
+  /** Selects a note or rest; `extend` marks from the anchor (or the old selection) to it instead. */
+  select(ref: NoteRef | null, extend = false) {
+    if (extend && ref && this.selection.value) this.anchor.value ??= this.selection.value;
+    else this.anchor.value = null;
     this.selection.value = ref;
     this.drawSelection();
     if (ref) this.scrollToSelection();
+  }
+
+  /** Shift + arrows: marks one beat (or with `bar` one bar) further left or right. */
+  extend(dir: 1 | -1, bar: boolean) {
+    const score = this.score;
+    const sel = this.selection.value;
+    if (!score || !sel) return;
+    let next: NoteRef | null;
+    if (bar) {
+      const beats = score.tracks[sel.track]?.staves[sel.staff]?.bars[sel.bar + dir]?.voices[sel.voice]?.beats;
+      const b = beats && (dir > 0 ? beats[beats.length - 1] : beats[0]);
+      next = b ? refOfBeat(b, b.notes.length ? 0 : -1) : null;
+    } else next = neighbour(score, sel, dir);
+    if (next) this.select(next, true);
+  }
+
+  /** Esc: unmarks bars; true if there was something to unmark. */
+  unmark(): boolean {
+    if (!this.anchor.value) return false;
+    this.anchor.value = null;
+    this.drawSelection();
+    return true;
   }
 
   setTrack(i: number) {
@@ -257,6 +361,7 @@ export class EditorSession {
     }
     this.problems.value = barProblems(score, this.trackIndex.value);
     this.selection.value = sel && beatAt(score, sel) ? clampNote(score, sel) : firstNote(score, this.trackIndex.value);
+    if (this.anchor.value && !beatAt(score, this.anchor.value)) this.anchor.value = null;
     this.revision.value++;
     this.api.renderScore(score, [this.trackIndex.value]);
   }
@@ -279,7 +384,7 @@ export class EditorSession {
         }
       }
     }
-    this.select(best ? refOfNote(best.note) : refOfBeat(beat, beat.notes.length ? 0 : -1));
+    this.select(best ? refOfNote(best.note) : refOfBeat(beat, beat.notes.length ? 0 : -1), this.lastShift);
   }
 
   private drawSelection() {
@@ -313,8 +418,37 @@ export class EditorSession {
         this.overlay.append(caret);
       }
     }
+    const range = this.range.value;
+    if (range) this.drawRange(lookup, score, range, sel);
     if (this.checking.value) this.drawCheck(lookup, sel.bar);
     this.drawGhost();
+  }
+
+  /** The marked part: from the first marked beat to the last, as one band per bar. */
+  private drawRange(lookup: alphaTab.rendering.BoundsLookup, score: Score, range: Bars, sel: NoteRef) {
+    const a = this.anchor.value!;
+    const [first, last] = a.bar < sel.bar || (a.bar === sel.bar && a.beat < sel.beat) ? [a, sel] : [sel, a];
+    const beatBox = (r: NoteRef) => {
+      const b = beatAt(score, r);
+      return b ? lookup.findBeats(b)?.[0]?.visualBounds : undefined;
+    };
+    const start = beatBox(first);
+    const end = beatBox(last);
+    for (const sys of lookup.staffSystems) {
+      for (const mb of sys.bars) {
+        if (mb.index < range.from || mb.index > range.to) continue;
+        const r = mb.bars[0]?.visualBounds ?? mb.visualBounds;
+        const left = mb.index === first.bar && start ? start.x - 6 : r.x;
+        const right = mb.index === last.bar && end ? end.x + end.w + 6 : r.x + r.w;
+        const el = document.createElement('div');
+        el.className = 'edit-range';
+        el.style.left = `${left}px`;
+        el.style.top = `${r.y - 14}px`;
+        el.style.width = `${right - left}px`;
+        el.style.height = `${mb.visualBounds.y + mb.visualBounds.h - r.y + 28}px`;
+        this.overlay.append(el);
+      }
+    }
   }
 
   /** The selected bar framed, a tick on each checked bar. Drawn after the selection (it scrolls to the first child). */
