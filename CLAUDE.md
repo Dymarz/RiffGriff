@@ -189,7 +189,7 @@ npm run preview    # serve dist/ on :4173
   `riffgriff-guitars`); bump `GUITAR_PACK_VERSION` when they change. In dev builds the player is `window.__player`;
   `api.exportAudio` renders a few seconds with the loaded SoundFonts to compare sounds in a browser test.
   Sound settings (`#/settings`, `views/Settings.tsx`, from the gear menu / phone "More"): per guitar and device
-  (`lib/guitartone.ts`, localStorage `riffgriff.guitarTone`) new/old samples, volume, brightness, ring-out. Every preset
+  (`lib/guitartone.ts`, localStorage `riffgriff.guitarTone`) "Natural"/"Retro" samples (`samples: new/old`), volume, brightness, ring-out. Every preset
   zone of a pack carries attenuation (48), filter cutoff (8) and release (38); preset generators add to the instrument's,
   so `tunePack` adds the offsets to those bytes before loading ("old" = no pack). Changes apply to songs opened next.
   "Listen" is `lib/tonepreview.ts`: its own off-screen alphaTab with an alphaTex phrase (`window.__tonePreview` in dev).
