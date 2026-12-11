@@ -69,6 +69,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
 
   const save = async () => {
     if (!session || saving || session.loading.value) return;
+    // Nothing changed: the button is off; Ctrl+S says so instead of writing the same file again.
+    if (!session.dirty.value) return showToast(L.nothingToSave);
     setSaving(true);
     try {
       const r = await saveTabFile(path, session.bytes());
@@ -173,8 +175,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
           <button
             class="primary"
             onClick={() => void save()}
-            disabled={!s || saving || s.loading.value}
-            title={!canWrite ? L.downloadTitle : target ? L.saveAsTitle(target) : L.saveTitle}
+            disabled={!s || saving || s.loading.value || !dirty}
+            title={!dirty ? L.nothingToSave : !canWrite ? L.downloadTitle : target ? L.saveAsTitle(target) : L.saveTitle}
           >
             {saving ? L.saving : canWrite ? L.save : L.download}
           </button>

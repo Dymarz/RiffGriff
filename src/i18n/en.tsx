@@ -472,6 +472,7 @@ export const en = {
     phone: 'The editor needs a computer: a keyboard and a large screen.',
     notTab: 'Only Guitar Pro files can be edited.',
     loading: 'Loading…',
+    nothingToSave: 'Nothing changed yet: nothing to save.',
     originalButton: 'Original',
     originalTitle: 'Show the photos or PDF you are checking against beside the score (O)',
     original: {

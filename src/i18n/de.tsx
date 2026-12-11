@@ -466,6 +466,7 @@ export const de: Messages = {
     phone: 'Der Editor braucht einen Computer: Tastatur und großen Bildschirm.',
     notTab: 'Bearbeiten geht nur mit Guitar-Pro-Dateien.',
     loading: 'Lädt…',
+    nothingToSave: 'Noch nichts geändert, nichts zu speichern.',
     originalButton: 'Original',
     originalTitle: 'Fotos oder PDF zum Vergleichen neben den Noten zeigen (O)',
     original: {
