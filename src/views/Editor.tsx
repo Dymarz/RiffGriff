@@ -9,6 +9,7 @@ import { moveSongBars } from '../lib/barmap';
 import { type BarAction, barAction } from './editor/barAction';
 import { voiceAction } from './editor/voiceAction';
 import { currentTuplet, tupletAction } from './editor/tupletAction';
+import { arcAction } from './editor/arcAction';
 import { tupletRests } from '../lib/tuplets';
 import { fitLength } from '../lib/voices';
 import { editHref, songHref } from '../lib/router';
@@ -138,6 +139,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'extendBarPrev' || a === 'extendBarNext') return session.extend(a === 'extendBarNext' ? 1 : -1, true);
     if (a === 'switchVoice') return void voiceAction(session, 'switch');
     if (a === 'noteToVoice') return void voiceAction(session, 'move');
+    if (a === 'tie' || a === 'slur') return arcAction(session, a);
     if (a === 'tuplet') {
       if (session.inputMode.value) return void (session.inputTuplet.value = session.inputTuplet.value ? null : 3);
       return tupletAction(session, 'toggle');
@@ -379,7 +381,7 @@ type NoteEdit = Exclude<
   EditAction,
   | 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original' | 'zoomIn' | 'zoomOut' | 'check' | 'barOk'
   | 'barNotOk' | 'extendPrev' | 'extendNext' | 'extendBarPrev' | 'extendBarNext' | BarAction | 'switchVoice' | 'noteToVoice'
-  | 'tuplet'
+  | 'tuplet' | 'tie' | 'slur'
 >;
 
 function edits(a: NoteEdit, input: Duration | null, tuplet: number | null = null): Edit {

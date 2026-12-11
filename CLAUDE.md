@@ -126,7 +126,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -240,6 +240,9 @@ npm run preview    # serve dist/ on :4173
   per beat; works on notes marked in one bar (`EditorSession.markedBeats`), else the selected beat's tuplet group, else
   it and the next n−1. A bar that added up keeps adding up (rests after it give or take the time); one that didn't is
   left as it is (triplets read as eighths get fixed). In note input T makes the rest typed into triplet rests first.
+  Ties and slurs (`lib/ties.ts`, keys L / Shift+L, panel row `editor/ArcRow.tsx`): a tie is `isTieDestination` on the
+  same pitch in the next beat (`beatAfter` crosses the bar line; a rest there becomes that note, same string); a slur is
+  Guitar Pro's legato, `Beat.isLegatoOrigin` on every beat but the last (over the marked notes, else this and the next).
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
