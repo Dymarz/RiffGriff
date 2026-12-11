@@ -13,7 +13,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   padding: 0.5rem 1.25rem;
   background: var(--bg2);
   border-top: 1px solid var(--line);
@@ -29,7 +29,7 @@
 .edit-sep {
   width: 1px;
   align-self: stretch;
-  margin: 0 0.35rem;
+  margin: 0 0.25rem;
   background: var(--line);
 }
 /* The selection is drawn in the same coordinates as alphaTab's surface. */
@@ -647,4 +647,27 @@
 }
 .edit-order {
   margin-top: 0.5rem !important;
+}
+.edit-tuplets {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.edit-tuplets .string-choices {
+  padding: 0;
+}
+.edit-tuplet-btn {
+  padding-left: 0.55rem;
+  padding-right: 0.55rem;
+}
+/* A small tuplet bracket over the 3, as in the notation. */
+.tuplet-glyph {
+  display: inline-block;
+  padding: 0 0.3rem;
+  border: 1.5px solid currentColor;
+  border-bottom: 0;
+  line-height: 1;
+  font-size: 0.8rem;
+  font-weight: 700;
 }

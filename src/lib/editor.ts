@@ -75,6 +75,8 @@ export class EditorSession {
   /** Note input: letters and clicks write new notes (with `inputDuration`) instead of changing the selected one. */
   readonly inputMode = signal(false);
   readonly inputDuration = signal<alphaTab.model.Duration>(alphaTab.model.Duration.Quarter);
+  /** In note input: typed notes become this tuplet (3 = triplets), or plain (null). */
+  readonly inputTuplet = signal<number | null>(null);
   /** Bar checking: the selected bar is framed, checked bars get a tick (`checked` is set by the view). */
   readonly checking = signal(false);
   readonly checked = signal<ReadonlySet<number>>(new Set());
@@ -238,6 +240,15 @@ export class EditorSession {
     this.anchor.value = null;
     this.show(fresh, next);
     return true;
+  }
+
+  /** Notes marked inside one bar and voice (from Shift + arrows): their beat indexes, or null. */
+  markedBeats(): { from: number; to: number } | null {
+    const a = this.anchor.value;
+    const sel = this.selection.value;
+    if (!a || !sel || a.track !== sel.track || a.staff !== sel.staff || a.bar !== sel.bar || a.voice !== sel.voice) return null;
+    if (a.beat === sel.beat) return null;
+    return { from: Math.min(a.beat, sel.beat), to: Math.max(a.beat, sel.beat) };
   }
 
   /** Changes master bar marks (repeats, voltas) and keeps the marked bars marked. False if the change refused. */
