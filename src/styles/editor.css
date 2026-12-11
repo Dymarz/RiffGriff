@@ -456,3 +456,20 @@
   line-height: 16px;
   text-align: center;
 }
+/* Notation size, at the right end of the toolbar. */
+.edit-zoom {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+.edit-zoom button {
+  min-width: 2.2rem;
+  padding: 0.25rem 0.5rem;
+}
+.edit-zoom span {
+  min-width: 3.2rem;
+  text-align: center;
+  font-size: 0.9rem;
+}

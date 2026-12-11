@@ -16,6 +16,8 @@ export type EditAction =
   | 'save'
   | 'input'
   | 'original'
+  | 'zoomIn'
+  | 'zoomOut'
   | 'check'
   | 'barOk'
   | 'barNotOk'
@@ -61,6 +63,10 @@ export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | nul
       return 'delete';
     case 'Insert':
       return 'insert';
+    case '+':
+      return 'zoomIn';
+    case '-':
+      return 'zoomOut';
     case 'Escape':
       return 'escape';
     case 'n':

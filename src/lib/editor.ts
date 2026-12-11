@@ -13,6 +13,19 @@ type Score = alphaTab.model.Score;
 export type Edit = (score: Score, sel: NoteRef) => NoteRef | false;
 
 const HISTORY_LIMIT = 200;
+/** Notation sizes of the editor (alphaTab's display scale) and where the chosen one is kept (per device). */
+export const EDIT_SCALES = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5];
+const SCALE_KEY = 'riffgriff.editScoreScale';
+const DEFAULT_SCALE = 1.1;
+
+function loadScale(): number {
+  try {
+    const v = Number(localStorage.getItem(SCALE_KEY));
+    return EDIT_SCALES.includes(v) ? v : DEFAULT_SCALE;
+  } catch {
+    return DEFAULT_SCALE;
+  }
+}
 /** How close (px) a click must be to a note head to pick that note over the beat alphaTab found. */
 const HIT_RADIUS = 14;
 
@@ -26,6 +39,8 @@ export class EditorSession {
   readonly trackIndex = signal(0);
   readonly view = signal<NotationView>('score');
   readonly hasStrings = signal(false);
+  /** Notation size (zoom), kept per device. */
+  readonly scale = signal(loadScale());
   /** Bumped after each change, so views that read the score re-render. */
   readonly revision = signal(0);
   private readonly history = signal<Uint8Array[]>([]);
@@ -84,7 +99,7 @@ export class EditorSession {
     const base = document.baseURI;
     this.api = new alphaTab.AlphaTabApi(container, {
       core: { fontDirectory: new URL('font/', base).href, includeNoteBounds: true },
-      display: { layoutMode: alphaTab.LayoutMode.Page, scale: 1.1 },
+      display: { layoutMode: alphaTab.LayoutMode.Page, scale: this.scale.peek() },
       player: { playerMode: alphaTab.PlayerMode.Disabled, scrollElement },
     });
     container.addEventListener('pointerdown', this.onPointerDown, true);
@@ -199,6 +214,22 @@ export class EditorSession {
     if (!this.score || i === this.trackIndex.value) return;
     this.trackIndex.value = i;
     this.show(this.score, firstNote(this.score, i));
+  }
+
+  /** One zoom step larger (+1) or smaller (-1); the selection is redrawn after the render. */
+  zoom(dir: 1 | -1) {
+    const i = EDIT_SCALES.indexOf(this.scale.value);
+    const next = EDIT_SCALES[Math.max(0, Math.min(EDIT_SCALES.length - 1, (i < 0 ? EDIT_SCALES.indexOf(DEFAULT_SCALE) : i) + dir))];
+    if (next === this.scale.value) return;
+    this.scale.value = next;
+    try {
+      localStorage.setItem(SCALE_KEY, String(next));
+    } catch {
+      /* storage unavailable: this visit only */
+    }
+    this.api.settings.display.scale = next;
+    this.api.updateSettings();
+    if (this.api.score) this.api.render();
   }
 
   setView(v: NotationView) {

@@ -452,6 +452,7 @@ export const de: Messages = {
       ['Shift ↑ ↓', 'Halbton'],
       ['N', 'Noten eingeben an/aus'],
       ['O', 'Original an/aus'],
+      ['+ −', 'Noten größer/kleiner'],
       ['K', 'Takte prüfen an/aus'],
       ['Enter', 'Takt stimmt (beim Prüfen)'],
       ['Bild ↑ ↓', 'Im Original blättern'],
@@ -469,6 +470,7 @@ export const de: Messages = {
     notTab: 'Bearbeiten geht nur mit Guitar-Pro-Dateien.',
     loading: 'Lädt…',
     nothingToSave: 'Noch nichts geändert, nichts zu speichern.',
+    zoomTitle: (larger) => `Noten ${larger ? 'größer' : 'kleiner'} (${larger ? '+' : '−'}, Strg + Mausrad)`,
     check: {
       toggle: 'Takte prüfen',
       toggleTitle: 'Takt für Takt durchgehen und abhaken, was mit dem Original übereinstimmt (K)',

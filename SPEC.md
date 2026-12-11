@@ -194,6 +194,7 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   Browser einmal nach; verschobene Dateien müssen neu gewählt werden), andere Browser nur für den Besuch. Die Seitenleiste rechts lässt sich wie im Player zu einer Leiste einklappen. Blättern (Bild ↑/↓), Zoom
   (−/+, Strg + Mausrad), Ziehen verschiebt; die Breite lässt sich am Rand ziehen (pro Gerät). „Aufhellen“ wie in der
   Notenansicht (Graustufen, mehr Kontrast), pro Gerät gemerkt.
+- **Notengröße:** − / + rechts in der Werkzeugleiste, Tasten + und −, Strg + Mausrad über den Noten; pro Gerät gemerkt.
 - **Stufe I (umgesetzt):** „Takte prüfen“ (Knopf im Kopf, Taste K): Leiste über den Noten mit einem Kästchen pro
   Takt (geprüft, geht nicht auf, aktuell; Klick springt hin), Fortschritt „n von m Takten geprüft“. „Takt stimmt“
   (Enter) hakt den Takt ab und springt zum nächsten ungeprüften; Shift + Enter nimmt den Haken weg. „Nächster

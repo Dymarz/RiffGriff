@@ -209,6 +209,8 @@ npm run preview    # serve dist/ on :4173
   for read access again on a new visit, a moved file throws `NotFoundError`); other browsers show them for the visit
   only. In browser tests stub `showOpenFilePicker` with OPFS file handles. Pane width, "Brighten" (the sheet view's
   CSS filter, `riffgriff.editOriginalClean`) and the side panel's fold (`riffgriff.editPanel`) are per device.
+  Notation size: `EditorSession.zoom` (− / + in the toolbar, keys + and −, Ctrl + wheel on the score), steps
+  `EDIT_SCALES`, per device (`riffgriff.editScoreScale`); the bounds lookup is in rendered pixels, so overlays follow.
   Bar checking (key K, `views/editor/CheckStrip.tsx`, logic `lib/barcheck.ts`): checked bars per song as `checkedBars`
   (0-based master bar indexes); Enter ticks the selected bar and jumps to the next unchecked one. The session draws
   the frame and ticks from the staff's bar bounds (a master bar's bounds also span tempo marks above the staff).

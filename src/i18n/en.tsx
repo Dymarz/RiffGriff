@@ -458,6 +458,7 @@ export const en = {
       ['Shift ↑ ↓', 'Semitone'],
       ['N', 'Enter notes on/off'],
       ['O', 'Original on/off'],
+      ['+ −', 'Notation larger/smaller'],
       ['K', 'Check bars on/off'],
       ['Enter', 'Bar is right (checking)'],
       ['Page ↑ ↓', 'Turn the original'],
@@ -475,6 +476,7 @@ export const en = {
     notTab: 'Only Guitar Pro files can be edited.',
     loading: 'Loading…',
     nothingToSave: 'Nothing changed yet: nothing to save.',
+    zoomTitle: (larger: boolean) => `${larger ? 'Larger' : 'Smaller'} notation (${larger ? '+' : '−'}, Ctrl + wheel)`,
     check: {
       toggle: 'Check bars',
       toggleTitle: 'Go through the score bar by bar and tick each one that matches the original (K)',
