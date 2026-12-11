@@ -74,6 +74,7 @@ export interface SongEntry {
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first
   original?: OriginalRef; // tabs: the photo or PDF the notation editor shows beside the score
+  checkedBars?: number[]; // tabs: bars confirmed against the original in the editor (0-based, sorted)
   [unknown: string]: unknown; // fields written by newer versions are preserved
 }
 

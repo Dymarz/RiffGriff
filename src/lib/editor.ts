@@ -13,6 +13,19 @@ type Score = alphaTab.model.Score;
 export type Edit = (score: Score, sel: NoteRef) => NoteRef | false;
 
 const HISTORY_LIMIT = 200;
+/** Notation sizes of the editor (alphaTab's display scale) and where the chosen one is kept (per device). */
+export const EDIT_SCALES = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5];
+const SCALE_KEY = 'riffgriff.editScoreScale';
+const DEFAULT_SCALE = 1.1;
+
+function loadScale(): number {
+  try {
+    const v = Number(localStorage.getItem(SCALE_KEY));
+    return EDIT_SCALES.includes(v) ? v : DEFAULT_SCALE;
+  } catch {
+    return DEFAULT_SCALE;
+  }
+}
 /** How close (px) a click must be to a note head to pick that note over the beat alphaTab found. */
 const HIT_RADIUS = 14;
 
@@ -26,6 +39,8 @@ export class EditorSession {
   readonly trackIndex = signal(0);
   readonly view = signal<NotationView>('score');
   readonly hasStrings = signal(false);
+  /** Notation size (zoom), kept per device. */
+  readonly scale = signal(loadScale());
   /** Bumped after each change, so views that read the score re-render. */
   readonly revision = signal(0);
   private readonly history = signal<Uint8Array[]>([]);
@@ -38,6 +53,9 @@ export class EditorSession {
   /** Note input: letters and clicks write new notes (with `inputDuration`) instead of changing the selected one. */
   readonly inputMode = signal(false);
   readonly inputDuration = signal<alphaTab.model.Duration>(alphaTab.model.Duration.Quarter);
+  /** Bar checking: the selected bar is framed, checked bars get a tick (`checked` is set by the view). */
+  readonly checking = signal(false);
+  readonly checked = signal<ReadonlySet<number>>(new Set());
   /** In note input, where a click would write a note (drawn as a ghost note). */
   readonly spot = signal<Spot | null>(null);
 
@@ -81,7 +99,7 @@ export class EditorSession {
     const base = document.baseURI;
     this.api = new alphaTab.AlphaTabApi(container, {
       core: { fontDirectory: new URL('font/', base).href, includeNoteBounds: true },
-      display: { layoutMode: alphaTab.LayoutMode.Page, scale: 1.1 },
+      display: { layoutMode: alphaTab.LayoutMode.Page, scale: this.scale.peek() },
       player: { playerMode: alphaTab.PlayerMode.Disabled, scrollElement },
     });
     container.addEventListener('pointerdown', this.onPointerDown, true);
@@ -174,6 +192,18 @@ export class EditorSession {
     this.drawSelection();
   }
 
+  /** Selects the first note or rest of a bar (in a voice of the shown track's first staff). */
+  goToBar(bar: number, voice = 0) {
+    const b = this.score?.tracks[this.trackIndex.value]?.staves[0]?.bars[bar]?.voices[voice]?.beats[0];
+    if (b) this.select(refOfBeat(b, b.notes.length ? 0 : -1));
+  }
+
+  setChecking(on: boolean, checked: ReadonlySet<number>) {
+    this.checking.value = on;
+    this.checked.value = checked;
+    this.drawSelection();
+  }
+
   select(ref: NoteRef | null) {
     this.selection.value = ref;
     this.drawSelection();
@@ -184,6 +214,22 @@ export class EditorSession {
     if (!this.score || i === this.trackIndex.value) return;
     this.trackIndex.value = i;
     this.show(this.score, firstNote(this.score, i));
+  }
+
+  /** One zoom step larger (+1) or smaller (-1); the selection is redrawn after the render. */
+  zoom(dir: 1 | -1) {
+    const i = EDIT_SCALES.indexOf(this.scale.value);
+    const next = EDIT_SCALES[Math.max(0, Math.min(EDIT_SCALES.length - 1, (i < 0 ? EDIT_SCALES.indexOf(DEFAULT_SCALE) : i) + dir))];
+    if (next === this.scale.value) return;
+    this.scale.value = next;
+    try {
+      localStorage.setItem(SCALE_KEY, String(next));
+    } catch {
+      /* storage unavailable: this visit only */
+    }
+    this.api.settings.display.scale = next;
+    this.api.updateSettings();
+    if (this.api.score) this.api.render();
   }
 
   setView(v: NotationView) {
@@ -267,7 +313,36 @@ export class EditorSession {
         this.overlay.append(caret);
       }
     }
+    if (this.checking.value) this.drawCheck(lookup, sel.bar);
     this.drawGhost();
+  }
+
+  /** The selected bar framed, a tick on each checked bar. Drawn after the selection (it scrolls to the first child). */
+  private drawCheck(lookup: alphaTab.rendering.BoundsLookup, current: number) {
+    const checked = this.checked.value;
+    for (const sys of lookup.staffSystems) {
+      for (const mb of sys.bars) {
+        // The staff's bar, not the master bar: that one also spans tempo marks and texts above the staff.
+        const r = mb.bars[0]?.visualBounds ?? mb.visualBounds;
+        if (mb.index === current) {
+          const el = document.createElement('div');
+          el.className = 'edit-bar';
+          el.style.left = `${r.x}px`;
+          el.style.top = `${r.y - 14}px`;
+          el.style.width = `${r.w}px`;
+          el.style.height = `${(mb.visualBounds.y + mb.visualBounds.h) - r.y + 28}px`;
+          this.overlay.append(el);
+        }
+        if (checked.has(mb.index)) {
+          const ok = document.createElement('div');
+          ok.className = 'edit-bar-ok';
+          ok.textContent = '✓';
+          ok.style.left = `${r.x + r.w - 16}px`;
+          ok.style.top = `${r.y - 22}px`;
+          this.overlay.append(ok);
+        }
+      }
+    }
   }
 
   private drawGhost() {
