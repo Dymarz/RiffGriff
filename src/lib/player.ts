@@ -1,11 +1,12 @@
 // Thin wrapper around alphaTab: bar-based loops, tempo, track switching and
 // observable state for the UI. Knows nothing about the library.
 import * as alphaTab from '@coderline/alphatab';
-import { computed, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram, isGuitarProgram, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
 import { type TabClickSettings, CLICK_PROGRAMS, beatsPerBar, clickChannel, clickNote, denominatorOf, loadTabClick, restClickSound, saveTabClick } from './tabclick';
 import { clampTempo } from './trainer';
+import { packPath, packsNeeded } from './guitarpacks';
 import { type NotationView, loadNotationView, staffVisibility } from './notationView';
 import { t } from './i18n';
 
@@ -84,6 +85,14 @@ export class TabPlayer {
   private restTimer: ReturnType<typeof setTimeout> | null = null;
   private stopRestClicks: (() => void) | null = null;
   private readonly onPointerDown = (e: PointerEvent) => (this.shiftDown = e.shiftKey);
+  /** Guitar packs asked for in this player (loaded or on their way), see guitarpacks.ts. */
+  private packsRequested = new Set<number>();
+  /** Fetched packs waiting for a pause: appending a SoundFont pauses the synthesizer. */
+  private packsWaiting: Uint8Array[] = [];
+  private destroyed = false;
+  private readonly stopPackEffect = effect(() => {
+    if (!this.active.value && this.ready.value) this.appendPacks();
+  });
 
   constructor(
     private readonly container: HTMLElement,
@@ -144,6 +153,7 @@ export class TabPlayer {
     api.midiLoad.on((midi) => this.addClicks(midi));
     api.midiLoaded.on(() => {
       this.midiReady = true;
+      void this.requestPacks();
       this.applyCapo();
       this.applyClicks();
       if (this.previewPending) {
@@ -164,8 +174,8 @@ export class TabPlayer {
     });
     api.playerReady.on(() => {
       this.ready.value = true;
+      this.applyMix(); // also after a guitar pack was appended
       this.applyCapo();
-      this.applyClicks();
     });
     // With looping enabled, alphaTab fires `finished` at the end of every repetition.
     // With a rest between repetitions we loop ourselves: alphaTab stops at the range end
@@ -433,12 +443,41 @@ export class TabPlayer {
   }
 
   destroy() {
+    this.destroyed = true;
+    this.stopPackEffect();
     this.cancelRest();
     this.container.removeEventListener('pointerdown', this.onPointerDown, true);
     this.api.destroy();
   }
 
   // ------------------------------------------------------------ internals
+
+  /** Fetches the packs of the guitars this MIDI plays, one after another (the first guitar first). */
+  private async requestPacks() {
+    const score = this.api.score;
+    if (!score) return;
+    const programs = score.tracks
+      .filter((tr) => !tr.staves[0]?.isPercussion)
+      .flatMap((tr) => [tr.playbackInfo.program, ...instrumentAutomations(tr).map((a) => a.value)]);
+    for (const program of packsNeeded(programs, this.packsRequested)) {
+      this.packsRequested.add(program);
+      const bytes = await fetchPack(program);
+      if (this.destroyed) return;
+      if (!bytes) {
+        this.packsRequested.delete(program); // offline: try again with the next MIDI
+        continue;
+      }
+      this.packsWaiting.push(bytes);
+      this.appendPacks();
+    }
+  }
+
+  /** Appends the fetched packs while the player is off (alphaTab pauses while it loads a SoundFont). */
+  private appendPacks() {
+    if (!this.packsWaiting.length || this.active.peek() || !this.ready.peek() || performance.now() < this.previewUntil) return;
+    // A copy each time: the bytes may be transferred to the worker, and the next song needs them again.
+    for (const bytes of this.packsWaiting.splice(0)) this.api.loadSoundFont(bytes.slice(), true);
+  }
 
   private gapActive(): boolean {
     return this.loopGap.value > 0 && this.loopEnabled.value && !!this.loop.value;
@@ -635,7 +674,25 @@ function instrumentAutomations(track: alphaTab.model.Track): alphaTab.model.Auto
 }
 
 /** "8-string guitar", "5-string bass", "Drums", … from the track's tuning and MIDI program. */
-export function trackKind(track: alphaTab.model.Track): string {
+export /** Fetched guitar packs, shared by every song opened during the visit (null: not available, e.g. offline). */
+const packBytes = new Map<number, Promise<Uint8Array | null>>();
+
+function fetchPack(program: number): Promise<Uint8Array | null> {
+  let bytes = packBytes.get(program);
+  if (!bytes) {
+    bytes = fetch(new URL(packPath(program), document.baseURI))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => new Uint8Array(b))
+      .catch(() => {
+        packBytes.delete(program);
+        return null;
+      });
+    packBytes.set(program, bytes);
+  }
+  return bytes;
+}
+
+function trackKind(track: alphaTab.model.Track): string {
   const staff = track.staves[0];
   const m = t().player;
   if (staff?.isPercussion) return m.drums;

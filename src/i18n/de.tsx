@@ -1183,6 +1183,7 @@ export const de: Messages = {
     licenses: [
       'alphaTab: Tab-Darstellung und Wiedergabe',
       'Sonivox-Soundfont',
+      'GeneralUser-GS-Soundfont: die Gitarren',
       'Bravura-Notenschrift',
       'PDF.js: Noten-PDFs, mit seinen Schriften und Decodern',
       'Preact und Preact Signals',

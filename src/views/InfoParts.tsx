@@ -45,6 +45,7 @@ export function Support() {
 const THIRD_PARTY: [string | null, string][] = [
   ['MPL-2.0', 'https://github.com/CoderLine/alphaTab'],
   ['Apache-2.0', 'https://github.com/CoderLine/alphaTab'],
+  ['GeneralUser GS License v2.0', 'https://schristiancollins.com/generaluser.php'],
   ['SIL OFL 1.1', 'https://github.com/steinbergmedia/bravura'],
   [null, 'https://github.com/mozilla/pdf.js'],
   ['MIT', 'https://preactjs.com'],

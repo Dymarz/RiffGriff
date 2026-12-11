@@ -180,6 +180,14 @@ npm run preview    # serve dist/ on :4173
   is not a track channel, so capo transposition doesn't move it. Count-in is still alphaTab's.
   Preview: `playOneTimeMidiFile`; while it sounds the synth ignores `play()`, so `playPause` pauses first.
   Settings per device in localStorage `riffgriff.tabClick`.
+- Guitar sounds (`lib/guitarpacks.ts`): the app starts with Sonivox; on `midiLoaded` `TabPlayer.requestPacks` fetches
+  `public/guitars/gu-<program>.sf2` (one GeneralUser GS guitar each, built by `scripts/soundfont/guitar_packs.py`, which
+  opens the low-pass filters and sets each pack's level) for the guitars the MIDI plays and appends them with
+  `api.loadSoundFont(bytes, true)` while the player is off (loading pauses the synth). alphaTab picks a preset from the
+  **last** loaded SoundFont backwards, so packs win over Sonivox only for their program. alphaTab ignores SoundFont
+  modulators (GeneralUser opens filters with them: hence the script). Packs aren't precached (runtime cache
+  `riffgriff-guitars`); bump `GUITAR_PACK_VERSION` when they change. In dev builds the player is `window.__player`;
+  `api.exportAudio` renders a few seconds with the loaded SoundFonts to compare sounds in a browser test.
 - alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
   one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
 - Notation / tab view (`notationView.ts`, `TabPlayer.setNotationView`): set per `Staff` (`showStandardNotation`,
