@@ -184,7 +184,16 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
 - **Speichern:** alphaTab schreibt nur Guitar Pro 7. Eine `.gp` wird überschrieben, das Original vorher einmal nach
   `.riffgriff/originals/<pfad>` kopiert; `.gp3/.gp4/.gp5/.gpx` werden als `.gp` daneben gespeichert (Original
   bleibt). Firefox, Safari und die Demo laden die `.gp` herunter.
-- **Stufe H (nächster PR):** „Original daneben“: ein Foto/PDF aus der Bibliothek links neben den Noten, pro Song gemerkt.
+- **Stufe H (umgesetzt):** „Original“ (Knopf im Kopf, Taste O): ein oder mehrere Fotos oder PDFs aus der Bibliothek,
+  in Lesereihenfolge angehakt, links neben den Noten als eine Folge von Seiten; pro Song gemerkt (`original`: Pfade,
+  Seite, Zoom). Zuerst die Fotoordner: Ordner, deren Name mit einem
+  Punkt beginnt (z. B. `.fotos`), bleiben aus der Bibliothek raus und erscheinen nur hier als aufklappbarer Baum
+  (oberste Ebene offen, „Alle“/„Keine“ pro Ordner, Suche); gemerkt wird ihr Pfad in library.json, also auf allen
+  Geräten. Dann die Noten der Bibliothek (Vorschläge: gleicher Ordner, dann gemeinsame Wörter im Titel). Alternativ Fotos/PDFs von überall auf dem Rechner
+  (Reihenfolge nach Dateiname): Chrome/Edge merken sie pro Gerät (Verweis im Browser, beim neuen Besuch fragt der
+  Browser einmal nach; verschobene Dateien müssen neu gewählt werden), andere Browser nur für den Besuch. Die Seitenleiste rechts lässt sich wie im Player zu einer Leiste einklappen. Blättern (Bild ↑/↓), Zoom
+  (−/+, Strg + Mausrad), Ziehen verschiebt; die Breite lässt sich am Rand ziehen (pro Gerät). „Aufhellen“ wie in der
+  Notenansicht (Graustufen, mehr Kontrast), pro Gerät gemerkt.
 - **Stufe I:** „Takte prüfen“: Fortschritt pro Takt (✓), Enter = Takt stimmt, „Nächster Fehler“.
 - Später: Note in die andere Stimme verschieben, Bindebögen, Fingersätze, Wiedergabe im Editor, Tab-Eingabe (Konzept B
   „Länge pro Note“).

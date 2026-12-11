@@ -126,7 +126,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -199,6 +199,16 @@ npm run preview    # serve dist/ on :4173
   `editplace.ts` turns the pointer into a staff position and a place in the bar (a bar's notation bounds start at the
   top line and span four spaces; with notation + tab the first bounds of a staff are the notation). In dev builds
   the session is `window.__editor` for browser tests.
+  Original beside the score (key O, `views/editor/Original.tsx`): one or more photos/PDFs of the library, ticked in
+  reading order (`originalCandidates` in `lib/original.ts` ranks them), shown as one run of pages (`pagePart`); stored
+  per song as `original` {paths, page, zoom}. Hidden folders (names starting with a dot; the scan leaves them out of
+  the library) are offered first as a tree: `Folder.scanHidden` reads their photos/PDFs on demand (`hiddenFiles` /
+  `loadHiddenFiles` in store.ts; `isHiddenSheet` skips `.riffgriff` and `.git`), paths like `.fotos/Danza/S1.jpg`
+  go into `original.paths` like library keys. Or files from anywhere on the computer: Chrome/Edge keep their
+  `FileSystemFileHandle`s per device in IndexedDB (`lib/originalfiles.ts`, key per folder + song; the browser asks
+  for read access again on a new visit, a moved file throws `NotFoundError`); other browsers show them for the visit
+  only. In browser tests stub `showOpenFilePicker` with OPFS file handles. Pane width, "Brighten" (the sheet view's
+  CSS filter, `riffgriff.editOriginalClean`) and the side panel's fold (`riffgriff.editPanel`) are per device.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

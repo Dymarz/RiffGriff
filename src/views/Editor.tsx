@@ -6,6 +6,7 @@ import { displayTitle, isTabFile, type LibraryKey } from '../lib/library';
 import { files, folder, library, saveTabFile } from '../lib/store';
 import { editHref, songHref } from '../lib/router';
 import { EditorSession, type Edit } from '../lib/editor';
+import { canRememberFiles, loadLocalOriginal } from '../lib/originalfiles';
 import type * as alphaTab from '@coderline/alphatab';
 
 type Duration = alphaTab.model.Duration;
@@ -18,7 +19,11 @@ import { NOTATION_VIEWS } from '../lib/notationView';
 import { showToast } from '../lib/toast';
 import { t } from '../lib/i18n';
 import { PHONE, useMedia } from './hooks';
-import { EditorPanel } from './editor/Panel';
+import { EditorPanel, EditorRail } from './editor/Panel';
+import { OriginalPane } from './editor/Original';
+
+/** Side panel open or folded, per device. */
+const PANEL_KEY = 'riffgriff.editPanel';
 
 export function EditorView({ path }: { path: LibraryKey }) {
   const L = t().editor;
@@ -30,6 +35,24 @@ export function EditorView({ path }: { path: LibraryKey }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<EditorSession | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(() => !!song?.original);
+  // Files remembered from outside the folder (this device) open the original too.
+  useEffect(() => {
+    const f = folder.value;
+    if (song?.original || !f || !canRememberFiles()) return;
+    let live = true;
+    loadLocalOriginal(f, path)
+      .then((o) => live && o?.handles?.length && setShowOriginal(true))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [path]);
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem(PANEL_KEY) !== 'folded');
+  const foldPanel = (open: boolean) => {
+    setPanelOpen(open);
+    localStorage.setItem(PANEL_KEY, open ? 'open' : 'folded');
+  };
   const usable = !!file && !phone && isTabFile(path);
 
   useEffect(() => {
@@ -59,6 +82,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
 
   const save = async () => {
     if (!session || saving || session.loading.value) return;
+    // Nothing changed: the button is off; Ctrl+S says so instead of writing the same file again.
+    if (!session.dirty.value) return showToast(L.nothingToSave);
     setSaving(true);
     try {
       const r = await saveTabFile(path, session.bytes());
@@ -81,6 +106,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'save') return void save();
     if (a === 'input') return session.setInputMode(!session.inputMode.value);
     if (a === 'escape') return session.setInputMode(false);
+    if (a === 'original') return setShowOriginal((v) => !v);
     const input = session.inputMode.value;
     // In note input the length buttons and keys set the length of the next note, not of the selected one.
     if (input && typeof a === 'object' && 'duration' in a) return void (session.inputDuration.value = DURATIONS[a.duration]);
@@ -149,6 +175,10 @@ export function EditorView({ path }: { path: LibraryKey }) {
           {dirty && <span class="edit-unsaved">{L.unsaved}</span>}
         </div>
         <div class="edit-actions">
+          <button class={showOriginal ? 'active' : ''} aria-pressed={showOriginal} title={L.originalTitle} onClick={() => setShowOriginal((v) => !v)}>
+            {L.originalButton}
+          </button>
+          <span class="edit-sep" />
           <button onClick={() => s?.undo()} disabled={!s?.canUndo.value} title={L.undoTitle}>
             {L.undo}
           </button>
@@ -158,8 +188,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
           <button
             class="primary"
             onClick={() => void save()}
-            disabled={!s || saving || s.loading.value}
-            title={!canWrite ? L.downloadTitle : target ? L.saveAsTitle(target) : L.saveTitle}
+            disabled={!s || saving || s.loading.value || !dirty}
+            title={!dirty ? L.nothingToSave : !canWrite ? L.downloadTitle : target ? L.saveAsTitle(target) : L.saveTitle}
           >
             {saving ? L.saving : canWrite ? L.save : L.download}
           </button>
@@ -232,6 +262,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
         </p>
       )}
       <div class="song-body">
+        {showOriginal && <OriginalPane path={path} onClose={() => setShowOriginal(false)} />}
         <div class={`score-scroll ${input ? 'edit-inputting' : ''}`} ref={scrollRef}>
           {(!s || s.loading.value) && <div class="overlay">{L.loading}</div>}
           {s?.error.value && <div class="notice error">{t().song.error(s.error.value)}</div>}
@@ -240,7 +271,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
             <div ref={overlayRef} class="edit-overlay" aria-hidden="true" />
           </div>
         </div>
-        {s && <EditorPanel s={s} />}
+        {s && (panelOpen ? <EditorPanel s={s} onFold={() => foldPanel(false)} /> : <EditorRail s={s} onOpen={() => foldPanel(true)} />)}
       </div>
     </div>
   );
@@ -250,7 +281,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
  * The model change behind each editing action (moving the selection is not one). `input` is the length of new
  * notes while note input is on (letters then write a new note), else null (letters change the selected note).
  */
-function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape'>, input: Duration | null): Edit {
+function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original'>, input: Duration | null): Edit {
   return (score, sel) => {
     const beat = beatAt(score, sel)!;
     const staff = beat.voice.bar.staff;

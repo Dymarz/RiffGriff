@@ -1,7 +1,9 @@
-// The editor's side panel: what is selected, bars that don't add up (with a jump to them), and the keys.
+// The editor's side panel: what is selected, bars that don't add up (with a jump to them), and the keys. It folds to
+// a slim rail like the player's side panel (kept per device).
 import type { EditorSession } from '../../lib/editor';
 import { DURATIONS, beatAt, keyAt, noteAt, pitchName, pitchOf, refOfBeat } from '../../lib/edit';
 import { t } from '../../lib/i18n';
+import { PanelIcon } from '../song/SidePanel';
 
 /** 4.5 → "4½", 0.5 → "½", 3 → "3": lengths in quarter notes as people say them. */
 export function beats(n: number): string {
@@ -11,7 +13,7 @@ export function beats(n: number): string {
   return `${whole || !frac ? whole : ''}${frac}`;
 }
 
-export function EditorPanel({ s }: { s: EditorSession }) {
+export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => void }) {
   const L = t().editor;
   void s.revision.value;
   const score = s.score;
@@ -30,7 +32,12 @@ export function EditorPanel({ s }: { s: EditorSession }) {
   return (
     <aside class="edit-panel">
       <section>
-        <h2>{L.selected}</h2>
+        <div class="edit-panel-head">
+          <h2>{L.selected}</h2>
+          <button class="icon" onClick={onFold} aria-label={t().song.panelHide} title={t().song.panelHide}>
+            <PanelIcon />
+          </button>
+        </div>
         {!beat || !sel || !score ? (
           <p class="muted">{L.noSelection}</p>
         ) : (
@@ -76,6 +83,24 @@ export function EditorPanel({ s }: { s: EditorSession }) {
         </dl>
         <p class="muted small">{L.lossNote}</p>
       </section>
+    </aside>
+  );
+}
+
+/** The folded panel: a rail with the unfold button and, if there are any, the number of bars that don't add up. */
+export function EditorRail({ s, onOpen }: { s: EditorSession; onOpen: () => void }) {
+  const L = t().editor;
+  const n = s.problems.value.length;
+  return (
+    <aside class="panel-rail" aria-label={t().song.panelShow}>
+      <button class="icon" onClick={onOpen} aria-label={t().song.panelShow} title={t().song.panelShow}>
+        <PanelIcon />
+      </button>
+      {n > 0 && (
+        <button class="icon rail-entry edit-rail-bad" onClick={onOpen} aria-label={L.hints} title={L.hints}>
+          !<span class="count">{n}</span>
+        </button>
+      )}
     </aside>
   );
 }
