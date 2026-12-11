@@ -51,6 +51,7 @@ export function SongView({ path, sectionId }: { path: string; sectionId?: string
   useEffect(() => {
     if (!file || !hostRef.current || !scrollRef.current) return;
     const p = new TabPlayer(hostRef.current, scrollRef.current, loadScoreScale(phone));
+    if (import.meta.env.DEV) (window as unknown as { __player: TabPlayer }).__player = p; // for browser tests
     const initial = library.value.songs[path]?.lastPractice;
     // Opened from Today with a section: start right there, at its last tempo.
     const section = sectionId ? library.value.songs[path]?.sections?.find((s) => s.id === sectionId) : undefined;

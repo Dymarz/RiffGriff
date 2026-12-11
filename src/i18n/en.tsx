@@ -1193,6 +1193,7 @@ export const en = {
     licenses: [
       'alphaTab: tab rendering and playback',
       'Sonivox soundfont',
+      'GeneralUser GS soundfont: the guitars',
       'Bravura music font',
       'PDF.js: sheet music PDFs, with its fonts and decoders',
       'Preact and Preact Signals',

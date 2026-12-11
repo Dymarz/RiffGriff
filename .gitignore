@@ -20,6 +20,8 @@ public/font/
 public/soundfont/
 # Copied from node_modules/pdfjs-dist by vite.config.ts
 public/pdfjs/
+# Download of GeneralUser GS for scripts/soundfont/guitar_packs.py
+scripts/soundfont/.cache/
 # Python cache (scripts/screenshots.py)
 __pycache__/
 # The demo library the app ships (self-written or public domain, built by scripts/demo_files.py)
