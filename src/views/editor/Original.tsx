@@ -1,12 +1,17 @@
-// The original beside the notation editor: one or more photos and PDFs from the library, shown as one run of pages
-// (remembered per song, with page and zoom), or files from the computer for this visit only. Larger than the pane,
-// a page is dragged to pan; Ctrl + wheel zooms, PageUp/PageDown turn pages.
+// The original beside the notation editor: one or more photos and PDFs, shown as one run of pages. Either from the
+// library (remembered per song in library.json, with page and zoom) or from anywhere on the computer (Chrome/Edge
+// remember those per device, lib/originalfiles.ts; other browsers show them for the visit only). Larger than the
+// pane, a page is dragged to pan; Ctrl + wheel zooms, PageUp/PageDown turn pages.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, fileTypeLabel, type LibraryKey, type OriginalRef } from '../../lib/library';
 import { originalCandidates, originalPaths, pagePart, togglePart } from '../../lib/original';
 import { openSheet, type SheetDoc } from '../../lib/sheet';
 import type { FileRef } from '../../lib/sources/folder';
-import { files, library, pageFiles } from '../../lib/store';
+import { files, folder, library, pageFiles } from '../../lib/store';
+import {
+  accessState, canRememberFiles, forgetLocalOriginal, loadLocalOriginal, pickOriginalFiles, requestAccess, saveLocalOriginal,
+  type LocalOriginal,
+} from '../../lib/originalfiles';
 import { patchSong } from '../../lib/actions';
 import { t } from '../../lib/i18n';
 import { useSize } from '../hooks';
@@ -30,13 +35,35 @@ const libraryPart = (k: LibraryKey): Part => ({
   kind: k,
 });
 
+const handlePart = (h: FileSystemFileHandle, i: number): Part => ({ id: `file:${i}:${h.name}`, title: h.name, refs: [h], kind: h.name });
+
 export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () => void }) {
   const L = t().editor.original;
+  const f = folder.value;
   const saved = library.value.songs[path]?.original;
   const paths = originalPaths(saved, (k) => files.value.has(k));
-  const [local, setLocal] = useState<Part[] | null>(null);
-  const [picking, setPicking] = useState(paths.length === 0);
+  // Files from the computer remembered on this device: undefined while loading, null if none.
+  const [remembered, setRemembered] = useState<LocalOriginal | null | undefined>(undefined);
+  const [access, setAccess] = useState<'granted' | 'prompt'>('granted');
+  // Files from the computer in browsers that can't remember them: this visit only.
+  const [visit, setVisit] = useState<Part[] | null>(null);
+  const [picking, setPicking] = useState(false);
   const [width, setWidth] = useState(() => Number(localStorage.getItem(WIDTH_KEY)) || Math.round(window.innerWidth * 0.38));
+
+  useEffect(() => {
+    if (!f || !canRememberFiles()) return setRemembered(null);
+    let live = true;
+    loadLocalOriginal(f, path)
+      .then(async (o) => {
+        if (!live) return;
+        if (o?.handles?.length) setAccess(await accessState(o.handles));
+        setRemembered(o?.handles?.length ? o : null);
+      })
+      .catch(() => live && setRemembered(null));
+    return () => {
+      live = false;
+    };
+  }, [f, path]);
 
   // Drag the edge to resize; the width is kept per device.
   const startResize = (e: PointerEvent) => {
@@ -55,33 +82,87 @@ export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () 
     el.addEventListener('pointerup', up);
   };
 
+  /** Photos/PDFs of the library: stored in library.json; files remembered from the computer are let go. */
   const pick = (list: LibraryKey[]) => {
-    setLocal(null);
+    setVisit(null);
+    if (f && remembered) void forgetLocalOriginal(f, path);
+    setRemembered(null);
     // The same parts keep page and zoom; other ones start at page 1.
     const same = list.join('\n') === paths.join('\n');
     patchSong(path, { original: same && saved ? { ...saved, paths: list } : { paths: list, ...(saved?.zoom ? { zoom: saved.zoom } : {}) } });
     setPicking(false);
   };
-  const pickLocal = (fs: File[]) => {
-    setLocal(fs.map((f, i) => ({ id: `local:${i}:${f.name}`, title: f.name, refs: [{ name: f.name, getFile: async () => f }], kind: f.name })));
+  /** Files from anywhere on the computer: remembered on this device (Chrome/Edge); the library's choice goes. */
+  const pickComputer = async () => {
+    const handles = await pickOriginalFiles(L.fileTypes);
+    if (!handles.length || !f) return;
+    const o: LocalOriginal = { handles, ...(remembered?.zoom ? { zoom: remembered.zoom } : {}) };
+    await saveLocalOriginal(f, path, o);
+    if (saved) patchSong(path, { original: undefined });
+    setVisit(null);
+    setAccess('granted');
+    setRemembered(o);
     setPicking(false);
   };
+  const pickVisit = (fs: File[]) => {
+    setVisit(fs.map((file, i) => ({ id: `visit:${i}:${file.name}`, title: file.name, refs: [{ name: file.name, getFile: async () => file }], kind: file.name })));
+    setPicking(false);
+  };
+  const allow = async () => {
+    if (remembered && (await requestAccess(remembered.handles))) setAccess('granted');
+  };
 
-  const parts = local ?? paths.map(libraryPart);
+  const fromComputer = !visit && remembered ? remembered : null;
+  const parts = visit ?? (fromComputer ? fromComputer.handles.map(handlePart) : paths.map(libraryPart));
+  let body;
+  if (remembered === undefined) body = <p class="muted small edit-original-msg">{t().editor.loading}</p>;
+  else if (picking || parts.length === 0)
+    body = (
+      <Picker
+        path={path}
+        current={fromComputer || visit ? [] : paths}
+        onPick={pick}
+        onComputer={canRememberFiles() && f ? pickComputer : null}
+        onVisit={pickVisit}
+        onCancel={parts.length ? () => setPicking(false) : onClose}
+      />
+    );
+  else if (fromComputer && access === 'prompt')
+    body = (
+      <div class="edit-original-pick">
+        <div class="edit-original-bar">
+          <strong>{L.title}</strong>
+          <button class="link" onClick={onClose} aria-label={L.close} title={L.close}>✕</button>
+        </div>
+        <p>{L.askAccess(fromComputer.handles.length)}</p>
+        <button class="primary" onClick={() => void allow()}>{L.allow}</button>
+        <button onClick={() => setPicking(true)}>{L.change}</button>
+      </div>
+    );
+  else
+    body = (
+      <Viewer
+        key={parts.map((p) => p.id).join('\n')}
+        parts={parts}
+        view={visit ? { paths: [] } : fromComputer ? { paths: [], page: fromComputer.page, zoom: fromComputer.zoom } : (saved ?? { paths })}
+        onView={
+          visit
+            ? () => {}
+            : fromComputer
+              ? (v) => {
+                  const o = { ...fromComputer, ...(v.page ? { page: v.page } : {}), ...(v.zoom ? { zoom: v.zoom } : {}) };
+                  setRemembered(o);
+                  if (f) void saveLocalOriginal(f, path, o);
+                }
+              : (v) => patchSong(path, { original: { ...(saved ?? {}), paths, ...v } })
+        }
+        onChange={() => setPicking(true)}
+        onClose={onClose}
+      />
+    );
   return (
     <section class="edit-original" style={{ width: `${clampWidth(width)}px` }} aria-label={L.title}>
-      {picking || parts.length === 0 ? (
-        <Picker path={path} current={local ? [] : paths} onPick={pick} onLocal={pickLocal} onCancel={parts.length ? () => setPicking(false) : onClose} />
-      ) : (
-        <Viewer
-          key={parts.map((p) => p.id).join('\n')}
-          parts={parts}
-          view={local ? { paths: [] } : (saved ?? { paths })}
-          onView={local ? () => {} : (v) => patchSong(path, { original: { ...(saved ?? {}), paths, ...v } })}
-          onChange={() => setPicking(true)}
-          onClose={onClose}
-        />
-      )}
+      {body}
       <div class="edit-original-edge" role="separator" aria-orientation="vertical" title={L.resize} onPointerDown={startResize} />
     </section>
   );
@@ -92,11 +173,13 @@ function clampWidth(w: number) {
 }
 
 /** Tick one or more photos/PDFs; the order they are ticked in is the reading order (shown as numbers). */
-function Picker({ path, current, onPick, onLocal, onCancel }: {
+function Picker({ path, current, onPick, onComputer, onVisit, onCancel }: {
   path: LibraryKey;
   current: LibraryKey[];
   onPick: (list: LibraryKey[]) => void;
-  onLocal: (fs: File[]) => void;
+  /** Pick files anywhere and remember them (null: this browser can't, so `onVisit` is used). */
+  onComputer: (() => Promise<void>) | null;
+  onVisit: (fs: File[]) => void;
   onCancel: () => void;
 }) {
   const L = t().editor.original;
@@ -135,11 +218,13 @@ function Picker({ path, current, onPick, onLocal, onCancel }: {
         })}
         {all.length === 0 && <li class="muted small">{L.none}</li>}
       </ul>
-      <button class="primary" disabled={chosen.length === 0} onClick={() => onPick(chosen)}>
-        {L.use(chosen.length)}
-      </button>
-      <button onClick={() => input.current?.click()}>{L.fromComputer}</button>
-      <p class="muted small">{L.fromComputerHint}</p>
+      {all.length > 0 && (
+        <button class="primary" disabled={chosen.length === 0} onClick={() => onPick(chosen)}>
+          {L.use(chosen.length)}
+        </button>
+      )}
+      <button class={all.length === 0 ? 'primary' : ''} onClick={() => (onComputer ? void onComputer() : input.current?.click())}>{L.fromComputer}</button>
+      <p class="muted small">{onComputer ? L.fromComputerRemembered : L.fromComputerHint}</p>
       <input
         ref={input}
         type="file"
@@ -148,7 +233,7 @@ function Picker({ path, current, onPick, onLocal, onCancel }: {
         hidden
         onChange={(e) => {
           const fs = [...((e.target as HTMLInputElement).files ?? [])];
-          if (fs.length) onLocal(fs);
+          if (fs.length) onVisit(fs);
         }}
       />
     </div>
@@ -181,7 +266,7 @@ function Viewer({ parts, view, onView, onChange, onClose }: {
         const total = ds.reduce((n, d) => n + d.numPages, 0);
         setPage((p) => Math.min(Math.max(1, p), total));
       })
-      .catch((e: Error) => setError(e.message));
+      .catch((e: Error) => setError(e.name === 'NotFoundError' ? L.moved : L.error(e.message)));
     return () => {
       cancelled = true;
       loaded.forEach((d) => d.destroy());
@@ -270,7 +355,7 @@ function Viewer({ parts, view, onView, onChange, onClose }: {
         <button class="link" onClick={onClose} aria-label={L.close} title={L.close}>✕</button>
       </div>
       <div class="edit-original-scroll" ref={scrollRef} onPointerDown={pan} onWheel={wheel}>
-        {error && <p class="notice error">{L.error(error)}</p>}
+        {error && <p class="notice error">{error}</p>}
         {!docs && !error && <p class="muted small">{t().editor.loading}</p>}
         {docs && at && <Page doc={docs[at.part]} page={at.page} width={Math.max(0, size.width - 2) * zoom} />}
       </div>

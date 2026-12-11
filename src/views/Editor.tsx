@@ -6,6 +6,7 @@ import { displayTitle, isTabFile, type LibraryKey } from '../lib/library';
 import { files, folder, library, saveTabFile } from '../lib/store';
 import { editHref, songHref } from '../lib/router';
 import { EditorSession, type Edit } from '../lib/editor';
+import { canRememberFiles, loadLocalOriginal } from '../lib/originalfiles';
 import type * as alphaTab from '@coderline/alphatab';
 
 type Duration = alphaTab.model.Duration;
@@ -35,6 +36,18 @@ export function EditorView({ path }: { path: LibraryKey }) {
   const [session, setSession] = useState<EditorSession | null>(null);
   const [saving, setSaving] = useState(false);
   const [showOriginal, setShowOriginal] = useState(() => !!song?.original);
+  // Files remembered from outside the folder (this device) open the original too.
+  useEffect(() => {
+    const f = folder.value;
+    if (song?.original || !f || !canRememberFiles()) return;
+    let live = true;
+    loadLocalOriginal(f, path)
+      .then((o) => live && o?.handles?.length && setShowOriginal(true))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [path]);
   const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem(PANEL_KEY) !== 'folded');
   const foldPanel = (open: boolean) => {
     setPanelOpen(open);
