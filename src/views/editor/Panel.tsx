@@ -1,6 +1,9 @@
-// The editor's side panel: what is selected, bars that don't add up (with a jump to them), and the keys. It folds to
-// a slim rail like the player's side panel (kept per device).
-import type { EditorSession } from '../../lib/editor';
+// The editor's side panel: what is selected (a note or marked bars), what can be done with its bars, bars that don't
+// add up (with a jump to them), and the keys (foldable). It folds to a slim rail like the player's side panel (kept per
+// device).
+import { useState } from 'preact/hooks';
+import { type EditorSession, barClipboard } from '../../lib/editor';
+import type { EditAction } from '../../lib/editkeys';
 import { DURATIONS, beatAt, keyAt, noteAt, pitchName, pitchOf, refOfBeat } from '../../lib/edit';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
@@ -13,7 +16,10 @@ export function beats(n: number): string {
   return `${whole || !frac ? whole : ''}${frac}`;
 }
 
-export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => void }) {
+/** Open or folded key list, per device. */
+const KEYS_KEY = 'riffgriff.editKeys';
+
+export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () => void; run: (a: EditAction) => void }) {
   const L = t().editor;
   void s.revision.value;
   const score = s.score;
@@ -23,6 +29,8 @@ export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => voi
   const d = beat ? DURATIONS.indexOf(beat.duration as (typeof DURATIONS)[number]) : -1;
   const length = beat ? `${d >= 0 ? L.durations[d] : `1/${beat.duration}`}${beat.dots ? ` ${L.dot.toLowerCase()}` : ''}` : '';
   const problems = s.problems.value;
+  const range = s.range.value;
+  const [keysOpen, setKeysOpen] = useState(() => localStorage.getItem(KEYS_KEY) !== 'folded');
 
   const jump = (bar: number, voice: number) => {
     const b = score?.tracks[s.trackIndex.value]?.staves[0]?.bars[bar]?.voices[voice]?.beats[0];
@@ -38,7 +46,12 @@ export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => voi
             <PanelIcon />
           </button>
         </div>
-        {!beat || !sel || !score ? (
+        {range ? (
+          <p class="edit-note edit-note-bars">
+            <strong>{L.bars.range(range.from + 1, range.to + 1)}</strong>
+            <span class="muted">{L.bars.marked(range.to - range.from + 1)}</span>
+          </p>
+        ) : !beat || !sel || !score ? (
           <p class="muted">{L.noSelection}</p>
         ) : (
           <>
@@ -52,6 +65,7 @@ export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => voi
           </>
         )}
       </section>
+      {sel && score && <BarTools s={s} run={run} />}
       <section>
         <h2>{L.hints}</h2>
         {problems.length === 0 ? (
@@ -69,8 +83,18 @@ export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => voi
           </ul>
         )}
       </section>
-      <section>
-        <h2>{L.keys}</h2>
+      <details
+        class="edit-keys-box"
+        open={keysOpen}
+        onToggle={(e) => {
+          const open = (e.currentTarget as HTMLDetailsElement).open;
+          setKeysOpen(open);
+          localStorage.setItem(KEYS_KEY, open ? 'open' : 'folded');
+        }}
+      >
+        <summary>
+          <h2>{L.keys}</h2>
+        </summary>
         <dl class="edit-keys">
           {L.keyList.map(([k, what]) => (
             <div key={k}>
@@ -82,8 +106,47 @@ export function EditorPanel({ s, onFold }: { s: EditorSession; onFold: () => voi
           ))}
         </dl>
         <p class="muted small">{L.lossNote}</p>
-      </section>
+      </details>
     </aside>
+  );
+}
+
+/** What can be done with the marked bars (or the selected note's bar): copy, paste, insert, delete. */
+function BarTools({ s, run }: { s: EditorSession; run: (a: EditAction) => void }) {
+  const L = t().editor.bars;
+  const bars = s.marked();
+  const clip = barClipboard.value;
+  if (!bars) return null;
+  const n = clip?.masterBars.length ?? 0;
+  const tool = (a: EditAction, label: string, title: string, cls = '', disabled = false) => (
+    <button class={cls} title={title} disabled={disabled} onClick={() => run(a)}>
+      {label}
+    </button>
+  );
+  return (
+    <section class="edit-bars">
+      {!s.range.value && <h2>{L.one(bars.from + 1)}</h2>}
+      <div class="edit-bar-tools">
+        {tool('copy', L.copy, L.copyTitle)}
+        {tool('cut', L.cut, L.cutTitle)}
+        {tool('paste', L.paste, n ? L.pasteTitle(n, bars.to + 1) : L.nothingCopied, '', !n)}
+        {tool('deleteBars', L.remove, L.removeTitle, 'danger')}
+        {tool('barBefore', `+ ${L.before}`, L.beforeTitle)}
+        {tool('barAfter', `+ ${L.after}`, L.afterTitle)}
+      </div>
+      <p class="muted small">
+        {n > 0 ? (
+          <>
+            {L.clip(n)} ·{' '}
+            <button class="link" title={L.overwriteTitle(bars.from + 1)} onClick={() => run('overwrite')}>
+              {L.overwrite}
+            </button>
+          </>
+        ) : (
+          !s.range.value && L.markHint
+        )}
+      </p>
+    </section>
   );
 }
 

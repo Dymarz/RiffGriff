@@ -126,7 +126,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -214,6 +214,14 @@ npm run preview    # serve dist/ on :4173
   Bar checking (key K, `views/editor/CheckStrip.tsx`, logic `lib/barcheck.ts`): checked bars per song as `checkedBars`
   (0-based master bar indexes); Enter ticks the selected bar and jumps to the next unchecked one. The session draws
   the frame and ticks from the staff's bar bounds (a master bar's bounds also span tempo marks above the staff).
+  Whole bars (`lib/bars.ts`, panel section `BarTools` in `views/editor/Panel.tsx`): copy / cut / paste (after the marked
+  bars) / overwrite / empty bar before or after / delete, always in every track. They work on alphaTab's JSON form
+  (`JsonConverter`, nested Maps) and build a new Score (`EditorSession.restructure`); copies get fresh ids via
+  `new alphaTab.model.Bar().id` etc. (the GP7 writer links bars, voices, beats and notes by id). Marking: `anchor` +
+  selection (`range`), Shift+←/→ by beat, Ctrl+Shift by bar, Shift-click; the clipboard is `barClipboard` (all tracks).
+  Data kept per bar follows via `lib/barmap.ts`: every history entry has bar ids; on saving into the folder
+  `moveSongBars` moves `checkedBars`, sections and the last loop (not for downloads or "saved as"). Ticks set while
+  bars moved and the file is unsaved wait in `EditorSession.pendingTicks` (by bar id).
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

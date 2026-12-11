@@ -4,6 +4,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { displayTitle, isTabFile, type LibraryKey } from '../lib/library';
 import { files, folder, library, saveTabFile } from '../lib/store';
+import { patchSong } from '../lib/actions';
+import { moveSongBars } from '../lib/barmap';
+import { type BarAction, barAction } from './editor/barAction';
 import { editHref, songHref } from '../lib/router';
 import { EditorSession, type Edit } from '../lib/editor';
 import { canRememberFiles, loadLocalOriginal } from '../lib/originalfiles';
@@ -88,10 +91,20 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (!session.dirty.value) return showToast(L.nothingToSave);
     setSaving(true);
     try {
+      const map = session.barMap();
+      const ticks = session.pendingTickBars();
       const r = await saveTabFile(path, session.bytes());
       session.markSaved();
       const name = r.path.split('/').pop()!;
-      showToast(r.downloaded ? L.downloaded(name) : r.path === path ? L.saved(name) : L.savedAs(name));
+      let note = '';
+      // The file in the folder changed: checked bars, sections and the loop follow its bars.
+      const entry = library.value.songs[path];
+      if (!r.downloaded && r.path === path && entry && (map || ticks)) {
+        const moved = map ? moveSongBars(entry, map, ticks ?? undefined) : { patch: { checkedBars: ticks! }, removed: 0 };
+        patchSong(path, moved.patch);
+        if (moved.removed) note = ` ${L.bars.sectionsRemoved(moved.removed)}`;
+      }
+      showToast((r.downloaded ? L.downloaded(name) : r.path === path ? L.saved(name) : L.savedAs(name)) + note);
       // A new .gp file next to an older format: keep editing that one (it holds the changes now).
       if (!r.downloaded && r.path !== path) location.hash = editHref(r.path);
     } catch (e) {
@@ -107,7 +120,10 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'redo') return session.redo();
     if (a === 'save') return void save();
     if (a === 'input') return session.setInputMode(!session.inputMode.value);
-    if (a === 'escape') return session.setInputMode(false);
+    if (a === 'escape') return void (session.unmark() || session.setInputMode(false));
+    if (a === 'extendPrev' || a === 'extendNext') return session.extend(a === 'extendNext' ? 1 : -1, false);
+    if (a === 'extendBarPrev' || a === 'extendBarNext') return session.extend(a === 'extendBarNext' ? 1 : -1, true);
+    if (a === 'copy' || a === 'cut' || a === 'paste' || a === 'overwrite' || a === 'deleteBars' || a === 'barBefore' || a === 'barAfter') return barAction(session, a);
     if (a === 'original') return setShowOriginal((v) => !v);
     if (a === 'zoomIn' || a === 'zoomOut') return session.zoom(a === 'zoomIn' ? 1 : -1);
     if (a === 'check') return check.toggle();
@@ -128,6 +144,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
     const onKey = (e: KeyboardEvent) => {
       const a = editAction(e);
       if (a === null) return;
+      // Text marked on the page (e.g. in the panel) is copied as usual.
+      if ((a === 'copy' || a === 'cut') && window.getSelection()?.toString()) return;
       e.preventDefault();
       run(a);
     };
@@ -296,7 +314,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
             <div ref={overlayRef} class="edit-overlay" aria-hidden="true" />
           </div>
         </div>
-        {s && (panelOpen ? <EditorPanel s={s} onFold={() => foldPanel(false)} /> : <EditorRail s={s} onOpen={() => foldPanel(true)} />)}
+        {s && (panelOpen ? <EditorPanel s={s} onFold={() => foldPanel(false)} run={run} /> : <EditorRail s={s} onOpen={() => foldPanel(true)} />)}
       </div>
     </div>
   );
@@ -306,7 +324,13 @@ export function EditorView({ path }: { path: LibraryKey }) {
  * The model change behind each editing action (moving the selection is not one). `input` is the length of new
  * notes while note input is on (letters then write a new note), else null (letters change the selected note).
  */
-function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original' | 'zoomIn' | 'zoomOut' | 'check' | 'barOk' | 'barNotOk'>, input: Duration | null): Edit {
+type NoteEdit = Exclude<
+  EditAction,
+  | 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original' | 'zoomIn' | 'zoomOut' | 'check' | 'barOk'
+  | 'barNotOk' | 'extendPrev' | 'extendNext' | 'extendBarPrev' | 'extendBarNext' | BarAction
+>;
+
+function edits(a: NoteEdit, input: Duration | null): Edit {
   return (score, sel) => {
     const beat = beatAt(score, sel)!;
     const staff = beat.voice.bar.staff;
