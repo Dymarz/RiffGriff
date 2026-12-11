@@ -73,7 +73,17 @@ export interface SongEntry {
   metronome?: MetronomeSettings; // sheet music: metronome tempo and beats per bar
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first
+  original?: OriginalRef; // tabs: the photo or PDF the notation editor shows beside the score
   [unknown: string]: unknown; // fields written by newer versions are preserved
+}
+
+/** The original (photo, photo folder or PDF in the library) a tab is checked against in the editor. */
+export interface OriginalRef {
+  path: LibraryKey;
+  /** Page shown last (1-based). */
+  page?: number;
+  /** Zoom relative to the pane's width (1 = page as wide as the pane). */
+  zoom?: number;
 }
 
 export interface Session {

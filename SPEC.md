@@ -184,7 +184,10 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
 - **Speichern:** alphaTab schreibt nur Guitar Pro 7. Eine `.gp` wird überschrieben, das Original vorher einmal nach
   `.riffgriff/originals/<pfad>` kopiert; `.gp3/.gp4/.gp5/.gpx` werden als `.gp` daneben gespeichert (Original
   bleibt). Firefox, Safari und die Demo laden die `.gp` herunter.
-- **Stufe H (nächster PR):** „Original daneben“: ein Foto/PDF aus der Bibliothek links neben den Noten, pro Song gemerkt.
+- **Stufe H (umgesetzt):** „Original“ (Knopf im Kopf, Taste O): ein Foto, Fotoordner oder PDF aus der Bibliothek
+  links neben den Noten, pro Song gemerkt (`original`: Pfad, Seite, Zoom). Vorschläge: gleicher Ordner, dann
+  gemeinsame Wörter im Titel. Alternativ eine Datei vom Computer, nur für den Besuch. Blättern (Bild ↑/↓), Zoom
+  (−/+, Strg + Mausrad), Ziehen verschiebt; die Breite lässt sich am Rand ziehen (pro Gerät).
 - **Stufe I:** „Takte prüfen“: Fortschritt pro Takt (✓), Enter = Takt stimmt, „Nächster Fehler“.
 - Später: Note in die andere Stimme verschieben, Bindebögen, Fingersätze, Wiedergabe im Editor, Tab-Eingabe (Konzept B
   „Länge pro Note“).

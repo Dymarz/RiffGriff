@@ -16,6 +16,7 @@ describe('editAction', () => {
     expect(key('C', { shiftKey: true })).toEqual({ letter: 'C', add: true });
     expect(key('h')).toEqual({ letter: 'B', add: false }); // German name of B
     expect(key('n')).toBe('input');
+    expect(key('o')).toBe('original');
     expect(key('Escape')).toBe('escape');
     expect(key('x')).toBeNull();
     expect(key('4')).toEqual({ duration: 3 });

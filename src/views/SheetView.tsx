@@ -7,7 +7,7 @@ import { displayTitle, isImageFile, isPhotoGroup, type PdfViewSettings } from '.
 import { openSheet, type SheetDoc } from '../lib/sheet';
 import { files, library, pageFiles } from '../lib/store';
 import { patchSong } from '../lib/actions';
-import { PHONE, useMedia, usePracticeTimer, useShortcuts } from './hooks';
+import { PHONE, useMedia, usePracticeTimer, useShortcuts, useSize } from './hooks';
 import { Drawer } from './Drawer';
 import { DrawerTabs, NotesPane, Row, Toggle } from './song/PhoneDrawer';
 import { StatusSelect, formatClock } from './common';
@@ -322,20 +322,6 @@ function fitWidth(
 function clampPage(p: number, pages: number, two: boolean): number {
   const last = two ? Math.max(1, pages - 1) : Math.max(1, pages);
   return Math.min(Math.max(1, p), last);
-}
-
-/** Size of an element, kept up to date. */
-function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ width: e.contentRect.width, height: e.contentRect.height }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, size] as const;
 }
 
 function PdfPage({ doc, page, width, onClick }: { doc: SheetDoc; page: number; width: number; onClick?: () => void }) {
