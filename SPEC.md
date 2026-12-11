@@ -192,7 +192,8 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   Geräten. Dann die Noten der Bibliothek (Vorschläge: gleicher Ordner, dann gemeinsame Wörter im Titel). Alternativ Fotos/PDFs von überall auf dem Rechner
   (Reihenfolge nach Dateiname): Chrome/Edge merken sie pro Gerät (Verweis im Browser, beim neuen Besuch fragt der
   Browser einmal nach; verschobene Dateien müssen neu gewählt werden), andere Browser nur für den Besuch. Die Seitenleiste rechts lässt sich wie im Player zu einer Leiste einklappen. Blättern (Bild ↑/↓), Zoom
-  (−/+, Strg + Mausrad), Ziehen verschiebt; die Breite lässt sich am Rand ziehen (pro Gerät).
+  (−/+, Strg + Mausrad), Ziehen verschiebt; die Breite lässt sich am Rand ziehen (pro Gerät). „Aufhellen“ wie in der
+  Notenansicht (Graustufen, mehr Kontrast), pro Gerät gemerkt.
 - **Stufe I:** „Takte prüfen“: Fortschritt pro Takt (✓), Enter = Takt stimmt, „Nächster Fehler“.
 - Später: Note in die andere Stimme verschieben, Bindebögen, Fingersätze, Wiedergabe im Editor, Tab-Eingabe (Konzept B
   „Länge pro Note“).

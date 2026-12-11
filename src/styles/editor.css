@@ -182,6 +182,7 @@
 }
 .edit-original-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.6rem;
@@ -192,7 +193,7 @@
   min-width: 2rem;
 }
 .edit-original-name {
-  flex: 1;
+  flex: 1 1 8rem;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -382,4 +383,11 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-fg, #fff);
+}
+/* "Brighten", the same filter as the sheet music view's. */
+.edit-original-scroll.clean canvas {
+  filter: grayscale(1) contrast(1.4) brightness(1.1);
+}
+.edit-original-bar .edit-original-clean {
+  white-space: nowrap;
 }

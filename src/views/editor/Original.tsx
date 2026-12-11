@@ -19,6 +19,8 @@ import { t } from '../../lib/i18n';
 import { useSize } from '../hooks';
 
 const WIDTH_KEY = 'riffgriff.editOriginalWidth';
+/** "Brighten" (greyscale, more contrast: the paper turns white), per device: usually all photos are alike. */
+const CLEAN_KEY = 'riffgriff.editOriginalClean';
 const MIN_WIDTH = 240;
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
 
@@ -334,6 +336,11 @@ function Viewer({ parts, view, onView, onChange, onClose }: {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(view.page ?? 1);
   const [zoom, setZoom] = useState(view.zoom ?? 1);
+  const [clean, setClean] = useState(() => localStorage.getItem(CLEAN_KEY) === '1');
+  const toggleClean = () => {
+    localStorage.setItem(CLEAN_KEY, clean ? '0' : '1');
+    setClean(!clean);
+  };
   const [scrollRef, size] = useSize<HTMLDivElement>();
 
   // Opens all parts once (the pane is keyed by them).
@@ -434,9 +441,12 @@ function Viewer({ parts, view, onView, onChange, onClose }: {
           <button class="small" onClick={() => zoomTo(1)} title={L.fitWidth}>{Math.round(zoom * 100)} %</button>
           <button onClick={() => zoomBy(1)} aria-label={L.zoomIn} title={L.zoomIn}>+</button>
         </span>
+        <button class={`edit-original-clean ${clean ? 'active' : ''}`} aria-pressed={clean} onClick={toggleClean} title={t().sheet.cleanTitle}>
+          {t().sheet.cleanUp}
+        </button>
         <button class="link" onClick={onClose} aria-label={L.close} title={L.close}>✕</button>
       </div>
-      <div class="edit-original-scroll" ref={scrollRef} onPointerDown={pan} onWheel={wheel}>
+      <div class={`edit-original-scroll ${clean ? 'clean' : ''}`} ref={scrollRef} onPointerDown={pan} onWheel={wheel}>
         {error && <p class="notice error">{error}</p>}
         {!docs && !error && <p class="muted small">{t().editor.loading}</p>}
         {docs && at && <Page doc={docs[at.part]} page={at.page} width={Math.max(0, size.width - 2) * zoom} />}

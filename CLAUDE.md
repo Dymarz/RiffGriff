@@ -207,8 +207,8 @@ npm run preview    # serve dist/ on :4173
   go into `original.paths` like library keys. Or files from anywhere on the computer: Chrome/Edge keep their
   `FileSystemFileHandle`s per device in IndexedDB (`lib/originalfiles.ts`, key per folder + song; the browser asks
   for read access again on a new visit, a moved file throws `NotFoundError`); other browsers show them for the visit
-  only. In browser tests stub `showOpenFilePicker` with OPFS file handles. Pane width and the side panel's fold
-  (`riffgriff.editPanel`) are per device.
+  only. In browser tests stub `showOpenFilePicker` with OPFS file handles. Pane width, "Brighten" (the sheet view's
+  CSS filter, `riffgriff.editOriginalClean`) and the side panel's fold (`riffgriff.editPanel`) are per device.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
