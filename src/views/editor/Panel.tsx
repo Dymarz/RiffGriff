@@ -8,6 +8,7 @@ import { refOfBeat } from '../../lib/edit';
 import { BeatNotes } from './BeatNotes';
 import { RepeatTools } from './RepeatTools';
 import { TupletRow } from './TupletRow';
+import { ArcRow } from './ArcRow';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
 
@@ -60,6 +61,7 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
           <BeatNotes s={s} />
         )}
         {sel && score && (!range || inBar) && <TupletRow s={s} />}
+        {sel && score && <ArcRow s={s} />}
       </section>
       {sel && score && <BarTools s={s} run={run} />}
       {sel && score && <RepeatTools s={s} />}

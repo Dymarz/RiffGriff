@@ -62,6 +62,8 @@ describe('editAction', () => {
     expect(key('s', { ctrlKey: true })).toBe('save');
     expect(key('v')).toBe('switchVoice');
     expect(key('t')).toBe('tuplet');
+    expect(key('l')).toBe('tie');
+    expect(key('L', { shiftKey: true })).toBe('slur');
     expect(key('V', { shiftKey: true })).toBe('noteToVoice');
   });
 
