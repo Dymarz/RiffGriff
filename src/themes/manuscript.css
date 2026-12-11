@@ -47,6 +47,8 @@
   button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.active { background: var(--mark); border-color: var(--fg); color: var(--fg); }
   .theme-select select, .save { border-color: var(--line); }
+  .folder-pill .save, .folder-pill .folder, .segmented button { border: 0; background: transparent; }
+  .segmented button.on { background: #fff; }
 
   .status-wishlist { --st: #5f6673; }
   .status-learning { --st: var(--accent); }

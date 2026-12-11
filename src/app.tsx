@@ -13,7 +13,7 @@ import { HistoryView } from './views/History';
 import { SheetView } from './views/SheetView';
 import { isSheetFile } from './lib/library';
 import { Logo } from './views/Logo';
-import { FolderIcon, LangSelect, ThemeSelect } from './views/Chrome';
+import { FolderPill, SettingsMenu } from './views/Chrome';
 import { t } from './lib/i18n';
 import { HeartIcon, InfoContent, InfoTabs, KOFI } from './views/Info';
 import { PHONE, useMedia } from './views/hooks';
@@ -68,19 +68,17 @@ export function App() {
             </a>
           </nav>
           <div class="spacer" />
-          <SaveIndicator browser={f.dataLocation === 'browser'} />
-          <a class="help-link support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
-            <HeartIcon />
-          </a>
-          <a class={`help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help}>
-            ?
-          </a>
-          <LangSelect />
-          <ThemeSelect />
-          <button class="folder" onClick={() => void closeFolder()} title={L.top.switchFolder}>
-            <FolderIcon />
-            {f.name}
-          </button>
+          <div class="top-tools">
+            <a class="support-link" href={KOFI} target="_blank" rel="noopener" title={L.top.support}>
+              <HeartIcon />
+              <span class="support-text">{L.top.supportLink}</span>
+            </a>
+            <a class={`top-icon help-link ${r.name === 'info' ? 'active' : ''}`} href="#/guide" title={L.top.help} aria-label={L.top.help}>
+              ?
+            </a>
+            <SettingsMenu />
+          </div>
+          <FolderPill name={f.name} browser={f.dataLocation === 'browser'} />
         </header>
       )}
       {/* The demo says so on every page but a song's, where the player needs the room. */}

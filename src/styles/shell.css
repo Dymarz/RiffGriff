@@ -61,23 +61,144 @@
   color: var(--fg);
   background: var(--bg3);
 }
-.help-link {
-  display: inline-grid;
-  place-items: center;
-  width: 1.8rem;
-  height: 1.8rem;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+/* right end of the top bar (app.tsx): support link, help, settings (Chrome.tsx), then the folder pill */
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   color: var(--muted);
+}
+.top-icon,
+.support-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.top-icon.help-link {
   font-weight: 700;
+  font-size: 1rem;
 }
-.help-link:hover,
-.help-link.active {
-  color: var(--fg);
-  border-color: var(--muted);
-}
+.top-icon:hover:not(:disabled),
+.top-icon.active,
 .support-link:hover {
+  color: var(--fg);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+.support-link .heart-icon {
   color: var(--accent);
+}
+.settings-menu {
+  position: relative;
+}
+.settings-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 40;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 17rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--bg2);
+  color: var(--fg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+}
+.settings-group {
+  display: grid;
+  gap: 0.35rem;
+}
+.settings-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--bg3);
+}
+.segmented button {
+  flex: 1;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.segmented button:hover:not(:disabled) {
+  color: var(--fg);
+}
+.segmented button.on {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.folder-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+}
+.folder-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+.folder-pill .folder {
+  color: var(--fg);
+  font-size: 0.9rem;
+  padding-right: 0.6rem;
+  max-width: 16rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.folder-pill .save {
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding-left: 0.6rem;
+  white-space: nowrap;
+}
+.folder-pill button:hover:not(:disabled) {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.folder-pill.save-saved .save svg {
+  color: var(--ok);
+}
+.folder-pill.save-error {
+  border-color: var(--danger);
+}
+.folder-pill.save-error .save {
+  color: var(--danger);
+}
+.pill-divider {
+  width: 1px;
+  height: 1rem;
+  background: var(--line);
 }
 .heart-icon {
   vertical-align: -0.15em;

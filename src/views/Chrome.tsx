@@ -1,6 +1,9 @@
 // Small pieces shared by the app's top bar and the start page.
 import { THEMES, normalizeTheme, setTheme, theme } from '../lib/theme';
+import { useState } from 'preact/hooks';
 import { LANGS, lang, normalizeLang, setLang, t } from '../lib/i18n';
+import { closeFolder, flush, saveState } from '../lib/store';
+import { useDismiss } from './hooks';
 
 export function ThemeSelect() {
   const L = t();
@@ -60,6 +63,77 @@ export function FolderIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </svg>
+  );
+}
+
+/** Top bar: language and theme behind a gear, as two rows of buttons. */
+export function SettingsMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss(open, () => setOpen(false));
+  const L = t().top;
+  return (
+    <div class="settings-menu" ref={ref}>
+      <button class={`top-icon ${open ? 'active' : ''}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} title={L.settings} aria-label={L.settings}>
+        <GearIcon />
+      </button>
+      {open && (
+        <div class="settings-popover" role="dialog" aria-label={L.settings}>
+          <Segmented label={L.language} options={LANGS.map((l) => [l.id, l.label])} value={lang.value} onPick={(v) => { const l = normalizeLang(v); if (l) setLang(l); }} />
+          <Segmented label={L.theme} options={THEMES.map((th) => [th.id, th.label])} value={theme.value} onPick={(v) => setTheme(normalizeTheme(v))} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Segmented({ label, options, value, onPick }: { label: string; options: [string, string][]; value: string; onPick: (v: string) => void }) {
+  return (
+    <div class="settings-group">
+      <span class="settings-label">{label}</span>
+      <div class="segmented" role="radiogroup" aria-label={label}>
+        {options.map(([id, name]) => (
+          <button key={id} role="radio" aria-checked={id === value} class={id === value ? 'on' : ''} onClick={() => onPick(id)}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Top bar: the open folder and its save state as one pill (saving writes into that folder). */
+export function FolderPill({ name, browser }: { name: string; browser: boolean }) {
+  const L = t().top;
+  const s = saveState.value;
+  return (
+    <div class={`folder-pill save-${s}`}>
+      <button class="folder" onClick={() => void closeFolder()} title={L.switchFolder}>
+        <FolderIcon />
+        {name}
+      </button>
+      <span class="pill-divider" aria-hidden="true" />
+      <button class="save" onClick={() => void flush()} title={browser ? L.saveTitleBrowser : L.saveTitle}>
+        {s === 'saved' && <CheckIcon />}
+        {L.save[s]}
+      </button>
+    </div>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
 }

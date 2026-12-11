@@ -317,6 +317,9 @@ npm run preview    # serve dist/ on :4173
 - Start page (`Start.tsx`): side panel with the open button, collapsed to a rail below 1200 px
   (`useSidePanel`). About pages live in `Info.tsx` (Why with the swipeable `FeatureTour`, Guide, Imprint);
   routes `#/why`, `#/guide`, `#/imprint`, `#/privacy` work with and without a folder (the `?` link in the top bar).
+- Top bar on a computer (app.tsx, parts in Chrome.tsx): nav left; right `top-tools` (♥ support text link, `?`, gear
+  `SettingsMenu` with language and theme as segmented buttons; later settings go there too), then `FolderPill`
+  (folder name = switch folder, save state = save now). Phones keep `LangSelect`/`ThemeSelect` in the drawer.
 - Screenshots for the tour are generated, never hand-made: build, start the preview, then
   `CHROMIUM=/usr/bin/chromium uv run --with playwright --with pillow scripts/screenshots.py` writes
   `public/screenshots/*.webp` (committed, precached). It loads the demo library (see "Demo" below) into OPFS,
