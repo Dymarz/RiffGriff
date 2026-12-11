@@ -1,10 +1,11 @@
-// Sound, accents and volume of the metronome that clicks along with tab playback.
+// Sound (the device's click kit), accents and volume of the metronome that clicks along with tab playback.
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { TabPlayer } from '../lib/player';
-import { TAB_ACCENTS, TAB_CLICK_SOUNDS } from '../lib/tabclick';
+import { TAB_ACCENTS } from '../lib/tabclick';
 import { t } from '../lib/i18n';
 import { useDismiss } from './hooks';
+import { ClickKitChips } from './ClickKitChips';
 
 /** `extra`: more settings at the top of the menu (the count-in on a computer). */
 export function TabClickOptions({ p, extra }: { p: TabPlayer; extra?: ComponentChildren }) {
@@ -20,16 +21,7 @@ export function TabClickOptions({ p, extra }: { p: TabPlayer; extra?: ComponentC
       {open && (
         <div class="metro-popover" role="dialog" aria-label={L.options}>
           {extra}
-          <section>
-            <h3>{L.sound}</h3>
-            <div class="chips">
-              {TAB_CLICK_SOUNDS.map((snd) => (
-                <button key={snd} class={s.sound === snd ? 'active' : ''} aria-pressed={s.sound === snd} onClick={() => p.setClickSettings({ ...s, sound: snd }, true)}>
-                  {L.sounds[snd]}
-                </button>
-              ))}
-            </div>
-          </section>
+          <ClickKitChips onPick={() => (p.kitPreview = true)} />
           <section>
             <h3>{L.accents}</h3>
             <div class="chips">

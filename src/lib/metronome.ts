@@ -13,6 +13,7 @@ export type AccentLevel = 0 | 1 | 2 | 3;
 /** Extra soft clicks per quarter note (x/4 only): none, eighths, triplets, sixteenths. */
 export type Subdivision = 1 | 2 | 3 | 4;
 export const SUBDIVISIONS: readonly Subdivision[] = [1, 2, 3, 4];
+/** Old per-piece sound choice, still read and kept in library.json; the sound now is the device's click kit (clickkit.ts). */
 export const CLICK_SOUNDS = ['click', 'wood', 'cowbell', 'rim', 'beep'] as const;
 export type ClickSound = (typeof CLICK_SOUNDS)[number];
 

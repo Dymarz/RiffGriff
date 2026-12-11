@@ -1,0 +1,17 @@
+{
+  "kick": 36,
+  "snare": 38,
+  "sidestick": 37,
+  "clap": 39,
+  "hihat": 42,
+  "pedalhat": 44,
+  "sticks": 31,
+  "claves": 75,
+  "woodhi": 76,
+  "woodlo": 77,
+  "click": 33,
+  "bell": 34,
+  "cowbell": 56,
+  "tambourine": 54,
+  "shaker": 70
+}

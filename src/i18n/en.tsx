@@ -391,10 +391,16 @@ export const en = {
     stay: 'Stay a bit',
   },
 
+  clickKit: {
+    sound: 'Sound (click to try)',
+    kits: { hihat: 'Hi-hat', woodblock: 'Woodblock', claves: 'Claves', sidestick: 'Side stick', metronome: 'Metronome' } as Record<
+      'hihat' | 'woodblock' | 'claves' | 'sidestick' | 'metronome',
+      string
+    >,
+    shared: 'For both metronomes on this device.',
+  },
   tabClick: {
     options: 'Metronome sound',
-    sound: 'Sound (click to try)',
-    sounds: { click: 'Click', wood: 'Woodblock', agogo: 'Agogo', marimba: 'Marimba', beep: 'Beep' } as Record<'click' | 'wood' | 'agogo' | 'marimba' | 'beep', string>,
     accents: 'Accents',
     accentModes: { none: 'None', bar: 'Bar start', beats: 'Main beats' } as Record<'none' | 'bar' | 'beats', string>,
     accentHint: 'Bar start: the first beat higher and louder. Main beats: in 6/8 or 7/8 also the start of each group.',
@@ -877,8 +883,6 @@ export const en = {
     mainOnlyHint: (grouping: string) => `clicks only at the start of each group (${grouping})`,
     subdivision: 'Subdivision (soft)',
     subdivisions: { 1: 'None', 2: 'Eighths', 3: 'Triplets', 4: 'Sixteenths' } as Record<1 | 2 | 3 | 4, string>,
-    sound: 'Sound (click to try)',
-    sounds: { click: 'Click', wood: 'Woodblock', cowbell: 'Cowbell', rim: 'Rimshot', beep: 'Beep' } as Record<'click' | 'wood' | 'cowbell' | 'rim' | 'beep', string>,
     volume: 'Volume',
   },
 
@@ -1221,7 +1225,7 @@ export const en = {
     licenses: [
       'alphaTab: tab rendering and playback',
       'Sonivox soundfont',
-      'GeneralUser GS soundfont: the guitars',
+      'GeneralUser GS soundfont: guitars and metronome',
       'Bravura music font',
       'PDF.js: sheet music PDFs, with its fonts and decoders',
       'Preact and Preact Signals',
