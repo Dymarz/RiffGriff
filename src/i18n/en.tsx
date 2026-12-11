@@ -706,7 +706,7 @@ export const en = {
       <>
         <b>Loop:</b> drag across bars, Shift-click to extend.
         <br />
-        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc back to start · T timer · C clean · F focus
+        <b>Keys:</b> Space play/pause · L loop on/off · +/− tempo · Esc back to start · T timer · C clean · F focus · S mute music
       </>
     ),
     keySpace: 'Space',
@@ -714,6 +714,12 @@ export const en = {
     play: '▶ Play',
     barOf: (a: number, b: number) => `Bar ${a} / ${b}`,
     loadingSounds: 'Loading sounds…',
+    muteMusic: 'Mute the music (S): the cursor and the metronome keep going',
+    unmuteMusic: 'Music on again (S)',
+    musicMuted: 'Music muted',
+    music: 'Music',
+    musicOn: 'On',
+    musicOff: 'Muted',
     loopTitle: 'Loop on/off (L)',
     selectBarsFirst: 'Select bars in the tab first',
     loop: '⟳ Loop',
@@ -1128,6 +1134,7 @@ export const en = {
       [['C'], '✓ Clean'],
       [['F'], 'Focus mode'],
       [['T'], 'Practice timer'],
+      [['S'], 'Mute the music, metronome keeps going (tabs)'],
       [['M'], 'Metronome (sheet music)'],
       [['←', '→'], 'Turn pages (sheet music, foot pedal)'],
       [['?'], 'All keys'],

@@ -13,7 +13,7 @@ import { t } from '../../lib/i18n';
 import { SectionsPanel, playSection } from '../Sections';
 import { TabClickOptions } from '../TabClickOptions';
 import { PracticeClock } from './PracticeClock';
-import { CapoSelect, GuitarSelect, TrackPicker } from './Sound';
+import { CapoSelect, GuitarSelect, MuteButton, TrackPicker } from './Sound';
 import { NotationViewSelect } from './NotationView';
 
 export type DrawerTab = 'practice' | 'sections' | 'sound' | 'notes';
@@ -166,6 +166,10 @@ export function SectionsPane({ p, path, sections, close }: { p: TabPlayer; path:
 export function SoundPane({ p, path }: { p: TabPlayer; path: string }) {
   return (
     <div class="sound-pane">
+      <div>
+        <span class="muted">{t().song.music}</span>
+        <MuteButton p={p} withLabel />
+      </div>
       <TrackPicker p={p} path={path} inBar={false} />
       <CapoSelect p={p} path={path} />
       <GuitarSelect p={p} path={path} />
