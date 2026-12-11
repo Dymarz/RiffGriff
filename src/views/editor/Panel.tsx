@@ -7,6 +7,7 @@ import type { EditAction } from '../../lib/editkeys';
 import { refOfBeat } from '../../lib/edit';
 import { BeatNotes } from './BeatNotes';
 import { RepeatTools } from './RepeatTools';
+import { TupletRow } from './TupletRow';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
 
@@ -28,6 +29,7 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
   const sel = s.selection.value;
   const problems = s.problems.value;
   const range = s.range.value;
+  const inBar = s.markedBeats();
   const [keysOpen, setKeysOpen] = useState(() => localStorage.getItem(KEYS_KEY) !== 'folded');
 
   const jump = (bar: number, voice: number) => {
@@ -44,7 +46,12 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
             <PanelIcon />
           </button>
         </div>
-        {range ? (
+        {inBar ? (
+          <p class="edit-note edit-note-bars">
+            <strong>{L.bars.one(range!.from + 1)}</strong>
+            <span class="muted">{L.tuplets.marked(inBar.to - inBar.from + 1)}</span>
+          </p>
+        ) : range ? (
           <p class="edit-note edit-note-bars">
             <strong>{L.bars.range(range.from + 1, range.to + 1)}</strong>
             <span class="muted">{L.bars.marked(range.to - range.from + 1)}</span>
@@ -52,6 +59,7 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
         ) : (
           <BeatNotes s={s} />
         )}
+        {sel && score && (!range || inBar) && <TupletRow s={s} />}
       </section>
       {sel && score && <BarTools s={s} run={run} />}
       {sel && score && <RepeatTools s={s} />}

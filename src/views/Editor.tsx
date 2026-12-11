@@ -8,6 +8,8 @@ import { patchSong } from '../lib/actions';
 import { moveSongBars } from '../lib/barmap';
 import { type BarAction, barAction } from './editor/barAction';
 import { voiceAction } from './editor/voiceAction';
+import { currentTuplet, tupletAction } from './editor/tupletAction';
+import { tupletRests } from '../lib/tuplets';
 import { fitLength } from '../lib/voices';
 import { editHref, songHref } from '../lib/router';
 import { EditorSession, type Edit } from '../lib/editor';
@@ -136,6 +138,10 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'extendBarPrev' || a === 'extendBarNext') return session.extend(a === 'extendBarNext' ? 1 : -1, true);
     if (a === 'switchVoice') return void voiceAction(session, 'switch');
     if (a === 'noteToVoice') return void voiceAction(session, 'move');
+    if (a === 'tuplet') {
+      if (session.inputMode.value) return void (session.inputTuplet.value = session.inputTuplet.value ? null : 3);
+      return tupletAction(session, 'toggle');
+    }
     if (a === 'copy' || a === 'cut' || a === 'paste' || a === 'overwrite' || a === 'deleteBars' || a === 'barBefore' || a === 'barAfter') return barAction(session, a);
     if (a === 'original') return setShowOriginal((v) => !v);
     if (a === 'zoomIn' || a === 'zoomOut') return session.zoom(a === 'zoomIn' ? 1 : -1);
@@ -150,7 +156,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'prev' || a === 'next') return session.select(neighbour(score, sel, a === 'next' ? 1 : -1) ?? sel);
     const pitched =
       a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || a === 'octaveUp' || a === 'octaveDown' || (typeof a === 'object' && 'letter' in a);
-    if (session.apply(edits(a, input ? session.inputDuration.value : null))) return;
+    if (session.apply(edits(a, input ? session.inputDuration.value : null, input ? session.inputTuplet.value : null))) return;
     if (pitched) showToast(L.cantPlay, 'warn');
     else if (sel.voice > 0 && (a === 'dot' || (typeof a === 'object' && 'duration' in a))) showToast(L.noRoom, 'warn');
   };
@@ -196,6 +202,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
   const beat = score && sel ? beatAt(score, sel) : null;
   const canWrite = !!folder.value?.writeFile;
   const input = s?.inputMode.value ?? false;
+  const tupletOn = input ? !!s?.inputTuplet.value : !!s && !!beat && currentTuplet(s) !== null;
   const spot = s?.spot.value;
   const target = path.toLowerCase().endsWith('.gp') ? null : path.replace(/^.*\//, '').replace(/\.[^.]+$/, '.gp');
   const leave = (e: Event) => {
@@ -302,6 +309,16 @@ export function EditorView({ path }: { path: LibraryKey }) {
         <button class={beat && beat.dots > 0 ? 'active' : ''} aria-pressed={!!beat && beat.dots > 0} disabled={!beat} title={L.dotTitle} onClick={() => run('dot')}>
           {L.dot}
         </button>
+        <button
+          aria-pressed={tupletOn}
+          disabled={!beat && !input}
+          title={input ? L.tupletInputTitle : L.tupletTitle}
+          aria-label={L.tuplet}
+          class={`edit-tuplet-btn ${tupletOn ? 'active' : ''}`}
+          onClick={() => run('tuplet')}
+        >
+          <span class="tuplet-glyph" aria-hidden="true">3</span>
+        </button>
         <span class="edit-sep" />
         <button disabled={!beat} title={L.up} aria-label={L.up} onClick={() => run('up')}>▲</button>
         <button disabled={!beat} title={L.down} aria-label={L.down} onClick={() => run('down')}>▼</button>
@@ -322,7 +339,10 @@ export function EditorView({ path }: { path: LibraryKey }) {
       {check.on && s && !s.loading.value && <CheckStrip s={s} c={check} />}
       {input && s && (
         <p class="edit-input-hint" role="status">
-          {L.inputHint(L.durations[DURATIONS.indexOf(s.inputDuration.value as (typeof DURATIONS)[number])] ?? '', sel ? sel.voice + 1 : 1)}
+          {L.inputHint(
+            (L.durations[DURATIONS.indexOf(s.inputDuration.value as (typeof DURATIONS)[number])] ?? '') + (s.inputTuplet.value ? ` · ${L.tuplet}` : ''),
+            sel ? sel.voice + 1 : 1,
+          )}
           {spot && score && <strong> {L.noteName(pitchName(spot.pitch, keyAt(score, spot.bar)))}</strong>}
         </p>
       )}
@@ -359,9 +379,10 @@ type NoteEdit = Exclude<
   EditAction,
   | 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original' | 'zoomIn' | 'zoomOut' | 'check' | 'barOk'
   | 'barNotOk' | 'extendPrev' | 'extendNext' | 'extendBarPrev' | 'extendBarNext' | BarAction | 'switchVoice' | 'noteToVoice'
+  | 'tuplet'
 >;
 
-function edits(a: NoteEdit, input: Duration | null): Edit {
+function edits(a: NoteEdit, input: Duration | null, tuplet: number | null = null): Edit {
   return (score, sel) => {
     const beat = beatAt(score, sel)!;
     const staff = beat.voice.bar.staff;
@@ -390,7 +411,16 @@ function edits(a: NoteEdit, input: Duration | null): Edit {
         const n = addNote(beat, p);
         return n ? { ...sel, note: beat.notes.indexOf(n) } : false;
       }
-      if (input !== null) return typeNote(score, sel, letterPitch(a.letter, near, key), input) ?? false;
+      if (input !== null) {
+        // Typing triplets: the rest the note goes into becomes triplet rests first (the next notes fill them).
+        if (tuplet) {
+          const v = beat.voice;
+          const free = (b: typeof beat | undefined) => !!b && (b.isEmpty || b.notes.length === 0);
+          const at = free(beat) ? beat.index : free(v.beats[beat.index + 1]) ? beat.index + 1 : -1;
+          if (at >= 0) tupletRests(v, at, input, tuplet);
+        }
+        return typeNote(score, sel, letterPitch(a.letter, near, key), input) ?? false;
+      }
       return toPitch(letterPitch(a.letter, near, key));
     }
     switch (a) {
