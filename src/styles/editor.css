@@ -124,3 +124,37 @@
   border-radius: 5px;
   padding: 0 0.35rem;
 }
+.edit-input-hint {
+  margin: 0;
+  padding: 0.35rem 1.25rem;
+  font-size: 0.9rem;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg2));
+  border-bottom: 1px solid var(--line);
+}
+.edit-inputting .score {
+  cursor: crosshair;
+}
+.edit-caret {
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #d9891a;
+  animation: edit-blink 1s steps(2, start) infinite;
+}
+@keyframes edit-blink {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edit-caret {
+    animation: none;
+  }
+}
+/* The note a click would write: a note head at the pointer's staff position. */
+.edit-ghost {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(217 137 26 / 0.55);
+  transform: rotate(-20deg);
+}

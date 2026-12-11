@@ -12,9 +12,11 @@ describe('editAction', () => {
   });
 
   it('takes letters, lengths, dot, delete and insert', () => {
-    expect(key('f')).toEqual({ letter: 'F' });
-    expect(key('C', { shiftKey: true })).toEqual({ letter: 'C' });
-    expect(key('h')).toEqual({ letter: 'B' }); // German name of B
+    expect(key('f')).toEqual({ letter: 'F', add: false });
+    expect(key('C', { shiftKey: true })).toEqual({ letter: 'C', add: true });
+    expect(key('h')).toEqual({ letter: 'B', add: false }); // German name of B
+    expect(key('n')).toBe('input');
+    expect(key('Escape')).toBe('escape');
     expect(key('x')).toBeNull();
     expect(key('4')).toEqual({ duration: 3 });
     expect(key('6')).toBeNull();

@@ -176,6 +176,11 @@ Foto (H) und Takt-für-Takt-Prüfen (I, Leiste über den Noten) nur zuschaltbar.
   Tonart, Shift ↑/↓ Halbton, A–G (H) setzt den Ton, 1–5 Ganze bis 16tel, `.` Punkt, Entf löscht (Note → Pause →
   weg), Einfg fügt eine Pause ein, Strg+Z/Y, Strg+S. Saite und Bund wählt die App (die bisherige Saite, wenn möglich).
   Takte, die nicht aufgehen, stehen in der Seitenleiste mit Sprung dorthin.
+- **Noten eingeben** (Knopf „✎ Noten eingeben“, Taste N): Länge wählen, A–H tippen oder ins Notensystem klicken
+  (eine Vorschau-Note zeigt Tonhöhe und Stelle) schreibt eine neue Note: eine Pause an der Stelle wird gefüllt
+  (der Rest bleibt Pause), sonst wird eingefügt. Shift + Buchstabe legt einen Ton zum Akkord dazu. Esc beendet.
+  Ohne Eingabemodus ändert ein Buchstabe die ausgewählte Note (Korrigieren). Ein zu langer Takt bleibt ein Hinweis;
+  automatisches Verschieben in den nächsten Takt kommt später.
 - **Speichern:** alphaTab schreibt nur Guitar Pro 7. Eine `.gp` wird überschrieben, das Original vorher einmal nach
   `.riffgriff/originals/<pfad>` kopiert; `.gp3/.gp4/.gp5/.gpx` werden als `.gp` daneben gespeichert (Original
   bleibt). Firefox, Safari und die Demo laden die `.gp` herunter.

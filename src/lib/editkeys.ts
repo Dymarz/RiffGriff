@@ -14,14 +14,17 @@ export type EditAction =
   | 'undo'
   | 'redo'
   | 'save'
-  | { letter: string }
+  | 'input'
+  | 'escape'
+  | { letter: string; add: boolean }
   | { duration: number };
 
 const FIELDS = 'input, textarea, select, [contenteditable]';
 
 /**
  * The editor action for a key press, or null. ↑/↓ step through the key's scale, with Shift by a semitone;
- * A–G set the note's letter (H too, the German name of B); 1–5 whole … sixteenth; Ctrl/Cmd+Z, +Y (or +Shift+Z) and +S undo, redo and save.
+ * A–G set the note's letter (H too, the German name of B; with Shift: add it to the chord); N switches note input
+ * on and off, Esc leaves it; 1–5 whole … sixteenth; Ctrl/Cmd+Z, +Y (or +Shift+Z) and +S undo, redo and save.
  * Nothing while typing in a field; Alt combinations stay with the browser.
  */
 export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | null {
@@ -51,9 +54,13 @@ export function editAction(e: KeyLike & { shiftKey: boolean }): EditAction | nul
       return 'delete';
     case 'Insert':
       return 'insert';
+    case 'Escape':
+      return 'escape';
+    case 'n':
+      return 'input';
   }
-  if (/^[a-g]$/.test(k)) return { letter: k.toUpperCase() };
-  if (k === 'h') return { letter: 'B' };
+  if (/^[a-g]$/.test(k)) return { letter: k.toUpperCase(), add: e.shiftKey };
+  if (k === 'h') return { letter: 'B', add: e.shiftKey };
   if (/^[1-5]$/.test(k)) return { duration: Number(k) - 1 };
   return null;
 }

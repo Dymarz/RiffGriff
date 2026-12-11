@@ -194,6 +194,11 @@ npm run preview    # serve dist/ on :4173
   one beat at the spot, not necessarily of the clicked voice, so clicks pick the nearest note head of any voice. Saving: `saveTabFile`
   (store.ts) via `Folder.writeFile`/`backupFile` (handle source only; originals go to `.riffgriff/originals/`),
   else a download; older formats become a new `.gp` next to them (`editedPath`).
+  Note input (key N, `EditorSession.inputMode`): letters write new notes with `inputDuration` (`typeNote`: fills the
+  selected or next rest, else inserts after the selection); outside it letters change the selected note. Mouse:
+  `editplace.ts` turns the pointer into a staff position and a place in the bar (a bar's notation bounds start at the
+  top line and span four spaces; with notation + tab the first bounds of a staff are the notation). In dev builds
+  the session is `window.__editor` for browser tests.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

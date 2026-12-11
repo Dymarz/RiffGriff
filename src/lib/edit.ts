@@ -233,6 +233,121 @@ export function insertRest(score: Score, r: NoteRef): NoteRef {
   return { ...r, beat: beat.index + 1, note: -1 };
 }
 
+// ---------------------------------------------------------------- note input
+
+type Duration = alphaTab.model.Duration;
+const WHOLE_TICKS = 3840;
+
+/** Length in ticks of a plain or dotted note value (no tuplets). */
+export function ticksOf(d: Duration, dots = 0): number {
+  const base = WHOLE_TICKS / d;
+  return dots === 1 ? base * 1.5 : dots === 2 ? base * 1.75 : base;
+}
+
+/** Rest lengths that add up to `ticks`, longest first (whole … 64th). */
+export function restsFor(ticks: number): Duration[] {
+  const out: Duration[] = [];
+  for (const d of [1, 2, 4, 8, 16, 32, 64] as Duration[]) {
+    while (ticks >= ticksOf(d)) {
+      out.push(d);
+      ticks -= ticksOf(d);
+    }
+  }
+  return out;
+}
+
+const isFree = (b: Beat) => b.isEmpty || b.notes.length === 0;
+
+function newBeat(d: Duration, dots = 0): Beat {
+  const b = new alphaTab.model.Beat();
+  b.duration = d;
+  b.dots = dots;
+  return b;
+}
+
+/**
+ * Writes a new note into a voice of a bar. `at` is a beat index: a rest there is filled (a shorter note leaves the
+ * rest of its length as rests, a tuplet rest is just replaced); `insert` puts a new beat before index `at` instead
+ * (at = number of beats: at the end). Returns the new note's place, or null if the instrument can't play it; the
+ * voice is changed even then, so throw the score away in that case.
+ */
+export function writeNote(voice: Voice, at: number, insert: boolean, pitch: number, d: Duration): NoteRef | null {
+  let beat: Beat;
+  if (!insert && voice.beats[at] && isFree(voice.beats[at])) {
+    beat = voice.beats[at];
+    const tuplet = beat.hasTuplet;
+    const left = beat.isEmpty || tuplet ? 0 : ticksOf(beat.duration, beat.dots) - ticksOf(d);
+    beat.isEmpty = false;
+    if (!tuplet) {
+      beat.duration = d;
+      beat.dots = 0;
+    }
+    if (left > 0) voice.beats.splice(at + 1, 0, ...restsFor(left).map((r) => newBeat(r)));
+  } else {
+    beat = newBeat(d);
+    voice.beats.splice(Math.min(at, voice.beats.length), 0, beat);
+  }
+  relink(voice);
+  const note = addNote(beat, pitch);
+  // Can't be played: the caller throws the changed score away (EditorSession reloads the last state).
+  return note ? refOfBeat(beat, beat.notes.indexOf(note)) : null;
+}
+
+/**
+ * Typing a note after the selection: a selected rest is filled; else the next rest in the bar right after it,
+ * else a new beat goes in after it.
+ */
+export function typeNote(score: Score, r: NoteRef, pitch: number, d: Duration): NoteRef | null {
+  const beat = beatAt(score, r);
+  if (!beat) return null;
+  const voice = beat.voice;
+  if (isFree(beat)) return writeNote(voice, beat.index, false, pitch, d);
+  const next = voice.beats[beat.index + 1];
+  if (next && isFree(next)) return writeNote(voice, next.index, false, pitch, d);
+  return writeNote(voice, beat.index + 1, true, pitch, d);
+}
+
+/** The pitch of the note before a place in the voice (for the octave of a typed letter), or null. */
+export function pitchBefore(score: Score, r: NoteRef): number | null {
+  let ref: NoteRef | null = r;
+  while (ref) {
+    const b = beatAt(score, ref);
+    if (b && b.notes.length) return pitchOf(b.notes[ref.note >= 0 ? ref.note : 0]);
+    ref = neighbour(score, ref, -1);
+  }
+  return null;
+}
+
+// Staff positions: a diatonic index is octave * 7 + letter (C = 0 … B = 6); the top line of each clef.
+const LETTERS = 'CDEFGAB';
+const CLEF_TOP: Partial<Record<alphaTab.model.Clef, number>> = {
+  [alphaTab.model.Clef.G2]: 5 * 7 + 3, // F5
+  [alphaTab.model.Clef.F4]: 3 * 7 + 5, // A3
+  [alphaTab.model.Clef.C3]: 4 * 7 + 4, // G4
+  [alphaTab.model.Clef.C4]: 4 * 7 + 2, // E4
+};
+const OTTAVA: Record<alphaTab.model.Ottavia, number> = {
+  [alphaTab.model.Ottavia._15ma]: 24,
+  [alphaTab.model.Ottavia._8va]: 12,
+  [alphaTab.model.Ottavia.Regular]: 0,
+  [alphaTab.model.Ottavia._8vb]: -12,
+  [alphaTab.model.Ottavia._15mb]: -24,
+};
+
+/**
+ * The pitch written on a staff position of a bar: `steps` half spaces below the top line (negative = above),
+ * with the key signature's sharp or flat. Null on a staff without pitches (percussion).
+ */
+export function pitchAtStep(score: Score, bar: alphaTab.model.Bar, steps: number): number | null {
+  const top = CLEF_TOP[bar.clef];
+  if (top === undefined || bar.staff.isPercussion) return null;
+  const di = top - steps;
+  const letter = LETTERS[((di % 7) + 7) % 7];
+  const octave = Math.floor(di / 7);
+  const written = 12 * (octave + 1) + NATURALS[letter] + keyAccidental(letter, keyAt(score, bar.index));
+  return written + bar.staff.displayTranspositionPitch + OTTAVA[bar.clefOttava];
+}
+
 /** The previous or next beat in the same voice, across bars; its first note, or -1 for a rest. */
 export function neighbour(score: Score, r: NoteRef, dir: 1 | -1): NoteRef | null {
   const staff = score.tracks[r.track]?.staves[r.staff];

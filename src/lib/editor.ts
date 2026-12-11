@@ -2,12 +2,14 @@
 // edits from edit.ts and keeps an undo history of the file as it would be saved (Guitar Pro 7 bytes).
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
-import { type BarProblem, type NoteRef, barProblems, beatAt, importScore, noteAt, refOfBeat, refOfNote, roundTrip } from './edit';
+import { type BarProblem, type NoteRef, barProblems, beatAt, importScore, noteAt, refOfBeat, refOfNote, roundTrip, writeNote } from './edit';
+import { type Spot, spotAt } from './editplace';
 import { type NotationView, staffVisibility } from './notationView';
 
 type Score = alphaTab.model.Score;
 
-/** An edit: changes the score in place and returns the new selection, or false if nothing could be done. */
+/** An edit: changes the score in place and returns the new selection, or false if it couldn't be done (the score is then
+ * reloaded from the history, so an edit may give up halfway). */
 export type Edit = (score: Score, sel: NoteRef) => NoteRef | false;
 
 const HISTORY_LIMIT = 200;
@@ -33,13 +35,42 @@ export class EditorSession {
   readonly canRedo = computed(() => this.pos.value < this.history.value.length - 1);
   /** Changed since loading or the last save. */
   readonly dirty = computed(() => this.pos.value !== this.savedPos.value);
+  /** Note input: letters and clicks write new notes (with `inputDuration`) instead of changing the selected one. */
+  readonly inputMode = signal(false);
+  readonly inputDuration = signal<alphaTab.model.Duration>(alphaTab.model.Duration.Quarter);
+  /** In note input, where a click would write a note (drawn as a ghost note). */
+  readonly spot = signal<Spot | null>(null);
 
   score: Score | null = null;
   private lastPointer: { x: number; y: number } | null = null;
   private readonly onPointerDown = (e: PointerEvent) => {
-    const surface = this.container.querySelector('.at-surface') ?? this.container;
-    const r = surface.getBoundingClientRect();
-    this.lastPointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+    this.lastPointer = this.toSurface(e);
+  };
+  private readonly onPointerMove = (e: PointerEvent) => {
+    if (!this.inputMode.value) return;
+    const p = this.toSurface(e);
+    const lookup = this.api.boundsLookup;
+    const spot = lookup && this.score ? spotAt(lookup, this.score, this.trackIndex.value, this.selection.value, p.x, p.y) : null;
+    const old = this.spot.value;
+    if (spot?.pitch !== old?.pitch || spot?.at !== old?.at || spot?.insert !== old?.insert || spot?.bar !== old?.bar || spot?.x !== old?.x) {
+      this.spot.value = spot;
+      this.drawGhost();
+    }
+  };
+  private readonly onPointerLeave = () => {
+    this.spot.value = null;
+    this.drawGhost();
+  };
+  private readonly onClick = () => {
+    const g = this.spot.value;
+    if (!this.inputMode.value || !g) return;
+    const d = this.inputDuration.value;
+    this.apply((score) => {
+      const bar = score.tracks[this.trackIndex.value]?.staves[g.staff]?.bars[g.bar];
+      const voice = bar?.voices[g.voice];
+      return (voice && writeNote(voice, g.at, g.insert, g.pitch, d)) || false;
+    }, true);
+    this.spot.value = null;
   };
 
   constructor(
@@ -54,13 +85,16 @@ export class EditorSession {
       player: { playerMode: alphaTab.PlayerMode.Disabled, scrollElement },
     });
     container.addEventListener('pointerdown', this.onPointerDown, true);
+    container.addEventListener('pointermove', this.onPointerMove);
+    container.addEventListener('pointerleave', this.onPointerLeave);
+    container.addEventListener('click', this.onClick);
     // The bounds lookup (where each note is drawn) is ready only after the whole render.
     this.api.postRenderFinished.on(() => {
       this.loading.value = false;
       this.drawSelection();
     });
     this.api.error.on((e) => (this.error.value = e.message));
-    this.api.beatMouseDown.on((beat) => this.pick(beat));
+    this.api.beatMouseDown.on((beat) => !this.inputMode.value && this.pick(beat));
   }
 
   /** Opens a file (any format alphaTab reads); the first history entry is it as Guitar Pro 7. */
@@ -88,13 +122,17 @@ export class EditorSession {
     this.savedPos.value = this.pos.value;
   }
 
-  /** Applies an edit to the selection. False if there is no selection or the edit refused. */
-  apply(edit: Edit): boolean {
+  /** Applies an edit to the selection. False if there is no selection (unless `anywhere`) or the edit refused. */
+  apply(edit: Edit, anywhere = false): boolean {
     const score = this.score;
-    const sel = this.selection.value;
+    const sel = this.selection.value ?? (anywhere ? firstNote(score!, this.trackIndex.value) : null);
     if (!score || !sel) return false;
     let next = edit(score, sel);
-    if (next === false) return false;
+    if (next === false) {
+      // An edit may have changed the model before it gave up: go back to the last state.
+      this.show(importScore(this.bytes()), sel);
+      return false;
+    }
     const picked = noteAt(score, next);
     const { score: fresh, bytes: gp } = roundTrip(score);
     // The file may list a chord's notes in another order: find the edited note again by its place.
@@ -126,6 +164,16 @@ export class EditorSession {
     this.show(importScore(this.history.value[pos]), sel);
   }
 
+  setInputMode(on: boolean) {
+    if (on === this.inputMode.value) return;
+    this.inputMode.value = on;
+    const beat = this.score && this.selection.value ? beatAt(this.score, this.selection.value) : null;
+    if (on && beat && [1, 2, 4, 8, 16].includes(beat.duration)) this.inputDuration.value = beat.duration;
+    this.spot.value = null;
+    this.drawGhost();
+    this.drawSelection();
+  }
+
   select(ref: NoteRef | null) {
     this.selection.value = ref;
     this.drawSelection();
@@ -145,6 +193,9 @@ export class EditorSession {
 
   destroy() {
     this.container.removeEventListener('pointerdown', this.onPointerDown, true);
+    this.container.removeEventListener('pointermove', this.onPointerMove);
+    this.container.removeEventListener('pointerleave', this.onPointerLeave);
+    this.container.removeEventListener('click', this.onClick);
     this.api.destroy();
   }
 
@@ -205,7 +256,37 @@ export class EditorSession {
       el.style.width = `${r.w + 8}px`;
       el.style.height = `${r.h + 8}px`;
       this.overlay.append(el);
+      if (this.inputMode.value) {
+        // The caret: typed notes go in after the selection (or into the selected rest).
+        const caret = document.createElement('div');
+        caret.className = 'edit-caret';
+        const v = bb.visualBounds;
+        caret.style.left = `${nb || beat.notes.length ? v.x + v.w + 4 : v.x - 4}px`;
+        caret.style.top = `${v.y - 12}px`;
+        caret.style.height = `${v.h + 24}px`;
+        this.overlay.append(caret);
+      }
     }
+    this.drawGhost();
+  }
+
+  private drawGhost() {
+    this.overlay.querySelector('.edit-ghost')?.remove();
+    const g = this.spot.value;
+    if (!g || !this.inputMode.value) return;
+    const el = document.createElement('div');
+    el.className = 'edit-ghost';
+    el.style.left = `${g.x - g.half * 1.3}px`;
+    el.style.top = `${g.y - g.half}px`;
+    el.style.width = `${g.half * 2.6}px`;
+    el.style.height = `${g.half * 2}px`;
+    this.overlay.append(el);
+  }
+
+  private toSurface(e: PointerEvent) {
+    const surface = this.container.querySelector('.at-surface') ?? this.container;
+    const r = surface.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
   private scrollToSelection() {

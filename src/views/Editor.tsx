@@ -6,9 +6,12 @@ import { displayTitle, isTabFile, type LibraryKey } from '../lib/library';
 import { files, folder, library, saveTabFile } from '../lib/store';
 import { editHref, songHref } from '../lib/router';
 import { EditorSession, type Edit } from '../lib/editor';
+import type * as alphaTab from '@coderline/alphatab';
+
+type Duration = alphaTab.model.Duration;
 import {
-  DURATIONS, addNote, beatAt, deleteAt, insertRest, keyAt, letterPitch, middlePitch, neighbour, noteAt, pitchOf,
-  setDuration, setPitch, stepPitch, toggleDot,
+  DURATIONS, addNote, beatAt, deleteAt, insertRest, keyAt, letterPitch, middlePitch, neighbour, noteAt, pitchBefore,
+  pitchName, pitchOf, setDuration, setPitch, stepPitch, toggleDot, typeNote,
 } from '../lib/edit';
 import { type EditAction, editAction } from '../lib/editkeys';
 import { NOTATION_VIEWS } from '../lib/notationView';
@@ -33,6 +36,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (!usable || !hostRef.current || !scrollRef.current || !overlayRef.current) return;
     const s = new EditorSession(hostRef.current, scrollRef.current, overlayRef.current);
     setSession(s);
+    if (import.meta.env.DEV) (window as unknown as { __editor: EditorSession }).__editor = s; // for browser tests
     let live = true;
     file!
       .getFile()
@@ -75,13 +79,17 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'undo') return session.undo();
     if (a === 'redo') return session.redo();
     if (a === 'save') return void save();
+    if (a === 'input') return session.setInputMode(!session.inputMode.value);
+    if (a === 'escape') return session.setInputMode(false);
+    const input = session.inputMode.value;
+    // In note input the length buttons and keys set the length of the next note, not of the selected one.
+    if (input && typeof a === 'object' && 'duration' in a) return void (session.inputDuration.value = DURATIONS[a.duration]);
     const score = session.score;
     const sel = session.selection.value;
     if (!score || !sel) return;
     if (a === 'prev' || a === 'next') return session.select(neighbour(score, sel, a === 'next' ? 1 : -1) ?? sel);
-    if (!session.apply(edits(a)) && (a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || typeof a === 'object' && 'letter' in a)) {
-      showToast(L.cantPlay, 'warn');
-    }
+    const pitched = a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || (typeof a === 'object' && 'letter' in a);
+    if (!session.apply(edits(a, input ? session.inputDuration.value : null)) && pitched) showToast(L.cantPlay, 'warn');
   };
 
   useEffect(() => {
@@ -122,6 +130,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
   const sel = s?.selection.value ?? null;
   const beat = score && sel ? beatAt(score, sel) : null;
   const canWrite = !!folder.value?.writeFile;
+  const input = s?.inputMode.value ?? false;
+  const spot = s?.spot.value;
   const target = path.toLowerCase().endsWith('.gp') ? null : path.replace(/^.*\//, '').replace(/\.[^.]+$/, '.gp');
   const leave = (e: Event) => {
     if (dirty && !confirm(L.leaveConfirm)) e.preventDefault();
@@ -179,13 +189,22 @@ export function EditorView({ path }: { path: LibraryKey }) {
           </label>
         )}
         <span class="edit-sep" />
-        <div class="segmented" role="group">
+        <button
+          class={`edit-input-toggle ${input ? 'active' : ''}`}
+          aria-pressed={input}
+          disabled={!s || s.loading.value}
+          title={L.inputTitle}
+          onClick={() => run('input')}
+        >
+          ✎ {L.input}
+        </button>
+        <div class="segmented" role="group" aria-label={input ? L.inputLength : L.length}>
           {DURATIONS.map((d, i) => (
             <button
               key={d}
-              class={beat?.duration === d ? 'active' : ''}
-              aria-pressed={beat?.duration === d}
-              disabled={!beat}
+              class={(input ? s?.inputDuration.value : beat?.duration) === d ? 'active' : ''}
+              aria-pressed={(input ? s?.inputDuration.value : beat?.duration) === d}
+              disabled={!beat && !input}
               title={L.durationTitle(L.durations[i], i + 1)}
               onClick={() => run({ duration: i })}
             >
@@ -206,8 +225,14 @@ export function EditorView({ path }: { path: LibraryKey }) {
         <button disabled={!beat} title={L.deleteTitle} onClick={() => run('delete')}>{L.delete}</button>
       </div>
 
+      {input && s && (
+        <p class="edit-input-hint" role="status">
+          {L.inputHint(L.durations[DURATIONS.indexOf(s.inputDuration.value as (typeof DURATIONS)[number])] ?? '', sel ? sel.voice + 1 : 1)}
+          {spot && score && <strong> {L.noteName(pitchName(spot.pitch, keyAt(score, spot.bar)))}</strong>}
+        </p>
+      )}
       <div class="song-body">
-        <div class="score-scroll" ref={scrollRef}>
+        <div class={`score-scroll ${input ? 'edit-inputting' : ''}`} ref={scrollRef}>
           {(!s || s.loading.value) && <div class="overlay">{L.loading}</div>}
           {s?.error.value && <div class="notice error">{t().song.error(s.error.value)}</div>}
           <div class="edit-surface">
@@ -221,8 +246,11 @@ export function EditorView({ path }: { path: LibraryKey }) {
   );
 }
 
-/** The model change behind each editing action (moving the selection is not one). */
-function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save'>): Edit {
+/**
+ * The model change behind each editing action (moving the selection is not one). `input` is the length of new
+ * notes while note input is on (letters then write a new note), else null (letters change the selected note).
+ */
+function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape'>, input: Duration | null): Edit {
   return (score, sel) => {
     const beat = beatAt(score, sel)!;
     const staff = beat.voice.bar.staff;
@@ -241,7 +269,16 @@ function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save'
         setDuration(beat, DURATIONS[a.duration]);
         return sel;
       }
-      return toPitch(letterPitch(a.letter, note ? pitchOf(note) : middlePitch(staff), key));
+      const near = pitchBefore(score, sel) ?? middlePitch(staff);
+      if (a.add && note) {
+        // Shift + letter: one more note on the same beat (a chord), above the selected one if it's the same.
+        let p = letterPitch(a.letter, pitchOf(note), key);
+        while (beat.notes.some((n) => pitchOf(n) === p)) p += 12;
+        const n = addNote(beat, p);
+        return n ? { ...sel, note: beat.notes.indexOf(n) } : false;
+      }
+      if (input !== null) return typeNote(score, sel, letterPitch(a.letter, near, key), input) ?? false;
+      return toPitch(letterPitch(a.letter, near, key));
     }
     switch (a) {
       case 'up':
@@ -260,5 +297,6 @@ function edits(a: Exclude<EditAction, 'prev' | 'next' | 'undo' | 'redo' | 'save'
       case 'insert':
         return insertRest(score, sel);
     }
+    return false;
   };
 }

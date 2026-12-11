@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as alphaTab from '@coderline/alphatab';
 import {
   addNote, barProblems, beatAt, deleteAt, insertRest, letterPitch, neighbour, noteAt, pitchName, pitchOf, placeOnString,
-  roundTrip, scalePitchClasses, setPitch, stepPitch, toggleDot, type NoteRef,
+  pitchAtStep, pitchBefore, restsFor, roundTrip, scalePitchClasses, setPitch, stepPitch, ticksOf, toggleDot, typeNote,
+  writeNote, type NoteRef,
 } from './edit';
 
 /** A guitar piece in G major: voice 1 melody, voice 2 bass (as in classical guitar music). */
@@ -119,5 +120,54 @@ describe('rhythm and structure', () => {
     expect(voices[0].beats.map((b) => b.notes.map(pitchOf))).toEqual([[55], [62]]);
     expect(voices[1].beats.map((b) => b.notes.map(pitchOf))).toEqual([[40]]);
     expect(back.masterBars[0].keySignature).toBe(1);
+  });
+});
+
+describe('note input', () => {
+  it('fills a whole rest with a shorter note and keeps the rest of the bar as rests', () => {
+    const s = score(['r.1']);
+    const voice = s.tracks[0].staves[0].bars[0].voices[0];
+    const r = typeNote(s, at(0, 0, -1), 55, alphaTab.model.Duration.Quarter);
+    expect(r).toEqual(at(0, 0));
+    expect(voice.beats.map((b) => [b.duration, b.notes.length])).toEqual([[4, 1], [2, 0], [4, 0]]);
+    const back = roundTrip(s).score;
+    expect(barProblems(back, 0)).toEqual([]);
+  });
+
+  it('typing after a note fills the next rest, else inserts', () => {
+    const s = score(['0.3.4 r.4 r.2']);
+    const r = typeNote(s, at(0, 0), 57, alphaTab.model.Duration.Quarter)!;
+    expect(r).toEqual(at(0, 1));
+    const r2 = typeNote(s, r, 59, alphaTab.model.Duration.Eighth)!;
+    expect(r2).toEqual(at(0, 2));
+    const r3 = typeNote(s, at(0, 0), 60, alphaTab.model.Duration.Quarter)!; // next is a note: insert
+    expect(r3).toEqual(at(0, 1));
+    const back = roundTrip(s).score;
+    expect(back.tracks[0].staves[0].bars[0].voices[0].beats.map((b) => b.notes.map(pitchOf))).toEqual([[55], [60], [57], [59], [], []]);
+    expect(barProblems(back, 0)).toEqual([{ bar: 0, voice: 0, got: 5, expected: 4 }]);
+  });
+
+  it('writes into an empty second voice', () => {
+    const s = score(['0.3.1', '0.3.1'], ['0.6.1', '0.6.1']);
+    const voice = s.tracks[0].staves[0].bars[1].voices[1];
+    voice.beats = [new alphaTab.model.Beat()];
+    voice.beats[0].isEmpty = true;
+    expect(writeNote(voice, 0, false, 40, alphaTab.model.Duration.Whole)).toEqual(at(1, 0, 0, 1));
+    expect(roundTrip(s).score.tracks[0].staves[0].bars[1].voices[1].beats[0].notes.map(pitchOf)).toEqual([40]);
+  });
+
+  it('finds the pitch of a staff position', () => {
+    const s = score(['0.3.1']); // guitar: treble clef, written an octave up, G major
+    const bar = s.tracks[0].staves[0].bars[0];
+    expect(pitchAtStep(s, bar, 0)).toBe(77 + 1 - 12); // top line F5 → F♯5 in G major, sounds F♯4
+    expect(pitchAtStep(s, bar, 4)).toBe(59); // middle line B4, sounds B3
+    expect(pitchAtStep(s, bar, 10)).toBe(48); // C4 below the staff, sounds C3
+    expect(pitchAtStep(s, bar, -1)).toBe(67); // G5 above the top line, sounds G4
+  });
+
+  it('lengths in ticks and rests that fill a gap', () => {
+    expect(ticksOf(alphaTab.model.Duration.Quarter, 1)).toBe(1440);
+    expect(restsFor(2880)).toEqual([2, 4]);
+    expect(pitchBefore(score(['0.3.4 r.4 r.2']), at(0, 2, -1))).toBe(55);
   });
 });
