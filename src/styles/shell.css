@@ -316,3 +316,78 @@ select.status {
   padding: 0.05rem 0.55rem;
   font-size: 0.8rem;
 }
+/* the gear menu's link to the settings page */
+.settings-link {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0.2rem 0.1rem;
+  border-top: 1px solid var(--line);
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+.settings-link:hover {
+  color: var(--accent);
+}
+/* ---------- settings page (views/Settings.tsx) */
+.settings-section h2 {
+  margin-bottom: 0.25rem;
+}
+.tone-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.tone-row {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+.tone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tone-head h3 {
+  flex: 1 1 10rem;
+  margin: 0;
+  font-size: 1.05rem;
+}
+.tone-head .segmented {
+  min-width: 8rem;
+}
+.tone-changed {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+.tone-knobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.75rem;
+}
+.tone-row.old .tone-knobs {
+  opacity: 0.45;
+}
+.tone-knob {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+.tone-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.tone-slider input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.tone-more summary {
+  cursor: pointer;
+  color: var(--muted);
+}

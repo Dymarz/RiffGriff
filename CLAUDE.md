@@ -126,8 +126,8 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`). DOM, file system and
-  alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`). DOM, file system and
+  alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts`, `tonepreview.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
   `library/state.ts`. Keep view files below ~300 lines; split by part of the screen, not by kind of code.
@@ -188,6 +188,11 @@ npm run preview    # serve dist/ on :4173
   modulators (GeneralUser opens filters with them: hence the script). Packs aren't precached (runtime cache
   `riffgriff-guitars`); bump `GUITAR_PACK_VERSION` when they change. In dev builds the player is `window.__player`;
   `api.exportAudio` renders a few seconds with the loaded SoundFonts to compare sounds in a browser test.
+  Sound settings (`#/settings`, `views/Settings.tsx`, from the gear menu / phone "More"): per guitar and device
+  (`lib/guitartone.ts`, localStorage `riffgriff.guitarTone`) new/old samples, volume, brightness, ring-out. Every preset
+  zone of a pack carries attenuation (48), filter cutoff (8) and release (38); preset generators add to the instrument's,
+  so `tunePack` adds the offsets to those bytes before loading ("old" = no pack). Changes apply to songs opened next.
+  "Listen" is `lib/tonepreview.ts`: its own off-screen alphaTab with an alphaTex phrase (`window.__tonePreview` in dev).
 - alphaTab: `api.midiLoaded.on(handler)` calls the handler at once if a MIDI is already loaded. Don't register a
   one-shot handler with `const off = …on(() => off())`; use a flag in the regular handler.
 - Notation / tab view (`notationView.ts`, `TabPlayer.setNotationView`): set per `Staff` (`showStandardNotation`,

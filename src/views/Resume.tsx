@@ -14,6 +14,7 @@ type Offer = Extract<ResumeState, { state: 'offer' }>;
 function whereLabel(r: Route): string | null {
   const nav = t().nav;
   if (r.name === 'song' || r.name === 'edit') return displayTitle(r.path);
+  if (r.name === 'settings') return t().settings.title;
   if (r.name === 'info') return null;
   return nav[r.name];
 }

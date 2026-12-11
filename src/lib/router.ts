@@ -1,4 +1,4 @@
-// Hash routes: #/today, #/library, #/history, #/song/<encoded library key>?section=…&plan=…, #/edit/<encoded key>
+// Hash routes: #/today, #/library, #/history, #/settings, #/song/<encoded library key>?section=…&plan=…, #/edit/<encoded key>
 // (the notation editor), and the about pages.
 import { signal } from '@preact/signals';
 import type { LibraryKey } from './library';
@@ -7,6 +7,7 @@ export type Route =
   | { name: 'today' }
   | { name: 'library' }
   | { name: 'history' }
+  | { name: 'settings' }
   | { name: 'song'; path: LibraryKey; section?: string; plan?: string }
   | { name: 'edit'; path: LibraryKey }
   | { name: 'info'; page: InfoPage };
@@ -26,6 +27,7 @@ export function parseHash(hash: string): Route {
   if (h.startsWith('edit/')) return { name: 'edit', path: decodeURIComponent(h.slice(5).split('?')[0]) };
   if (h === 'library') return { name: 'library' };
   if (h === 'history') return { name: 'history' };
+  if (h === 'settings') return { name: 'settings' };
   if ((INFO_PAGES as readonly string[]).includes(h)) return { name: 'info', page: h as InfoPage };
   return { name: 'today' };
 }

@@ -4,6 +4,9 @@ One small SoundFont per General MIDI guitar (programs 24-31, bank 0): only that 
 and samples. Two fixes for alphaTab's synthesizer, which ignores SoundFont modulators:
 - GeneralUser darkens several guitars with a low-pass filter that a modulator opens with the velocity;
   without it the filter stays shut (the steel guitar sounded dull). We open it (initialFilterFc).
+- Sound settings: every preset zone carries attenuation, filter cutoff and release generators. Preset
+  generators add to the instrument's, so the app changes a pack's level, brightness and release per device
+  by overwriting those values in the bytes before loading it (src/lib/guitartone.ts).
 - Levels: each pack gets a preset attenuation so it sounds about as loud as Sonivox's guitar of the same
   program (alphaTab accepts negative attenuation as a boost). GAIN_DB was measured by rendering the same
   phrase (guitar tracks only, EBU R128) with both soundfonts; overdrive and distortion get +2 dB more.
@@ -26,7 +29,7 @@ OPEN_FILTER = 13500  # cents, = no low-pass
 # Boost per program in dB (see the docstring).
 GAIN_DB = {24: 7.5, 25: 12.5, 26: 4.5, 27: 2.5, 28: -6.0, 29: 7.0, 30: 10.0, 31: 10.0}
 
-GEN_INSTRUMENT, GEN_SAMPLE_ID, GEN_FILTER_FC, GEN_ATTENUATION = 41, 53, 8, 48
+GEN_INSTRUMENT, GEN_SAMPLE_ID, GEN_FILTER_FC, GEN_ATTENUATION, GEN_RELEASE = 41, 53, 8, 48, 38
 
 
 def chunks(buf, off, end):
@@ -115,6 +118,7 @@ def pack(sf, program, gain_db):
     # else the global zone's (a zone's own value replaces the global one, it doesn't add to it).
     signed = lambda v: struct.unpack('<h', struct.pack('<H', v))[0]
     is_global = lambda z: not any(op == GEN_INSTRUMENT for op, _ in z)
+    glob_of = lambda gen: next((a for op, a in pzones[0] if op == gen), 0) if pzones and is_global(pzones[0]) else 0
     glob = next((signed(a) for op, a in pzones[0] if op == GEN_ATTENUATION), 0) if pzones and is_global(pzones[0]) else 0
     delta = round(-gain_db * 10)
     pbag, pgen = [], []
@@ -124,8 +128,13 @@ def pack(sf, program, gain_db):
         for op, a in z:
             if op == GEN_ATTENUATION and not is_global(z):
                 continue  # written again below, before the instrument
+            if op in (GEN_FILTER_FC, GEN_RELEASE) and not is_global(z):
+                continue  # written again below, before the instrument
             if op == GEN_INSTRUMENT:
                 pgen.append([GEN_ATTENUATION, ((glob if own is None else own) + delta) & 0xFFFF])
+                # Preset generators add to the instrument's: offsets the app changes per device (lib/guitartone.ts).
+                for gen in (GEN_FILTER_FC, GEN_RELEASE):
+                    pgen.append([gen, next((v for o, v in z if o == gen), glob_of(gen))])
                 a = inst_new[a]
             pgen.append([op, a])
     phdr_out = [[phdr[p][0], program, 0, 0, 0, 0, 0], [b'EOP', 0, 0, len(pbag), 0, 0, 0]]

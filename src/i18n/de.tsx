@@ -27,6 +27,7 @@ export const de: Messages = {
     folder: 'Ordner',
     settings: 'Einstellungen',
     supportLink: 'Unterstützen',
+    soundSettings: 'Gitarrenklang…',
   },
 
   status: { wishlist: 'Merkliste', learning: 'In Arbeit', mastered: 'Sitzt', refresh: 'Auffrischen' },
@@ -874,6 +875,31 @@ export const de: Messages = {
     volume: 'Lautstärke',
   },
 
+
+  settings: {
+    title: 'Einstellungen',
+    soundTitle: 'Gitarrenklang',
+    soundIntro: 'Auf diesem Gerät. Songs, die du ab jetzt öffnest, klingen so; Bass und Schlagzeug bleiben, wie sie sind.',
+    guitars: { 24: 'Nylon', 25: 'Akustik (Stahl)', 26: 'Jazz', 27: 'E-Gitarre clean', 28: 'Gedämpft', 29: 'Crunch', 30: 'Verzerrt', 31: 'Flageolett' },
+    more: 'Weitere Gitarren (nur wenn ein Tab sie nutzt)',
+    samples: 'Samples',
+    samplesNew: 'Neu',
+    samplesOld: 'Alt',
+    samplesTitle: 'Neu: GeneralUser GS. Alt: die kleine Soundfont von vorher (ohne Regler).',
+    volume: 'Lautstärke',
+    brightness: 'Helligkeit',
+    release: 'Ausklang',
+    dark: 'dunkel',
+    bright: 'hell',
+    short: 'kurz',
+    long: 'lang',
+    db: (v: number) => `${v > 0 ? '+' : ''}${v} dB`,
+    listen: '▶ Anhören',
+    stop: '■ Stopp',
+    reset: 'Zurücksetzen',
+    resetAll: 'Alle Gitarren zurücksetzen',
+    changed: 'geändert',
+  },
 
   history: {
     title: 'Verlauf',
