@@ -1,5 +1,6 @@
-// The original beside the notation editor: which sheet music in the library fits a tab best.
-import { displayTitle, isSheetFile, type Library, type LibraryKey } from './library';
+// The original beside the notation editor: which sheet music in the library fits a tab best, and how the pages of
+// several photos/PDFs are counted as one.
+import { displayTitle, isSheetFile, type Library, type LibraryKey, type OriginalRef } from './library';
 
 const folderOf = (path: LibraryKey) => path.replace(/\/$/, '').replace(/[^/]*$/, '');
 
@@ -27,8 +28,31 @@ export function originalCandidates(path: LibraryKey, keys: Iterable<LibraryKey>,
     return (folderOf(k) === folder ? 10 : 0) + n;
   };
   return [...keys]
-    .filter((k) => k !== path && (isSheetFile(k) || k.endsWith('/')))
+    .filter((k) => k !== path && isSheetFile(k))
     .map((k) => ({ k, s: score(k), title: displayTitle(k, lib.songs[k]) }))
     .sort((a, b) => b.s - a.s || a.title.localeCompare(b.title))
     .map((x) => x.k);
+}
+
+/** Page `page` (1-based, across all parts) as a part index and that part's page; null outside. */
+export function pagePart(counts: readonly number[], page: number): { part: number; page: number } | null {
+  let p = page;
+  for (let i = 0; i < counts.length; i++) {
+    if (p >= 1 && p <= counts[i]) return { part: i, page: p };
+    p -= counts[i];
+  }
+  return null;
+}
+
+/** The stored original's parts that still exist in the folder (an older version stored one `path`). */
+export function originalPaths(o: OriginalRef | undefined, exists: (k: LibraryKey) => boolean): LibraryKey[] {
+  if (!o) return [];
+  const old = (o as { path?: unknown }).path;
+  const list = Array.isArray(o.paths) ? o.paths : typeof old === 'string' ? [old] : [];
+  return list.filter((k) => typeof k === 'string' && exists(k));
+}
+
+/** Toggles a part in a picked list: added at the end, or removed (the order of the others stays). */
+export function togglePart(list: readonly LibraryKey[], k: LibraryKey): LibraryKey[] {
+  return list.includes(k) ? list.filter((x) => x !== k) : [...list, k];
 }

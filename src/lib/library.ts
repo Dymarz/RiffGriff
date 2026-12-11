@@ -77,10 +77,11 @@ export interface SongEntry {
   [unknown: string]: unknown; // fields written by newer versions are preserved
 }
 
-/** The original (photo, photo folder or PDF in the library) a tab is checked against in the editor. */
+/** The original a tab is checked against in the editor: photos and PDFs of the library, shown one after the other. */
 export interface OriginalRef {
-  path: LibraryKey;
-  /** Page shown last (1-based). */
+  /** In reading order. A photo is one page, a PDF or a folder of photos as many as it has. */
+  paths: LibraryKey[];
+  /** Page shown last (1-based, counted across all of them). */
   page?: number;
   /** Zoom relative to the pane's width (1 = page as wide as the pane). */
   zoom?: number;

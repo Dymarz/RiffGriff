@@ -199,9 +199,10 @@ npm run preview    # serve dist/ on :4173
   `editplace.ts` turns the pointer into a staff position and a place in the bar (a bar's notation bounds start at the
   top line and span four spaces; with notation + tab the first bounds of a staff are the notation). In dev builds
   the session is `window.__editor` for browser tests.
-  Original beside the score (key O, `views/editor/Original.tsx`): a library sheet (`originalCandidates` in
-  `lib/original.ts` ranks them) stored per song as `original` {path, page, zoom}, or a file from the computer for
-  the visit only; the pane width is per device (`riffgriff.editOriginalWidth`).
+  Original beside the score (key O, `views/editor/Original.tsx`): one or more photos/PDFs of the library, ticked in
+  reading order (`originalCandidates` in `lib/original.ts` ranks them), shown as one run of pages (`pagePart`); stored
+  per song as `original` {paths, page, zoom}; or files from the computer for the visit only. Pane width and the
+  side panel's fold (`riffgriff.editPanel`) are per device.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

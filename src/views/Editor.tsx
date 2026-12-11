@@ -18,8 +18,11 @@ import { NOTATION_VIEWS } from '../lib/notationView';
 import { showToast } from '../lib/toast';
 import { t } from '../lib/i18n';
 import { PHONE, useMedia } from './hooks';
-import { EditorPanel } from './editor/Panel';
+import { EditorPanel, EditorRail } from './editor/Panel';
 import { OriginalPane } from './editor/Original';
+
+/** Side panel open or folded, per device. */
+const PANEL_KEY = 'riffgriff.editPanel';
 
 export function EditorView({ path }: { path: LibraryKey }) {
   const L = t().editor;
@@ -32,6 +35,11 @@ export function EditorView({ path }: { path: LibraryKey }) {
   const [session, setSession] = useState<EditorSession | null>(null);
   const [saving, setSaving] = useState(false);
   const [showOriginal, setShowOriginal] = useState(() => !!song?.original);
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem(PANEL_KEY) !== 'folded');
+  const foldPanel = (open: boolean) => {
+    setPanelOpen(open);
+    localStorage.setItem(PANEL_KEY, open ? 'open' : 'folded');
+  };
   const usable = !!file && !phone && isTabFile(path);
 
   useEffect(() => {
@@ -248,7 +256,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
             <div ref={overlayRef} class="edit-overlay" aria-hidden="true" />
           </div>
         </div>
-        {s && <EditorPanel s={s} />}
+        {s && (panelOpen ? <EditorPanel s={s} onFold={() => foldPanel(false)} /> : <EditorRail s={s} onOpen={() => foldPanel(true)} />)}
       </div>
     </div>
   );

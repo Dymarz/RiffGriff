@@ -246,6 +246,59 @@
   margin-bottom: 0.25rem;
   gap: 0.1rem;
 }
-.edit-original-list button.active {
+.edit-original-list button.chosen {
   border-color: var(--accent);
+}
+.edit-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.edit-panel-head h2 {
+  margin-bottom: 0;
+}
+.edit-panel-head button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  min-width: 2rem;
+  min-height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.edit-panel-head button:hover {
+  color: var(--fg);
+}
+.edit-rail-bad {
+  font-weight: 700;
+  color: var(--danger, #e0533d) !important;
+}
+/* Picker: the number is the part's place in the reading order. */
+.edit-original-list button {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+.edit-original-num {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  line-height: 1.4rem;
+  text-align: center;
+}
+.edit-original-list button.chosen .edit-original-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg, #fff);
+}
+.edit-original-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
 }

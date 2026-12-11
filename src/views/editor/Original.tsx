@@ -1,9 +1,9 @@
-// The original beside the notation editor: a photo, photo folder or PDF from the library (remembered per song, with
-// page and zoom), or a file from the computer for this visit only. Larger than the pane, it is dragged to pan;
-// Ctrl + wheel zooms, PageUp/PageDown turn pages.
+// The original beside the notation editor: one or more photos and PDFs from the library, shown as one run of pages
+// (remembered per song, with page and zoom), or files from the computer for this visit only. Larger than the pane,
+// a page is dragged to pan; Ctrl + wheel zooms, PageUp/PageDown turn pages.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, fileTypeLabel, type LibraryKey, type OriginalRef } from '../../lib/library';
-import { originalCandidates } from '../../lib/original';
+import { originalCandidates, originalPaths, pagePart, togglePart } from '../../lib/original';
 import { openSheet, type SheetDoc } from '../../lib/sheet';
 import type { FileRef } from '../../lib/sources/folder';
 import { files, library, pageFiles } from '../../lib/store';
@@ -15,18 +15,27 @@ const WIDTH_KEY = 'riffgriff.editOriginalWidth';
 const MIN_WIDTH = 240;
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
 
-/** A file picked from the computer: shown, never stored. */
-interface LocalOriginal {
-  name: string;
-  file: FileRef;
+/** One photo, PDF or photo folder of the original. `kind` is a path or file name (tells a PDF from photos). */
+interface Part {
+  id: string;
+  title: string;
+  refs: FileRef[];
+  kind: string;
 }
+
+const libraryPart = (k: LibraryKey): Part => ({
+  id: k,
+  title: displayTitle(k, library.value.songs[k]),
+  refs: pageFiles.value.get(k) ?? [files.value.get(k)!],
+  kind: k,
+});
 
 export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () => void }) {
   const L = t().editor.original;
   const saved = library.value.songs[path]?.original;
-  const savedOk = saved && files.value.has(saved.path) ? saved : null;
-  const [local, setLocal] = useState<LocalOriginal | null>(null);
-  const [picking, setPicking] = useState(!savedOk);
+  const paths = originalPaths(saved, (k) => files.value.has(k));
+  const [local, setLocal] = useState<Part[] | null>(null);
+  const [picking, setPicking] = useState(paths.length === 0);
   const [width, setWidth] = useState(() => Number(localStorage.getItem(WIDTH_KEY)) || Math.round(window.innerWidth * 0.38));
 
   // Drag the edge to resize; the width is kept per device.
@@ -46,30 +55,29 @@ export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () 
     el.addEventListener('pointerup', up);
   };
 
-  const pick = (k: LibraryKey) => {
+  const pick = (list: LibraryKey[]) => {
     setLocal(null);
-    patchSong(path, { original: { path: k } });
+    // The same parts keep page and zoom; other ones start at page 1.
+    const same = list.join('\n') === paths.join('\n');
+    patchSong(path, { original: same && saved ? { ...saved, paths: list } : { paths: list, ...(saved?.zoom ? { zoom: saved.zoom } : {}) } });
     setPicking(false);
   };
-  const pickLocal = (f: File) => {
-    setLocal({ name: f.name, file: { name: f.name, getFile: async () => f } });
+  const pickLocal = (fs: File[]) => {
+    setLocal(fs.map((f, i) => ({ id: `local:${i}:${f.name}`, title: f.name, refs: [{ name: f.name, getFile: async () => f }], kind: f.name })));
     setPicking(false);
   };
 
+  const parts = local ?? paths.map(libraryPart);
   return (
     <section class="edit-original" style={{ width: `${clampWidth(width)}px` }} aria-label={L.title}>
-      {picking || (!local && !savedOk) ? (
-        <Picker path={path} current={savedOk?.path} onPick={pick} onLocal={pickLocal} onCancel={savedOk || local ? () => setPicking(false) : onClose} />
-      ) : local ? (
-        <Viewer key={`local:${local.name}`} title={local.name} refs={[local.file]} kindPath={local.name} view={{ path: local.name }} onView={() => {}} onChange={() => setPicking(true)} onClose={onClose} />
+      {picking || parts.length === 0 ? (
+        <Picker path={path} current={local ? [] : paths} onPick={pick} onLocal={pickLocal} onCancel={parts.length ? () => setPicking(false) : onClose} />
       ) : (
         <Viewer
-          key={savedOk!.path}
-          title={displayTitle(savedOk!.path, library.value.songs[savedOk!.path])}
-          refs={pageFiles.value.get(savedOk!.path) ?? [files.value.get(savedOk!.path)!]}
-          kindPath={savedOk!.path}
-          view={savedOk!}
-          onView={(v) => patchSong(path, { original: { ...savedOk!, ...v } })}
+          key={parts.map((p) => p.id).join('\n')}
+          parts={parts}
+          view={local ? { paths: [] } : (saved ?? { paths })}
+          onView={local ? () => {} : (v) => patchSong(path, { original: { ...(saved ?? {}), paths, ...v } })}
           onChange={() => setPicking(true)}
           onClose={onClose}
         />
@@ -83,15 +91,17 @@ function clampWidth(w: number) {
   return Math.round(Math.max(MIN_WIDTH, Math.min(w, window.innerWidth * 0.6)));
 }
 
+/** Tick one or more photos/PDFs; the order they are ticked in is the reading order (shown as numbers). */
 function Picker({ path, current, onPick, onLocal, onCancel }: {
   path: LibraryKey;
-  current?: LibraryKey;
-  onPick: (k: LibraryKey) => void;
-  onLocal: (f: File) => void;
+  current: LibraryKey[];
+  onPick: (list: LibraryKey[]) => void;
+  onLocal: (fs: File[]) => void;
   onCancel: () => void;
 }) {
   const L = t().editor.original;
   const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<LibraryKey[]>(current);
   const all = useMemo(() => originalCandidates(path, files.value.keys(), library.value), [path, files.value]);
   const q = query.trim().toLowerCase();
   const shown = q ? all.filter((k) => `${displayTitle(k, library.value.songs[k])} ${k}`.toLowerCase().includes(q)) : all;
@@ -107,69 +117,80 @@ function Picker({ path, current, onPick, onLocal, onCancel }: {
         <input type="search" placeholder={L.search} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} aria-label={L.search} />
       )}
       <ul class="edit-original-list">
-        {shown.map((k) => (
-          <li key={k}>
-            <button class={k === current ? 'active' : ''} onClick={() => onPick(k)}>
-              <span>{displayTitle(k, library.value.songs[k])}</span>
-              <span class="muted small">
-                {fileTypeLabel(k)} · {k.replace(/\/$/, '')}
-              </span>
-            </button>
-          </li>
-        ))}
+        {shown.map((k) => {
+          const n = chosen.indexOf(k);
+          return (
+            <li key={k}>
+              <button class={n >= 0 ? 'chosen' : ''} aria-pressed={n >= 0} onClick={() => setChosen((c) => togglePart(c, k))}>
+                <span class="edit-original-num" aria-hidden="true">{n >= 0 ? n + 1 : ''}</span>
+                <span class="edit-original-item">
+                  <span>{displayTitle(k, library.value.songs[k])}</span>
+                  <span class="muted small">
+                    {fileTypeLabel(k)} · {k.replace(/\/$/, '')}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
         {all.length === 0 && <li class="muted small">{L.none}</li>}
       </ul>
+      <button class="primary" disabled={chosen.length === 0} onClick={() => onPick(chosen)}>
+        {L.use(chosen.length)}
+      </button>
       <button onClick={() => input.current?.click()}>{L.fromComputer}</button>
       <p class="muted small">{L.fromComputerHint}</p>
       <input
         ref={input}
         type="file"
+        multiple
         accept="image/*,.pdf,application/pdf"
         hidden
         onChange={(e) => {
-          const f = (e.target as HTMLInputElement).files?.[0];
-          if (f) onLocal(f);
+          const fs = [...((e.target as HTMLInputElement).files ?? [])];
+          if (fs.length) onLocal(fs);
         }}
       />
     </div>
   );
 }
 
-function Viewer({ title, refs, kindPath, view, onView, onChange, onClose }: {
-  title: string;
-  refs: FileRef[];
-  /** A path or file name, to tell a PDF from photos. */
-  kindPath: string;
+function Viewer({ parts, view, onView, onChange, onClose }: {
+  parts: Part[];
   view: OriginalRef;
   onView: (v: Partial<OriginalRef>) => void;
   onChange: () => void;
   onClose: () => void;
 }) {
   const L = t().editor.original;
-  const [doc, setDoc] = useState<SheetDoc | null>(null);
+  const [docs, setDocs] = useState<SheetDoc[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(view.page ?? 1);
   const [zoom, setZoom] = useState(view.zoom ?? 1);
   const [scrollRef, size] = useSize<HTMLDivElement>();
 
+  // Opens all parts once (the pane is keyed by them).
   useEffect(() => {
     let cancelled = false;
-    let loaded: SheetDoc | null = null;
-    openSheet(refs, kindPath)
-      .then((d) => {
-        if (cancelled) return d.destroy();
-        loaded = d;
-        setDoc(d);
-        setPage((p) => Math.min(Math.max(1, p), d.numPages));
+    let loaded: SheetDoc[] = [];
+    Promise.all(parts.map((p) => openSheet(p.refs, p.kind)))
+      .then((ds) => {
+        loaded = ds;
+        if (cancelled) return ds.forEach((d) => d.destroy());
+        setDocs(ds);
+        const total = ds.reduce((n, d) => n + d.numPages, 0);
+        setPage((p) => Math.min(Math.max(1, p), total));
       })
       .catch((e: Error) => setError(e.message));
     return () => {
       cancelled = true;
-      loaded?.destroy();
+      loaded.forEach((d) => d.destroy());
     };
-  }, [refs.length, kindPath]);
+  }, []);
 
-  const pages = doc?.numPages ?? 0;
+  const counts = docs?.map((d) => d.numPages) ?? [];
+  const pages = counts.reduce((n, c) => n + c, 0);
+  const at = pagePart(counts, page);
   const go = (d: number) => {
     const p = Math.min(Math.max(1, page + d), pages);
     if (p === page) return;
@@ -226,6 +247,8 @@ function Viewer({ title, refs, kindPath, view, onView, onChange, onClose }: {
     zoomBy(e.deltaY < 0 ? 1 : -1);
   };
 
+  // With several parts the title names the one shown (and its number).
+  const title = parts.length > 1 && at ? `${at.part + 1}. ${parts[at.part].title}` : (parts[0]?.title ?? '');
   return (
     <>
       <div class="edit-original-bar">
@@ -248,8 +271,8 @@ function Viewer({ title, refs, kindPath, view, onView, onChange, onClose }: {
       </div>
       <div class="edit-original-scroll" ref={scrollRef} onPointerDown={pan} onWheel={wheel}>
         {error && <p class="notice error">{L.error(error)}</p>}
-        {!doc && !error && <p class="muted small">{t().editor.loading}</p>}
-        {doc && <Page doc={doc} page={page} width={Math.max(0, size.width - 2) * zoom} />}
+        {!docs && !error && <p class="muted small">{t().editor.loading}</p>}
+        {docs && at && <Page doc={docs[at.part]} page={at.page} width={Math.max(0, size.width - 2) * zoom} />}
       </div>
     </>
   );
