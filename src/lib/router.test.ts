@@ -11,6 +11,7 @@ describe('parseHash', () => {
     expect(parseHash('#/library')).toEqual({ name: 'library' });
     expect(parseHash('#/history')).toEqual({ name: 'history' });
     expect(parseHash('#/settings')).toEqual({ name: 'settings' });
+    expect(parseHash('#/settings/metronome')).toEqual({ name: 'settings', part: 'metronome' });
     expect(parseHash('#/guide')).toEqual({ name: 'info', page: 'guide' });
     expect(parseHash('')).toEqual({ name: 'today' });
     expect(parseHash('#/nonsense')).toEqual({ name: 'today' });

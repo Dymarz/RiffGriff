@@ -64,14 +64,15 @@ export function clickNote(
   kit: KitId,
   packLoaded = true,
 ): { key: number; velocity: number } {
+  const meter = { n: beats, d: (denominator === 8 ? 8 : 4) as 4 | 8 };
   let level: 1 | 2 | 3 = 2;
   if (s.accent === 'bar') level = beat === 0 && beats > 1 ? 3 : 2;
   else if (s.accent === 'beats' && beats > 1) {
-    const meter = { n: beats, d: (denominator === 8 ? 8 : 4) as 4 | 8 };
     level = defaultAccents(meter, groupingsFor(meter)[0])[beat] as 1 | 2 | 3;
     if (meter.d === 4 && beat > 0) level = 2;
   }
-  const hit = hitFor(level as HitLevel, kit);
+  // The own metronome's pattern has its accents built in.
+  const hit = hitFor({ beat, meter, level: level as HitLevel }, kit);
   if (!packLoaded) return { key: FALLBACK.key + (level === 3 ? 7 : 0), velocity: hit.velocity };
   return { key: DRUMS[hit.drum], velocity: hit.velocity };
 }

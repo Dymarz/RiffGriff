@@ -2,8 +2,8 @@
 // timing stays exact even when the main thread is busy (e.g. rendering a PDF page). The sounds are the
 // device's click kit (clickkit.ts) as WAV files; a synthesized click stands in until one is loaded.
 import { signal } from '@preact/signals';
-import { type Drum, type HitLevel, type KitId, clickKit, drumWavPath, hitFor, kitDrums } from './clickkit';
-import { type AccentLevel, type Click, type MetronomeSettings, barClicks, clickLayout, isAccent } from './metronome';
+import { type Drum, type Hit, type HitLevel, type KitId, clickKit, drumWavPath, hitFor, kitDrums } from './clickkit';
+import { type AccentLevel, type Click, type Meter, type MetronomeSettings, barClicks, clickLayout, isAccent, parseMeter } from './metronome';
 
 const LOOKAHEAD_S = 0.15; // schedule clicks this far ahead
 const TICK_MS = 25; // how often the scheduler looks
@@ -16,6 +16,8 @@ export class Metronome {
   readonly level = signal<AccentLevel>(2);
   /** Counts every sounding beat; changes on each click (used to restart the visual flash). */
   readonly pulse = signal(0);
+  /** Sound to play instead of the device's (the own metronome's designer plays the pattern being built). */
+  kit: KitId | null = null;
 
   private ctx: AudioContext | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -54,7 +56,7 @@ export class Metronome {
     if (this.running.value) return;
     this.ctx ??= new AudioContext();
     void this.ctx.resume();
-    loadKit(this.ctx, clickKit.value);
+    loadKit(this.ctx, this.kit ?? clickKit.value);
     this.barStart = this.ctx.currentTime + 0.05;
     this.pos = 0;
     this.nextOffset = 0;
@@ -88,9 +90,10 @@ export class Metronome {
     this.ctx ??= new AudioContext();
     const ctx = this.ctx;
     void ctx.resume();
+    const meter = { n: 4, d: 4 } as const;
     void Promise.all(loadKit(ctx, kit)).then(() => {
       const t0 = ctx.currentTime + 0.03;
-      ([3, 2, 2, 2] as const).forEach((level, i) => playHit(ctx, ctx.destination, t0 + i * 0.4, kit, level, this.settings.volume));
+      ([3, 2, 2, 2] as const).forEach((level, beat) => playHit(ctx, ctx.destination, t0 + beat * 0.4, hitFor({ beat, meter, level }, kit), level, this.settings.volume));
     });
   }
 
@@ -112,7 +115,10 @@ export class Metronome {
       const c = clicks[this.pos];
       const at = this.barStart + c.at;
       if (at >= ctx.currentTime + LOOKAHEAD_S) break;
-      if (c.level !== 0) playHit(ctx, ctx.destination, at, clickKit.value, c.level, this.settings.volume);
+      if (c.level !== 0) {
+        const meter = parseMeter(this.settings.meter) ?? { n: 4, d: 4 };
+        playHit(ctx, ctx.destination, at, hitFor({ beat: c.beat, meter, level: c.level }, this.kit ?? clickKit.value), c.level, this.settings.volume);
+      }
       if (c.level !== 'sub') this.showBeat(at, c.beat, c.level);
       this.pos += 1;
       this.nextOffset = this.pos < clicks.length ? clicks[this.pos].at : seconds;
@@ -138,27 +144,29 @@ const loading = new Map<Drum, Promise<void>>();
 
 /** Starts fetching the sounds of a kit; the promises settle when each is ready (or failed). */
 export function loadKit(ctx: BaseAudioContext, kit: KitId): Promise<void>[] {
-  return kitDrums(kit).map((d) => {
-    let p = loading.get(d);
-    if (!p) {
-      p = fetch(new URL(drumWavPath(d), document.baseURI))
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-        .then((b) => ctx.decodeAudioData(b))
-        .then((buf) => void buffers.set(d, buf))
-        .catch(() => void loading.delete(d)); // offline: the synthesized click, try again next time
-      loading.set(d, p);
-    }
-    return p;
-  });
+  return kitDrums(kit).map((d) => loadDrum(ctx, d));
+}
+
+
+function loadDrum(ctx: BaseAudioContext, d: Drum): Promise<void> {
+  let p = loading.get(d);
+  if (!p) {
+    p = fetch(new URL(drumWavPath(d), document.baseURI))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => ctx.decodeAudioData(b))
+      .then((buf) => void buffers.set(d, buf))
+      .catch(() => void loading.delete(d)); // offline: the synthesized click, try again next time
+    loading.set(d, p);
+  }
+  return p;
 }
 
 /** Level of the WAVs (they peak at about 0.4) next to the tab player's clicks. */
 const SAMPLE_GAIN = 1.6;
 const SYNTH_GAIN: Record<HitLevel, number> = { sub: 0.22, 1: 0.4, 2: 0.65, 3: 1 };
 
-/** One metronome click of `kit` on accent `level`; `volume` is 0–100. */
-function playHit(ctx: AudioContext, dest: AudioNode, at: number, kit: KitId, level: HitLevel, volume: number) {
-  const hit = hitFor(level, kit);
+/** One metronome click (`level`: for the synthesized stand-in); `volume` is 0–100. */
+function playHit(ctx: AudioContext, dest: AudioNode, at: number, hit: Hit, level: HitLevel, volume: number) {
   const buf = buffers.get(hit.drum);
   const out = ctx.createGain();
   out.connect(dest);
@@ -187,12 +195,20 @@ function playHit(ctx: AudioContext, dest: AudioNode, at: number, kit: KitId, lev
 
 let shared: AudioContext | null = null;
 
+/** Plays one drum now (to try a sound), once it is loaded. */
+export function playDrum(hit: Hit, volume = 80) {
+  shared ??= new AudioContext();
+  const ctx = shared;
+  void ctx.resume();
+  void loadDrum(ctx, hit.drum).then(() => playHit(ctx, ctx.destination, ctx.currentTime + 0.01, hit, 2, volume));
+}
+
 /**
  * Plays `count` clicks `interval` seconds apart, starting now; the first of every `beats` is
  * accented (beats 0: none). Keeps the beat going during the rest between loop repetitions. Returns a
  * function that silences the clicks not played yet.
  */
-export function playClicks(count: number, interval: number, beats: number, kit: KitId = clickKit.value, volume = 100): () => void {
+export function playClicks(count: number, interval: number, beats: number, kit: KitId = clickKit.value, volume = 100, meter: Meter = { n: Math.max(1, beats), d: 4 }): () => void {
   shared ??= new AudioContext();
   const ctx = shared;
   void ctx.resume();
@@ -200,7 +216,10 @@ export function playClicks(count: number, interval: number, beats: number, kit: 
   const out = ctx.createGain();
   out.connect(ctx.destination);
   const t0 = ctx.currentTime + 0.01;
-  for (let n = 0; n < count; n++) playHit(ctx, out, t0 + n * interval, kit, isAccent(n, beats) ? 3 : 2, volume);
+  for (let n = 0; n < count; n++) {
+    const level = isAccent(n, beats) ? 3 : 2;
+    playHit(ctx, out, t0 + n * interval, hitFor({ beat: n % meter.n, meter, level }, kit), level, volume);
+  }
   return () => {
     out.gain.setValueAtTime(0, ctx.currentTime);
     setTimeout(() => out.disconnect(), 100);

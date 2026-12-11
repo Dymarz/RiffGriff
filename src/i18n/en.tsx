@@ -393,11 +393,31 @@ export const en = {
 
   clickKit: {
     sound: 'Sound (click to try)',
-    kits: { hihat: 'Hi-hat', woodblock: 'Woodblock', claves: 'Claves', sidestick: 'Side stick', metronome: 'Metronome' } as Record<
-      'hihat' | 'woodblock' | 'claves' | 'sidestick' | 'metronome',
+    kits: { hihat: 'Hi-hat', woodblock: 'Woodblock', claves: 'Claves', sidestick: 'Side stick', metronome: 'Metronome', custom: 'Own' } as Record<
+      'hihat' | 'woodblock' | 'claves' | 'sidestick' | 'metronome' | 'custom',
       string
     >,
     shared: 'For both metronomes on this device.',
+    sharedShort: '(both metronomes, this device)',
+    build: 'Build your own metronome…',
+    customHint: 'Own metronome: each beat plays the sound of your pattern; accents come from the pattern.',
+    title: 'Metronome',
+    ownTitle: 'Own metronome',
+    ownIntro: 'Pick a time signature, tap a beat and give it a sound. Changing a beat switches the metronome to “Own”.',
+    meter: 'Time signature',
+    saved: 'Own pattern saved',
+    beats: 'Beats',
+    beat: (n: number) => `Beat ${n}`,
+    beatLabel: (n: number, drum: string) => `Beat ${n}: ${drum}`,
+    volume: 'Volume',
+    play: '▶ Play',
+    stop: '■ Stop',
+    resetMeter: 'Reset pattern',
+    fallback: 'Time signatures without a pattern of their own: the one gets the sound of your one, the other beats the sound of your two (from the pattern you changed last).',
+    drums: {
+      kick: 'Bass drum', snare: 'Snare', sidestick: 'Side stick', clap: 'Clap', hihat: 'Hi-hat', pedalhat: 'Pedal hi-hat', sticks: 'Sticks', claves: 'Claves',
+      woodhi: 'Woodblock high', woodlo: 'Woodblock low', click: 'Metronome click', bell: 'Metronome bell', cowbell: 'Cowbell', tambourine: 'Tambourine', shaker: 'Shaker',
+    } as Record<'kick' | 'snare' | 'sidestick' | 'clap' | 'hihat' | 'pedalhat' | 'sticks' | 'claves' | 'woodhi' | 'woodlo' | 'click' | 'bell' | 'cowbell' | 'tambourine' | 'shaker', string>,
   },
   tabClick: {
     options: 'Metronome sound',

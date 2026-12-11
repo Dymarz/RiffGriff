@@ -391,3 +391,110 @@ select.status {
   cursor: pointer;
   color: var(--muted);
 }
+
+/* Settings → Metronome: sound chips and the own metronome's designer (MetronomeDesigner.tsx). */
+.metro-design {
+  margin-top: 2rem;
+}
+.metro-design .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.metro-design .chips button {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.9rem;
+}
+.metro-design-kits {
+  margin: 0.75rem 0 1rem;
+}
+.metro-design-kits h3 {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.metro-own {
+  display: grid;
+  gap: 0.75rem;
+}
+.metro-own p {
+  margin: 0;
+}
+.metro-meters {
+  flex-wrap: wrap;
+  align-self: start;
+}
+.metro-meters button {
+  flex: 0 0 auto;
+  min-width: 3.4rem;
+  min-height: 2.2rem;
+  font-size: 0.95rem;
+}
+.metro-saved {
+  margin-left: 0.25rem;
+  color: var(--accent);
+}
+.metro-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.metro-beat {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.1rem;
+  width: 5.2rem;
+  height: 5.2rem;
+  padding: 0.3rem;
+  border: 2px solid var(--field-line);
+  border-radius: 50%;
+  background: var(--bg3);
+  color: var(--fg);
+  transition: box-shadow 0.08s;
+}
+.metro-beat-n {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.metro-beat-drum {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.15;
+}
+.metro-beat.on {
+  border-color: var(--accent);
+}
+.metro-beat.now {
+  box-shadow: 0 0 0 4px var(--accent);
+}
+.metro-beat-edit {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.metro-beat-edit h4 {
+  margin: 0;
+}
+.metro-velocity {
+  max-width: 22rem;
+}
+@media (max-width: 600px) {
+  .metro-beat {
+    width: 4.2rem;
+    height: 4.2rem;
+  }
+  .metro-beat-n {
+    font-size: 1.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metro-beat {
+    transition: none;
+  }
+}

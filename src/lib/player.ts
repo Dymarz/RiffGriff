@@ -5,7 +5,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { type GuitarSound, type LoopGap, type TrackMix, capoShift, guitarProgram, isGuitarProgram, normalizeMix, restMs, tempoAtBar } from './mix';
 import { playClicks } from './click';
 import { type TabClickSettings, beatsPerBar, clickChannel, clickNote, clickProgram, denominatorOf, loadTabClick, saveTabClick } from './tabclick';
-import { CLICKS_PATH, clickKit } from './clickkit';
+import { CLICKS_PATH, clickKit, customKit } from './clickkit';
 import { clampTempo } from './trainer';
 import { packPath, packsNeeded } from './guitarpacks';
 import { loadTones, tunePack } from './guitartone';
@@ -99,11 +99,12 @@ export class TabPlayer {
     if (!this.active.value && this.ready.value) this.appendPacks();
   });
   /** A new metronome sound (chosen here or in the sheet music metronome): written into the MIDI. */
-  private kitSeen = clickKit.peek();
+  private kitSeen: unknown[] = [clickKit.peek(), customKit.peek()];
   private readonly stopKitEffect = effect(() => {
     const kit = clickKit.value;
-    if (kit === this.kitSeen) return;
-    this.kitSeen = kit;
+    const custom = kit === 'custom' ? customKit.value : null; // its patterns matter only while it is chosen
+    if (kit === this.kitSeen[0] && (!custom || custom === this.kitSeen[1])) return;
+    this.kitSeen = [kit, custom ?? customKit.peek()];
     this.previewPending = !this.active.peek() && this.midiReady && this.kitPreview;
     this.kitPreview = false;
     this.reloadMidi();
@@ -546,7 +547,8 @@ export class TabPlayer {
       const c = this.clickSettings.value;
       const kit = this.metronome.value ? clickKit.value : 'metronome'; // count-in: a plain click
       const volume = this.metronome.value ? c.volume : 100;
-      this.stopRestClicks = playClicks(count, ms / count / 1000, c.accent === 'none' ? 0 : beats, kit, volume);
+      const meter = { n: beats, d: (bar.timeSignatureDenominator === 8 ? 8 : 4) as 4 | 8 };
+      this.stopRestClicks = playClicks(count, ms / count / 1000, c.accent === 'none' ? 0 : beats, kit, volume, meter);
     }
     this.restTimer = setTimeout(() => {
       this.restTimer = null;

@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { TabPlayer } from '../lib/player';
 import { TAB_ACCENTS } from '../lib/tabclick';
+import { clickKit } from '../lib/clickkit';
 import { t } from '../lib/i18n';
 import { useDismiss } from './hooks';
 import { ClickKitChips } from './ClickKitChips';
@@ -22,17 +23,19 @@ export function TabClickOptions({ p, extra }: { p: TabPlayer; extra?: ComponentC
         <div class="metro-popover" role="dialog" aria-label={L.options}>
           {extra}
           <ClickKitChips onPick={() => (p.kitPreview = true)} />
-          <section>
-            <h3>{L.accents}</h3>
-            <div class="chips">
-              {TAB_ACCENTS.map((a) => (
-                <button key={a} class={s.accent === a ? 'active' : ''} aria-pressed={s.accent === a} onClick={() => p.setClickSettings({ ...s, accent: a }, true)}>
-                  {L.accentModes[a]}
-                </button>
-              ))}
-            </div>
-            <p class="muted small">{L.accentHint}</p>
-          </section>
+          {clickKit.value !== 'custom' && (
+            <section>
+              <h3>{L.accents}</h3>
+              <div class="chips">
+                {TAB_ACCENTS.map((a) => (
+                  <button key={a} class={s.accent === a ? 'active' : ''} aria-pressed={s.accent === a} onClick={() => p.setClickSettings({ ...s, accent: a }, true)}>
+                    {L.accentModes[a]}
+                  </button>
+                ))}
+              </div>
+              <p class="muted small">{L.accentHint}</p>
+            </section>
+          )}
           <section class="row">
             <h3>{L.volume}</h3>
             <input
