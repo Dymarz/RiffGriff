@@ -56,3 +56,49 @@ export function originalPaths(o: OriginalRef | undefined, exists: (k: LibraryKey
 export function togglePart(list: readonly LibraryKey[], k: LibraryKey): LibraryKey[] {
   return list.includes(k) ? list.filter((x) => x !== k) : [...list, k];
 }
+
+/** A folder of the hidden photo folders, for the picker's tree. */
+export interface PhotoFolder {
+  name: string;
+  /** '/'-separated, relative to the opened folder, without a trailing slash. */
+  path: string;
+  folders: PhotoFolder[];
+  /** Paths of the photos/PDFs right in this folder, in reading order. */
+  files: string[];
+}
+
+const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+
+/** The folders holding `paths`, as a tree: names compared like people do ("Seite 2" before "Seite 10"). */
+export function photoTree(paths: Iterable<string>): PhotoFolder[] {
+  const root: PhotoFolder = { name: '', path: '', folders: [], files: [] };
+  for (const p of paths) {
+    const parts = p.split('/');
+    let node = root;
+    for (const name of parts.slice(0, -1)) {
+      const path = node.path ? `${node.path}/${name}` : name;
+      let next = node.folders.find((f) => f.name === name);
+      if (!next) node.folders.push((next = { name, path, folders: [], files: [] }));
+      node = next;
+    }
+    node.files.push(p);
+  }
+  const sort = (n: PhotoFolder) => {
+    n.folders.sort((a, b) => natural(a.name, b.name));
+    n.files.sort((a, b) => natural(a.split('/').pop()!, b.split('/').pop()!));
+    n.folders.forEach(sort);
+  };
+  sort(root);
+  return root.folders;
+}
+
+/** Every photo/PDF in a folder and its subfolders, in reading order (its own files first). */
+export function filesIn(f: PhotoFolder): string[] {
+  return [...f.files, ...f.folders.flatMap(filesIn)];
+}
+
+/** All of `add` ticked: removes them; else adds the missing ones at the end, in their order. */
+export function togglePartsOf(list: readonly string[], add: readonly string[]): string[] {
+  const all = add.length > 0 && add.every((k) => list.includes(k));
+  return all ? list.filter((k) => !add.includes(k)) : [...list, ...add.filter((k) => !list.includes(k))];
+}

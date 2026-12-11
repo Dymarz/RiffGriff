@@ -2,7 +2,7 @@
 // Sources today: handle.ts (Chrome, Edge) and browser.ts (Firefox, Safari); all are listed in index.ts.
 // demo.ts is the built-in demo: a Folder too, but no source to pick from (the start page has its own button).
 // Code outside sources/ asks a folder what it can do (dataLocation, refreshAsks, …), never which source it is.
-import type { LibraryKey } from '../library';
+import { isImageFile, isPdfFile, type LibraryKey } from '../library';
 
 export const LIBRARY_FILE = 'library.json';
 export const BACKUP_FILE = 'library.backup.json';
@@ -32,6 +32,11 @@ export interface Folder {
   saveOnOpen: boolean;
   /** Library files by '/'-separated path relative to the folder, sorted. */
   scan(): Promise<Map<LibraryKey, FileRef>>;
+  /**
+   * Photos and PDFs in hidden folders (names starting with a dot, e.g. `.fotos`), which the library leaves out; the
+   * editor offers them as originals. Sorted paths relative to the folder. Absent where a source has none (demo).
+   */
+  scanHidden?(): Promise<Map<string, FileRef>>;
   readLibrary(): Promise<string | null>;
   writeLibrary(text: string): Promise<void>;
   /** Keeps a copy of the library before it is replaced (library.backup.json, or next to it in the browser). */
@@ -79,6 +84,16 @@ export interface FolderSource {
   reopenQuietly(): Promise<Folder | null>;
   /** Name of the remembered folder, if any. */
   rememberedName(): Promise<string | null>;
+}
+
+/** Dot folders that are the app's or a tool's own, never offered as originals. */
+const NOT_ORIGINALS = new Set(['.riffgriff', '.git']);
+
+/** A photo or PDF inside a hidden folder (not the app's own): a possible original. Path relative to the folder. */
+export function isHiddenSheet(path: string): boolean {
+  const parts = path.split('/');
+  const dirs = parts.slice(0, -1);
+  return dirs.some((p) => p.startsWith('.')) && !NOT_ORIGINALS.has(dirs[0]) && !parts.at(-1)!.startsWith('.') && (isImageFile(parts.at(-1)!) || isPdfFile(parts.at(-1)!));
 }
 
 export function sortedByPath<T>(m: Map<string, T>): Map<string, T> {

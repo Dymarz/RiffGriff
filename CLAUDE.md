@@ -201,7 +201,10 @@ npm run preview    # serve dist/ on :4173
   the session is `window.__editor` for browser tests.
   Original beside the score (key O, `views/editor/Original.tsx`): one or more photos/PDFs of the library, ticked in
   reading order (`originalCandidates` in `lib/original.ts` ranks them), shown as one run of pages (`pagePart`); stored
-  per song as `original` {paths, page, zoom}. Or files from anywhere on the computer: Chrome/Edge keep their
+  per song as `original` {paths, page, zoom}. Hidden folders (names starting with a dot; the scan leaves them out of
+  the library) are offered first as a tree: `Folder.scanHidden` reads their photos/PDFs on demand (`hiddenFiles` /
+  `loadHiddenFiles` in store.ts; `isHiddenSheet` skips `.riffgriff` and `.git`), paths like `.fotos/Danza/S1.jpg`
+  go into `original.paths` like library keys. Or files from anywhere on the computer: Chrome/Edge keep their
   `FileSystemFileHandle`s per device in IndexedDB (`lib/originalfiles.ts`, key per folder + song; the browser asks
   for read access again on a new visit, a moved file throws `NotFoundError`); other browsers show them for the visit
   only. In browser tests stub `showOpenFilePicker` with OPFS file handles. Pane width and the side panel's fold

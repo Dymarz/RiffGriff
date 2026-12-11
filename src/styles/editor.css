@@ -302,3 +302,84 @@
   gap: 0.1rem;
   min-width: 0;
 }
+/* Picker sections and the tree of hidden photo folders. */
+.edit-original-lists {
+  flex: 1;
+  min-height: 4rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.edit-original-lists h3 {
+  font-size: 0.9rem;
+  margin: 0 0 0.2rem;
+}
+.edit-original-lists .edit-original-list {
+  overflow: visible;
+  flex: none;
+  margin-top: 0.4rem;
+}
+.edit-original-tree,
+.edit-original-tree ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+}
+.edit-original-tree ul {
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--line);
+  margin-left: 0.55rem;
+}
+.edit-original-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+.edit-original-folder .small {
+  padding: 0.1rem 0.6rem;
+}
+.edit-original-fold {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  padding: 0.3rem 0.3rem;
+}
+.edit-original-fold:hover {
+  background: var(--bg3);
+}
+.edit-original-caret {
+  width: 0.8rem;
+  flex-shrink: 0;
+}
+.edit-original-fname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.edit-original-tree li > button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.25rem 0.5rem;
+  margin-bottom: 0.2rem;
+}
+.edit-original-tree li > button.chosen {
+  border-color: var(--accent);
+}
+.edit-original-tree li > button.chosen .edit-original-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg, #fff);
+}

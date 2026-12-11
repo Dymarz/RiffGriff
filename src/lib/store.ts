@@ -29,6 +29,29 @@ export const folder = signal<Folder | null>(null);
 export const files = signal<Map<LibraryKey, FileRef>>(new Map());
 /** Photo folder key → its pages in order. */
 export const pageFiles = signal<Map<LibraryKey, FileRef[]>>(new Map());
+/** Photos and PDFs in hidden folders (not library entries; offered as originals in the editor). Null until read. */
+export const hiddenFiles = signal<Map<string, FileRef> | null>(null);
+let hiddenScan: Promise<void> | null = null;
+
+/** Reads the hidden folders once per scan of the folder (`hiddenFiles`). */
+export function loadHiddenFiles(): Promise<void> {
+  const f = folder.value;
+  if (!f) return Promise.resolve();
+  hiddenScan ??= (f.scanHidden?.() ?? Promise.resolve(new Map<string, FileRef>()))
+    .then((m) => {
+      if (folder.value === f) hiddenFiles.value = m;
+    })
+    .catch(() => {
+      hiddenScan = null;
+      if (folder.value === f) hiddenFiles.value = new Map();
+    });
+  return hiddenScan;
+}
+
+function forgetHiddenFiles() {
+  hiddenScan = null;
+  hiddenFiles.value = null;
+}
 export const library = signal<Library>(emptyLibrary());
 export const saveState = signal<SaveState>('saved');
 export const existingPaths = computed(() => new Set(files.value.keys()));
@@ -264,6 +287,7 @@ async function loadFolder(f: Folder): Promise<void> {
 
 /** Sets `files` and `pageFiles` from a folder scan and returns the library keys. */
 function applyScan(scanned: Map<LibraryKey, FileRef>, lib: Library): LibraryKey[] {
+  forgetHiddenFiles();
   const groups = new Set(Object.keys(lib.songs).filter((k) => k.endsWith('/')));
   const { items, pages } = libraryItems([...scanned.keys()], groups);
   files.value = new Map(items.map((k) => [k, scanned.get(pages.get(k)?.[0] ?? k)!]));
@@ -416,6 +440,7 @@ export async function closeFolder(): Promise<boolean> {
   folder.value = null;
   files.value = new Map();
   pageFiles.value = new Map();
+  forgetHiddenFiles();
   library.value = emptyLibrary();
   stored = { text: null, lib: library.value };
   saver.markSaved(library.value);

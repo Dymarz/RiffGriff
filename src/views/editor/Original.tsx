@@ -4,10 +4,12 @@
 // pane, a page is dragged to pan; Ctrl + wheel zooms, PageUp/PageDown turn pages.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayTitle, fileTypeLabel, type LibraryKey, type OriginalRef } from '../../lib/library';
-import { originalCandidates, originalPaths, pagePart, togglePart } from '../../lib/original';
+import {
+  filesIn, originalCandidates, originalPaths, pagePart, photoTree, togglePart, togglePartsOf, type PhotoFolder,
+} from '../../lib/original';
 import { openSheet, type SheetDoc } from '../../lib/sheet';
 import type { FileRef } from '../../lib/sources/folder';
-import { files, folder, library, pageFiles } from '../../lib/store';
+import { files, folder, hiddenFiles, library, loadHiddenFiles, pageFiles } from '../../lib/store';
 import {
   accessState, canRememberFiles, forgetLocalOriginal, loadLocalOriginal, pickOriginalFiles, requestAccess, saveLocalOriginal,
   type LocalOriginal,
@@ -31,7 +33,8 @@ interface Part {
 const libraryPart = (k: LibraryKey): Part => ({
   id: k,
   title: displayTitle(k, library.value.songs[k]),
-  refs: pageFiles.value.get(k) ?? [files.value.get(k)!],
+  // A library entry, or a photo/PDF in a hidden folder.
+  refs: pageFiles.value.get(k) ?? [(files.value.get(k) ?? hiddenFiles.value?.get(k))!],
   kind: k,
 });
 
@@ -41,7 +44,8 @@ export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () 
   const L = t().editor.original;
   const f = folder.value;
   const saved = library.value.songs[path]?.original;
-  const paths = originalPaths(saved, (k) => files.value.has(k));
+  const hidden = hiddenFiles.value;
+  const paths = originalPaths(saved, (k) => files.value.has(k) || !!hidden?.has(k));
   // Files from the computer remembered on this device: undefined while loading, null if none.
   const [remembered, setRemembered] = useState<LocalOriginal | null | undefined>(undefined);
   const [access, setAccess] = useState<'granted' | 'prompt'>('granted');
@@ -50,6 +54,7 @@ export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () 
   const [picking, setPicking] = useState(false);
   const [width, setWidth] = useState(() => Number(localStorage.getItem(WIDTH_KEY)) || Math.round(window.innerWidth * 0.38));
 
+  useEffect(() => void loadHiddenFiles(), [f]);
   useEffect(() => {
     if (!f || !canRememberFiles()) return setRemembered(null);
     let live = true;
@@ -115,7 +120,7 @@ export function OriginalPane({ path, onClose }: { path: LibraryKey; onClose: () 
   const fromComputer = !visit && remembered ? remembered : null;
   const parts = visit ?? (fromComputer ? fromComputer.handles.map(handlePart) : paths.map(libraryPart));
   let body;
-  if (remembered === undefined) body = <p class="muted small edit-original-msg">{t().editor.loading}</p>;
+  if (remembered === undefined || hidden === null) body = <p class="muted small edit-original-msg">{t().editor.loading}</p>;
   else if (picking || parts.length === 0)
     body = (
       <Picker
@@ -172,7 +177,10 @@ function clampWidth(w: number) {
   return Math.round(Math.max(MIN_WIDTH, Math.min(w, window.innerWidth * 0.6)));
 }
 
-/** Tick one or more photos/PDFs; the order they are ticked in is the reading order (shown as numbers). */
+/**
+ * Tick one or more photos/PDFs; the order they are ticked in is the reading order (shown as numbers). Hidden photo
+ * folders (`.fotos` …) come first as a tree, then the library's sheet music, then files from the computer.
+ */
 function Picker({ path, current, onPick, onComputer, onVisit, onCancel }: {
   path: LibraryKey;
   current: LibraryKey[];
@@ -186,9 +194,13 @@ function Picker({ path, current, onPick, onComputer, onVisit, onCancel }: {
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<LibraryKey[]>(current);
   const all = useMemo(() => originalCandidates(path, files.value.keys(), library.value), [path, files.value]);
+  const hidden = hiddenFiles.value;
   const q = query.trim().toLowerCase();
+  const tree = useMemo(() => photoTree([...(hidden?.keys() ?? [])].filter((k) => !q || k.toLowerCase().includes(q))), [hidden, q]);
   const shown = q ? all.filter((k) => `${displayTitle(k, library.value.songs[k])} ${k}`.toLowerCase().includes(q)) : all;
+  const any = all.length > 0 || (hidden?.size ?? 0) > 0;
   const input = useRef<HTMLInputElement>(null);
+  const toggle = (k: LibraryKey) => setChosen((c) => togglePart(c, k));
   return (
     <div class="edit-original-pick">
       <div class="edit-original-bar">
@@ -196,34 +208,47 @@ function Picker({ path, current, onPick, onComputer, onVisit, onCancel }: {
         <button class="link" onClick={onCancel}>{L.cancel}</button>
       </div>
       <p class="muted small">{L.pickHint}</p>
-      {all.length > 0 && (
+      {any && (
         <input type="search" placeholder={L.search} value={query} onInput={(e) => setQuery((e.target as HTMLInputElement).value)} aria-label={L.search} />
       )}
-      <ul class="edit-original-list">
-        {shown.map((k) => {
-          const n = chosen.indexOf(k);
-          return (
-            <li key={k}>
-              <button class={n >= 0 ? 'chosen' : ''} aria-pressed={n >= 0} onClick={() => setChosen((c) => togglePart(c, k))}>
-                <span class="edit-original-num" aria-hidden="true">{n >= 0 ? n + 1 : ''}</span>
-                <span class="edit-original-item">
-                  <span>{displayTitle(k, library.value.songs[k])}</span>
-                  <span class="muted small">
-                    {fileTypeLabel(k)} · {k.replace(/\/$/, '')}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-        {all.length === 0 && <li class="muted small">{L.none}</li>}
-      </ul>
-      {all.length > 0 && (
+      <div class="edit-original-lists">
+        {tree.length > 0 && (
+          <section>
+            <h3>{L.hiddenTitle}</h3>
+            <p class="muted small">{L.hiddenHint}</p>
+            <ul class="edit-original-tree">
+              {tree.map((node) => (
+                <FolderNode key={node.path} node={node} depth={0} chosen={chosen} toggle={toggle} setChosen={setChosen} searching={!!q} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {shown.length > 0 && (
+          <section>
+            <h3>{L.libraryTitle}</h3>
+            <ul class="edit-original-list">
+              {shown.map((k) => (
+                <li key={k}>
+                  <PartButton k={k} n={chosen.indexOf(k)} toggle={toggle}>
+                    <span>{displayTitle(k, library.value.songs[k])}</span>
+                    <span class="muted small">
+                      {fileTypeLabel(k)} · {k.replace(/\/$/, '')}
+                    </span>
+                  </PartButton>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {!any && <p class="muted small">{L.none}</p>}
+        {any && q && tree.length === 0 && shown.length === 0 && <p class="muted small">{L.noMatch}</p>}
+      </div>
+      {any && (
         <button class="primary" disabled={chosen.length === 0} onClick={() => onPick(chosen)}>
           {L.use(chosen.length)}
         </button>
       )}
-      <button class={all.length === 0 ? 'primary' : ''} onClick={() => (onComputer ? void onComputer() : input.current?.click())}>{L.fromComputer}</button>
+      <button class={any ? '' : 'primary'} onClick={() => (onComputer ? void onComputer() : input.current?.click())}>{L.fromComputer}</button>
       <p class="muted small">{onComputer ? L.fromComputerRemembered : L.fromComputerHint}</p>
       <input
         ref={input}
@@ -237,6 +262,63 @@ function Picker({ path, current, onPick, onComputer, onVisit, onCancel }: {
         }}
       />
     </div>
+  );
+}
+
+function PartButton({ k, n, toggle, children }: { k: LibraryKey; n: number; toggle: (k: LibraryKey) => void; children: preact.ComponentChildren }) {
+  return (
+    <button class={n >= 0 ? 'chosen' : ''} aria-pressed={n >= 0} onClick={() => toggle(k)}>
+      <span class="edit-original-num" aria-hidden="true">{n >= 0 ? n + 1 : ''}</span>
+      <span class="edit-original-item">{children}</span>
+    </button>
+  );
+}
+
+/**
+ * A folder of the hidden photos: opens and closes; "All" ticks every photo in it (and its subfolders) in reading
+ * order. Top folders start open, deeper ones closed unless they hold a ticked photo; while searching all are open.
+ */
+function FolderNode({ node, depth, chosen, toggle, setChosen, searching }: {
+  node: PhotoFolder;
+  depth: number;
+  chosen: LibraryKey[];
+  toggle: (k: LibraryKey) => void;
+  setChosen: (fn: (c: LibraryKey[]) => LibraryKey[]) => void;
+  searching: boolean;
+}) {
+  const L = t().editor.original;
+  const inside = filesIn(node);
+  const [open, setOpen] = useState(() => depth === 0 || inside.some((k) => chosen.includes(k)));
+  const shown = open || searching;
+  const ticked = inside.filter((k) => chosen.includes(k)).length;
+  const allTicked = ticked === inside.length;
+  return (
+    <li>
+      <div class="edit-original-folder">
+        <button class="edit-original-fold" aria-expanded={shown} onClick={() => setOpen(!shown)}>
+          <span class="edit-original-caret" aria-hidden="true">{shown ? '▾' : '▸'}</span>
+          <span class="edit-original-fname">{node.name}</span>
+          <span class="muted small">{ticked ? L.ticked(ticked, inside.length) : inside.length}</span>
+        </button>
+        <button class="small" onClick={() => setChosen((c) => togglePartsOf(c, inside))} title={allTicked ? L.noneTitle : L.allTitle}>
+          {allTicked ? L.none2 : L.all}
+        </button>
+      </div>
+      {shown && (
+        <ul>
+          {node.folders.map((sub) => (
+            <FolderNode key={sub.path} node={sub} depth={depth + 1} chosen={chosen} toggle={toggle} setChosen={setChosen} searching={searching} />
+          ))}
+          {node.files.map((k) => (
+            <li key={k}>
+              <PartButton k={k} n={chosen.indexOf(k)} toggle={toggle}>
+                <span>{k.split('/').pop()}</span>
+              </PartButton>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 

@@ -4,7 +4,7 @@
 import { get, set } from 'idb-keyval';
 import { isLibraryFile, type LibraryKey } from '../library';
 import { chooseFiles } from '../dialogs';
-import { LIBRARY_FILE, sortedByPath, type FileRef, type Folder, type FolderSource } from './folder';
+import { LIBRARY_FILE, isHiddenSheet, sortedByPath, type FileRef, type Folder, type FolderSource } from './folder';
 
 const BROWSER_FOLDER_KEY = 'browserFolder';
 const browserLibraryKey = (name: string) => `library:${name}`;
@@ -34,6 +34,8 @@ export interface PickedFolder {
   files: Map<LibraryKey, FileRef>;
   /** The folder's own library.json, if there is one. */
   libraryFile: File | null;
+  /** Photos and PDFs in hidden folders (`isHiddenSheet`), offered as originals in the editor. */
+  hidden: Map<string, FileRef>;
 }
 
 /** Splits the files of a folder input into library files and the root library.json. */
@@ -41,15 +43,17 @@ export function pickedFolder(picked: { file: File; path: string }[]): PickedFold
   if (picked.length === 0) return null;
   const name = picked[0].path.split('/')[0];
   const files = new Map<LibraryKey, FileRef>();
+  const hidden = new Map<string, FileRef>();
   let libraryFile: File | null = null;
   for (const { file, path } of picked) {
     const rel = path.split('/').slice(1);
+    if (rel.length > 0 && isHiddenSheet(rel.join('/'))) hidden.set(rel.join('/'), fileRef(file));
     if (rel.length === 0 || rel.some((part) => part.startsWith('.'))) continue;
     const key = rel.join('/');
     if (key === LIBRARY_FILE) libraryFile = file;
     else if (isLibraryFile(file.name)) files.set(key, fileRef(file));
   }
-  return { name, files: sortedByPath(files), libraryFile };
+  return { name, files: sortedByPath(files), libraryFile, hidden: sortedByPath(hidden) };
 }
 
 function fileRef(file: File): FileRef {
@@ -69,7 +73,7 @@ function chooseFolderFiles(onPicked: (folder: PickedFolder) => void): void {
 
 export function browserFolder(picked: PickedFolder): Folder {
   const key = browserLibraryKey(picked.name);
-  let { files, libraryFile } = picked;
+  let { files, libraryFile, hidden } = picked;
   return {
     source: 'browser',
     name: picked.name,
@@ -77,6 +81,7 @@ export function browserFolder(picked: PickedFolder): Folder {
     // A library.json read from the folder is saved at once, so it becomes the browser's copy.
     saveOnOpen: true,
     scan: async () => files,
+    scanHidden: async () => hidden,
     async readLibrary() {
       const stored = await get<string>(key);
       if (stored !== undefined) return stored;
@@ -92,6 +97,7 @@ export function browserFolder(picked: PickedFolder): Folder {
           if (next.name !== picked.name) return resolve({ otherFolder: next.name });
           files = next.files;
           libraryFile = next.libraryFile;
+          hidden = next.hidden;
           resolve({});
         }),
       ),

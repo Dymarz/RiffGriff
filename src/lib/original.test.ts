@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyLibrary, newSong } from './library';
-import { originalCandidates, originalPaths, pagePart, titleWords, togglePart } from './original';
+import { filesIn, originalCandidates, originalPaths, pagePart, photoTree, titleWords, togglePart, togglePartsOf } from './original';
+import { isHiddenSheet } from './sources/folder';
 
 describe('originalCandidates', () => {
   it('puts sheet music of the same folder and title first, and leaves tabs out', () => {
@@ -38,5 +39,31 @@ describe('several parts as one original', () => {
   it('adds parts at the end and removes them', () => {
     expect(togglePart(['a', 'b'], 'c')).toEqual(['a', 'b', 'c']);
     expect(togglePart(['a', 'b', 'c'], 'b')).toEqual(['a', 'c']);
+  });
+});
+
+describe('hidden photo folders', () => {
+  it('knows which files are possible originals', () => {
+    expect(isHiddenSheet('.fotos/Danza/IMG_2.jpg')).toBe(true);
+    expect(isHiddenSheet('Noten/.scans/a.pdf')).toBe(true);
+    expect(isHiddenSheet('.fotos/notes.txt')).toBe(false);
+    expect(isHiddenSheet('.riffgriff/originals/a.jpg')).toBe(false);
+    expect(isHiddenSheet('Klassik/a.jpg')).toBe(false);
+    expect(isHiddenSheet('.fotos/._a.jpg')).toBe(false);
+  });
+
+  it('builds a tree in reading order', () => {
+    const tree = photoTree(['.fotos/Danza/S10.jpg', '.fotos/Danza/S2.jpg', '.fotos/Alt.jpg', '.fotos/Buch 1/x.jpg']);
+    expect(tree.map((f) => f.path)).toEqual(['.fotos']);
+    const fotos = tree[0];
+    expect(fotos.files).toEqual(['.fotos/Alt.jpg']);
+    expect(fotos.folders.map((f) => f.name)).toEqual(['Buch 1', 'Danza']);
+    expect(filesIn(fotos)).toEqual(['.fotos/Alt.jpg', '.fotos/Buch 1/x.jpg', '.fotos/Danza/S2.jpg', '.fotos/Danza/S10.jpg']);
+  });
+
+  it('ticks or unticks a whole folder', () => {
+    expect(togglePartsOf(['a'], ['b', 'c'])).toEqual(['a', 'b', 'c']);
+    expect(togglePartsOf(['a', 'b'], ['b', 'c'])).toEqual(['a', 'b', 'c']);
+    expect(togglePartsOf(['a', 'b', 'c'], ['b', 'c'])).toEqual(['a']);
   });
 });

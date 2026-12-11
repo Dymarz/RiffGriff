@@ -3,7 +3,7 @@
 // (after the browser asks for permission again).
 import { get, set } from 'idb-keyval';
 import { isLibraryFile, type LibraryKey } from '../library';
-import { BACKUP_DIR, BACKUP_FILE, LIBRARY_FILE, sortedByPath, type Folder, type FolderSource } from './folder';
+import { BACKUP_DIR, BACKUP_FILE, LIBRARY_FILE, isHiddenSheet, sortedByPath, type Folder, type FolderSource } from './folder';
 import { t } from '../i18n';
 
 const HANDLE_KEY = 'rootDir';
@@ -47,6 +47,24 @@ async function scanFolder(dir: FileSystemDirectoryHandle): Promise<Map<LibraryKe
     }
   }
   await walk(dir, '');
+  return sortedByPath(out);
+}
+
+/** Photos and PDFs in hidden folders (`isHiddenSheet`): only those folders are walked. */
+async function scanHidden(dir: FileSystemDirectoryHandle): Promise<Map<string, FileSystemFileHandle>> {
+  const out = new Map<string, FileSystemFileHandle>();
+  async function walk(d: FileSystemDirectoryHandle, prefix: string, hidden: boolean) {
+    for await (const entry of d.values()) {
+      const path = `${prefix}${entry.name}`;
+      if (entry.kind === 'directory') {
+        // Visible folders are walked too: a hidden folder may sit deeper (Noten/.scans/…). The app's own are skipped.
+        const inside = hidden || entry.name.startsWith('.');
+        if (inside && !isHiddenSheet(`${path}/x.jpg`)) continue;
+        await walk(entry, `${path}/`, inside);
+      } else if (hidden && isHiddenSheet(path)) out.set(path, entry);
+    }
+  }
+  await walk(dir, '', false);
   return sortedByPath(out);
 }
 
@@ -101,6 +119,7 @@ function handleFolder(dir: FileSystemDirectoryHandle): Folder {
     dataLocation: 'folder',
     saveOnOpen: false,
     scan: () => scanFolder(dir),
+    scanHidden: () => scanHidden(dir),
     readLibrary: () => readText(dir, LIBRARY_FILE),
     writeLibrary: (text) => writeText(dir, LIBRARY_FILE, text),
     writeBackup: (text) => writeText(dir, BACKUP_FILE, text),
