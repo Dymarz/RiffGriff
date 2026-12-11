@@ -29,6 +29,8 @@ export const en = {
     helpShort: 'Guide & help',
     supportShort: 'Support on Ko-fi',
     folder: 'Folder',
+    settings: 'Settings',
+    supportLink: 'Support',
   },
 
   status: { wishlist: 'Wishlist', learning: 'Learning', mastered: 'Mastered', refresh: 'Needs refresh' },

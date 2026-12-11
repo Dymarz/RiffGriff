@@ -25,6 +25,8 @@ export const de: Messages = {
     helpShort: 'Anleitung & Hilfe',
     supportShort: 'Auf Ko-fi unterstützen',
     folder: 'Ordner',
+    settings: 'Einstellungen',
+    supportLink: 'Unterstützen',
   },
 
   status: { wishlist: 'Merkliste', learning: 'In Arbeit', mastered: 'Sitzt', refresh: 'Auffrischen' },
