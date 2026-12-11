@@ -222,6 +222,11 @@ npm run preview    # serve dist/ on :4173
   Data kept per bar follows via `lib/barmap.ts`: every history entry has bar ids; on saving into the folder
   `moveSongBars` moves `checkedBars`, sections and the last loop (not for downloads or "saved as"). Ticks set while
   bars moved and the file is unsaved wait in `EditorSession.pendingTicks` (by bar id).
+  Chords: the panel's "Selected" lists every note starting at the selected spot, all voices (`editor/BeatNotes.tsx`);
+  "+ Note" (`EditorSession.addNext`) or Shift + letter adds one, in note input a click on a beat's note heads joins its
+  chord (`Spot.chord`, ghost labelled "+ F"). Ctrl+↑/↓ octave, S next string. Tab positions: `placeOnString` keeps the
+  string if the fret is within `HAND_REACH` of `handPosition` (fretted notes of the beat, else its neighbours), else the
+  string closest to the hand (open strings count as close); `stringChoices` / `moveToString` for the panel's chips.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).

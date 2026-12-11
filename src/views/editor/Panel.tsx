@@ -4,7 +4,8 @@
 import { useState } from 'preact/hooks';
 import { type EditorSession, barClipboard } from '../../lib/editor';
 import type { EditAction } from '../../lib/editkeys';
-import { DURATIONS, beatAt, keyAt, noteAt, pitchName, pitchOf, refOfBeat } from '../../lib/edit';
+import { refOfBeat } from '../../lib/edit';
+import { BeatNotes } from './BeatNotes';
 import { t } from '../../lib/i18n';
 import { PanelIcon } from '../song/SidePanel';
 
@@ -24,10 +25,6 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
   void s.revision.value;
   const score = s.score;
   const sel = s.selection.value;
-  const beat = score && sel ? beatAt(score, sel) : null;
-  const note = score && sel ? noteAt(score, sel) : null;
-  const d = beat ? DURATIONS.indexOf(beat.duration as (typeof DURATIONS)[number]) : -1;
-  const length = beat ? `${d >= 0 ? L.durations[d] : `1/${beat.duration}`}${beat.dots ? ` ${L.dot.toLowerCase()}` : ''}` : '';
   const problems = s.problems.value;
   const range = s.range.value;
   const [keysOpen, setKeysOpen] = useState(() => localStorage.getItem(KEYS_KEY) !== 'folded');
@@ -51,18 +48,8 @@ export function EditorPanel({ s, onFold, run }: { s: EditorSession; onFold: () =
             <strong>{L.bars.range(range.from + 1, range.to + 1)}</strong>
             <span class="muted">{L.bars.marked(range.to - range.from + 1)}</span>
           </p>
-        ) : !beat || !sel || !score ? (
-          <p class="muted">{L.noSelection}</p>
         ) : (
-          <>
-            <p class="edit-note">
-              <strong>{note ? L.noteName(pitchName(pitchOf(note), keyAt(score, sel.bar))) : L.rest}</strong>
-              <span class="muted">
-                {length} · {L.voice(sel.voice + 1)}
-              </span>
-            </p>
-            {note?.isStringed && <p class="muted small">{L.stringFret(beat.voice.bar.staff.tuning.length - note.string + 1, note.fret)}</p>}
-          </>
+          <BeatNotes s={s} />
         )}
       </section>
       {sel && score && <BarTools s={s} run={run} />}

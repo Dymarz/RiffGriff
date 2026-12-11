@@ -2,7 +2,11 @@
 // edits from edit.ts and keeps an undo history of the file as it would be saved (Guitar Pro 7 bytes).
 import * as alphaTab from '@coderline/alphatab';
 import { computed, signal } from '@preact/signals';
-import { type BarProblem, type NoteRef, barProblems, beatAt, importScore, neighbour, noteAt, refOfBeat, refOfNote, roundTrip, writeNote } from './edit';
+import {
+  type BarProblem, type NoteRef, addNote, barProblems, beatAt, importScore, keyAt, neighbour, noteAt, pitchName, pitchOf, refOfBeat,
+  refOfNote, roundTrip, writeNote,
+} from './edit';
+import { t } from './i18n';
 import { type Spot, spotAt } from './editplace';
 import { type BarIds, type BarMap, barMap, indexesOf, nextIds, startIds } from './barmap';
 import type { BarsResult, Clip } from './bars';
@@ -84,6 +88,8 @@ export class EditorSession {
   });
   /** Checked bars set while bars moved and the file isn't saved yet, by bar id (written to the library on saving). */
   readonly pendingTicks = signal<number[] | null>(null);
+  /** "+ Note" in the panel: the next letter adds a note to the selected chord. */
+  readonly addNext = signal(false);
   /** In note input, where a click would write a note (drawn as a ghost note). */
   readonly spot = signal<Spot | null>(null);
 
@@ -100,7 +106,7 @@ export class EditorSession {
     const lookup = this.api.boundsLookup;
     const spot = lookup && this.score ? spotAt(lookup, this.score, this.trackIndex.value, this.selection.value, p.x, p.y) : null;
     const old = this.spot.value;
-    if (spot?.pitch !== old?.pitch || spot?.at !== old?.at || spot?.insert !== old?.insert || spot?.bar !== old?.bar || spot?.x !== old?.x) {
+    if (spot?.pitch !== old?.pitch || spot?.at !== old?.at || spot?.insert !== old?.insert || spot?.chord !== old?.chord || spot?.bar !== old?.bar || spot?.x !== old?.x) {
       this.spot.value = spot;
       this.drawGhost();
     }
@@ -116,7 +122,15 @@ export class EditorSession {
     this.apply((score) => {
       const bar = score.tracks[this.trackIndex.value]?.staves[g.staff]?.bars[g.bar];
       const voice = bar?.voices[g.voice];
-      return (voice && writeNote(voice, g.at, g.insert, g.pitch, d)) || false;
+      if (!voice) return false;
+      if (g.chord) {
+        // On a chord: the note joins it (with the chord's length).
+        const beat = voice.beats[g.at];
+        if (!beat || beat.notes.some((n) => pitchOf(n) === g.pitch)) return false;
+        const n = addNote(beat, g.pitch);
+        return n ? refOfBeat(beat, beat.notes.indexOf(n)) : false;
+      }
+      return writeNote(voice, g.at, g.insert, g.pitch, d) || false;
     }, true);
     this.spot.value = null;
   };
@@ -489,6 +503,13 @@ export class EditorSession {
     el.style.top = `${g.y - g.half}px`;
     el.style.width = `${g.half * 2.6}px`;
     el.style.height = `${g.half * 2}px`;
+    if (g.chord && this.score) {
+      // Joining a chord: say which note is added.
+      const label = document.createElement('span');
+      label.className = 'edit-ghost-label';
+      label.textContent = `+ ${t().editor.noteName(pitchName(g.pitch, keyAt(this.score, g.bar)))}`;
+      el.append(label);
+    }
     this.overlay.append(el);
   }
 
