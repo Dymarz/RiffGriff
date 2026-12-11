@@ -529,3 +529,88 @@
   flex-direction: column;
   gap: 0;
 }
+
+/* The notes at the selected spot (side panel): one row per note, the selected one with its string choices. */
+.beat-notes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.beat-notes li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border-radius: 6px;
+}
+.beat-notes li.on {
+  background: rgb(242 184 75 / 0.14);
+  outline: 1px solid rgb(217 137 26 / 0.55);
+}
+.beat-note {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  padding: 0.25rem 0.5rem;
+}
+.beat-note strong {
+  font-size: 1.2rem;
+  min-width: 2.2rem;
+}
+.beat-note sub {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.beat-note-x {
+  color: var(--muted);
+  opacity: 0;
+}
+.beat-notes li:hover .beat-note-x,
+.beat-notes li.on .beat-note-x,
+.beat-note-x:focus-visible {
+  opacity: 1;
+}
+.string-choices {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.45rem;
+}
+.string-choices button {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: transparent;
+}
+.string-choices button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.beat-add {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem !important;
+}
+.beat-add button {
+  font-size: 0.9rem;
+  padding: 0.2rem 0.6rem;
+}
+.edit-ghost-label {
+  position: absolute;
+  left: 120%;
+  top: -60%;
+  transform: rotate(20deg);
+  white-space: nowrap;
+  background: #d9891a;
+  color: #fff;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  padding: 0 5px;
+  border-radius: 4px;
+}

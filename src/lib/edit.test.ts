@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as alphaTab from '@coderline/alphatab';
 import {
-  addNote, barProblems, beatAt, deleteAt, insertRest, letterPitch, neighbour, noteAt, pitchName, pitchOf, placeOnString,
+  addNote, barProblems, handPosition, moveToString, stringChoices, beatAt, deleteAt, insertRest, letterPitch, neighbour, noteAt, pitchName, pitchOf, placeOnString,
   pitchAtStep, pitchBefore, restsFor, roundTrip, scalePitchClasses, setPitch, stepPitch, ticksOf, toggleDot, typeNote,
   writeNote, type NoteRef,
 } from './edit';
@@ -169,5 +169,39 @@ describe('note input', () => {
     expect(ticksOf(alphaTab.model.Duration.Quarter, 1)).toBe(1440);
     expect(restsFor(2880)).toEqual([2, 4]);
     expect(pitchBefore(score(['0.3.4 r.4 r.2']), at(0, 2, -1))).toBe(55);
+  });
+});
+
+describe('tab positions', () => {
+  it('places a note near the hand', () => {
+    const staff = score(['0.3.1']).tracks[0].staves[0];
+    expect(placeOnString(67, staff, null, new Set(), null)).toEqual({ string: 6, fret: 3 }); // G4: lowest fret
+    expect(placeOnString(67, staff, null, new Set(), 8)).toEqual({ string: 5, fret: 8 }); // hand at the 8th fret
+    expect(placeOnString(67, staff, 5, new Set(), 6)).toEqual({ string: 5, fret: 8 }); // in reach: string stays
+    expect(placeOnString(67, staff, 4, new Set(), 3)).toEqual({ string: 6, fret: 3 }); // 12th fret is too far
+    expect(placeOnString(64, staff, null, new Set(), 6)).toEqual({ string: 6, fret: 0 }); // the open string beats the 9th fret
+  });
+
+  it('knows where the hand is', () => {
+    const s = score(['(7.3 8.2).4 0.1.4 5.3.2']);
+    const beats = s.tracks[0].staves[0].bars[0].voices[0].beats;
+    expect(handPosition(beats[0])).toBe(7.5);
+    expect(handPosition(beats[1])).toBeCloseTo(6.67, 1); // only an open string: from the neighbours (7, 8, 5)
+  });
+
+  it('adds a chord note near the chord, not at the lowest fret', () => {
+    const s = score(['(7.4 7.3).4']); // alphaTex counts strings from the highest: A3 and D4 at the 7th fret
+    const beat = s.tracks[0].staves[0].bars[0].voices[0].beats[0];
+    const n = addNote(beat, 67)!; // G4: B string, 8th fret (not the high E string's 3rd)
+    expect([n.string, n.fret]).toEqual([5, 8]);
+  });
+
+  it('lists and switches the strings a note can be played on', () => {
+    const s = score(['3.1.4']); // G4 on the high E string
+    const note = s.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0];
+    expect(stringChoices(note).map((c) => `${c.string}:${c.fret}`)).toEqual(['6:3', '5:8', '4:12', '3:17', '2:22']);
+    expect(moveToString(note, 4)).toBe(true);
+    expect([note.string, note.fret, pitchOf(note)]).toEqual([4, 12, 67]);
+    expect(moveToString(note, 1)).toBe(false);
   });
 });

@@ -53,6 +53,13 @@ describe('editAction', () => {
     expect(key('Insert', { ctrlKey: true, shiftKey: true })).toBe('barBefore');
   });
 
+  it('moves a note an octave or to another string', () => {
+    expect(key('ArrowUp', { ctrlKey: true })).toBe('octaveUp');
+    expect(key('ArrowDown', { metaKey: true })).toBe('octaveDown');
+    expect(key('s')).toBe('nextString');
+    expect(key('s', { ctrlKey: true })).toBe('save');
+  });
+
   it('leaves fields alone', () => {
     const field = { closest: (sel: string) => (sel.includes('input') ? {} : null) } as unknown as EventTarget;
     expect(key('a', {}, field)).toBeNull();

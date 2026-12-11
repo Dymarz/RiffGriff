@@ -102,30 +102,73 @@ export function pitchOf(note: Note): number {
   return note.octave * 12 + note.tone;
 }
 
+/** How far (frets) the hand reaches from where it is without moving. */
+export const HAND_REACH = 4;
+
 /**
- * String and fret for a pitch: the current string if the fret fits, else the free string with the lowest fret.
- * Null if no free string reaches it.
+ * Where the hand is around a beat: the average fret of its fretted notes (without `skip`), else of the beats before
+ * and after it in the voice. Null if there are only open strings around (any place is fine then).
+ */
+export function handPosition(beat: Beat, skip?: Note): number | null {
+  const frets = (b: Beat | null | undefined) => (b ? b.notes.filter((n) => n !== skip && n.isStringed && n.fret > 0).map((n) => n.fret) : []);
+  let f = frets(beat);
+  if (!f.length) f = [...frets(beat.previousBeat), ...frets(beat.nextBeat)];
+  return f.length ? f.reduce((a, b) => a + b, 0) / f.length : null;
+}
+
+/**
+ * String and fret for a pitch. The current string stays if the fret fits and is within reach of the hand
+ * (`hand`, see handPosition); else the free string closest to the hand (open strings always count as close), or
+ * without a hand position the one with the lowest fret. Null if no free string reaches it.
  */
 export function placeOnString(
   pitch: number,
   staff: Staff,
   current: number | null,
   occupied: Set<number>,
+  hand: number | null = null,
 ): { string: number; fret: number } | null {
   const fits = (s: number) => {
     const fret = pitch - openString(staff, s);
     return !occupied.has(s) && fret >= 0 && fret <= MAX_FRET ? fret : null;
   };
+  const cost = (fret: number) => (hand === null ? fret : fret === 0 ? 1 : Math.abs(fret - hand));
   if (current !== null) {
     const f = fits(current);
-    if (f !== null) return { string: current, fret: f };
+    if (f !== null && (hand === null || f === 0 || Math.abs(f - hand) <= HAND_REACH)) return { string: current, fret: f };
   }
   let best: { string: number; fret: number } | null = null;
   for (let s = 1; s <= staff.tuning.length; s++) {
     const f = fits(s);
-    if (f !== null && (!best || f < best.fret)) best = { string: s, fret: f };
+    if (f === null) continue;
+    if (!best || cost(f) < cost(best.fret) || (cost(f) === cost(best.fret) && f < best.fret)) best = { string: s, fret: f };
   }
   return best;
+}
+
+/** Every string a note could be played on instead (free ones, its own included), highest string first. */
+export function stringChoices(note: Note): { string: number; fret: number }[] {
+  if (!note.isStringed) return [];
+  const staff = note.beat.voice.bar.staff;
+  const pitch = pitchOf(note);
+  const taken = new Set(note.beat.notes.filter((n) => n !== note).map((n) => n.string));
+  const out: { string: number; fret: number }[] = [];
+  for (let s = staff.tuning.length; s >= 1; s--) {
+    const fret = pitch - openString(staff, s);
+    if (!taken.has(s) && fret >= 0 && fret <= MAX_FRET) out.push({ string: s, fret });
+  }
+  return out;
+}
+
+/** Plays a note on another string (same pitch). False if it can't go there. */
+export function moveToString(note: Note, string: number): boolean {
+  const choice = stringChoices(note).find((c) => c.string === string);
+  if (!choice) return false;
+  note.beat.removeNote(note);
+  note.string = choice.string;
+  note.fret = choice.fret;
+  note.beat.addNote(note);
+  return true;
 }
 
 /** Moves a note to a pitch. False if a stringed instrument can't play it there (no free string). */
@@ -137,7 +180,7 @@ export function setPitch(note: Note, pitch: number): boolean {
     return true;
   }
   const occupied = new Set(note.beat.notes.filter((n) => n !== note).map((n) => n.string));
-  const place = placeOnString(pitch, staff, note.string, occupied);
+  const place = placeOnString(pitch, staff, note.string, occupied, handPosition(note.beat, note));
   if (!place) return false;
   note.beat.removeNote(note); // keeps the beat's string lookup right
   note.string = place.string;
@@ -151,7 +194,7 @@ export function addNote(beat: Beat, pitch: number): Note | null {
   const staff = beat.voice.bar.staff;
   const note = new alphaTab.model.Note();
   if (staff.isStringed) {
-    const place = placeOnString(pitch, staff, null, new Set(beat.notes.map((n) => n.string)));
+    const place = placeOnString(pitch, staff, null, new Set(beat.notes.map((n) => n.string)), handPosition(beat));
     if (!place) return null;
     note.string = place.string;
     note.fret = place.fret;

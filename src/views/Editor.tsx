@@ -14,8 +14,8 @@ import type * as alphaTab from '@coderline/alphatab';
 
 type Duration = alphaTab.model.Duration;
 import {
-  DURATIONS, addNote, beatAt, deleteAt, insertRest, keyAt, letterPitch, middlePitch, neighbour, noteAt, pitchBefore,
-  pitchName, pitchOf, setDuration, setPitch, stepPitch, toggleDot, typeNote,
+  DURATIONS, addNote, beatAt, deleteAt, insertRest, keyAt, letterPitch, middlePitch, moveToString, neighbour, noteAt,
+  pitchBefore, pitchName, pitchOf, setDuration, setPitch, stepPitch, stringChoices, toggleDot, typeNote,
 } from '../lib/edit';
 import { type EditAction, editAction } from '../lib/editkeys';
 import { NOTATION_VIEWS } from '../lib/notationView';
@@ -120,7 +120,15 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'redo') return session.redo();
     if (a === 'save') return void save();
     if (a === 'input') return session.setInputMode(!session.inputMode.value);
-    if (a === 'escape') return void (session.unmark() || session.setInputMode(false));
+    if (a === 'escape') {
+      if (session.addNext.value) return void (session.addNext.value = false);
+      return void (session.unmark() || session.setInputMode(false));
+    }
+    // "+ Note" in the panel: the letter adds to the chord.
+    if (typeof a === 'object' && 'letter' in a && session.addNext.value) {
+      session.addNext.value = false;
+      a = { ...a, add: true };
+    }
     if (a === 'extendPrev' || a === 'extendNext') return session.extend(a === 'extendNext' ? 1 : -1, false);
     if (a === 'extendBarPrev' || a === 'extendBarNext') return session.extend(a === 'extendBarNext' ? 1 : -1, true);
     if (a === 'copy' || a === 'cut' || a === 'paste' || a === 'overwrite' || a === 'deleteBars' || a === 'barBefore' || a === 'barAfter') return barAction(session, a);
@@ -135,7 +143,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
     const sel = session.selection.value;
     if (!score || !sel) return;
     if (a === 'prev' || a === 'next') return session.select(neighbour(score, sel, a === 'next' ? 1 : -1) ?? sel);
-    const pitched = a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || (typeof a === 'object' && 'letter' in a);
+    const pitched =
+      a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || a === 'octaveUp' || a === 'octaveDown' || (typeof a === 'object' && 'letter' in a);
     if (!session.apply(edits(a, input ? session.inputDuration.value : null)) && pitched) showToast(L.cantPlay, 'warn');
   };
 
@@ -368,6 +377,16 @@ function edits(a: NoteEdit, input: Duration | null): Edit {
         const dir = a === 'up' || a === 'semiUp' ? 1 : -1;
         const from = note ? pitchOf(note) : middlePitch(staff) - dir;
         return toPitch(stepPitch(from, dir, key, a === 'up' || a === 'down'));
+      }
+      case 'octaveUp':
+      case 'octaveDown':
+        return note ? toPitch(pitchOf(note) + (a === 'octaveUp' ? 12 : -12)) : false;
+      case 'nextString': {
+        // The next string (towards the lower ones) that has this pitch, round and round.
+        const choices = note ? stringChoices(note) : [];
+        if (choices.length < 2) return false;
+        const i = choices.findIndex((c) => c.string === note!.string);
+        return moveToString(note!, choices[(i + 1) % choices.length].string) ? { ...sel, note: beat.notes.indexOf(note!) } : false;
       }
       case 'dot':
         toggleDot(beat);
