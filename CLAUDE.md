@@ -181,7 +181,13 @@ npm run preview    # serve dist/ on :4173
   after the guitar packs and appended the same way, then the MIDI is rewritten (`clicksLoaded`); until then
   the clicks use Sonivox's woodblock. The sound is one choice per device for both metronomes (`clickkit.ts`:
   kits map accent levels 3/2/1/sub to a drum and velocity; localStorage `riffgriff.clickKit`, signal
-  `clickKit`, menus `ClickKitChips`). The sheet metronome and the loop-rest clicks (click.ts) play the same
+  `clickKit`, menus `ClickKitChips`). Own metronomes (kit `own:<id>`, up to `MAX_OWN`, named; `views/MetronomeDesigner.tsx` on
+  `#/settings/metronome`, icons in `views/drumIcons.tsx`) are drum grids: per time signature a note value
+  (`sub` steps per beat) and the steps each drum row sounds on, several drums at once (localStorage
+  `riffgriff.clickOwn`, signal `ownKits`). Time signatures without a grid follow the grid edited last (`gridFor`:
+  its first beat on the one, its second on the others). `beatHits(place, kit)` gives a beat's sounds with
+  `at` 0…1 of the beat: the tab player writes them at `tick + at × duration` (`clickNotes`), the sheet
+  metronome and rest clicks spread them over the beat; the sheet subdivision is skipped for own metronomes. The sheet metronome and the loop-rest clicks (click.ts) play the same
   drums as WAVs (`public/sounds/clicks/<drum>.wav`, rendered by `click_wavs.mjs`), a synthesized click until
   loaded. Bump `CLICK_SOUNDS_VERSION` when they change; runtime cache `riffgriff-clicks`.
   On/off and volume are channel mute/volume (`applyClicks`, also solo while a track is

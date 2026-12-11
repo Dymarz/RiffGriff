@@ -391,3 +391,310 @@ select.status {
   cursor: pointer;
   color: var(--muted);
 }
+
+/* Settings → Metronome: sound chips and the own metronomes' drum grid (MetronomeDesigner.tsx). */
+.metro-design {
+  margin-top: 2rem;
+}
+.metro-kits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+.metro-kits button {
+  padding: 0.35rem 0.8rem;
+}
+.metro-kits button.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.metro-kits-sep {
+  width: 1px;
+  height: 1.6rem;
+  margin: 0 0.25rem;
+  background: var(--line);
+}
+.metro-new {
+  border-style: dashed;
+  color: var(--muted);
+}
+.metro-own {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+.metro-own p {
+  margin: 0;
+}
+.metro-own .icon-button {
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  padding: 0.3rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.metro-own .icon-button:hover {
+  border-color: var(--line);
+  color: var(--fg);
+}
+.metro-own-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.metro-own-title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.metro-name {
+  width: 12em;
+  max-width: 100%;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.metro-name:hover {
+  border-color: var(--line);
+}
+.metro-name:focus {
+  border-color: var(--field-line);
+  background: var(--bg);
+}
+.metro-confirm {
+  display: flex;
+  gap: 0.4rem;
+}
+.metro-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.metro-transport input[type='range'] {
+  width: 8rem;
+  accent-color: var(--accent);
+}
+.metro-play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.metro-play.playing {
+  background: var(--bg3);
+  color: var(--fg);
+}
+.metro-bpm b {
+  display: inline-block;
+  min-width: 2.2em;
+  text-align: right;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.metro-own-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.metro-own-opts .segmented {
+  flex-wrap: wrap;
+}
+.metro-own-opts .segmented button {
+  flex: 0 0 auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.6rem;
+  min-height: 2.75rem;
+}
+.metro-ts {
+  display: grid;
+  line-height: 0.95;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.metro-saved {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.metro-grid {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+.metro-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+}
+.metro-lab {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  width: 10rem;
+  padding-right: 0.25rem;
+  background: var(--bg2);
+  font-size: 0.9rem;
+}
+.metro-ico {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius);
+  background: var(--bg3);
+  color: var(--piping, var(--fg));
+}
+.metro-lab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.metro-rm {
+  min-height: 0;
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.metro-rm:hover {
+  color: var(--fg);
+}
+.metro-steps {
+  display: flex;
+  gap: 0.85rem;
+}
+.metro-group {
+  display: flex;
+  gap: 0.25rem;
+  padding: 2px;
+  border-radius: 8px;
+}
+.metro-group.now {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.metro-cell {
+  width: 2.1rem;
+  height: 2.1rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.metro-cell.beat {
+  background: var(--bg3);
+  border-color: var(--field-line);
+}
+.metro-cell.on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.metro-nums .metro-cell {
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.metro-add {
+  min-height: 2.2rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px dashed var(--field-line);
+  background: transparent;
+  color: var(--muted);
+}
+.metro-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.metro-palette button {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-width: 5.2rem;
+  padding: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.metro-palette svg {
+  color: var(--piping, var(--fg));
+}
+.metro-own .link-button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .metro-own {
+    padding: 0.7rem;
+  }
+  /* Icons only, so 4/4 in eighths fits without scrolling. */
+  .metro-row {
+    gap: 0.35rem;
+  }
+  .metro-lab {
+    width: 3.3rem;
+    gap: 0.1rem;
+    padding-right: 0;
+  }
+  .metro-lab-name {
+    display: none;
+  }
+  .metro-rm {
+    padding: 0.1rem 0.2rem;
+  }
+  .metro-cell {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .metro-steps {
+    gap: 0.45rem;
+  }
+  .metro-group {
+    gap: 0.15rem;
+  }
+  .metro-own-opts .segmented button {
+    min-width: 2.15rem;
+    padding: 0.3rem 0.35rem;
+  }
+}

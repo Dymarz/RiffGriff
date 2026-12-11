@@ -3,7 +3,7 @@
 // accents, so we write the clicks into the MIDI as notes on a channel of their own instead, played by the
 // clicks SoundFont's preset (bank CLICK_BANK; drum notes outside channel 9 would find no samples in a
 // drum kit). Pure logic; player.ts adds the notes.
-import { CLICK_BANK, DRUMS, type HitLevel, type KitId, hitFor } from './clickkit';
+import { CLICK_BANK, DRUMS, type HitLevel, type KitId, beatHits } from './clickkit';
 import { defaultAccents, groupingsFor } from './metronome';
 
 /** none: all beats alike; bar: first beat of the bar; beats: also the main beats (e.g. 1 and 4 in 6/8). */
@@ -53,27 +53,29 @@ export function clickProgram(packLoaded: boolean): { bank: number; program: numb
 }
 
 /**
- * The note for beat `beat` (0-based) of a bar with `beats` beats of `denominator` (4 = quarters,
- * 8 = eighths), as alphaTab's metronome counts them.
+ * The notes for beat `beat` (0-based) of a bar with `beats` beats of `denominator` (4 = quarters,
+ * 8 = eighths), as alphaTab's metronome counts them; `at` 0…1 of the beat (own metronomes play steps
+ * between the beats, and several drums at once).
  */
-export function clickNote(
+export function clickNotes(
   beat: number,
   beats: number,
   denominator: number,
   s: TabClickSettings,
   kit: KitId,
   packLoaded = true,
-): { key: number; velocity: number } {
+): { key: number; velocity: number; at: number }[] {
+  const meter = { n: beats, d: (denominator === 8 ? 8 : 4) as 4 | 8 };
   let level: 1 | 2 | 3 = 2;
   if (s.accent === 'bar') level = beat === 0 && beats > 1 ? 3 : 2;
   else if (s.accent === 'beats' && beats > 1) {
-    const meter = { n: beats, d: (denominator === 8 ? 8 : 4) as 4 | 8 };
     level = defaultAccents(meter, groupingsFor(meter)[0])[beat] as 1 | 2 | 3;
     if (meter.d === 4 && beat > 0) level = 2;
   }
-  const hit = hitFor(level as HitLevel, kit);
-  if (!packLoaded) return { key: FALLBACK.key + (level === 3 ? 7 : 0), velocity: hit.velocity };
-  return { key: DRUMS[hit.drum], velocity: hit.velocity };
+  // An own metronome's grid has its accents built in.
+  const hits = beatHits({ beat, meter, level: level as HitLevel }, kit);
+  if (!packLoaded) return hits.map((h) => ({ key: FALLBACK.key + (h.velocity > 110 ? 7 : 0), velocity: h.velocity, at: h.at }));
+  return hits.map((h) => ({ key: DRUMS[h.drum], velocity: h.velocity, at: h.at }));
 }
 
 /**
