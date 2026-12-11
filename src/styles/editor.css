@@ -614,3 +614,8 @@
   padding: 0 5px;
   border-radius: 4px;
 }
+.note-actions {
+  grid-column: 1 / -1;
+  padding: 0 0.5rem 0.35rem;
+  font-size: 0.85rem;
+}

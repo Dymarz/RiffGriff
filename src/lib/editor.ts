@@ -7,6 +7,7 @@ import {
   refOfNote, roundTrip, writeNote,
 } from './edit';
 import { t } from './i18n';
+import { tidyVoices, writeAt } from './voices';
 import { type Spot, spotAt } from './editplace';
 import { type BarIds, type BarMap, barMap, indexesOf, nextIds, startIds } from './barmap';
 import type { BarsResult, Clip } from './bars';
@@ -106,7 +107,7 @@ export class EditorSession {
     const lookup = this.api.boundsLookup;
     const spot = lookup && this.score ? spotAt(lookup, this.score, this.trackIndex.value, this.selection.value, p.x, p.y) : null;
     const old = this.spot.value;
-    if (spot?.pitch !== old?.pitch || spot?.at !== old?.at || spot?.insert !== old?.insert || spot?.chord !== old?.chord || spot?.bar !== old?.bar || spot?.x !== old?.x) {
+    if (spot?.pitch !== old?.pitch || spot?.at !== old?.at || spot?.time !== old?.time || spot?.insert !== old?.insert || spot?.chord !== old?.chord || spot?.bar !== old?.bar || spot?.x !== old?.x) {
       this.spot.value = spot;
       this.drawGhost();
     }
@@ -130,6 +131,8 @@ export class EditorSession {
         const n = addNote(beat, g.pitch);
         return n ? refOfBeat(beat, beat.notes.indexOf(n)) : false;
       }
+      // A voice with nothing in this bar yet: the note goes in at the time of the click, rests around it.
+      if (g.time !== undefined) return writeAt(voice, g.time, { duration: d, dots: 0 }, g.pitch) ?? false;
       return writeNote(voice, g.at, g.insert, g.pitch, d) || false;
     }, true);
     this.spot.value = null;
@@ -224,6 +227,7 @@ export class EditorSession {
       return false;
     }
     const picked = noteAt(score, next);
+    tidyVoices(score, next);
     const { score: fresh, bytes: gp } = roundTrip(score);
     // The file may list a chord's notes in another order: find the edited note again by its place.
     if (picked) {
@@ -241,6 +245,7 @@ export class EditorSession {
     if (!this.score) return false;
     const r = change(this.score);
     if (!r) return false;
+    tidyVoices(r.score);
     const { score: fresh, bytes: gp } = roundTrip(r.score);
     this.push({ gp, bars: nextIds(this.history.value[this.pos.value].bars, r.from, r.changed) });
     this.anchor.value = null;
@@ -318,6 +323,14 @@ export class EditorSession {
       next = b ? refOfBeat(b, b.notes.length ? 0 : -1) : null;
     } else next = neighbour(score, sel, dir);
     if (next) this.select(next, true);
+  }
+
+  /** Voices that hold only rests become empty again (before saving). */
+  tidy() {
+    if (!this.score) return;
+    const probe = importScore(this.bytes());
+    if (!tidyVoices(probe)) return;
+    this.apply((score, sel) => (tidyVoices(score), sel), true);
   }
 
   /** Esc: unmarks bars; true if there was something to unmark. */

@@ -4,6 +4,8 @@
 import type { EditorSession } from '../../lib/editor';
 import { DURATIONS, type NoteRef, beatAt, deleteAt, keyAt, moveToString, noteAt, pitchName, pitchOf, refOfBeat, refOfNote, stringChoices } from '../../lib/edit';
 import { t } from '../../lib/i18n';
+import { MAX_VOICES } from '../../lib/voices';
+import { voiceAction } from './voiceAction';
 import type * as alphaTab from '@coderline/alphatab';
 
 interface Row {
@@ -74,6 +76,13 @@ export function BeatNotes({ s }: { s: EditorSession }) {
                 <button class="icon beat-note-x" title={L.removeNote} aria-label={L.removeNote} onClick={() => remove(r)}>
                   ×
                 </button>
+              )}
+              {on && r.note && (r.beat.notes.length > 1 || r.ref.voice > 0) && (
+                <div class="note-actions">
+                  <button class="link" title={L.toVoiceTitle} onClick={() => voiceAction(s, 'move')}>
+                    → {L.voice((r.ref.voice + 1) % MAX_VOICES + 1)}
+                  </button>
+                </div>
               )}
               {choices.length > 1 && (
                 <div class="string-choices" role="group" aria-label={L.strings}>

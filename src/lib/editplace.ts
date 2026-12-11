@@ -20,6 +20,8 @@ export interface Spot {
   insert: boolean;
   /** Over the notes of a beat: the note joins them (a chord) instead. */
   chord: boolean;
+  /** A voice with nothing in this bar yet: the time (ticks from the bar start) of the first voice's beat there. */
+  time?: number;
 }
 
 /** How far above and below the staff (in half spaces) the pointer still means a pitch: up to four ledger lines. */
@@ -59,8 +61,24 @@ export function spotAt(
         const pitch = bar && pitchAtStep(score, bar, steps);
         if (!bar || pitch === null) continue;
         const voiceIndex = sel && sel.staff === staffIndex && bar.voices[sel.voice] ? sel.voice : 0;
-        const { at, insert, chord, x } = placeInBar(lookup, bar.voices[voiceIndex], px);
-        return { x: x ?? px, y: v.y + steps * half, half, pitch, staff: staffIndex, bar: mb.index, voice: voiceIndex, at, insert, chord };
+        const voice = bar.voices[voiceIndex];
+        const y = v.y + steps * half;
+        if (voiceIndex > 0 && voice.beats.every((b) => b.isEmpty)) {
+          // Nothing in this voice yet: place by the first voice's beats (the one under or left of the pointer).
+          const beats = bar.voices[0].beats.filter((b) => !b.isEmpty);
+          let pick = beats[0];
+          let gx = px;
+          for (const b of beats) {
+            const r = lookup.findBeat(b)?.visualBounds;
+            if (r && r.x <= px + CHORD_SLACK) {
+              pick = b;
+              gx = r.x + r.w / 2;
+            }
+          }
+          return { x: gx, y, half, pitch, staff: staffIndex, bar: mb.index, voice: voiceIndex, at: 0, insert: false, chord: false, time: pick?.playbackStart ?? 0 };
+        }
+        const { at, insert, chord, x } = placeInBar(lookup, voice, px);
+        return { x: x ?? px, y, half, pitch, staff: staffIndex, bar: mb.index, voice: voiceIndex, at, insert, chord };
       }
     }
   }

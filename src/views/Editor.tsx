@@ -7,6 +7,8 @@ import { files, folder, library, saveTabFile } from '../lib/store';
 import { patchSong } from '../lib/actions';
 import { moveSongBars } from '../lib/barmap';
 import { type BarAction, barAction } from './editor/barAction';
+import { voiceAction } from './editor/voiceAction';
+import { fitLength } from '../lib/voices';
 import { editHref, songHref } from '../lib/router';
 import { EditorSession, type Edit } from '../lib/editor';
 import { canRememberFiles, loadLocalOriginal } from '../lib/originalfiles';
@@ -91,6 +93,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (!session.dirty.value) return showToast(L.nothingToSave);
     setSaving(true);
     try {
+      session.tidy();
       const map = session.barMap();
       const ticks = session.pendingTickBars();
       const r = await saveTabFile(path, session.bytes());
@@ -131,6 +134,8 @@ export function EditorView({ path }: { path: LibraryKey }) {
     }
     if (a === 'extendPrev' || a === 'extendNext') return session.extend(a === 'extendNext' ? 1 : -1, false);
     if (a === 'extendBarPrev' || a === 'extendBarNext') return session.extend(a === 'extendBarNext' ? 1 : -1, true);
+    if (a === 'switchVoice') return void voiceAction(session, 'switch');
+    if (a === 'noteToVoice') return void voiceAction(session, 'move');
     if (a === 'copy' || a === 'cut' || a === 'paste' || a === 'overwrite' || a === 'deleteBars' || a === 'barBefore' || a === 'barAfter') return barAction(session, a);
     if (a === 'original') return setShowOriginal((v) => !v);
     if (a === 'zoomIn' || a === 'zoomOut') return session.zoom(a === 'zoomIn' ? 1 : -1);
@@ -145,7 +150,9 @@ export function EditorView({ path }: { path: LibraryKey }) {
     if (a === 'prev' || a === 'next') return session.select(neighbour(score, sel, a === 'next' ? 1 : -1) ?? sel);
     const pitched =
       a === 'up' || a === 'down' || a === 'semiUp' || a === 'semiDown' || a === 'octaveUp' || a === 'octaveDown' || (typeof a === 'object' && 'letter' in a);
-    if (!session.apply(edits(a, input ? session.inputDuration.value : null)) && pitched) showToast(L.cantPlay, 'warn');
+    if (session.apply(edits(a, input ? session.inputDuration.value : null))) return;
+    if (pitched) showToast(L.cantPlay, 'warn');
+    else if (sel.voice > 0 && (a === 'dot' || (typeof a === 'object' && 'duration' in a))) showToast(L.noRoom, 'warn');
   };
 
   useEffect(() => {
@@ -263,6 +270,21 @@ export function EditorView({ path }: { path: LibraryKey }) {
         >
           ✎ {L.input}
         </button>
+        {s && sel && (
+          <div class="segmented edit-voices" role="group" aria-label={L.voiceGroup}>
+            {[0, 1].map((v) => (
+              <button
+                key={v}
+                class={sel.voice === v ? 'active' : ''}
+                aria-pressed={sel.voice === v}
+                title={L.voiceTitle(v + 1)}
+                onClick={() => voiceAction(s, 'switch', v)}
+              >
+                {L.voiceShort(v + 1)}
+              </button>
+            ))}
+          </div>
+        )}
         <div class="segmented" role="group" aria-label={input ? L.inputLength : L.length}>
           {DURATIONS.map((d, i) => (
             <button
@@ -336,7 +358,7 @@ export function EditorView({ path }: { path: LibraryKey }) {
 type NoteEdit = Exclude<
   EditAction,
   | 'prev' | 'next' | 'undo' | 'redo' | 'save' | 'input' | 'escape' | 'original' | 'zoomIn' | 'zoomOut' | 'check' | 'barOk'
-  | 'barNotOk' | 'extendPrev' | 'extendNext' | 'extendBarPrev' | 'extendBarNext' | BarAction
+  | 'barNotOk' | 'extendPrev' | 'extendNext' | 'extendBarPrev' | 'extendBarNext' | BarAction | 'switchVoice' | 'noteToVoice'
 >;
 
 function edits(a: NoteEdit, input: Duration | null): Edit {
@@ -355,6 +377,8 @@ function edits(a: NoteEdit, input: Duration | null): Edit {
     };
     if (typeof a === 'object') {
       if ('duration' in a) {
+        // In a second voice the rests after the note make room or fill up.
+        if (sel.voice > 0) return fitLength(beat, { duration: DURATIONS[a.duration], dots: beat.dots }) ? sel : false;
         setDuration(beat, DURATIONS[a.duration]);
         return sel;
       }
@@ -389,6 +413,7 @@ function edits(a: NoteEdit, input: Duration | null): Edit {
         return moveToString(note!, choices[(i + 1) % choices.length].string) ? { ...sel, note: beat.notes.indexOf(note!) } : false;
       }
       case 'dot':
+        if (sel.voice > 0) return fitLength(beat, { duration: beat.duration, dots: beat.dots ? 0 : 1 }) ? sel : false;
         toggleDot(beat);
         return sel;
       case 'delete':

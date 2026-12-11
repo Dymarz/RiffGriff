@@ -126,7 +126,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -227,6 +227,12 @@ npm run preview    # serve dist/ on :4173
   chord (`Spot.chord`, ghost labelled "+ F"). Ctrl+↑/↓ octave, S next string. Tab positions: `placeOnString` keeps the
   string if the fret is within `HAND_REACH` of `handPosition` (fretted notes of the beat, else its neighbours), else the
   string closest to the hand (open strings count as close); `stringChoices` / `moveToString` for the panel's chips.
+  Second voice (`lib/voices.ts`): alphaTab needs the same number of voices in every bar of a staff (else
+  `Voice._chain` crashes in `finish`), so `ensureVoices` adds empty voices (one `isEmpty` beat) everywhere; a bar's voice
+  is filled with rests once something goes in, and `tidyVoices` (in `apply`, keeping the selection's bar, and before
+  saving) empties rest-only voices again. V = same time in the other voice (`sameTimeIn` splits a rest to start there),
+  Shift+V = `moveToVoice` (the note keeps string/fret, plain length), toolbar "Voice 1 | 2"; lengths in voices beyond
+  the first go through `fitLength` (following rests make room / fill up). Times are `playbackStart` ticks from the bar.
 - Routes are hash-based (`router.ts`: `route` signal, `parseHash`, `songHref`, tested): `#/song/<encodeURIComponent(path)>?section=<id>`. The path is encoded, so a
   literal `?` always starts the query. The Vite plugin copies fonts and the soundfont into `public/`
   (gitignored).
