@@ -27,7 +27,7 @@ export const de: Messages = {
     folder: 'Ordner',
     settings: 'Einstellungen',
     supportLink: 'Unterstützen',
-    soundSettings: 'Gitarrenklang…',
+    allSettings: 'Alle Einstellungen',
   },
 
   status: { wishlist: 'Merkliste', learning: 'In Arbeit', mastered: 'Sitzt', refresh: 'Auffrischen' },

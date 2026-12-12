@@ -127,7 +127,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`, `quickmeta.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts`, `tonepreview.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -370,7 +370,7 @@ npm run preview    # serve dist/ on :4173
   Going through a folder is slow on Android, so a handle folder opens with the paths of the last scan (`Folder.lastScan`,
   IndexedDB `rootScan`) and scans in the background (`scanAfterOpening`, `scanning`); only entries already in
   library.json show until then. A path keeps its `FileRef` while the folder is open: an open song or editor loads
-  again when the `FileRef` changes. Step times of the last opening: `opentimes.ts`, shown at the end of the settings.
+  again when the `FileRef` changes. Titles of new files: `quickmeta.ts` reads them without alphaTab (GP3–5, GP7/8), `meta.ts` falls back to a full parse. Step times of the last opening: `opentimes.ts`, shown at the end of the settings.
   Reload: the hash route survives, the open folder doesn't. `openFolder` sets sessionStorage `riffgriff.folderOpen`
   (cleared by `closeFolder`, so "Switch folder" still ends on the start page); at start-up `tryResume()` (resume.ts)
   then reopens the last folder via `reopenQuietly()` (handle source, if permission is still `granted`), else
