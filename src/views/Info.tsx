@@ -362,7 +362,7 @@ export function PrivacyPage() {
       <p>The app keeps these things on your own device, and sends none of them anywhere:</p>
       <ul>
         <li>your theme, your language and the rest between loop repetitions (local storage),</li>
-        <li>which folder you opened last, so one click opens it again (in Firefox only its name) (IndexedDB),</li>
+        <li>which folder you opened last, so one click opens it again, and the names of the files in it, so it opens quickly (in Firefox only the folder’s name) (IndexedDB),</li>
         <li>
           in browsers that can’t write to your folder (such as Firefox): your library data, i.e. tags, status, notes and
           practice log (IndexedDB),
@@ -415,7 +415,7 @@ export function PrivacyPage() {
         (Art. 15–18, 20, 21 GDPR). Write to <Mail />. You may also complain to a data protection supervisory authority
         (Art. 77 GDPR).
       </p>
-      <p class="muted small">As of 7 December 2026.</p>
+      <p class="muted small">As of 12 December 2026.</p>
     </article>
   );
 }

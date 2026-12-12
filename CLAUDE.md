@@ -62,6 +62,7 @@ npm run preview    # serve dist/ on :4173
   work in the sandbox. Run tools directly:
   `node node_modules/vite/bin/vite.js build`, `node node_modules/vitest/vitest.mjs run`,
   `node node_modules/typescript/bin/tsc --noEmit -p .`
+- `git stash` fails on this drive (`invalid object`); to build the old state use `git archive HEAD | tar x -C <dir>`.
 - `node_modules` is shared with the user's Windows machine. **Never delete or reinstall it.** It holds
   Windows *and* Linux native binaries side by side (`@typescript/typescript-*`, `@rolldown/binding-*`,
   `lightningcss-*`). A plain `npm install <pkg>` prunes the other platform's binaries, and so does the
@@ -366,6 +367,10 @@ npm run preview    # serve dist/ on :4173
   `refreshAsks` + `refresh()` (a browser folder is rescanned by picking it again), on the source `reopens`,
   `uploadDialog`. A new source (cloud) = a new file in `sources/` + an entry in `SOURCES` (+ CSP, privacy page).
   The start page uses the source of the last folder, else the first available one; none available → `Unsupported`.
+  Going through a folder is slow on Android, so a handle folder opens with the paths of the last scan (`Folder.lastScan`,
+  IndexedDB `rootScan`) and scans in the background (`scanAfterOpening`, `scanning`); only entries already in
+  library.json show until then. A path keeps its `FileRef` while the folder is open: an open song or editor loads
+  again when the `FileRef` changes. Step times of the last opening: `opentimes.ts`, shown at the end of the settings.
   Reload: the hash route survives, the open folder doesn't. `openFolder` sets sessionStorage `riffgriff.folderOpen`
   (cleared by `closeFolder`, so "Switch folder" still ends on the start page); at start-up `tryResume()` (resume.ts)
   then reopens the last folder via `reopenQuietly()` (handle source, if permission is still `granted`), else

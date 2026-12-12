@@ -94,7 +94,7 @@ export function PrivacyDe() {
       <p>Die App legt diese Dinge auf deinem eigenen Gerät ab und sendet keines davon irgendwohin:</p>
       <ul>
         <li>dein Design, deine Sprache und die Pause zwischen Loop-Wiederholungen (Local Storage),</li>
-        <li>welchen Ordner du zuletzt geöffnet hast, damit ein Klick ihn wieder öffnet (in Firefox nur sein Name) (IndexedDB),</li>
+        <li>welchen Ordner du zuletzt geöffnet hast, damit ein Klick ihn wieder öffnet, und die Namen der Dateien darin, damit das schnell geht (in Firefox nur der Name des Ordners) (IndexedDB),</li>
         <li>
           in Browsern, die nicht in deinen Ordner schreiben können (etwa Firefox): deine Bibliotheksdaten, also Tags,
           Status, Notizen und Übungsprotokoll (IndexedDB),
@@ -150,7 +150,7 @@ export function PrivacyDe() {
         Widerspruch (Art. 15–18, 20, 21 DSGVO). Schreib an <Mail />. Außerdem kannst du dich bei einer
         Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).
       </p>
-      <p class="muted small">Stand: 7. Dezember 2026.</p>
+      <p class="muted small">Stand: 12. Dezember 2026.</p>
     </article>
   );
 }

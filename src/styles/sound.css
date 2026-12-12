@@ -17,3 +17,20 @@
 .sound-select.changed select {
   border-color: var(--accent);
 }
+
+/* ---------- settings: how long opening the folder took (FolderTimes.tsx) */
+.open-times {
+  margin: 0.75rem 0 0;
+}
+.open-times > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.open-times dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

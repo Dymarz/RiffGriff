@@ -33,6 +33,11 @@ export interface Folder {
   /** Library files by '/'-separated path relative to the folder, sorted. */
   scan(): Promise<Map<LibraryKey, FileRef>>;
   /**
+   * What the last `scan()` found, also on an earlier visit, without looking into the folder: the app opens with it
+   * and scans afterwards. May be out of date. Null if nothing is remembered; absent where a scan costs nothing.
+   */
+  lastScan?(): Promise<Map<LibraryKey, FileRef> | null>;
+  /**
    * Photos and PDFs in hidden folders (names starting with a dot, e.g. `.fotos`), which the library leaves out; the
    * editor offers them as originals. Sorted paths relative to the folder. Absent where a source has none (demo).
    */

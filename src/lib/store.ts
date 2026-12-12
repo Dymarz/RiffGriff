@@ -6,6 +6,7 @@ import { demoFolder, resetDemo } from './sources/demo';
 import { download, downloadLibrary } from './dialogs';
 import { t } from './i18n';
 import { showToast } from './toast';
+import { noteReady, noteTimes, timed } from './opentimes';
 import { createSaver, type SaveState } from './saver';
 import type { ScoreMeta } from './meta';
 import { mergeLibrary } from './merge';
@@ -261,7 +262,8 @@ export function forgetOpenInThisTab(): void {
 }
 
 async function loadFolder(f: Folder): Promise<void> {
-  const [text, scanned] = await Promise.all([f.readLibrary(), f.scan()]);
+  const last = (await f.lastScan?.()) ?? null;
+  const [text, scannedNow] = await Promise.all([timed('library', () => f.readLibrary()), last ? null : timedScan(f)]);
   let lib: Library;
   try {
     lib = parseLibrary(text);
@@ -269,27 +271,68 @@ async function loadFolder(f: Folder): Promise<void> {
     if (e instanceof NewerLibraryError) throw new Error(t().store.newer);
     throw new Error(t().store.damaged(LIBRARY_FILE, (e as Error).message));
   }
-  const items = applyScan(scanned, lib);
+  // Open with the files of the last visit and scan afterwards: going through the folder takes many seconds on
+  // Android. Without a library.json there is nothing to show yet (or the folder is gone), so the scan comes first.
+  if (last && text !== null) {
+    applyScan(last, lib, true);
+    stored = { text, lib };
+    folder.value = f;
+    library.value = lib;
+    saver.markSaved(lib);
+    noteReady(true);
+    void scanAfterOpening(f);
+    return;
+  }
+  const items = applyScan(scannedNow ?? (await timedScan(f)), lib);
   const { library: synced, added } = syncWithFiles(lib, items);
   stored = { text, lib };
   folder.value = f;
   library.value = synced;
+  noteReady(false);
   if (added.length > 0 || text === null || f.saveOnOpen) await flush();
   else saver.markSaved(synced);
-  const missing = Object.keys(lib.songs).filter((p) => !items.includes(p)).length;
-  if (mostlyOrphaned(missing, Object.keys(lib.songs).length)) {
-    showToast(t().store.mostlyOrphaned(missing, Object.keys(lib.songs).length, f.name), 'warn', 15000);
-  } else if (added.length > 0 && text !== null) {
-    showToast(foundMessage(added.length));
-  }
+  if (!warnIfMostlyOrphaned(f, Object.keys(lib.songs).length) && added.length > 0 && text !== null) showToast(foundMessage(added.length));
   void fillMissingMetadata();
 }
 
-/** Sets `files` and `pageFiles` from a folder scan and returns the library keys. */
-function applyScan(scanned: Map<LibraryKey, FileRef>, lib: Library): LibraryKey[] {
+/** Looks for changes in a folder that was opened with the file list of the last visit. */
+async function scanAfterOpening(f: Folder): Promise<void> {
+  const before = Object.keys(library.peek().songs).length;
+  try {
+    await applyRescan(f, 'found');
+    if (folder.peek() === f) warnIfMostlyOrphaned(f, before);
+  } catch (e) {
+    console.error(e);
+    if (folder.peek() === f) showToast(t().store.scanFailed((e as Error).message), 'warn', 10000);
+  }
+}
+
+async function timedScan(f: Folder): Promise<Map<LibraryKey, FileRef>> {
+  const scanned = await timed('scan', () => f.scan());
+  noteTimes({ files: scanned.size });
+  return scanned;
+}
+
+/**
+ * Most entries have no file: probably the wrong folder. `total`: the entries before new files were added (a wrong
+ * folder may bring many). Returns true if it said so.
+ */
+function warnIfMostlyOrphaned(f: Folder, total: number): boolean {
+  const missing = orphans.peek().length;
+  if (!mostlyOrphaned(missing, total)) return false;
+  showToast(t().store.mostlyOrphaned(missing, total, f.name), 'warn', 15000);
+  return true;
+}
+
+/**
+ * Sets `files` and `pageFiles` from a folder scan and returns the library keys. With `knownOnly`, files without a
+ * library entry are left out: an old file list doesn't tell whether they are new or were cleaned up elsewhere.
+ */
+function applyScan(scanned: Map<LibraryKey, FileRef>, lib: Library, knownOnly = false): LibraryKey[] {
   forgetHiddenFiles();
   const groups = new Set(Object.keys(lib.songs).filter((k) => k.endsWith('/')));
-  const { items, pages } = libraryItems([...scanned.keys()], groups);
+  const { items: all, pages } = libraryItems([...scanned.keys()], groups);
+  const items = knownOnly ? all.filter((k) => lib.songs[k]) : all;
   files.value = new Map(items.map((k) => [k, scanned.get(pages.get(k)?.[0] ?? k)!]));
   pageFiles.value = new Map([...pages].map(([k, ps]) => [k, ps.map((p) => scanned.get(p)!)]));
   return items;
@@ -309,19 +352,41 @@ export async function rescan(): Promise<void> {
     showToast(t().store.otherFolder(f.name, otherFolder), 'warn', 8000);
     return;
   }
-  await applyRescan(f);
+  await applyRescan(f, 'always');
 }
 
-async function applyRescan(f: Folder, tell = true): Promise<void> {
-  const items = applyScan(await f.scan(), library.value);
-  const { library: synced, added } = syncWithFiles(library.value, items);
-  if (added.length) {
-    mutate(() => synced);
-    if (tell) showToast(foundMessage(added.length));
-  } else if (tell) {
-    showToast(t().store.noNew);
-  }
-  void fillMissingMetadata();
+/** True while the folder of the open library is being looked through again. */
+export const scanning = signal(false);
+let newestScan: Promise<void> = Promise.resolve();
+let scanCount = 0;
+
+/**
+ * Scans the open folder again and takes over what it finds. `tell`: say what came out, say it only if there are new
+ * files, or nothing. Of scans running at once only the newest counts (an older one may miss a file just written);
+ * the others wait for it.
+ */
+function applyRescan(f: Folder, tell: 'always' | 'found' | 'never'): Promise<void> {
+  const n = ++scanCount;
+  const run = async () => {
+    scanning.value = true;
+    try {
+      const scanned = await timedScan(f);
+      if (n !== scanCount) return newestScan;
+      if (folder.peek() !== f) return;
+      const items = applyScan(scanned, library.value);
+      const { library: synced, added } = syncWithFiles(library.value, items);
+      if (added.length) {
+        mutate(() => synced);
+        if (tell !== 'never') showToast(foundMessage(added.length));
+      } else if (tell === 'always') {
+        showToast(t().store.noNew);
+      }
+      void fillMissingMetadata();
+    } finally {
+      if (n === scanCount) scanning.value = false;
+    }
+  };
+  return (newestScan = run());
 }
 
 /**
@@ -343,7 +408,7 @@ export async function saveTabFile(
   }
   if (target === path && keepOriginal) await f.backupFile?.(path);
   await f.writeFile(target, bytes);
-  if (target !== path && folder.value === f) await applyRescan(f, false);
+  if (target !== path && folder.value === f) await applyRescan(f, 'never');
   return { path: target, downloaded: false };
 }
 
@@ -357,7 +422,7 @@ export async function createTabFile(path: LibraryKey, bytes: Uint8Array): Promis
   if (!f) throw new Error('No folder open');
   if (f.writeFile) {
     await f.writeFile(path, bytes);
-    if (folder.value === f) await applyRescan(f, false);
+    if (folder.value === f) await applyRescan(f, 'never');
     return { inFolder: true };
   }
   const name = path.split('/').pop()!;
@@ -417,6 +482,7 @@ async function fillMissingMetadata(): Promise<void> {
   });
   let batch: [LibraryKey, ScoreMeta][] = [];
   let since = Date.now();
+  let started: number | null = null;
   const commit = () => {
     const found = batch;
     batch = [];
@@ -436,6 +502,7 @@ async function fillMissingMetadata(): Promise<void> {
   try {
     if (!todo.length) return;
     const { readScoreMeta } = await import('./meta');
+    started = performance.now();
     metadataProgress.value = { done: 0, total: todo.length };
     for (let i = 0; i < todo.length; i++) {
       if (folder.peek() !== f) return; // folder closed or switched
@@ -449,6 +516,7 @@ async function fillMissingMetadata(): Promise<void> {
     }
   } finally {
     commit();
+    if (started !== null && folder.peek() === f) noteTimes({ titles: performance.now() - started, titleCount: todo.length });
     metadataProgress.value = null;
     metadataRunning = false;
   }

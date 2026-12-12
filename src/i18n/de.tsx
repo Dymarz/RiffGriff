@@ -62,6 +62,7 @@ export const de: Messages = {
     damaged: (file, msg) => `${file} ist beschädigt und wurde nicht angefasst (${msg}). Bitte repariere oder benenne die Datei um.`,
     found: (n) => `${n} ${n1(n, 'neue Datei', 'neue Dateien')} gefunden`,
     noNew: 'Keine neuen Dateien',
+    scanFailed: (msg) => `Der Ordner konnte nicht auf neue Dateien geprüft werden: ${msg}`,
     otherFolder: (open, picked) => `Das war „${picked}“, geöffnet ist aber „${open}“. Wähle „${open}“, um nach neuen Dateien zu suchen.`,
   },
   player: {
@@ -127,7 +128,7 @@ export const de: Messages = {
     uploadNote:
       'Dein Browser fragt, ob du die Dateien „hochladen“ willst. Nichts verlässt deinen Computer: Riff ’n’ Griff liest sie direkt hier.',
     howTo: 'So richtest du ihn ein',
-    reading: 'Ordner wird gelesen…',
+    reading: 'Ordner wird geöffnet …',
     sideLabel: 'Ordner öffnen',
     collapse: 'Einklappen',
     collapsePanel: 'Seitenleiste einklappen',
@@ -190,6 +191,7 @@ export const de: Messages = {
     showAgain: (tag) => `Songs mit „${tag}“ wieder zeigen`,
     readingTitles: (done, total) => `Titel lesen ${done}/${total} …`,
     count: (a, b) => `${a} von ${b}`,
+    scanning: 'Suche neue Dateien …',
     rescan: '↻ Neu einlesen',
     rescanTitle: 'Ordner nach neuen Dateien durchsuchen',
     rescanTitleBrowser: 'Wähle den Ordner erneut, um neue Dateien zu finden',
@@ -932,6 +934,17 @@ export const de: Messages = {
     reset: 'Zurücksetzen',
     resetAll: 'Alle Gitarren zurücksetzen',
     changed: 'geändert',
+    timesTitle: 'Ordner öffnen',
+    timesIntro: 'So lange hat es beim letzten Mal auf diesem Gerät gedauert.',
+    times: {
+      ready: 'Bis die App da war',
+      access: 'Zugriff erlauben (mit der Frage des Browsers)',
+      library: 'library.json lesen',
+      scan: (files) => `Ordner durchsuchen (${files} ${n1(files, 'Datei', 'Dateien')})`,
+      scanLater: (files) => `Ordner im Hintergrund durchsuchen (${files} ${n1(files, 'Datei', 'Dateien')})`,
+      titles: (n) => `Titel lesen (${n} ${n1(n, 'Tab', 'Tabs')})`,
+      running: 'läuft …',
+    },
   },
 
   history: {
