@@ -1,5 +1,5 @@
 import type { FileRef } from './sources/folder';
-import * as alphaTab from '@coderline/alphatab';
+import { quickScoreMeta } from './quickmeta';
 
 export interface ScoreMeta {
   title: string; // '' if unknown; the UI then falls back to the file name
@@ -9,6 +9,9 @@ export interface ScoreMeta {
 export async function readScoreMeta(file: FileRef): Promise<ScoreMeta> {
   try {
     const bytes = new Uint8Array(await (await file.getFile()).arrayBuffer());
+    const quick = await quickScoreMeta(bytes);
+    if (quick) return quick;
+    const alphaTab = await import('@coderline/alphatab');
     const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytes);
     return { title: score.title.trim(), artist: score.artist.trim() || undefined };
   } catch (e) {

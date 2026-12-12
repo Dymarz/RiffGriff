@@ -31,7 +31,7 @@ export const en = {
     folder: 'Folder',
     settings: 'Settings',
     supportLink: 'Support',
-    soundSettings: 'Guitar sound…',
+    allSettings: 'All settings',
   },
 
   status: { wishlist: 'Wishlist', learning: 'Learning', mastered: 'Mastered', refresh: 'Needs refresh' },

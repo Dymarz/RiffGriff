@@ -82,7 +82,7 @@ export function SettingsMenu() {
           <Segmented label={L.language} options={LANGS.map((l) => [l.id, l.label])} value={lang.value} onPick={(v) => { const l = normalizeLang(v); if (l) setLang(l); }} />
           <Segmented label={L.theme} options={THEMES.map((th) => [th.id, th.label])} value={theme.value} onPick={(v) => setTheme(normalizeTheme(v))} />
           <a class="settings-link" href="#/settings" onClick={() => setOpen(false)}>
-            {L.soundSettings}
+            {L.allSettings}
             <span aria-hidden="true">›</span>
           </a>
         </div>

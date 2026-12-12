@@ -467,6 +467,8 @@ export const metadataProgress = signal<{ done: number; total: number } | null>(n
 let metadataRunning = false;
 const METADATA_BATCH = 200;
 const METADATA_BATCH_MS = 2000;
+/** Files read side by side: most of the time is spent waiting for them (Android). */
+const METADATA_PARALLEL = 8;
 
 /**
  * Reads title/artist from GP files once and stores them in library.json. Results go into the library
@@ -504,16 +506,21 @@ async function fillMissingMetadata(): Promise<void> {
     const { readScoreMeta } = await import('./meta');
     started = performance.now();
     metadataProgress.value = { done: 0, total: todo.length };
-    for (let i = 0; i < todo.length; i++) {
-      if (folder.peek() !== f) return; // folder closed or switched
-      const [path, file] = todo[i];
-      batch.push([path, await readScoreMeta(file)]);
-      if (batch.length >= METADATA_BATCH || Date.now() - since >= METADATA_BATCH_MS) {
-        commit();
-        metadataProgress.value = { done: i + 1, total: todo.length };
+    let next = 0;
+    let done = 0;
+    const reader = async () => {
+      while (next < todo.length && folder.peek() === f) { // until the folder is closed or switched
+        const [path, file] = todo[next++];
+        batch.push([path, await readScoreMeta(file)]);
+        done++;
+        if (batch.length >= METADATA_BATCH || Date.now() - since >= METADATA_BATCH_MS) {
+          commit();
+          metadataProgress.value = { done, total: todo.length };
+        }
+        await new Promise((r) => setTimeout(r, 0)); // keep the UI responsive
       }
-      await new Promise((r) => setTimeout(r, 0)); // keep the UI responsive
-    }
+    };
+    await Promise.all(Array.from({ length: METADATA_PARALLEL }, reader));
   } finally {
     commit();
     if (started !== null && folder.peek() === f) noteTimes({ titles: performance.now() - started, titleCount: todo.length });
