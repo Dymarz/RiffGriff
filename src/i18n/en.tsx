@@ -66,6 +66,7 @@ export const en = {
     damaged: (file: string, msg: string) => `${file} is damaged and was left untouched (${msg}). Please repair or rename it.`,
     found: (n: number) => `Found ${n} new file${s(n)}`,
     noNew: 'No new files',
+    scanFailed: (msg: string) => `Could not check the folder for new files: ${msg}`,
     otherFolder: (open: string, picked: string) => `That was “${picked}”, but “${open}” is open. Choose “${open}” to look for new files.`,
   },
   player: {
@@ -129,7 +130,7 @@ export const en = {
     uploadNote:
       'Your browser will ask whether to “upload” the files. Nothing leaves your computer: Riff ’n’ Griff reads them right here.',
     howTo: 'How to set it up',
-    reading: 'Reading folder…',
+    reading: 'Opening the folder…',
     sideLabel: 'Open your folder',
     collapse: 'Collapse',
     collapsePanel: 'Collapse panel',
@@ -192,6 +193,7 @@ export const en = {
     showAgain: (tag: string) => `Show songs tagged “${tag}” again`,
     readingTitles: (done: number, total: number) => `Reading titles ${done}/${total}…`,
     count: (a: number, b: number) => `${a} of ${b}`,
+    scanning: 'Looking for new files…',
     rescan: '↻ Rescan',
     rescanTitle: 'Scan the folder for new files',
     rescanTitleBrowser: 'Choose the folder again to find new files',
@@ -942,6 +944,17 @@ export const en = {
     reset: 'Reset',
     resetAll: 'Reset all guitars',
     changed: 'changed',
+    timesTitle: 'Opening the folder',
+    timesIntro: 'How long it took the last time on this device.',
+    times: {
+      ready: 'Until the app was there',
+      access: 'Allowing access (with the browser’s question)',
+      library: 'Reading library.json',
+      scan: (files: number) => `Going through the folder (${files} file${s(files)})`,
+      scanLater: (files: number) => `Going through the folder in the background (${files} file${s(files)})`,
+      titles: (n: number) => `Reading titles (${n} tab${s(n)})`,
+      running: 'running…',
+    },
   },
 
   history: {

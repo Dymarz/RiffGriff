@@ -18,7 +18,7 @@ import {
   type SongStats,
   type Status,
 } from '../lib/library';
-import { existingPaths, files, folder, library, metadataProgress, pageFiles, rescan } from '../lib/store';
+import { existingPaths, files, folder, library, metadataProgress, pageFiles, rescan, scanning } from '../lib/store';
 import { songHref } from '../lib/router';
 import { masteredCount } from '../lib/sections';
 import { StatusSelect } from './common';
@@ -133,6 +133,11 @@ export function LibraryView() {
               </button>
             ))}
             <div class="spacer" />
+            {scanning.value && (
+              <span class="muted" role="status">
+                {L.scanning}
+              </span>
+            )}
             {metadataProgress.value && (
               <span class="muted" role="status">
                 {L.readingTitles(metadataProgress.value.done, metadataProgress.value.total)}

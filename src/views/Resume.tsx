@@ -6,6 +6,7 @@ import { route, type Route } from '../lib/router';
 import { resumeWithClick, skipResume, type ResumeState } from '../lib/resume';
 import { Logo } from './Logo';
 import { FolderIcon } from './Chrome';
+import { Opening } from './Opening';
 import { t } from '../lib/i18n';
 
 type Offer = Extract<ResumeState, { state: 'offer' }>;
@@ -49,11 +50,14 @@ function ResumeBody({ offer }: { offer: Offer }) {
       <h1>{L.title}</h1>
       {r.where && <p class="resume-where muted">{L.where(r.where)}</p>}
       <p>{r.text}</p>
-      <button class="primary big" disabled={r.busy} onClick={() => void r.open()}>
-        <FolderIcon />
-        {r.button}
-      </button>
-      {r.busy && <p class="muted">{t().start.reading}</p>}
+      {r.busy ? (
+        <Opening />
+      ) : (
+        <button class="primary big" onClick={() => void r.open()}>
+          <FolderIcon />
+          {r.button}
+        </button>
+      )}
       {offer.error && (
         <div class="notice error" role="alert">
           {offer.error}

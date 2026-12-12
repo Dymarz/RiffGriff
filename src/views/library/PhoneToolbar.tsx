@@ -2,7 +2,7 @@
 // File type, status, sorting and tags are in a drawer behind "Filter".
 import { useState } from 'preact/hooks';
 import { EMPTY_FILTER, STATUSES, fileKindLabel, statusLabel, type FileKind } from '../../lib/library';
-import { metadataProgress } from '../../lib/store';
+import { metadataProgress, scanning } from '../../lib/store';
 import { t } from '../../lib/i18n';
 import { Drawer } from '../Drawer';
 import { excludeTag, filter, includeTag, setF, sortKey } from './state';
@@ -57,6 +57,11 @@ export function PhoneToolbar({ shown, kindCount }: { shown: number; kindCount: (
             </button>
           )}
         </div>
+      )}
+      {scanning.value && (
+        <p class="muted small" role="status">
+          {L.scanning}
+        </p>
       )}
       {metadataProgress.value && (
         <p class="muted small" role="status">

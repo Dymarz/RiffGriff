@@ -7,6 +7,7 @@ import { Logo } from './Logo';
 import { FolderIcon, LangSelect, ThemeSelect } from './Chrome';
 import { t } from '../lib/i18n';
 import { InfoContent, InfoTabs } from './Info';
+import { Opening } from './Opening';
 import { PHONE, useMedia } from './hooks';
 import { StartPhone } from './StartPhone';
 
@@ -27,9 +28,10 @@ function useOpenFolder() {
     void lastOpened().then(setLast);
   }, []);
 
-  /** Gets a folder (a dialog may come first) and opens it. */
-  async function run(get: () => Promise<Folder | null>) {
+  /** Gets a folder and opens it. `dialog`: the user picks it first, so it isn't being opened yet. */
+  async function run(get: () => Promise<Folder | null>, dialog = true) {
     setError(null);
+    if (!dialog) setBusy('folder');
     try {
       const f = await get();
       if (!f) return;
@@ -43,7 +45,7 @@ function useOpenFolder() {
     }
   }
 
-  const reopen = () => source && run(() => source.reopen());
+  const reopen = () => source && run(() => source.reopen(), !source.reopens);
   const pick = () => source && run(() => source.pick());
   /** The built-in demo needs no folder, so it is offered also where no source is usable. */
   const demo = () => run(() => demoFolder());
@@ -121,8 +123,8 @@ function OpenPanel({ open }: { open: Open }) {
           {source?.uploadDialog && <p class="hint">{L.uploadNote}</p>}
         </div>
       )}
+      {busy && <Opening text={busy === 'demo' ? t().demo.loading : undefined} />}
       <DemoOffer open={open} />
-      {busy && <p class="muted">{busy === 'demo' ? t().demo.loading : L.reading}</p>}
       {error && (
         <div class="notice error" role="alert">
           {error}

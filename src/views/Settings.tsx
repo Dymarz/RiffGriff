@@ -1,11 +1,13 @@
 // Settings (#/settings): the guitar sound per guitar on this device (lib/guitartone.ts), each with a short
-// phrase to listen to (lib/tonepreview.ts), and the metronome sound with the own metronome (MetronomeDesigner). Reached from the gear in the top bar, on a phone from "More".
+// phrase to listen to (lib/tonepreview.ts), and the metronome sound with the own metronome (MetronomeDesigner), and how long
+// opening the folder took (FolderTimes). Reached from the gear in the top bar, on a phone from "More".
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { BRIGHTNESS_RANGE, DEFAULT_TONE, type GuitarTone, type GuitarTones, RELEASE_RANGE, VOLUME_RANGE, isDefaultTone, loadTones, saveTones } from '../lib/guitartone';
 import { TonePreview } from '../lib/tonepreview';
 import { t } from '../lib/i18n';
 import { route } from '../lib/router';
 import { MetronomeSection } from './MetronomeDesigner';
+import { FolderTimes } from './FolderTimes';
 
 const MAIN = [24, 25, 27, 29, 30];
 const MORE = [26, 28, 31];
@@ -51,6 +53,7 @@ export function SettingsView() {
         </button>
       </section>
       <MetronomeSection focus={r.name === 'settings' && r.part === 'metronome'} />
+      <FolderTimes />
     </div>
   );
 }
