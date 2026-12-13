@@ -134,6 +134,26 @@ describe('note input', () => {
     expect(barProblems(back, 0)).toEqual([]);
   });
 
+  it('a note longer than its rest uses up the rests after it', () => {
+    const { Quarter, Half } = alphaTab.model.Duration;
+    const write = (bar: string, d: alphaTab.model.Duration) => {
+      const s = score([bar]);
+      const voice = s.tracks[0].staves[0].bars[0].voices[0];
+      expect(writeNote(voice, 0, false, 55, d)).toEqual(at(0, 0));
+      return { beats: voice.beats.map((b) => [b.duration, b.notes.length]), problems: barProblems(roundTrip(s).score, 0) };
+    };
+    expect(write('r.8 r.8 r.4 r.2', Quarter)).toEqual({ beats: [[4, 1], [4, 0], [2, 0]], problems: [] });
+    // Only part of the last rest is needed: the remainder stays a rest.
+    expect(write('r.8 r.4 r.8 r.2', Quarter)).toEqual({ beats: [[4, 1], [8, 0], [8, 0], [2, 0]], problems: [] });
+    expect(write('r.8 r.8 r.4 r.2', Half)).toEqual({ beats: [[2, 1], [2, 0]], problems: [] });
+    // Notes are never overwritten: the bar gets too long and is marked.
+    expect(write('r.8 0.3.8 r.4 r.2', Quarter)).toEqual({
+      beats: [[4, 1], [8, 1], [4, 0], [2, 0]], problems: [{ bar: 0, voice: 0, got: 4.5, expected: 4 }],
+    });
+    // A tuplet stays whole.
+    expect(write('r.4 r.8 {tu 3} r.8 {tu 3} r.8 {tu 3} r.2', Half).beats).toEqual([[2, 1], [8, 0], [8, 0], [8, 0], [2, 0]]);
+  });
+
   it('typing after a note fills the next rest, else inserts', () => {
     const s = score(['0.3.4 r.4 r.2']);
     const r = typeNote(s, at(0, 0), 57, alphaTab.model.Duration.Quarter)!;
