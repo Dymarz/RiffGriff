@@ -453,6 +453,8 @@ npm run preview    # serve dist/ on :4173
   mp4 not precached). Re-encode a new render for the web (~10 MB, Cloudflare Pages allows 25 MiB a file):
   `ffmpeg -i in.mp4 -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart out.mp4`,
   poster = frame at 1 s as WebP. Update the `VideoObject` in index.html (duration, date) with it.
+- The tab editor's video (YouTube `PqTkVI8iEug`) is only linked (`VideoThumb`, README), never embedded or added here:
+  it shows a photo of printed sheet music. `poster-editor.webp` and `.github/readme-video-editor.jpg` show our own piece.
 - Music: external tracks (Pixabay) are never committed; keep the track's page link as licence proof. Styles a/b use
   `render_audio.mjs` (alphaTab synth in Node). alphaTab 1.9 pitfall: `AudioExportOptions.playbackRange` renders
   silence, so it renders from bar 1 and cuts.

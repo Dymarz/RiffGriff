@@ -3,9 +3,11 @@
 **Your own tabs and sheet music, with a clear plan for learning them.**
 Free, open source, no account, no tracking. Runs in your browser: **https://riffgriff.com**
 
-[![Watch the 1-minute video](.github/readme-video.jpg)](https://www.youtube.com/watch?v=_8rHnhkikzI)
+| The app in 1 minute | New: the tab editor |
+|---|---|
+| [![Watch the 1-minute video](.github/readme-video.jpg)](https://www.youtube.com/watch?v=_8rHnhkikzI) | [![Watch the video about the tab editor](.github/readme-video-editor.jpg)](https://www.youtube.com/watch?v=PqTkVI8iEug) |
 
-▶ [Watch on YouTube](https://www.youtube.com/watch?v=_8rHnhkikzI) · [Short](https://www.youtube.com/shorts/AKXNaoDLbDs) · [Channel](https://www.youtube.com/@RiffnGriff)
+▶ On YouTube: [The app](https://www.youtube.com/watch?v=_8rHnhkikzI) · [The tab editor](https://www.youtube.com/watch?v=PqTkVI8iEug) · [Short](https://www.youtube.com/shorts/AKXNaoDLbDs) · [Channel](https://www.youtube.com/@RiffnGriff)
 
 Tab sites give you songs. What they don’t give you is an overview: which pieces you are working on, which parts
 already sit, how fast you can play them and when you last practiced. Riff ’n’ Griff brings no tabs of its own. It
@@ -19,8 +21,9 @@ takes the Guitar Pro files, PDFs and photos of sheet music you already have and 
   the loop up step by step
 - **Sections:** split a song into intro, verse, solo …, each with the tempo you confirmed as clean (✓ Clean)
 - **Notation or tab:** both, only notation or only tab; a focus mode that hides everything but the score
-- **Edit:** fix notes in standard notation on a computer (pitch, length, rests), with a check for bars that don't add
-  up; saves back into your folder as Guitar Pro 7 and keeps the original
+- **Edit (on a computer):** fix a tab in notation and tab with the photo or PDF of the original beside it, tick off
+  the bars you checked and find the ones that don't add up; or write your own tab from scratch. Saves into your
+  folder as Guitar Pro 7 and keeps the original
 - **Plan:** a status for every song, a daily goal and a plan from the songs you are learning
 - **Analysis:** every minute in a practice calendar, every song with its status and tempo over time
 - **Sheet music:** music stand with two pages, page turns by key or foot pedal, a metronome with accents

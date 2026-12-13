@@ -142,6 +142,8 @@ export const de: Messages = {
     cardSub: 'Mitspielen, schneller werden, planen. Mit Ton, auf Englisch.',
     label: 'Riff ’n’ Griff in einer Minute (Video)',
     close: 'Video schließen',
+    editorTitle: 'Neu: der Tab-Editor',
+    editorSub: 'Korrigieren, schreiben, spielen. 1:10 auf YouTube, Englisch ↗',
   },
   demo: {
     tryIt: 'Demo ausprobieren',
