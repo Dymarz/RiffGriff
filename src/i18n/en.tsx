@@ -144,6 +144,8 @@ export const en = {
     cardSub: 'Play along, get faster, plan. With sound.',
     label: 'Riff ’n’ Griff in one minute (video)',
     close: 'Close video',
+    editorTitle: 'New: the tab editor',
+    editorSub: 'Fix it. Write it. Play it. 1:10 on YouTube ↗',
   },
   demo: {
     tryIt: 'Try the demo',

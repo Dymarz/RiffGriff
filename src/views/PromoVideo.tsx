@@ -49,9 +49,15 @@ function usePlayer(format: Format) {
   return { open, player };
 }
 
+/**
+ * The tab editor's video, only linked: the file isn't in this repo because it shows a photo of printed sheet music.
+ * A link, not an embed, so nothing is loaded from YouTube until it is clicked.
+ */
+const EDITOR_VIDEO = 'https://www.youtube.com/watch?v=PqTkVI8iEug';
+
 const PlayMark = () => <span class="video-play" aria-hidden="true" />;
 
-/** Computer: a thumbnail beside the Why page's title and lead. */
+/** Computer: a thumbnail beside the Why page's title and lead, below it the link to the editor's video. */
 export function VideoThumb() {
   const { open, player } = usePlayer('wide');
   const L = t().video;
@@ -63,6 +69,16 @@ export function VideoThumb() {
         <span class="video-dur">{DURATION}</span>
       </button>
       <p class="video-caption">{L.watch}</p>
+      <a class="video-more" href={EDITOR_VIDEO} target="_blank" rel="noopener">
+        <span class="video-card-thumb">
+          <img src="video/poster-editor.webp" alt="" width={320} height={180} />
+          <PlayMark />
+        </span>
+        <span class="video-card-text">
+          <span class="tile-title">{L.editorTitle}</span>
+          <span class="tile-sub">{L.editorSub}</span>
+        </span>
+      </a>
       {player}
     </div>
   );
