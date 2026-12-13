@@ -317,8 +317,22 @@ function newBeat(d: Duration, dots = 0): Beat {
 }
 
 /**
+ * Takes up to `ticks` out of the plain rests that start at beat index `at`, so a long note covers them; what is
+ * left of the last one stays as rests. Stops at the next note or tuplet rest.
+ */
+function useUpRests(voice: Voice, at: number, ticks: number) {
+  while (ticks > 0) {
+    const next = voice.beats[at];
+    if (!next || next.isEmpty || !isFree(next) || next.hasTuplet) return;
+    const length = ticksOf(next.duration, next.dots);
+    voice.beats.splice(at, 1, ...restsFor(length - ticks).map((r) => newBeat(r)));
+    ticks -= length;
+  }
+}
+
+/**
  * Writes a new note into a voice of a bar. `at` is a beat index: a rest there is filled (a shorter note leaves the
- * rest of its length as rests, a tuplet rest is just replaced); `insert` puts a new beat before index `at` instead
+ * rest of its length as rests, a longer one uses up the rests after it, a tuplet rest is just replaced); `insert` puts a new beat before index `at` instead
  * (at = number of beats: at the end). Returns the new note's place, or null if the instrument can't play it; the
  * voice is changed even then, so throw the score away in that case.
  */
@@ -334,6 +348,7 @@ export function writeNote(voice: Voice, at: number, insert: boolean, pitch: numb
       beat.dots = 0;
     }
     if (left > 0) voice.beats.splice(at + 1, 0, ...restsFor(left).map((r) => newBeat(r)));
+    else useUpRests(voice, at + 1, -left);
   } else {
     beat = newBeat(d);
     voice.beats.splice(Math.min(at, voice.beats.length), 0, beat);
