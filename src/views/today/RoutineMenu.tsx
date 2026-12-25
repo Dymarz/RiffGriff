@@ -63,6 +63,8 @@ export function RoutineMenu({
   onEdit,
   onNew,
   onRename,
+  onGig,
+  onEndGig,
   fillUp,
 }: {
   plan: Plan;
@@ -72,6 +74,9 @@ export function RoutineMenu({
   onEdit: () => void;
   onNew: () => void;
   onRename: () => void;
+  /** Set the gig date, or change it. */
+  onGig: () => void;
+  onEndGig: () => void;
   fillUp: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -79,6 +84,7 @@ export function RoutineMenu({
   const id = activeRoutine(plan, day);
   const ids = Object.keys(plan.routines);
   const at = id ? ids.indexOf(id) : -1;
+  const gig = id ? plan.routines[id].gig : undefined;
   const L = t().today;
   const row = (label: string, run: () => void, cls = '') => (
     <button
@@ -92,12 +98,14 @@ export function RoutineMenu({
     </button>
   );
   const onList = new Set(itemsFor(plan, day).map((i) => i.id));
-  const others = editing ? [] : ids.filter((x) => x !== id && plan.routines[x].items.some((i) => !onList.has(i.id)));
+  const others = editing || gig ? [] : ids.filter((x) => x !== id && plan.routines[x].items.some((i) => !onList.has(i.id)));
   const rows: ComponentChildren = (
     <>
       {phone && id && !editing && row(L.editRoutine, onEdit)}
       {phone && !editing && row(L.newRoutine, onNew)}
-      {!editing && row(L.fillUp, fillUp)}
+      {!editing && !gig && row(L.fillUp, fillUp)}
+      {gig && row(t().gig.changeDate, onGig)}
+      {gig && row(t().gig.end, onEndGig)}
       {id && (
         <>
           {row(L.rename, onRename)}

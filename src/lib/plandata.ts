@@ -51,6 +51,38 @@ export interface WeekGoal {
 export interface Routine {
   name: string;
   items: PlanItem[];
+  gig?: Gig; // set while the routine is prepared for a gig
+  [unknown: string]: unknown;
+}
+
+/** How a song went when judged: fine, some spots, unsure as a whole, or still to be learned. */
+export const GIG_STATES = ['ok', 'spots', 'unsure', 'big'] as const;
+export type GigState = (typeof GIG_STATES)[number];
+
+/** Something to get clean before the first run: a section, a spot in own words, or the whole piece at a pace. */
+export interface GigTodo {
+  section?: string;
+  text?: string; // own words, or the section's name in case it is deleted
+  step?: 'slow' | 'faster';
+  done?: string; // day it was ticked
+}
+
+export interface GigSong {
+  state: GigState;
+  todo: GigTodo[];
+  runs: string[]; // days it was confirmed as played through without a stop; two make it finished
+  last: string; // day it was last judged or played through
+  reserve?: boolean; // left out of the set
+  polish?: string[];
+  [unknown: string]: unknown;
+}
+
+/** Preparation for a gig (logic in gig.ts). Songs by library key, so two devices' progress merges per song. */
+export interface Gig {
+  date: string;
+  songs: Record<LibraryKey, GigSong>;
+  focus?: LibraryKey;
+  warm?: { day: string; song: LibraryKey; kind: 'second' | 'keep' }; // the day's song to keep warm, once played
   [unknown: string]: unknown;
 }
 
@@ -102,6 +134,31 @@ function normalizeItems(raw: unknown): PlanItem[] {
   return out;
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const isDay = (v: unknown): v is string => typeof v === 'string' && DAY.test(v);
+
+function normalizeGig(raw: unknown): Gig | undefined {
+  const g = obj(raw);
+  if (!isDay(g.date)) return undefined;
+  const songs: Gig['songs'] = {};
+  for (const [path, v] of Object.entries(obj(g.songs))) {
+    const s = obj(v);
+    const state = GIG_STATES.find((x) => x === s.state);
+    if (!state) continue; // asked again
+    const todo = (Array.isArray(s.todo) ? s.todo : []).map(obj).filter((x) => x.section || x.text || x.step) as GigTodo[];
+    songs[path] = { ...s, state, todo, runs: Array.isArray(s.runs) ? s.runs.filter(isDay) : [], last: isDay(s.last) ? s.last : '' };
+  }
+  const { focus, warm, ...rest } = g;
+  const w = obj(warm);
+  return {
+    ...rest,
+    date: g.date,
+    songs,
+    ...(typeof focus === 'string' ? { focus } : {}),
+    ...(isDay(w.day) && typeof w.song === 'string' ? { warm: { day: w.day, song: w.song, kind: w.kind === 'second' ? 'second' : 'keep' } } : {}),
+  };
+}
+
 function normalizeRoutines(p: Record<string, unknown>): Record<string, Routine> {
   if (p.routines === undefined) {
     const items = normalizeItems(p.routine);
@@ -109,8 +166,9 @@ function normalizeRoutines(p: Record<string, unknown>): Record<string, Routine> 
   }
   const out: Record<string, Routine> = {};
   for (const [id, raw] of Object.entries(obj(p.routines))) {
-    const r = obj(raw);
-    out[id] = { ...r, name: typeof r.name === 'string' ? r.name : '', items: normalizeItems(r.items) };
+    const { gig: rawGig, ...r } = obj(raw);
+    const gig = normalizeGig(rawGig);
+    out[id] = { ...r, name: typeof r.name === 'string' ? r.name : '', items: normalizeItems(r.items), ...(gig ? { gig } : {}) };
   }
   return out;
 }

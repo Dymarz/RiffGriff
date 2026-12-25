@@ -85,11 +85,20 @@ export function patchRoutine(plan: Plan, id: string, patch: Partial<Routine>): P
   return r ? { ...plan, routines: { ...plan.routines, [id]: { ...r, ...patch } } } : plan;
 }
 
+/** Leaves the gig mode; the songs stay. */
+export function endGig(plan: Plan, id: string): Plan {
+  const r = plan.routines[id];
+  if (!r) return plan;
+  const { gig: _gig, ...rest } = r;
+  return { ...plan, routines: { ...plan.routines, [id]: rest as Routine } };
+}
+
 /** Copies a routine right behind itself (with new item ids, so checks aren't shared) and chooses the copy. */
 export function duplicateRoutine(plan: Plan, day: string, id: string, copyId: string, name: string): Plan {
   const r = plan.routines[id];
   if (!r) return plan;
-  const copy: Routine = { ...r, name, items: r.items.map((i) => ({ ...i, id: newId() })) };
+  const { gig: _gig, ...list } = r; // the copy isn't prepared for the same gig
+  const copy: Routine = { ...list, name, items: r.items.map((i) => ({ ...i, id: newId() })) };
   const routines = Object.fromEntries(Object.entries(plan.routines).flatMap((e) => (e[0] === id ? [e, [copyId, copy]] : [e])));
   return chooseRoutine({ ...plan, routines }, day, copyId);
 }
