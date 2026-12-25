@@ -139,6 +139,8 @@
   /* today: plan items as preset cards */
   .tp-item { background: #161514; border: 2px solid var(--line); border-radius: 10px; }
   .tp-item.now { border-color: var(--piping); box-shadow: none; }
+  .gig-focus { border-color: var(--piping); }
+  .gig-focus h3, .gig-warm h3, .gig-judge h3, .gig-stand b { font-family: 'Oswald', sans-serif; font-weight: 600; }
   .tp-title { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 1.05rem; }
   .ring-label b { font-family: 'Oswald', sans-serif; font-weight: 500; }
   .stat, .calendar-card, .day-details, .card { background: var(--bg2); border: 2px solid var(--line); border-radius: 10px; }

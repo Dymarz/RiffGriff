@@ -127,7 +127,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `picker.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`, `quickmeta.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `picker.ts`, `gig.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`, `quickmeta.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts`, `tonepreview.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -313,6 +313,11 @@ npm run preview    # serve dist/ on :4173
   rows are sorted by dragging (`today/useDragSort.ts`, arrow keys on the grip). Change the plan only via `withPlan` inside `mutate`. Plan links
   carry `?plan=<item id>`; `PlanNudge` (tab and sheet view) shows the time hint from the visit's practice
   timer. Goals and stats count real practice only (sessions, ✓ Clean, own ticks), never playback alone.
+- Preparing a gig: `Routine.gig` (format in plandata.ts, logic `gig.ts`, UI `today/GigView.tsx` + `GigDialogs.tsx`) replaces
+  the routine's checklist. Phases by date (`gigPhase`): judge every song once, daily (one focus song, one to keep warm, the
+  rest folded away on purpose: the user asked for less at once), the last 7 days the whole set, the day, over. A song is
+  finished after confirmed runs on two different days; playback never counts. Time estimates are rough and use the
+  practice days a week from the history (`weekDays`). `gig.songs` is keyed by song so that merging works per song.
 - Library filter: `Filter.tags` (✓, `tagMode` all/any) and `Filter.exclude` (✕) come from one `TagFilter` popover;
   a tag is never in both. Filter and goal tag lists use `allTags(lib, existingPaths)`, so tags that only sit on
   orphaned entries don't show up there; `TagManager` (`tagUsage`, `removeTags`) and `Orphans` (`removeSongs`)
