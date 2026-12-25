@@ -712,15 +712,38 @@ sessions.push(
 );
 sessions.sort((a, b) => a.date.localeCompare(b.date));
 
-// Today's planner: a routine, weekly goals, and how the last days went.
-const routine = [
-  { id: 'p1', song: 'Exercises/Chromatic 1-2-3-4.gp', note: 'Warm-up', minutes: 5 },
-  { id: 'p2', song: 'Metal/Iron Gallop.gp', sectionId: 's2', minutes: 10 },
-  { id: 'p3', song: 'Classical/Romance.gp', sectionId: 's2' },
-];
+// Today's planner: routines, weekly goals, and how the last days went.
+const routines = {
+  daily: {
+    name: 'Every day',
+    items: [
+      { id: 'p1', song: 'Exercises/Chromatic 1-2-3-4.gp', note: 'Warm-up', minutes: 5 },
+      { id: 'p2', song: 'Metal/Iron Gallop.gp', sectionId: 's2', minutes: 10 },
+      { id: 'p3', song: 'Classical/Romance.gp', sectionId: 's2' },
+      { id: 'p4', song: 'Folk/Greensleeves.gp' },
+    ],
+  },
+  electric: {
+    name: 'Electric',
+    items: [
+      { id: 'e1', song: 'Exercises/A Minor Pentatonic.gp', note: 'Warm-up', minutes: 5 },
+      { id: 'e2', song: 'Metal/Iron Gallop.gp', sectionId: 's4', minutes: 15 },
+      { id: 'e3', song: 'Blues/Riffgriff Shuffle.gp', minutes: 10 },
+    ],
+  },
+  classical: {
+    name: 'Classical',
+    items: [
+      { id: 'c1', song: 'Classical/Romance.gp', sectionId: 's2', minutes: 10 },
+      { id: 'c2', song: 'Classical/Petzold/Minuet in G.pdf', minutes: 10 },
+      { id: 'c3', song: 'Classical/Beethoven/Ode to Joy.gp' },
+    ],
+  },
+};
 const planner = {
   dailyGoal: 30,
-  routine,
+  routines,
+  current: 'daily',
   weekGoals: [
     { id: 'w1', label: 'Classical: 2 songs', kind: 'songs', tag: 'Classical', count: 2 },
     { id: 'w2', label: 'Metal: 2 riffs', kind: 'sections', tag: 'Metal', count: 2 },
@@ -730,14 +753,7 @@ const planner = {
     [day(4)]: { mood: 'ok', asked: true },
     [day(3)]: { mood: 'good', note: 'Romance: the climb finally flows', asked: true },
     [day(1)]: { mood: 'tough', note: 'Tired, short session', asked: true },
-    [day(0)]: {
-      items: [
-        ...routine,
-        { id: 'p4', song: 'Folk/Greensleeves.gp', suggested: true },
-        { id: 'p5', song: 'Classical/Petzold/Minuet in G.pdf', suggested: true },
-      ],
-      done: ['p1'],
-    },
+    [day(0)]: { done: ['p1'] },
   },
   ticks: {},
 };

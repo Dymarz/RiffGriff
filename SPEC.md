@@ -159,11 +159,12 @@ Dateien werden über ihren **relativen Pfad** identifiziert. Wird eine Datei ver
 
 ## Planung: Today als Übungsplaner (umgesetzt, Layout B „Überblick oben“)
 - [x] **Tagesziel** in Minuten (Standard 30), als Ring; zählt nur echte Übungszeit (Sessions). Angezeigt wird, an wie vielen Tagen der Woche es erreicht wurde.
-- [x] **Tagesplan** als Checkliste. Er startet aus der **Routine** („My routine“) oder aus Vorschlägen („Suggest for me“: Learning- und Refresh-Songs am nächsten offenen Abschnitt, zuerst was einem offenen Wochenziel hilft, bis das Tagesziel gefüllt ist). „Fill up with suggestions“ ergänzt, „Save as my routine“ übernimmt die Liste. Einträge: Stück, optional Abschnitt, Notiz (z. B. Warm-up) und **Richtzeit**.
+- [x] **Tagesplan** als Checkliste. Er startet aus einer **Routine** oder aus Vorschlägen („Suggestions“: Learning- und Refresh-Songs am nächsten offenen Abschnitt, zuerst was einem offenen Wochenziel hilft, bis das Tagesziel gefüllt ist). Einträge: Stück, optional Abschnitt, Notiz (z. B. Warm-up) und **Richtzeit**.
+- [x] **Mehrere Routinen wie Playlists** (25. Dezember 2026): Reiter über dem Plan, „+ Neu“ auch direkt aus einem Tag; umbenennen, duplizieren, verschieben, löschen, an heute anhängen. Änderungen am heutigen Plan lassen die Routine unberührt, bis man sie übernimmt. **Song-Auswahl** nach Tags (✓/✕), Status, Suche und „lange nicht geübt“: am Computer zwei Spalten mit Sortieren per Ziehen, am Handy anhaken und gesammelt hinzufügen.
 - [x] **Richtzeit:** Ist sie im Player erreicht, kommt ein Hinweis „Next ▶ / Stay a bit“. Weitergeschaltet wird nie von selbst. Links aus dem Plan tragen `?plan=<id>`.
 - [x] **Wochenziele** (Woche ab Montag): „Songs practiced“ (Songs mit Tag, ab 5 min in der Woche), „Sections confirmed ✓ Clean“ (mit Tag und/oder Namensteil wie „Solo“) oder „I tick it off myself“.
 - [x] **Stimmung:** Ist das Tagesziel erreicht, fragt Today einmal „Wie lief’s?“ (Tough / Okay / Went great, eine Zeile Notiz); jederzeit über „Rate today“. Die Woche zeigt die Gesichter.
-- Gespeichert in `library.json` unter `plan`: `dailyGoal`, `routine`, `weekGoals`, `days` (je Tag `items`, `done`, `mood`, `note`, `asked`), `ticks` (Wochenbeginn → Ziel → Anzahl).
+- Gespeichert in `library.json` unter `plan`: `dailyGoal`, `routines` (ID → Name und Einträge), `current`, `weekGoals`, `days` (je Tag `items`, `source`, `done`, `mood`, `note`, `asked`), `ticks` (Wochenbeginn → Ziel → Anzahl).
 
 ## Noteneditor (ab 11. Dezember 2026)
 Anlass: Fotos alter Notenbücher werden mit einem LLM zu GP-Dateien; einzelne Noten sind danach falsch erkannt.

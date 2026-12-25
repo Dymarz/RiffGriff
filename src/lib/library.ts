@@ -101,7 +101,7 @@ export interface Library {
   version: 1;
   songs: Record<LibraryKey, SongEntry>;
   sessions: Session[];
-  plan?: Plan; // Today: daily goal, routine, weekly goals, days
+  plan?: Plan; // Today: daily goal, routines, weekly goals, days
   [unknown: string]: unknown;
 }
 

@@ -256,8 +256,6 @@ export const de: Messages = {
 
   today: {
     planMenu: 'Plan-Optionen',
-    fromRoutine: 'Plan aus meiner Routine',
-    active: 'aktiv',
     removeShort: 'Aus dem Plan nehmen',
     changeGoal: 'Tagesziel ändern',
     title: 'Plan',
@@ -300,41 +298,33 @@ export const de: Messages = {
     save: 'Speichern',
     myRoutine: 'Meine Routine',
     planToday: 'Plan für heute',
-    routineHint: 'Jeder Tag startet mit dieser Liste.',
-    planSource: 'Woher der Plan kommt',
-    routineTitle: 'Heute mit deiner Routine starten',
-    suggest: 'Vorschlagen',
+    suggest: 'Vorschläge',
     suggestTitle: 'Ein neuer Plan aus den Songs, die du lernst oder auffrischst',
-    routineEmpty: 'Deine Routine ist leer. Füge die Stücke und Übungen hinzu, die du jeden Tag spielen willst.',
+    routineEmpty: 'Noch keine Songs. Füge gleich mehrere auf einmal hinzu, zum Beispiel alle mit einem Tag.',
     nothingPlanned: 'Noch nichts geplant.',
     firstSteps: (
       <>
         Für Vorschläge setz in der <a href="#/library">Bibliothek</a> ein paar Songs auf „In Arbeit“ und klick dann auf
-        „Vorschlagen“. Oder stell einmal <b>deine Routine</b> zusammen und starte jeden Tag damit.
+        „Vorschläge“. Oder stell dir mit „+ Neu“ <b>Routinen</b> zusammen, wie Playlists.
       </>
     ),
     noFiles:
       'In diesem Ordner gibt es keine Guitar-Pro-Dateien, PDFs oder Fotos von Noten (auch nicht in Unterordnern). Wähle oben rechts über den Ordner-Knopf einen anderen Ordner.',
     undo: 'Rückgängig',
     removed: (name) => `„${name}“ entfernt`,
-    replacedByRoutine: 'Der eigene Plan für heute wurde durch deine Routine ersetzt.',
     replacedBySuggest: 'Der Plan für heute wurde durch Vorschläge ersetzt.',
     nothingToSuggest: 'Nichts vorzuschlagen: Setz zuerst in der Bibliothek Songs auf „In Arbeit“ oder „Auffrischen“.',
     nothingHint: (
       <>
-        Lass dir einen Plan aus den Songs vorschlagen, die du gerade lernst, oder stell einmal <b>deine Routine</b> zusammen
-        und starte jeden Tag damit.
+        Lass dir einen Plan aus den Songs vorschlagen, die du gerade lernst, oder stell dir mit „+ Neu“ <b>Routinen</b>
+        zusammen, wie Playlists.
       </>
     ),
-    addItem: '+ Stück oder Übung hinzufügen',
+    addSongs: '+ Songs hinzufügen',
     fillUp: '↻ Mit Vorschlägen auffüllen',
     fillUpTitle: 'Songs hinzufügen, die du lernst oder auffrischst, bis das Tagesziel erreicht ist',
-    confirmRoutine: 'Die heutige Liste ab jetzt als deine Routine verwenden?',
-    saveRoutine: 'Als Routine speichern',
     editRoutine: 'Routine bearbeiten',
     timeHint: 'Gib einem Eintrag eine Zeit, dann erinnert dich der Player sanft, wenn sie um ist.',
-    moveUp: 'Nach oben',
-    moveDown: 'Nach unten',
     markUndone: 'Als nicht erledigt markieren',
     markDone: 'Als erledigt markieren',
     suggested: 'vorgeschlagen',
@@ -345,13 +335,57 @@ export const de: Messages = {
     again: 'Nochmal',
     practice: 'Üben ▶',
     remove: (name) => `${name} entfernen`,
-    piece: 'Stück',
     section: 'Abschnitt',
     wholePiece: 'Ganzes Stück',
-    notePlaceholderItem: 'Notiz, z. B. Aufwärmen',
     noTime: 'Keine Zeit',
-    add: 'Hinzufügen',
-    close: 'Schließen',
+    routines: 'Routinen',
+    newRoutine: '+ Neu',
+    newRoutineTitle: 'Neue Routine',
+    renameTitle: 'Routine umbenennen',
+    routineNameLabel: 'Name',
+    routineNamePlaceholder: 'z. B. Metal oder Konzert im März',
+    fromTag: 'Oder mit einem Tag starten:',
+    nextSongs: 'Weiter zu den Songs',
+    cancel: 'Abbrechen',
+    rename: 'Umbenennen…',
+    duplicate: 'Duplizieren',
+    copyOf: (name) => `${name} (Kopie)`,
+    moveLeft: 'Nach links schieben',
+    moveRight: 'Nach rechts schieben',
+    deleteRoutine: 'Routine löschen',
+    append: 'Heute zusätzlich:',
+    editingRoutine: 'Du bearbeitest die Routine',
+    songsFor: (name) => `Songs für „${name}“`,
+    songsForToday: 'Songs für heute',
+    onlyToday: 'Nur für heute geändert.',
+    keepInRoutine: (name) => `In „${name}“ übernehmen`,
+    kept: (name) => `„${name}“ aktualisiert`,
+    reset: 'Zurücksetzen',
+    changesDropped: 'Die Änderungen für heute sind verworfen.',
+    keepHint: 'Diese Liste gilt nur für heute.',
+    saveAsRoutine: 'Als Routine speichern…',
+    anotherSection: '+ weiterer Abschnitt',
+  },
+  picker: {
+    search: 'Titel, Künstler oder Tag suchen',
+    tagOnly: (tag) => `Nur Songs mit „${tag}“`,
+    tagHide: (tag) => `Songs mit „${tag}“ ausblenden`,
+    tagClear: (tag) => `Nicht mehr nach „${tag}“ filtern`,
+    clear: 'Filter löschen',
+    sort: 'Sortieren',
+    byTitle: 'Nach Titel',
+    byNeglected: 'Lange nicht geübt',
+    tickAll: (n) => `Alle ${n} anhaken`,
+    addSongs: (n) => (n === 0 ? 'Hinzufügen' : `${n} ${n1(n, 'Song', 'Songs')} hinzufügen`),
+    added: (n) => `${n} ${n1(n, 'Song', 'Songs')} hinzugefügt`,
+    alreadyIn: 'schon drin',
+    none: 'Kein Song passt zu diesem Filter.',
+    more: (n) => `… und ${n} weitere. Such oder wähl einen Tag, um die Liste einzugrenzen.`,
+    summary: (n, min) => `${n} ${n1(n, 'Eintrag', 'Einträge')} · ca. ${min} Min.`,
+    listEmpty: 'Noch leer. Klick links auf Songs.',
+    dragHint: 'zum Sortieren ziehen',
+    dragTitle: 'Zum Sortieren ziehen (oder Pfeiltasten)',
+    move: (name) => `${name} verschieben`,
   },
   plan: {
     fileNotFound: 'Datei nicht gefunden',
@@ -1179,7 +1213,7 @@ export const de: Messages = {
         questions: [
           [
             'Was übe ich heute?',
-            'Der Plan stellt die Liste für heute aus deiner Routine oder aus Vorschlägen zusammen: Songs, die du lernst oder auffrischst, zuerst die, die einem offenen Wochenziel helfen, dann die am längsten liegengebliebenen. ▶ öffnet ein Stück beim nächsten Abschnitt. Gib einem Eintrag eine Zeit, dann erinnert dich der Player, wenn sie um ist.',
+            'Der Plan stellt die Liste für heute aus einer deiner Routinen (wie Playlists, zum Beispiel eine für Metal und eine fürs nächste Konzert) oder aus Vorschlägen zusammen: Songs, die du lernst oder auffrischst, zuerst die, die einem offenen Wochenziel helfen, dann die am längsten liegengebliebenen. ▶ öffnet ein Stück beim nächsten Abschnitt. Gib einem Eintrag eine Zeit, dann erinnert dich der Player, wenn sie um ist.',
           ],
           [
             'Wie setze ich mir Ziele?',

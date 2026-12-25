@@ -203,9 +203,6 @@
 .tp-plan .card-head {
   align-items: center;
 }
-.tp-plan .segmented {
-  margin: 0 0 0 auto;
-}
 .tp-list {
   list-style: none;
   margin: 0;
@@ -235,10 +232,6 @@
 }
 .tp-item.missing .tp-detail {
   color: var(--danger);
-}
-.tp-move {
-  display: inline-flex;
-  gap: 0.2rem;
 }
 .tp-main {
   min-width: 0;
@@ -428,10 +421,20 @@
   .tp-item {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .tp-item .tp-minutes,
+  .tp-item .tp-opts,
   .tp-item .tp-go {
     grid-column: 2;
     justify-self: start;
+  }
+  .tp-item .tp-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .tp-opts {
+    flex-wrap: wrap;
+  }
+  .tp-routines button {
+    min-height: 2.75rem;
   }
 }
 
@@ -575,4 +578,301 @@
 }
 .tp-goal-button h2 {
   margin: 0 0 0.2rem;
+}
+
+/* ---------- routines: tabs, ⋯ menu, name dialog */
+.tp-routines {
+  display: flex;
+  gap: 0.4rem;
+  margin: -0.15rem -0.15rem 0.75rem;
+  padding: 0.15rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tp-routines button {
+  flex: none;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 999px;
+}
+.tp-routines .tp-new {
+  background: transparent;
+  border-style: dashed;
+}
+.tp-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+.tp-more {
+  position: relative;
+}
+.tp-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.3rem);
+  z-index: 30;
+  width: max-content;
+  min-width: 13rem;
+  max-width: 20rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.4rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+}
+.tp-popover button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+}
+.tp-popover button:hover {
+  background: var(--bg3);
+}
+.tp-popover p,
+.tp-menu-drawer p {
+  margin: 0.4rem 0 0.1rem;
+  padding: 0.5rem 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.tp-menu-drawer p {
+  padding-inline: 0;
+}
+.tp-menu-drawer .danger {
+  color: var(--danger);
+}
+.tp-changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+}
+.tp-changed span {
+  flex: 1 1 10rem;
+}
+.tp-changed button {
+  white-space: normal;
+}
+.tp-name-dialog label {
+  margin: 0.9rem 0;
+}
+.tp-name-dialog .sp-chips {
+  margin-top: 0.5rem;
+}
+.tp-opts {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tp-opts .tp-section {
+  max-width: 10rem;
+  padding: 0.15rem 0.25rem;
+  font-size: 0.85rem;
+}
+.tp-opts .tp-item-note {
+  width: 8rem;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.85rem;
+}
+.tp-item-drawer .tp-section {
+  width: 100%;
+  min-height: 2.75rem;
+}
+/* dragging rows (useDragSort) */
+.tp-grip {
+  cursor: grab;
+  touch-action: none;
+  color: var(--muted);
+}
+.tp-item.editing {
+  cursor: grab;
+}
+.sorting,
+.sorting * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.tp-item.dragged,
+.sp-list li.dragged {
+  background: var(--bg3);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- song picker (today/SongPicker.tsx) */
+.sp-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(1020px, 100%);
+  height: min(780px, calc(100dvh - 2rem));
+}
+.sp-modal:focus {
+  outline: none;
+}
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.modal .sp-head h2 {
+  margin: 0;
+}
+.sp-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.sp-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-col .sp-songs,
+.sp-list ol {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sp-list {
+  padding: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.sp-list ol {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.sp-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+}
+.sp-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-filters {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.sp-filters input {
+  width: 100%;
+}
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sp-chips button {
+  flex: none;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+}
+.sp-chips .n {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.sp-chips button.inc {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 18%, var(--bg3));
+}
+.sp-chips button.exc {
+  border-style: dashed;
+  border-color: var(--danger);
+  text-decoration: line-through;
+}
+.sp-col .sp-tags {
+  max-height: 6.2rem;
+  overflow-y: auto;
+}
+.sp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.sp-bar select {
+  margin-left: auto;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9rem;
+}
+.sp-songs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.sp-songs button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.35rem 0.4rem;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.sp-songs button:hover:not(:disabled) {
+  background: var(--bg3);
+}
+.sp-songs button.on {
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.sp-songs .tp-check {
+  flex: none;
+}
+.sp-none {
+  padding: 1rem 0.4rem;
+}
+/* phone: tag chips in one line to swipe, the add button always in reach */
+.sp-drawer .drawer-body {
+  padding-bottom: 0;
+}
+.sp-drawer h2 {
+  margin: 0 0 0.6rem;
+}
+.sp-drawer .sp-tags {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.sp-drawer .sp-chips button,
+.sp-drawer .sp-bar button {
+  min-height: 2.5rem;
+}
+.sp-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 0.6rem 0 0.8rem;
+  background: var(--bg2);
+}
+.sp-foot button {
+  width: 100%;
+  min-height: 2.75rem;
 }
