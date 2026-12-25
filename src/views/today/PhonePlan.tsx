@@ -1,5 +1,5 @@
 // Today's plan on a phone: one short line per item (check, title, detail, ▶). A tap on the line opens the item
-// (time, practice, remove); the plan's own actions (routine, suggestions) are behind ⋯.
+// (time, section, practice, remove); the plan's own actions are behind ⋯ (RoutineMenu).
 import { useState } from 'preact/hooks';
 import { ITEM_MINUTES, itemDetail, itemTitle, planOf, toggleDone, type PlanItem } from '../../lib/plan';
 import { existingPaths, library } from '../../lib/store';
@@ -8,10 +8,10 @@ import { songHref } from '../../lib/router';
 import { showToast } from '../../lib/toast';
 import { t } from '../../lib/i18n';
 import { Drawer } from '../Drawer';
+import { SectionSelect } from './PlanRow';
+import type { EditItems } from './SongPicker';
 
-type Edit = (fn: (l: PlanItem[]) => PlanItem[]) => void;
-
-export function PhonePlanRow({ item, day, done, now, edit }: { item: PlanItem; day: string; done: boolean; now: boolean; edit: Edit }) {
+export function PhonePlanRow({ item, day, done, now, edit }: { item: PlanItem; day: string; done: boolean; now: boolean; edit: EditItems }) {
   const [open, setOpen] = useState(false);
   const lib = library.value;
   const missing = !lib.songs[item.song] || !existingPaths.value.has(item.song);
@@ -62,10 +62,11 @@ function ItemDrawer({
   detail: string;
   missing: boolean;
   done: boolean;
-  edit: Edit;
+  edit: EditItems;
   close: () => void;
 }) {
   const L = t().today;
+  const sections = library.value.songs[item.song]?.sections ?? [];
   const setMinutes = (m: number | undefined) => edit((l) => l.map((x) => (x.id === item.id ? { ...x, minutes: m } : x)));
   const minutes = [...new Set([...ITEM_MINUTES, ...(item.minutes ? [item.minutes] : [])])].sort((a, b) => a - b);
   return (
@@ -76,6 +77,12 @@ function ItemDrawer({
         <a class="primary button tp-open" href={songHref(item.song, item.sectionId, item.id)}>
           {done ? L.again : L.practice}
         </a>
+      )}
+      {!missing && sections.length > 0 && (
+        <>
+          <h3>{L.section}</h3>
+          <SectionSelect item={item} sections={sections} edit={edit} />
+        </>
       )}
       <h3>{L.targetTime}</h3>
       <div class="chips">
@@ -101,53 +108,5 @@ function ItemDrawer({
         {L.removeShort}
       </button>
     </Drawer>
-  );
-}
-
-/** ⋯ next to the plan's title: start from the routine or suggestions, fill up, save as routine, edit the routine. */
-export function PlanMenu({
-  ownList,
-  hasItems,
-  useRoutine,
-  suggest,
-  saveRoutine,
-  editRoutine,
-}: {
-  ownList: boolean;
-  hasItems: boolean;
-  useRoutine: () => void;
-  suggest: (replace: boolean) => void;
-  saveRoutine: () => void;
-  editRoutine: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const L = t().today;
-  const row = (label: string, run: () => void, hint?: string) => (
-    <button
-      class="drawer-row"
-      onClick={() => {
-        setOpen(false);
-        run();
-      }}
-    >
-      <span>{label}</span>
-      {hint && <span class="muted small">{hint}</span>}
-    </button>
-  );
-  return (
-    <>
-      <button class="icon tp-menu" aria-label={L.planMenu} title={L.planMenu} aria-expanded={open} onClick={() => setOpen(true)}>
-        <span aria-hidden="true">⋯</span>
-      </button>
-      {open && (
-        <Drawer label={L.planMenu} onClose={() => setOpen(false)} class="tp-menu-drawer">
-          {row(L.fromRoutine, useRoutine, ownList ? undefined : L.active)}
-          {row(L.suggest, () => suggest(true))}
-          {row(L.fillUp, () => suggest(false))}
-          {ownList && hasItems && row(L.saveRoutine, saveRoutine)}
-          {row(L.editRoutine, editRoutine)}
-        </Drawer>
-      )}
-    </>
   );
 }

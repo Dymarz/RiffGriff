@@ -1,104 +1,97 @@
-// Today's plan: a checklist that starts from the routine or from suggestions; also edits the routine.
+// Today's plan: a checklist that starts from one of the routines or from suggestions; also edits a routine.
 import { useState } from 'preact/hooks';
-import { displayTitle, practiceCandidates } from '../../lib/library';
+import { allTags, practiceCandidates } from '../../lib/library';
 import {
-  ITEM_MINUTES,
+  activeRoutine,
+  addRoutine,
   dayOf,
   editToday,
-  itemDetail,
-  itemTitle,
+  followRoutine,
   itemsFor,
-  moveItem,
-  newId,
+  keepToday,
+  newRoutineId,
   nextItem,
-  planOf,
+  orderItems,
+  patchRoutine,
+  plannedMinutes,
+  routineName,
   setDay,
   suggestItems,
-  toggleDone,
   type Plan,
-  type PlanItem,
 } from '../../lib/plan';
+import { tagNamed } from '../../lib/picker';
 import { existingPaths, files, library } from '../../lib/store';
 import { updatePlan, updatePlanUndoable } from '../../lib/actions';
-import { songHref } from '../../lib/router';
 import { showToast } from '../../lib/toast';
 import { t } from '../../lib/i18n';
 import { PHONE, useMedia } from '../hooks';
-import { PhonePlanRow, PlanMenu } from './PhonePlan';
+import { PhonePlanRow } from './PhonePlan';
+import { PlanRow } from './PlanRow';
+import { NameDialog, RoutineMenu, RoutineTabs } from './RoutineMenu';
+import { SongPicker, type EditItems } from './SongPicker';
+import { useDragSort } from './useDragSort';
 
 export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
-  const [editRoutine, setEditRoutine] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [wantsEdit, setWantsEdit] = useState(false);
+  const [picker, setPicker] = useState<{ tag?: string } | null>(null);
+  const [naming, setNaming] = useState<'new' | 'save' | 'rename' | null>(null);
+  const phone = useMedia(PHONE);
   const entry = dayOf(plan, day);
-  const items = editRoutine ? plan.routine : itemsFor(plan, day);
-  const done = editRoutine ? [] : (entry.done ?? []);
-  const next = editRoutine ? null : nextItem(items, done);
+  const id = activeRoutine(plan, day);
+  const routine = id ? plan.routines[id] : null;
+  const editing = wantsEdit && routine !== null;
+  const items = editing ? routine.items : itemsFor(plan, day);
+  const done = editing ? [] : (entry.done ?? []);
+  const next = editing ? null : nextItem(items, done);
   const ownList = entry.items !== undefined;
   const L = t().today;
-  // Phones: short lines and the plan's actions behind ⋯ (not while editing the routine).
-  const compact = useMedia(PHONE) && !editRoutine;
+  const compact = phone && !editing; // phones: short lines (not while editing a routine)
+  const title = routine ? routineName(routine) : entry.source === 'suggest' ? L.suggest : L.planToday;
 
-  const edit = (fn: (l: PlanItem[]) => PlanItem[]) =>
-    updatePlan((p) => (editRoutine ? { ...p, routine: fn(p.routine) } : editToday(p, day, fn)));
+  const edit: EditItems = (fn) => updatePlan((p) => (editing && id ? patchRoutine(p, id, { items: fn(p.routines[id]?.items ?? []) }) : editToday(p, day, fn)));
+  const sort = useDragSort(items.map((i) => i.id), (order) => edit((l) => orderItems(l, order)));
+
   // Suggestions come only from songs that are "learning" or "refresh"; on a fresh library there are none.
   const candidates = practiceCandidates(library.value, existingPaths.value).length;
   const suggest = (replace: boolean) => {
     if (!candidates) return showToast(L.nothingToSuggest, 'warn', 8000);
+    setWantsEdit(false);
     const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => updatePlanUndoable(L.replacedBySuggest, fn) : updatePlan;
-    change((p) =>
-      editToday(p, day, (l) => {
-        const base = replace ? [] : l;
-        return [...base, ...suggestItems(library.value, p, day, existingPaths.value, base)];
-      }),
-    );
+    change((p) => {
+      const base = replace ? [] : itemsFor(p, day);
+      const list = [...base, ...suggestItems(library.value, p, day, existingPaths.value, base)];
+      return setDay(p, day, { items: list, ...(replace ? { source: 'suggest' as const } : {}) });
+    });
   };
 
-  const useRoutine = () =>
-    ownList
-      ? updatePlanUndoable(L.replacedByRoutine, (p) => setDay(p, day, { items: undefined }))
-      : updatePlan((p) => setDay(p, day, { items: undefined }));
-  const saveRoutine = () =>
-    confirm(L.confirmRoutine) && updatePlan((p) => ({ ...p, routine: itemsFor(p, day).map(({ suggested: _s, ...rest }) => rest) }));
-  const toggleRoutine = () => {
-    setEditRoutine(!editRoutine);
-    setAdding(false);
+  const create = (name: string) => {
+    const from = naming === 'save' ? items : [];
+    updatePlan((p) => addRoutine(p, day, newRoutineId(), name, from));
+    setNaming(null);
+    if (from.length) return;
+    setWantsEdit(true);
+    setPicker({ tag: tagNamed(allTags(library.value, existingPaths.value), name) });
   };
 
   return (
     <section class={`card tp-plan ${compact ? 'compact' : ''}`}>
+      <RoutineTabs plan={plan} day={day} suggest={() => suggest(true)} onNew={() => setNaming('new')} onSwitch={() => setWantsEdit(false)} />
       <div class="card-head">
-        <h2>{editRoutine ? L.myRoutine : L.planToday}</h2>
-        {editRoutine ? (
-          <span class="muted small">{L.routineHint}</span>
-        ) : compact ? (
-          <PlanMenu
-            ownList={ownList}
-            hasItems={items.length > 0}
-            useRoutine={useRoutine}
-            suggest={suggest}
-            saveRoutine={saveRoutine}
-            editRoutine={toggleRoutine}
-          />
-        ) : (
-          <div class="segmented" role="group" aria-label={L.planSource}>
-            <button
-              class={!ownList ? 'active' : ''}
-              aria-pressed={!ownList}
-              onClick={useRoutine}
-              title={L.routineTitle}
-            >
-              {L.myRoutine}
+        <h2>{title}</h2>
+        <span class="muted small">{editing ? L.editingRoutine : items.length > 0 && t().picker.summary(items.length, plannedMinutes(items))}</span>
+        <div class="tp-head-actions">
+          {routine && (!phone || editing) && (
+            <button class={editing ? 'primary' : ''} onClick={() => setWantsEdit(!editing)}>
+              {editing ? L.done : L.editRoutine}
             </button>
-            <button class={ownList && items.length > 0 && items.every((i) => i.suggested) ? 'active' : ''} onClick={() => suggest(true)} title={L.suggestTitle}>
-              {L.suggest}
-            </button>
-          </div>
-        )}
+          )}
+          <RoutineMenu plan={plan} day={day} phone={phone} editing={editing} onEdit={() => setWantsEdit(true)} onNew={() => setNaming('new')} onRename={() => setNaming('rename')} fillUp={() => suggest(false)} />
+        </div>
       </div>
 
       {items.length === 0 ? (
         <div class="empty tp-empty">
-          {editRoutine ? (
+          {routine ? (
             <p>{L.routineEmpty}</p>
           ) : (
             <>
@@ -108,8 +101,8 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
           )}
         </div>
       ) : (
-        <ol class="tp-list">
-          {items.map((item, i) =>
+        <ol class={`tp-list ${sort.dragging ? 'sorting' : ''}`} ref={sort.list}>
+          {orderItems(items, sort.order).map((item) =>
             compact ? (
               <PhonePlanRow key={item.id} item={item} day={day} done={done.includes(item.id)} now={next?.id === item.id} edit={edit} />
             ) : (
@@ -117,175 +110,54 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
                 key={item.id}
                 item={item}
                 day={day}
-                routine={editRoutine}
+                editing={editing}
+                pickSection={editing || ownList}
                 done={done.includes(item.id)}
                 now={next?.id === item.id}
-                first={i === 0}
-                last={i === items.length - 1}
                 edit={edit}
+                sort={editing ? sort : undefined}
               />
             ),
           )}
         </ol>
       )}
 
-      {adding && <AddForm close={() => setAdding(false)} add={(item) => edit((l) => [...l, item])} />}
-
       <div class="tp-actions">
-        {!adding && <button onClick={() => setAdding(true)}>{L.addItem}</button>}
-        {!editRoutine && !compact && (
-          <button onClick={() => suggest(false)} title={L.fillUpTitle}>
-            {L.fillUp}
-          </button>
-        )}
-        {!editRoutine && !compact && ownList && items.length > 0 && <button onClick={saveRoutine}>{L.saveRoutine}</button>}
-        {!compact && (
-          <button class={editRoutine ? 'primary' : ''} onClick={toggleRoutine}>
-            {editRoutine ? L.done : L.editRoutine}
-          </button>
-        )}
-      </div>
-      {!editRoutine && !compact && items.length > 0 && <p class="muted small tp-hint">{L.timeHint}</p>}
-    </section>
-  );
-}
-
-export function PlanRow({
-  item,
-  day,
-  routine,
-  done,
-  now,
-  first,
-  last,
-  edit,
-}: {
-  item: PlanItem;
-  day: string;
-  routine: boolean;
-  done: boolean;
-  now: boolean;
-  first: boolean;
-  last: boolean;
-  edit: (fn: (l: PlanItem[]) => PlanItem[]) => void;
-}) {
-  const lib = library.value;
-  const song = lib.songs[item.song];
-  const missing = !song || !existingPaths.value.has(item.song);
-  const tags = song?.tags.slice(0, 2) ?? [];
-  const L = t().today;
-  const setMinutes = (v: string) => edit((l) => l.map((x) => (x.id === item.id ? { ...x, minutes: v ? Number(v) : undefined } : x)));
-  return (
-    <li class={`tp-item ${done ? 'done' : ''} ${now ? 'now' : ''} ${missing ? 'missing' : ''}`}>
-      {routine ? (
-        <span class="tp-move">
-          <button class="icon" disabled={first} aria-label={L.moveUp} onClick={() => edit((l) => moveItem(l, item.id, -1))}>
-            ↑
-          </button>
-          <button class="icon" disabled={last} aria-label={L.moveDown} onClick={() => edit((l) => moveItem(l, item.id, 1))}>
-            ↓
-          </button>
-        </span>
-      ) : (
-        <button
-          class={`tp-check ${done ? 'on' : ''}`}
-          aria-label={done ? L.markUndone : L.markDone}
-          aria-pressed={done}
-          onClick={() => updatePlan((p) => toggleDone(p, day, item.id))}
-        >
-          {done ? '✓' : ''}
+        <button class={items.length ? '' : 'primary'} onClick={() => setPicker({})}>
+          {L.addSongs}
         </button>
+      </div>
+      {!editing && ownList && (items.length > 0 || routine) && (
+        <div class="tp-changed">
+          <span>{routine ? L.onlyToday : L.keepHint}</span>
+          {routine ? (
+            <>
+              <button onClick={() => updatePlanUndoable(L.kept(title), (p) => keepToday(p, day))}>{L.keepInRoutine(title)}</button>
+              <button onClick={() => updatePlanUndoable(L.changesDropped, (p) => followRoutine(p, day))}>{L.reset}</button>
+            </>
+          ) : (
+            <button onClick={() => setNaming('save')}>{L.saveAsRoutine}</button>
+          )}
+        </div>
       )}
-      <span class="tp-main">
-        <span class="tp-title">{itemTitle(lib, item)}</span>
-        {tags.map((t) => (
-          <span key={t} class="tp-tag">
-            {t}
-          </span>
-        ))}
-        {item.suggested && <span class="tp-tag auto">{L.suggested}</span>}
-        <span class="tp-detail">{missing ? L.fileMissing : itemDetail(lib, item, day)}</span>
-      </span>
-      <label class={`tp-minutes ${item.minutes ? 'set' : ''}`} title={L.targetTitle}>
-        <span aria-hidden="true">◷</span>
-        <select value={item.minutes ?? ''} aria-label={L.targetTime} onChange={(e) => setMinutes((e.target as HTMLSelectElement).value)}>
-          <option value="">{L.addTime}</option>
-          {[...new Set([...ITEM_MINUTES, ...(item.minutes ? [item.minutes] : [])])].sort((a, b) => a - b).map((m) => (
-            <option key={m} value={m}>
-              {L.min(m)}
-            </option>
-          ))}
-        </select>
-      </label>
-      {!routine && !missing && (
-        <a class={`button tp-go ${now ? 'primary' : ''}`} href={songHref(item.song, item.sectionId, item.id)}>
-          {done ? L.again : L.practice}
-        </a>
-      )}
-      <button class="icon tp-remove" aria-label={L.remove(itemTitle(lib, item))} onClick={() => {
-          const title = itemTitle(lib, item);
-          const before = planOf(library.value);
-          edit((l) => l.filter((x) => x.id !== item.id));
-          showToast(t().today.removed(title), 'info', 8000, { label: t().today.undo, run: () => updatePlan(() => before) });
-        }}>
-        ✕
-      </button>
-    </li>
-  );
-}
+      {!editing && !compact && items.length > 0 && <p class="muted small tp-hint">{L.timeHint}</p>}
 
-export function AddForm({ add, close }: { add: (item: PlanItem) => void; close: () => void }) {
-  const lib = library.value;
-  const paths = [...existingPaths.value].filter((p) => lib.songs[p]).sort((a, b) => displayTitle(a, lib.songs[a]).localeCompare(displayTitle(b, lib.songs[b])));
-  const [song, setSong] = useState(paths[0] ?? '');
-  const [sectionId, setSectionId] = useState('');
-  const [note, setNote] = useState('');
-  const [minutes, setMinutes] = useState('');
-  const sections = lib.songs[song]?.sections ?? [];
-  const L = t().today;
-  return (
-    <form
-      class="tp-form tp-add"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!song) return;
-        add({ id: newId(), song, ...(sectionId ? { sectionId } : {}), ...(note.trim() ? { note: note.trim() } : {}), ...(minutes ? { minutes: Number(minutes) } : {}) });
-        setNote('');
-        setSectionId('');
-      }}
-    >
-      <select value={song} aria-label={L.piece} onChange={(e) => (setSong((e.target as HTMLSelectElement).value), setSectionId(''))}>
-        {paths.map((p) => (
-          <option key={p} value={p}>
-            {displayTitle(p, lib.songs[p])}
-          </option>
-        ))}
-      </select>
-      {sections.length > 0 && (
-        <select value={sectionId} aria-label={L.section} onChange={(e) => setSectionId((e.target as HTMLSelectElement).value)}>
-          <option value="">{L.wholePiece}</option>
-          {sections.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name || t().loop.bars(s.fromBar + 1, s.toBar + 1)}
-            </option>
-          ))}
-        </select>
+      {picker && <SongPicker title={editing || !routine ? L.songsFor(title) : L.songsForToday} items={items} edit={edit} tag={picker.tag} close={() => setPicker(null)} />}
+      {naming === 'rename' && id && (
+        <NameDialog
+          title={L.renameTitle}
+          action={L.save}
+          name={title}
+          save={(name) => {
+            updatePlan((p) => patchRoutine(p, id, { name }));
+            setNaming(null);
+          }}
+          close={() => setNaming(null)}
+        />
       )}
-      <input value={note} placeholder={L.notePlaceholderItem} aria-label={L.note} onInput={(e) => setNote((e.target as HTMLInputElement).value)} />
-      <select value={minutes} aria-label={L.targetTime} onChange={(e) => setMinutes((e.target as HTMLSelectElement).value)}>
-        <option value="">{L.noTime}</option>
-        {ITEM_MINUTES.map((m) => (
-          <option key={m} value={m}>
-            {L.min(m)}
-          </option>
-        ))}
-      </select>
-      <button class="primary" type="submit" disabled={!song}>
-        {L.add}
-      </button>
-      <button type="button" onClick={close}>
-        {L.close}
-      </button>
-    </form>
+      {(naming === 'new' || naming === 'save') && (
+        <NameDialog key={naming} title={L.newRoutineTitle} action={naming === 'new' ? L.nextSongs : L.save} tags={naming === 'new'} save={create} close={() => setNaming(null)} />
+      )}
+    </section>
   );
 }

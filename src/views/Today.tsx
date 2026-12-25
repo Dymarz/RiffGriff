@@ -1,5 +1,5 @@
 // Today: the practice planner. Overview on top (daily goal, this week's goals, how the last days
-// went), today's plan below: a checklist that starts from your routine or from suggestions.
+// went), today's plan below: a checklist that starts from a routine or from suggestions.
 import { useState } from 'preact/hooks';
 import { todayKey } from '../lib/library';
 import { dayOf, minutesOn, planOf } from '../lib/plan';

@@ -2122,25 +2122,77 @@
   ],
   "plan": {
     "dailyGoal": 30,
-    "routine": [
-      {
-        "id": "p1",
-        "song": "Exercises/Chromatic 1-2-3-4.gp",
-        "note": "Warm-up",
-        "minutes": 5
+    "routines": {
+      "daily": {
+        "name": "Every day",
+        "items": [
+          {
+            "id": "p1",
+            "song": "Exercises/Chromatic 1-2-3-4.gp",
+            "note": "Warm-up",
+            "minutes": 5
+          },
+          {
+            "id": "p2",
+            "song": "Metal/Iron Gallop.gp",
+            "sectionId": "s2",
+            "minutes": 10
+          },
+          {
+            "id": "p3",
+            "song": "Classical/Romance.gp",
+            "sectionId": "s2"
+          },
+          {
+            "id": "p4",
+            "song": "Folk/Greensleeves.gp"
+          }
+        ]
       },
-      {
-        "id": "p2",
-        "song": "Metal/Iron Gallop.gp",
-        "sectionId": "s2",
-        "minutes": 10
+      "electric": {
+        "name": "Electric",
+        "items": [
+          {
+            "id": "e1",
+            "song": "Exercises/A Minor Pentatonic.gp",
+            "note": "Warm-up",
+            "minutes": 5
+          },
+          {
+            "id": "e2",
+            "song": "Metal/Iron Gallop.gp",
+            "sectionId": "s4",
+            "minutes": 15
+          },
+          {
+            "id": "e3",
+            "song": "Blues/Riffgriff Shuffle.gp",
+            "minutes": 10
+          }
+        ]
       },
-      {
-        "id": "p3",
-        "song": "Classical/Romance.gp",
-        "sectionId": "s2"
+      "classical": {
+        "name": "Classical",
+        "items": [
+          {
+            "id": "c1",
+            "song": "Classical/Romance.gp",
+            "sectionId": "s2",
+            "minutes": 10
+          },
+          {
+            "id": "c2",
+            "song": "Classical/Petzold/Minuet in G.pdf",
+            "minutes": 10
+          },
+          {
+            "id": "c3",
+            "song": "Classical/Beethoven/Ode to Joy.gp"
+          }
+        ]
       }
-    ],
+    },
+    "current": "daily",
     "weekGoals": [
       {
         "id": "w1",
@@ -2179,35 +2231,6 @@
         "asked": true
       },
       "2026-12-05": {
-        "items": [
-          {
-            "id": "p1",
-            "song": "Exercises/Chromatic 1-2-3-4.gp",
-            "note": "Warm-up",
-            "minutes": 5
-          },
-          {
-            "id": "p2",
-            "song": "Metal/Iron Gallop.gp",
-            "sectionId": "s2",
-            "minutes": 10
-          },
-          {
-            "id": "p3",
-            "song": "Classical/Romance.gp",
-            "sectionId": "s2"
-          },
-          {
-            "id": "p4",
-            "song": "Folk/Greensleeves.gp",
-            "suggested": true
-          },
-          {
-            "id": "p5",
-            "song": "Classical/Petzold/Minuet in G.pdf",
-            "suggested": true
-          }
-        ],
         "done": [
           "p1"
         ]

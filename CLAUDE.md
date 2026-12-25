@@ -127,7 +127,7 @@ npm run preview    # serve dist/ on :4173
 - No import cycles in `src/lib`: type-only imports are fine. That's why the plan's data format lives in
   `plandata.ts` (read by library.ts) and the planning logic in `plan.ts` (uses library.ts and re-exports
   plandata, so views import everything from `plan`).
-- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`, `quickmeta.ts`). DOM, file system and
+- Pure logic goes in `src/lib/` with Vitest tests (`library.ts`, `practice.ts`, `trainer.ts`, `history.ts`, `sections.ts`, `mix.ts`, `metronome.ts`, `plan.ts`, `picker.ts`, `edit.ts`, `editkeys.ts`, `original.ts`, `barcheck.ts`, `bars.ts`, `barmap.ts`, `voices.ts`, `repeats.ts`, `tuplets.ts`, `ties.ts`, `newscore.ts`, `guitarpacks.ts`, `guitartone.ts`, `clickkit.ts`, `quickmeta.ts`). DOM, file system and
   alphaTab/pdf.js/Web Audio stay in `sources/`, `dialogs.ts`, `store.ts`, `player.ts`, `editor.ts`, `pdf.ts`, `sheet.ts`, `click.ts`, `tonepreview.ts` and `src/views/`.
 - Big views keep their main component in `src/views/<View>.tsx` and their parts in a folder of the same name
   in lower case (`song/`, `library/`, `today/`); the library view's filter/sort/selection signals are in
@@ -303,9 +303,14 @@ npm run preview    # serve dist/ on :4173
 - Logo: `src/views/Logo.tsx`. `<Logo>` (pick with strings and three dots) is the one app mark in every
   theme; themes only recolour it via `--logo-pick` / `--logo-dot`. `<ChordIcon>` (chord box) is the
   secondary icon for sections. `public/icon.svg` (favicon, PWA icon) is the Amp colouring (default theme).
-- Today is the planner (`Today.tsx`, logic in `plan.ts`, stored as `lib.plan`). A day without its own
-  `items` follows the routine; the first edit copies the routine into the day (`editToday`), keeping item
-  ids so checks survive switching back. Change the plan only via `withPlan` inside `mutate`. Plan links
+- Today is the planner (`Today.tsx`, logic in `plan.ts`, stored as `lib.plan`). Routines work like playlists:
+  `plan.routines` is a record by id (its order is the order of the tabs; a record so that `mergeLibrary` keeps changes to
+  different routines; ids start with a letter), `plan.current` is the chosen one. The single `routine` of older
+  versions becomes the routine `main` with an empty name (shown as "My routine"). A day without its own
+  `items` follows the chosen routine; the first edit copies it into the day (`editToday`), keeping item
+  ids so checks survive switching. `source: 'suggest'` marks a day's list made of suggestions (no routine active).
+  Songs are added in `today/SongPicker.tsx` (filter logic `picker.ts`): two columns on a computer, ticking on a phone;
+  rows are sorted by dragging (`today/useDragSort.ts`, arrow keys on the grip). Change the plan only via `withPlan` inside `mutate`. Plan links
   carry `?plan=<item id>`; `PlanNudge` (tab and sheet view) shows the time hint from the visit's practice
   timer. Goals and stats count real practice only (sessions, ✓ Clean, own ticks), never playback alone.
 - Library filter: `Filter.tags` (✓, `tagMode` all/any) and `Filter.exclude` (✕) come from one `TagFilter` popover;
@@ -404,7 +409,7 @@ npm run preview    # serve dist/ on :4173
   ✓ Clean is in the drawer's Practice tab on a phone, not in the section bar.
   Today on a phone: daily goal (compact; tap it to change the goal), plan, week (folded, `WeekCard collapsible`), mood
   last. The plan has one short line per item (`today/PhonePlan.tsx`: tap opens time/practice/remove, ▶ practises);
-  routine and suggestions are behind ⋯ (`PlanMenu`). Editing the routine uses the computer's rows.
+  the routine's actions are behind ⋯ (`RoutineMenu`). Editing the routine uses the computer's rows.
 - Donations: Ko-fi (`KOFI` in Info.tsx; `.github/FUNDING.yml`). Only plain links, never Ko-fi's widget or
   script (no third-party requests before a click). Supporters get nothing others don't: no perks in texts
   or features, so it stays a donation.

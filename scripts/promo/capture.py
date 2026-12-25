@@ -142,7 +142,7 @@ def flow_sections(p: Page) -> None:
 def flow_routine(p: Page) -> None:
     """Plan: suggest songs for today, then tick off the first two items."""
     p.wait_for_timeout(600)
-    click(p, p.locator(".today-plan .segmented button").nth(1), 900, 1300)
+    click(p, p.locator(".tp-routines button:not(.tp-new)").last, 900, 1300)
     click(p, p.locator(".tp-check:not(.on)").first, 800, 900)
     click(p, p.locator(".tp-check:not(.on)").first, 700, 1600)
 
@@ -242,10 +242,9 @@ def flow_p_sections(p: Page) -> None:
 
 
 def flow_p_routine(p: Page) -> None:
-    """Phone Plan: ⋯ → suggest songs for today, then tick off the first item."""
+    """Phone Plan: suggest songs for today, then tick off the first item."""
     p.wait_for_timeout(700)
-    ptap(p, p.locator(".tp-menu"), 900)
-    ptap(p, p.locator(".tp-menu-drawer .drawer-row").nth(1), 1300)
+    ptap(p, p.locator(".tp-routines button:not(.tp-new)").last, 1300)
     ptap(p, p.locator(".tp-check:not(.on)").first, 900)
     ptap(p, p.locator(".tp-check:not(.on)").first, 1600)
 

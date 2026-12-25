@@ -258,8 +258,6 @@ export const en = {
 
   today: {
     planMenu: 'Plan options',
-    fromRoutine: 'Plan from my routine',
-    active: 'active',
     removeShort: 'Remove from the plan',
     changeGoal: 'Change the daily goal',
     title: 'Plan',
@@ -302,41 +300,33 @@ export const en = {
     save: 'Save',
     myRoutine: 'My routine',
     planToday: 'Plan for today',
-    routineHint: 'Every day’s plan starts from this list.',
-    planSource: 'Plan source',
-    routineTitle: 'Start today from your routine',
-    suggest: 'Suggest for me',
+    suggest: 'Suggestions',
     suggestTitle: 'A fresh plan from songs you are learning or refreshing',
-    routineEmpty: 'Your routine is empty. Add the pieces and exercises you want to play every day.',
+    routineEmpty: 'No songs yet. Add several at once, for example all with one tag.',
     nothingPlanned: 'Nothing planned yet.',
     firstSteps: (
       <>
-        To get suggestions, set a few songs to “Learning” in the <a href="#/library">library</a>, then click “Suggest
-        for me”. Or build <b>your routine</b> once and start from it every day.
+        To get suggestions, set a few songs to “Learning” in the <a href="#/library">library</a>, then click
+        “Suggestions”. Or build <b>routines</b> with “+ New”, like playlists.
       </>
     ),
     noFiles:
       'This folder has no Guitar Pro files, PDFs or photos of sheet music (subfolders included). Choose another folder with the folder button at the top right.',
     undo: 'Undo',
     removed: (name: string) => `“${name}” removed`,
-    replacedByRoutine: 'Today’s own plan was replaced by your routine.',
     replacedBySuggest: 'Today’s plan was replaced by suggestions.',
     nothingToSuggest: 'Nothing to suggest: set songs to “Learning” or “Refresh” in the library first.',
     nothingHint: (
       <>
-        Let the app suggest a plan from the songs you are learning, or build <b>your routine</b> once and start from it
-        every day.
+        Let the app suggest a plan from the songs you are learning, or build <b>routines</b> with
+        “+ New”, like playlists.
       </>
     ),
-    addItem: '+ Add piece or exercise',
+    addSongs: '+ Add songs',
     fillUp: '↻ Fill up with suggestions',
     fillUpTitle: 'Add songs you are learning or refreshing until the daily goal is covered',
-    confirmRoutine: 'Use today’s list as your routine from now on?',
-    saveRoutine: 'Save as my routine',
     editRoutine: 'Edit routine',
     timeHint: 'Set a time on an item to get a gentle hint in the player when it is up.',
-    moveUp: 'Move up',
-    moveDown: 'Move down',
     markUndone: 'Mark as not done',
     markDone: 'Mark as done',
     suggested: 'suggested',
@@ -347,13 +337,57 @@ export const en = {
     again: 'Again',
     practice: 'Practice ▶',
     remove: (name: string) => `Remove ${name}`,
-    piece: 'Piece',
     section: 'Section',
     wholePiece: 'Whole piece',
-    notePlaceholderItem: 'Note, e.g. Warm-up',
     noTime: 'No time',
-    add: 'Add',
-    close: 'Close',
+    routines: 'Routines',
+    newRoutine: '+ New',
+    newRoutineTitle: 'New routine',
+    renameTitle: 'Rename routine',
+    routineNameLabel: 'Name',
+    routineNamePlaceholder: 'e.g. Metal or Gig in March',
+    fromTag: 'Or start from a tag:',
+    nextSongs: 'Next: songs',
+    cancel: 'Cancel',
+    rename: 'Rename…',
+    duplicate: 'Duplicate',
+    copyOf: (name: string) => `${name} (copy)`,
+    moveLeft: 'Move left',
+    moveRight: 'Move right',
+    deleteRoutine: 'Delete routine',
+    append: 'Add to today as well:',
+    editingRoutine: 'You are editing the routine',
+    songsFor: (name: string) => `Songs for “${name}”`,
+    songsForToday: 'Songs for today',
+    onlyToday: 'Changed for today only.',
+    keepInRoutine: (name: string) => `Keep in “${name}”`,
+    kept: (name: string) => `“${name}” updated`,
+    reset: 'Reset',
+    changesDropped: 'Today’s own changes were dropped.',
+    keepHint: 'This list is for today only.',
+    saveAsRoutine: 'Save as routine…',
+    anotherSection: '+ another section',
+  },
+  picker: {
+    search: 'Search title, artist or tag',
+    tagOnly: (tag: string) => `Only songs with “${tag}”`,
+    tagHide: (tag: string) => `Hide songs with “${tag}”`,
+    tagClear: (tag: string) => `Stop filtering by “${tag}”`,
+    clear: 'Clear filter',
+    sort: 'Sort',
+    byTitle: 'By title',
+    byNeglected: 'Longest not practiced',
+    tickAll: (n: number) => `Tick all ${n}`,
+    addSongs: (n: number) => (n === 0 ? 'Add' : `Add ${n} ${n === 1 ? 'song' : 'songs'}`),
+    added: (n: number) => `${n} ${n === 1 ? 'song' : 'songs'} added`,
+    alreadyIn: 'already in',
+    none: 'No songs match this filter.',
+    more: (n: number) => `… and ${n} more. Search or pick a tag to narrow the list.`,
+    summary: (n: number, min: number) => `${n} ${n === 1 ? 'item' : 'items'} · about ${min} min`,
+    listEmpty: 'Still empty. Click songs on the left.',
+    dragHint: 'drag to sort',
+    dragTitle: 'Drag to sort (or arrow keys)',
+    move: (name: string) => `Move ${name}`,
   },
   plan: {
     fileNotFound: 'File not found',
@@ -1191,7 +1225,7 @@ export const en = {
         questions: [
           [
             'What should I practice today?',
-            'Plan builds today’s list from your own routine or from suggestions: songs you are learning or refreshing, first those that help an open weekly goal, then the longest-neglected. ▶ opens a piece at its next section. Give an item a time and the player reminds you when it is up.',
+            'Plan builds today’s list from one of your routines (like playlists, say one for metal and one for the next gig) or from suggestions: songs you are learning or refreshing, first those that help an open weekly goal, then the longest-neglected. ▶ opens a piece at its next section. Give an item a time and the player reminds you when it is up.',
           ],
           [
             'How do I set goals?',

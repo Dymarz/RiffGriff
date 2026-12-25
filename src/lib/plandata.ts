@@ -31,6 +31,7 @@ export interface DayEntry {
   done?: string[]; // ids of checked items
   mood?: Mood;
   note?: string;
+  source?: 'suggest'; // `items` came from suggestions, not from a routine
   asked?: boolean; // the mood question was answered or skipped
   [unknown: string]: unknown;
 }
@@ -46,9 +47,18 @@ export interface WeekGoal {
   match?: string; // sections: only sections whose name contains this, e.g. "solo"
 }
 
+/** A named list to start a day from, like a playlist. An empty name shows as "My routine" (the one from before names). */
+export interface Routine {
+  name: string;
+  items: PlanItem[];
+  [unknown: string]: unknown;
+}
+
 export interface Plan {
   dailyGoal: number; // minutes
-  routine: PlanItem[];
+  /** By id, in the order shown. Not a list, so that merging keeps changes to different routines on two devices. */
+  routines: Record<string, Routine>;
+  current?: string; // the routine chosen last; days without their own list follow it
   weekGoals: WeekGoal[];
   days: Record<string, DayEntry>;
   ticks: Record<string, Record<string, number>>; // week start → manual goal id → count
@@ -59,8 +69,16 @@ export function newId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
+/** Starts with a letter: number-like keys would jump to the front of `routines`. */
+export function newRoutineId(): string {
+  return `r${newId()}`;
+}
+
+/** The id of the single routine from before there were several. Fixed, so two devices migrate alike. */
+const FIRST_ROUTINE = 'main';
+
 export function emptyPlan(): Plan {
-  return { dailyGoal: DEFAULT_GOAL, routine: [], weekGoals: [], days: {}, ticks: {} };
+  return { dailyGoal: DEFAULT_GOAL, routines: {}, weekGoals: [], days: {}, ticks: {} };
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -84,6 +102,19 @@ function normalizeItems(raw: unknown): PlanItem[] {
   return out;
 }
 
+function normalizeRoutines(p: Record<string, unknown>): Record<string, Routine> {
+  if (p.routines === undefined) {
+    const items = normalizeItems(p.routine);
+    return items.length ? { [FIRST_ROUTINE]: { name: '', items } } : {};
+  }
+  const out: Record<string, Routine> = {};
+  for (const [id, raw] of Object.entries(obj(p.routines))) {
+    const r = obj(raw);
+    out[id] = { ...r, name: typeof r.name === 'string' ? r.name : '', items: normalizeItems(r.items) };
+  }
+  return out;
+}
+
 /** Repairs `plan` read from library.json; unknown fields are kept. */
 export function normalizePlan(raw: unknown): Plan {
   const p = obj(raw);
@@ -94,6 +125,7 @@ export function normalizePlan(raw: unknown): Plan {
     const entry: DayEntry = { ...e };
     if (e.items !== undefined) entry.items = normalizeItems(e.items);
     if (e.done !== undefined) entry.done = Array.isArray(e.done) ? e.done.filter((x): x is string => typeof x === 'string') : [];
+    if (e.source !== 'suggest') delete entry.source;
     if (e.mood !== undefined && !MOODS.includes(e.mood as Mood)) delete entry.mood;
     days[day] = entry;
   }
@@ -121,10 +153,14 @@ export function normalizePlan(raw: unknown): Plan {
     for (const [id, n] of Object.entries(obj(t))) if (typeof n === 'number' && n > 0) row[id] = Math.round(n);
     ticks[week] = row;
   }
+  const routines = normalizeRoutines(p);
+  const { routine: _old, current, ...rest } = p;
+  const chosen = typeof current === 'string' && routines[current] ? current : Object.keys(routines)[0];
   return {
-    ...p,
+    ...rest,
     dailyGoal: posInt(p.dailyGoal, 600) ?? DEFAULT_GOAL,
-    routine: normalizeItems(p.routine),
+    routines,
+    ...(chosen ? { current: chosen } : {}),
     weekGoals,
     days,
     ticks,
