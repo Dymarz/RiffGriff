@@ -1,6 +1,7 @@
 // Today's plan: a checklist that starts from one of the routines or from suggestions; also edits a routine.
 import { useState } from 'preact/hooks';
-import { allTags, practiceCandidates } from '../../lib/library';
+import { allTags } from '../../lib/library';
+import { practiceCandidates } from '../../lib/opened';
 import {
   activeRoutine,
   addRoutine,
@@ -68,7 +69,7 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
     const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => updatePlanUndoable(L.replacedBySuggest, fn) : updatePlan;
     change((p) => {
       const base = replace ? [] : itemsFor(p, day);
-      const list = [...base, ...suggestItems(library.value, p, day, existingPaths.value, base)];
+      const list = [...base, ...suggestItems(library.value, existingPaths.value, base)];
       return setDay(p, day, { items: list, ...(replace ? { source: 'suggest' as const } : {}) });
     });
   };
@@ -83,8 +84,8 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
   };
 
   const left = gig ? daysBetween(day, gig.date) : 0;
-  const saveDate = (date: string) => {
-    if (id) updatePlan((p) => (p.routines[id]?.gig ? patchGig(p, id, (g) => ({ ...g, date })) : patchRoutine(followRoutine(p, day), id, { gig: newGig(date) })));
+  const saveDate = (date: string, rehearse: number) => {
+    if (id) updatePlan((p) => (p.routines[id]?.gig ? patchGig(p, id, (g) => ({ ...g, date, rehearse })) : patchRoutine(followRoutine(p, day), id, { gig: newGig(date, rehearse) })));
     setDating(false);
   };
   const stopGig = () => id && updatePlanUndoable(t().gig.ended, (p) => endGig(p, id));
@@ -164,7 +165,7 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
       {!editing && !gig && !compact && items.length > 0 && <p class="muted small tp-hint">{L.timeHint}</p>}
 
       {picker && <SongPicker title={editing || !routine ? L.songsFor(title) : L.songsForToday} items={items} edit={edit} tag={picker.tag} close={() => setPicker(null)} />}
-      {dating && <DateDialog date={routine?.gig?.date} today={day} title={routine?.gig ? t().gig.changeDate : t().gig.prepareTitle(title)} save={saveDate} close={() => setDating(false)} />}
+      {dating && <DateDialog gig={routine?.gig} today={day} title={routine?.gig ? t().gig.changeDate : t().gig.prepareTitle(title)} save={saveDate} close={() => setDating(false)} />}
       {naming === 'rename' && id && (
         <NameDialog
           title={L.renameTitle}

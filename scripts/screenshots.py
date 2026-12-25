@@ -145,6 +145,8 @@ def shoot(page: Page, url: str, out: Path, raw_dir: Path) -> None:
     page.wait_for_selector(".start")
     page.get_by_role("button", name="Choose your tab folder").click()
     page.wait_for_selector(".today-plan")
+    page.wait_for_selector(".tp-observation")  # chosen on the first look, then saved
+    page.get_by_text("Saved", exact=True).first.wait_for()
     save(page, out, "today")
 
     page.goto(url + "#/library")

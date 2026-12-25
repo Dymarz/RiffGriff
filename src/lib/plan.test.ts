@@ -6,13 +6,9 @@ import {
   addRoutine,
   appendRoutine,
   chooseRoutine,
-  cleanSectionsThisWeek,
-  defaultGoalLabel,
   duplicateRoutine,
   editToday,
   emptyPlan,
-  goalDaysThisWeek,
-  goalProgress,
   itemDetail,
   itemsFor,
   keepToday,
@@ -22,13 +18,9 @@ import {
   orderItems,
   removeRoutine,
   repeatItem,
-  songsThisWeek,
   suggestItems,
-  tick,
   toggleDone,
-  weekMoods,
   type Plan,
-  type WeekGoal,
 } from './plan';
 
 const TODAY = '2026-12-05'; // a Saturday; its week starts Monday 2026-11-30
@@ -62,23 +54,17 @@ function lib(extra: Partial<Library> = {}): Library {
   };
 }
 
-const goal = (g: Partial<WeekGoal>): WeekGoal => ({ id: 'g', label: '', kind: 'songs', count: 2, ...g });
-
 describe('normalizePlan', () => {
   it('fills defaults and repairs entries, keeping unknown fields', () => {
     const p = normalizePlan({
-      dailyGoal: 'x',
       routine: [{ song: 'a.gp', minutes: 7.6, suggested: 'yes' }, { minutes: 5 }],
-      weekGoals: [{ kind: 'songs', tag: 'Classical', count: 0 }, { kind: 'nope' }],
       days: { '2026-12-05': { done: ['a', 3], mood: 'meh', extra: 1 }, bad: {} },
       future: true,
     });
-    expect(p.dailyGoal).toBe(30);
     expect(p.routines.main.items).toHaveLength(1);
     expect(p.routines.main.items[0]).toMatchObject({ song: 'a.gp', minutes: 8 });
     expect(p.routines.main.items[0]).not.toHaveProperty('suggested');
-    expect(p.weekGoals).toEqual([expect.objectContaining({ kind: 'songs', tag: 'Classical', count: 1 })]);
-    expect(p.days).toEqual({ '2026-12-05': { done: ['a'], extra: 1 } });
+    expect(p.days).toEqual({ '2026-12-05': { done: ['a'], mood: 'meh', extra: 1 } }); // ratings of older versions stay
     expect(p.future).toBe(true);
   });
 
@@ -195,71 +181,29 @@ describe('routines', () => {
   });
 });
 
-describe('daily goal', () => {
-  it('counts days of this week that reached the goal', () => {
-    expect(goalDaysThisWeek(lib(), TODAY, 30)).toBe(1); // Saturday: 12 + 20
-    expect(goalDaysThisWeek(lib(), TODAY, 5)).toBe(2); // Tue 6, Sat 32
-  });
-
-  it('lists the moods of the week, Monday first', () => {
-    const p = { ...emptyPlan(), days: { '2026-12-01': { mood: 'good' as const } } };
-    const w = weekMoods(p, TODAY);
-    expect(w).toHaveLength(7);
-    expect(w[0].day).toBe('2026-11-30');
-    expect(w[1].mood).toBe('good');
-  });
-});
-
-describe('weekly goals', () => {
-  it('counts songs with a tag practiced 5+ minutes this week', () => {
-    expect(songsThisWeek(lib(), TODAY, 'classical')).toEqual(['romance.gp']); // minuet only 3 min
-    expect(songsThisWeek(lib(), TODAY).sort()).toEqual(['gallop.gp', 'romance.gp']);
-  });
-
-  it('counts sections confirmed clean this week', () => {
-    expect(cleanSectionsThisWeek(lib(), TODAY, 'Metal')).toEqual([{ song: 'gallop.gp', id: 'r1' }]); // the solo was last week
-    expect(cleanSectionsThisWeek(lib(), TODAY, undefined, 'solo')).toEqual([]);
-  });
-
-  it('counts manual ticks per week', () => {
-    const g = goal({ id: 'm', kind: 'manual', count: 1 });
-    let p: Plan = { ...emptyPlan(), weekGoals: [g] };
-    p = tick(p, 'm', TODAY, 1);
-    expect(goalProgress(lib(), p, g, TODAY)).toBe(1);
-    expect(goalProgress(lib(), p, g, '2026-12-07')).toBe(0); // next week starts fresh
-    expect(goalProgress(lib(), tick(p, 'm', TODAY, -1), g, TODAY)).toBe(0);
-  });
-
-  it('labels goals from their settings', () => {
-    expect(defaultGoalLabel({ kind: 'songs', tag: 'Classical', count: 2 })).toBe('Classical: 2 songs');
-    expect(defaultGoalLabel({ kind: 'sections', tag: 'Death Metal', count: 2, match: 'Riff' })).toBe('Death Metal: 2 riffs');
-    expect(defaultGoalLabel({ kind: 'sections', count: 1, match: 'Solo' })).toBe('1 solo');
-  });
-});
-
 describe('suggestions', () => {
   const existing = new Set(['romance.gp', 'minuet.pdf', 'gallop.gp', 'green.gp']);
 
-  it('suggests songs being learned at their next section, filling up to the goal', () => {
+  it('suggests songs being learned at their next section, up to four', () => {
     const l = lib({ sessions: [] });
-    const items = suggestItems(l, emptyPlan(), TODAY, existing, []);
-    expect(items).toHaveLength(3); // 30 min goal, 10 min each
+    const items = suggestItems(l, existing, []);
+    expect(items).toHaveLength(4);
     expect(items.every((i) => i.suggested)).toBe(true);
-    expect(items.map((i) => i.song)).toEqual(['gallop.gp', 'green.gp', 'minuet.pdf']); // never practiced: by title
+    expect(items.map((i) => i.song)).toEqual(['gallop.gp', 'green.gp', 'minuet.pdf', 'romance.gp']); // never practiced: by title
     expect(items[0].sectionId).toBe('r1');
     expect(items[2]).not.toHaveProperty('sectionId');
   });
 
-  it('puts songs that help an open weekly goal first and skips songs on the list', () => {
-    const plan: Plan = { ...emptyPlan(), weekGoals: [goal({ kind: 'songs', tag: 'Folk', count: 1 })] };
-    const items = suggestItems(lib({ sessions: [] }), plan, TODAY, existing, []);
-    expect(items[0].song).toBe('green.gp');
-    const more = suggestItems(lib({ sessions: [] }), plan, TODAY, existing, [{ id: 'x', song: 'green.gp' }]);
-    expect(more.map((i) => i.song)).not.toContain('green.gp');
+  it('skips songs on the list and those played lately come last, timer or not', () => {
+    const l = lib({ sessions: [] });
+    l.songs['gallop.gp'].opened = { [TODAY]: 1 };
+    const items = suggestItems(l, existing, [{ id: 'x', song: 'green.gp' }]);
+    expect(items.map((i) => i.song)).toEqual(['minuet.pdf', 'romance.gp', 'gallop.gp']);
   });
 
-  it('adds at least one item when the goal is already covered', () => {
-    expect(suggestItems(lib(), emptyPlan(), TODAY, existing, [{ id: 'x', song: 'romance.gp', minutes: 60 }])).toHaveLength(1);
+  it('adds at least one item to a full list', () => {
+    const full = ['a', 'b', 'c', 'd'].map((id) => ({ id, song: id }));
+    expect(suggestItems(lib(), existing, full)).toHaveLength(1);
   });
 });
 

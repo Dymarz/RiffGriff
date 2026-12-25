@@ -33,7 +33,6 @@ export const de: Messages = {
   status: { wishlist: 'Merkliste', learning: 'In Arbeit', mastered: 'Sitzt', refresh: 'Auffrischen' },
   statusLabel: 'Status',
   sectionStatus: { new: 'Neu', learning: 'In Arbeit', mastered: 'Sitzt' },
-  mood: { tough: 'Zäh', ok: 'Okay', good: 'Lief super' },
   fileKind: { tab: 'Guitar Pro', sheet: 'PDF & Fotos' },
   photosLabel: 'FOTOS',
   learningLimit: (n) =>
@@ -254,47 +253,20 @@ export const de: Messages = {
     },
   },
 
+  observation: {
+    lately: 'Zuletzt',
+    progress: (from, to, days) => `jetzt sauber bei ${to} %, vor ${days < 14 ? `${days} Tagen` : `${Math.round(days / 7)} Wochen`} waren es ${from} %.`,
+    mastered: (days) => `sitzt jetzt, nach ${days < 14 ? `${days} Tagen` : `${Math.round(days / 7)} Wochen`} Arbeit.`,
+    forgotten: (days) => `hat schon gesessen, zuletzt vor ${days} Tagen gespielt. Lust auf eine Runde?`,
+    mix: (tag, share, other, otherShare) => `${share} % ${tag}, ${otherShare === 0 ? `gar kein ${other}` : `${otherShare} % ${other}`}.`,
+  },
   today: {
     planMenu: 'Plan-Optionen',
     removeShort: 'Aus dem Plan nehmen',
-    changeGoal: 'Tagesziel ändern',
     title: 'Plan',
-    ringLabel: (v, goal) => `${v} von ${goal} Minuten heute`,
-    minToday: 'Min. heute',
-    dailyGoal: 'Tagesziel',
-    toGo: (n) => `noch ${n} Min.`,
-    reachedToday: 'Für heute geschafft',
-    reachedDays: (n) => `Diese Woche an ${n} ${n1(n, 'Tag', 'Tagen')} erreicht`,
-    goal: 'Ziel',
     min: (n) => `${n} Min.`,
-    thisWeek: 'Diese Woche',
-    weekSummary: (done, total) => `${done} von ${total} erreicht`,
     done: 'Fertig',
-    edit: 'Bearbeiten',
-    addGoal: '+ Ziel',
-    weekEmpty: 'Wochenziele, z. B. „Klassik: 2 Songs“ oder „1 Solo“. Sie zählen von selbst, oder du hakst sie ab.',
-    untick: (g) => `${g} nicht mehr abhaken`,
-    tick: (g) => `${g} abhaken`,
-    removeGoal: (g) => `Ziel ${g} entfernen`,
-    kindLabel: 'Art des Ziels',
-    kind: { songs: 'Geübte Songs (ab 5 Min.)', sections: 'Abschnitte mit ✓ Sauber bestätigt', manual: 'Ich hake selbst ab' },
-    onlyTag: 'Nur Songs mit Tag',
-    anyTag: 'Alle Songs',
-    matchPlaceholder: 'Name enthält, z. B. Solo',
-    matchLabel: 'Abschnittsname enthält',
-    howMany: 'Wie viele',
-    nameOptional: 'Name (optional)',
-    addGoalButton: 'Ziel hinzufügen',
-    howItWent: 'Wie es lief',
-    change: 'Ändern',
-    rateToday: 'Heute bewerten',
-    moodHint: 'Deine Bewertung jedes Übungstags.',
-    goalReached: (n) => `${n} Minuten heute, Ziel erreicht`,
-    howDidTodayGo: 'Wie lief es heute?',
-    howDidItGo: 'Wie lief es?',
-    notePlaceholder: 'Eine Zeile für später, z. B. „Strophe endlich sauber bei 85 %“',
     note: 'Notiz',
-    skip: 'Überspringen',
     save: 'Speichern',
     myRoutine: 'Meine Routine',
     planToday: 'Plan für heute',
@@ -322,7 +294,7 @@ export const de: Messages = {
     ),
     addSongs: '+ Songs hinzufügen',
     fillUp: '↻ Mit Vorschlägen auffüllen',
-    fillUpTitle: 'Songs hinzufügen, die du lernst oder auffrischst, bis das Tagesziel erreicht ist',
+    fillUpTitle: 'Songs, die du lernst oder auffrischst, bis zu vier auf der Liste',
     editRoutine: 'Routine bearbeiten',
     timeHint: 'Gib einem Eintrag eine Zeit, dann erinnert dich der Player sanft, wenn sie um ist.',
     markUndone: 'Als nicht erledigt markieren',
@@ -372,7 +344,7 @@ export const de: Messages = {
     intro: 'Wann ist es so weit? Danach spielst du jeden Song einmal durch und sagst, wie er lief. Ab dann zeigt der Plan nur noch, was heute dran ist.',
     date: 'Termin',
     start: 'Los geht’s',
-    changeDate: 'Termin ändern…',
+    changeDate: 'Termin und Generalprobe…',
     newDate: 'Neuer Termin…',
     end: 'Auftritts-Modus beenden',
     ended: 'Auftritts-Modus beendet, die Songs bleiben in der Routine.',
@@ -407,7 +379,7 @@ export const de: Messages = {
     bigShort: 'große Baustelle',
     spotsOpen: (n) => (n === 0 ? 'bereit zum Durchlauf' : `${n} ${n1(n, 'Stelle', 'Stellen')} offen`),
     finishedOf: (n, of) => `${n} von ${of} fertig`,
-    finalWeek: 'Letzte Woche: nichts Neues mehr.',
+    finalDays: 'Ab jetzt nichts Neues mehr.',
     nothingOpen: 'Nichts mehr offen. Jetzt nur noch warmhalten.',
     onTrack: (need, have) => `Du liegst gut: etwa ${need} ${n1(need, 'Übungstag', 'Übungstage')} nötig, ${have} hast du.`,
     tight: 'Es wird eng.',
@@ -459,6 +431,10 @@ export const de: Messages = {
     takeFocus: 'In den Fokus nehmen',
     stumblesAgain: 'Hakt doch wieder',
     rehearsal: 'Generalprobe',
+    rehearsalHint: 'An diesen Tagen zeigt der Plan die ganze Setlist statt eines Songs.',
+    rehearseFor: (n) => (n === 0 ? 'Keine' : n === 1 ? 'Am Vortag' : n === 7 ? 'Letzte Woche' : `Letzte ${n} Tage`),
+    skipRehearsal: 'Ohne Generalprobe weiter',
+    rehearsalSkipped: 'Generalprobe weggelassen, der Plan zeigt wieder einen Song im Fokus.',
     wholeSet: 'Ganze Setlist, in Reihenfolge',
     wholeSetHint: 'Kleine Fehler überspielen, wie auf der Bühne. Wenn es zu viel wird: heute die eine Hälfte, morgen die andere.',
     warmUp: 'Warm spielen, durchatmen, los',
@@ -499,13 +475,7 @@ export const de: Messages = {
     leftOff: 'Wo du aufgehört hast',
     needsRefresh: 'Auffrischen',
     notPracticedFor: (n) => `Auffrischen · seit ${n} Tagen nicht geübt`,
-    howManual: 'du hakst selbst ab',
-    howSongs: (tag, min) => `zählt von selbst: Songs${tag ? ` mit Tag ${tag}` : ''}, ab ${min} Min. diese Woche`,
-    howSections: (match, tag) =>
-      `zählt von selbst: ${match ? `Abschnitte namens „${match}“` : 'Abschnitte'}${tag ? ` in ${tag}-Songs` : ''}, diese Woche mit ✓ Sauber bestätigt`,
     labelSongs: (n) => `${n} ${n1(n, 'Song', 'Songs')}`,
-    labelSections: (n, match) => (match ? `${n}× ${match}` : `${n} ${n1(n, 'Abschnitt', 'Abschnitte')}`),
-    labelManual: (n) => `${n}× Übungsziel`,
   },
   nudge: {
     on: (min, title) => (
@@ -1195,8 +1165,8 @@ export const de: Messages = {
             <>
               Sortiere nach dem, wonach du später filtern willst: Jeder Ordnername wird zum Tag. Bewährt hat sich eine
               erste Ebene nach Stil (Klassik, Folk, Metal, Etüden) und eine zweite nach Komponist oder Band. Dann zeigt
-              „Klassik“ oder „Tarrega“ im Filter der Bibliothek genau diese Stücke, und ✕ lässt sie weg. Auch
-              Wochenziele wie „Klassik: 2 Songs“ zählen nach diesen Tags. Ändern kannst du Tags jederzeit.
+              „Klassik“ oder „Tarrega“ im Filter der Bibliothek genau diese Stücke, und ✕ lässt sie weg.
+              Ändern kannst du Tags jederzeit.
               <pre class="tree">{`Gitarre/
 ├─ Klassik/
 │  ├─ Romance.gp5         → Klassik
@@ -1313,19 +1283,15 @@ export const de: Messages = {
         questions: [
           [
             'Was übe ich heute?',
-            'Der Plan stellt die Liste für heute aus einer deiner Routinen (wie Playlists, zum Beispiel eine für Metal und eine fürs nächste Konzert) oder aus Vorschlägen zusammen: Songs, die du lernst oder auffrischst, zuerst die, die einem offenen Wochenziel helfen, dann die am längsten liegengebliebenen. ▶ öffnet ein Stück beim nächsten Abschnitt. Gib einem Eintrag eine Zeit, dann erinnert dich der Player, wenn sie um ist.',
+            'Der Plan stellt die Liste für heute aus einer deiner Routinen (wie Playlists, zum Beispiel eine für Metal und eine fürs nächste Konzert) oder aus Vorschlägen zusammen: Songs, die du lernst oder auffrischst, die am längsten liegengebliebenen zuerst. ▶ öffnet ein Stück beim nächsten Abschnitt. Gib einem Eintrag eine Zeit, dann erinnert dich der Player, wenn sie um ist.',
           ],
           [
             'Wie bereite ich einen Auftritt vor?',
-            'Leg die Songs in eine Routine und wähl im Plan „Auftritt vorbereiten…“. Du setzt den Termin und schätzt jeden Song einmal ein. Danach zeigt der Plan immer nur einen Song im Fokus und einen fertigen zum Warmhalten. Fertig ist ein Song nach zwei Durchläufen ohne Stopp an zwei verschiedenen Tagen, von dir bestätigt. Wird es eng, schlägt die App Songs für die Reserve vor; die letzte Woche gehört der ganzen Setlist.',
-          ],
-          [
-            'Wie setze ich mir Ziele?',
-            'Ein Tagesziel in Minuten und Wochenziele wie „Klassik: 2 Songs“; sie zählen von selbst, oder du hakst sie ab. Hast du dein Ziel erreicht, bewerte den Tag: zäh, okay oder super.',
+            'Leg die Songs in eine Routine und wähl im Plan „Auftritt vorbereiten…“. Du setzt den Termin und schätzt jeden Song einmal ein. Danach zeigt der Plan immer nur einen Song im Fokus und einen fertigen zum Warmhalten. Fertig ist ein Song nach zwei Durchläufen ohne Stopp an zwei verschiedenen Tagen, von dir bestätigt. Wird es eng, schlägt die App Songs für die Reserve vor; für die letzten Tage kannst du eine Generalprobe mit der ganzen Setlist einplanen oder sie weglassen.',
           ],
           [
             'Wo sehe ich meinen Fortschritt?',
-            'Im Verlauf: jede Minute im Kalender, und pro Song Status-Phasen, Sessions und Tempo-Kurve.',
+            'Im Verlauf: jede Minute im Kalender, und pro Song Status-Phasen, Sessions und Tempo-Kurve. Der Plan zeigt manchmal eine Beobachtung, etwa einen Fortschritt oder einen Song, der lange lag. Dafür merkt sich die App auch, an welchen Tagen ein Song mindestens zwei Minuten offen war; als Übungszeit zählt das nie.',
           ],
         ],
       },
@@ -1362,7 +1328,7 @@ export const de: Messages = {
       { shot: 'song-sections', label: 'Üben', title: 'Deine eigenen Tabs, bereit zum Üben', text: 'Beliebige Takte loopen, bis auf 25 % verlangsamen, Metronom und Tempo-Trainer. Teile einen Song in Abschnitte, jeder mit dem Tempo, das du als sauber bestätigt hast.' },
       { shot: 'notation', label: 'Noten oder Tabs', title: 'Lies, wie du willst', text: 'Noten und Tabs, nur Noten oder nur Tabs: ein Schalter für alle deine Songs.' },
       { shot: 'focus', label: 'Fokus', title: 'Nur du und die Noten', text: 'Eine Taste blendet alles andere aus. Eine schmale Leiste behält Play, Tempo, Abschnitte und ✓ Sauber griffbereit.' },
-      { shot: 'today', label: 'Plan', title: 'Immer wissen, was du übst', text: 'Ein Tagesziel und ein Plan aus den Songs, die du lernst, jeweils beim nächsten Abschnitt.' },
+      { shot: 'today', label: 'Plan', title: 'Immer wissen, was du übst', text: 'Deine Routinen wie Playlists, eine davon bereit für heute. Oder ein Plan aus den Songs, die du lernst.' },
       { shot: 'analysis', label: 'Analyse', title: 'Sieh, wie du besser wirst', text: 'Jede Minute im Kalender, jeder Song mit Status und Tempo über die Zeit.' },
       { shot: 'library', label: 'Bibliothek', title: 'Alles an einem Ort', text: 'Tabs, PDFs und Fotos von Noten, sortiert nach Status und nach Tags aus deinen Ordnern.' },
       { shot: 'phones', only: 'computer', label: 'Am Handy', title: 'Üben, wo du willst', text: 'Dieselbe App auf dem Handy: Plan, Player und Fortschritt, für eine Hand gemacht.' },
@@ -1370,7 +1336,7 @@ export const de: Messages = {
     ],
     pillars: [
       { icon: 'practice', title: 'Üben', lead: 'Jede Stelle, bis sie sitzt.', points: ['Loops, Tempo ab 25 %, Metronom', 'Abschnitte mit sauberem Tempo', 'Noten oder Tabs, Fokusmodus'] },
-      { icon: 'plan', title: 'Planen', lead: 'Wissen, was heute dran ist.', points: ['Status für jeden Song', 'Tagesziel und Plan', 'Kalender und Fortschritt'] },
+      { icon: 'plan', title: 'Planen', lead: 'Wissen, was heute dran ist.', points: ['Status für jeden Song', 'Routinen wie Playlists', 'Kalender und Fortschritt'] },
       { icon: 'yours', title: 'Deins', lead: 'Deine Tabs, dein Rechner.', points: ['Kein Konto, kein Upload', 'Funktioniert offline', 'Kostenlos, ohne Werbung'] },
     ],
     compare: [

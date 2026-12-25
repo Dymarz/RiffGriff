@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { displayTitle, type LibraryKey } from '../../lib/library';
 import { addDays } from '../../lib/history';
-import { isDone, isOpen } from '../../lib/gig';
+import { isDone, isOpen, REHEARSE_CHOICES, REHEARSE_DAYS, rehearseDays } from '../../lib/gig';
 import type { Gig, GigSong, GigTodo } from '../../lib/plan';
 import { sectionLabel } from '../../lib/sections';
 import { library } from '../../lib/store';
@@ -37,8 +37,10 @@ function Actions({ children }: { children: ComponentChildren }) {
   return <div class="modal-actions">{children}</div>;
 }
 
-export function DateDialog({ date, today, title, save, close }: { date?: string; today: string; title: string; save: (date: string) => void; close: () => void }) {
-  const [value, setValue] = useState(date ?? '');
+/** The date and how many of the last days are for the whole set. */
+export function DateDialog({ gig, today, title, save, close }: { gig?: Gig; today: string; title: string; save: (date: string, rehearse: number) => void; close: () => void }) {
+  const [value, setValue] = useState(gig?.date ?? '');
+  const [rehearse, setRehearse] = useState(gig ? rehearseDays(gig) : REHEARSE_DAYS);
   const L = t().gig;
   const min = addDays(today, 1);
   return (
@@ -46,21 +48,32 @@ export function DateDialog({ date, today, title, save, close }: { date?: string;
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (value >= min) save(value);
+          if (value >= min) save(value, rehearse);
         }}
       >
         <h2>{title}</h2>
-        {!date && <p class="muted">{L.intro}</p>}
+        {!gig && <p class="muted">{L.intro}</p>}
         <label class="gig-date">
           {L.date}
           <input type="date" required min={min} value={value} onInput={(e) => setValue((e.target as HTMLInputElement).value)} />
         </label>
+        <div class="gig-date" role="group" aria-label={L.rehearsal}>
+          {L.rehearsal}
+          <span class="muted small">{L.rehearsalHint}</span>
+          <div class="sp-chips">
+            {[...new Set([...REHEARSE_CHOICES, rehearse])].sort((a, b) => a - b).map((n) => (
+              <button key={n} type="button" class={n === rehearse ? 'inc' : ''} aria-pressed={n === rehearse} onClick={() => setRehearse(n)}>
+                {L.rehearseFor(n)}
+              </button>
+            ))}
+          </div>
+        </div>
         <Actions>
           <button type="button" onClick={close}>
             {t().today.cancel}
           </button>
           <button class="primary" type="submit" disabled={value < min}>
-            {date ? t().today.save : L.start}
+            {gig ? t().today.save : L.start}
           </button>
         </Actions>
       </form>

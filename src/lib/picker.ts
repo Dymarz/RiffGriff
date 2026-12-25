@@ -1,5 +1,6 @@
 // The song picker of the plan: which songs it lists for its search, tags and statuses. Pure, unit-tested.
-import { displayTitle, EMPTY_FILTER, matchesFilter, songStats, type Library, type LibraryKey, type Status } from './library';
+import { displayTitle, EMPTY_FILTER, matchesFilter, type Library, type LibraryKey, type Status } from './library';
+import { lastPlayed } from './opened';
 
 export interface PickFilter {
   query: string;
@@ -19,11 +20,11 @@ export function cycleTag(f: PickFilter, tag: string): PickFilter {
   return { ...f, tags: [...f.tags, tag] };
 }
 
-/** Songs to pick from (only ones whose file is there); "neglected" puts never practiced ones first. */
+/** Songs to pick from (only ones whose file is there); "neglected" puts never played ones first. */
 export function pickSongs(lib: Library, existing: Set<LibraryKey>, f: PickFilter): LibraryKey[] {
   const filter = { ...EMPTY_FILTER, query: f.query, tags: f.tags, exclude: f.exclude };
-  const stats = f.sort === 'neglected' ? songStats(lib) : null;
-  const last = (p: LibraryKey) => stats?.get(p)?.lastPracticed ?? '';
+  const days = f.sort === 'neglected' ? lastPlayed(lib) : null;
+  const last = (p: LibraryKey) => days?.get(p) ?? '';
   return Object.entries(lib.songs)
     .filter(([p, s]) => existing.has(p) && (!f.statuses.length || f.statuses.includes(s.status)) && matchesFilter(p, s, filter))
     .map(([p]) => ({ p, title: displayTitle(p, lib.songs[p]), last: last(p) }))

@@ -2121,7 +2121,6 @@
     }
   ],
   "plan": {
-    "dailyGoal": 30,
     "routines": {
       "daily": {
         "name": "Every day",
@@ -2193,49 +2192,13 @@
       }
     },
     "current": "daily",
-    "weekGoals": [
-      {
-        "id": "w1",
-        "label": "Classical: 2 songs",
-        "kind": "songs",
-        "tag": "Classical",
-        "count": 2
-      },
-      {
-        "id": "w2",
-        "label": "Metal: 2 riffs",
-        "kind": "sections",
-        "tag": "Metal",
-        "count": 2
-      },
-      {
-        "id": "w3",
-        "label": "1 solo",
-        "kind": "manual",
-        "count": 1
-      }
-    ],
     "days": {
-      "2026-12-01": {
-        "mood": "ok",
-        "asked": true
-      },
-      "2026-12-02": {
-        "mood": "good",
-        "note": "Romance: the climb finally flows",
-        "asked": true
-      },
-      "2026-12-04": {
-        "mood": "tough",
-        "note": "Tired, short session",
-        "asked": true
-      },
       "2026-12-05": {
         "done": [
           "p1"
         ]
       }
-    },
-    "ticks": {}
-  }
+    }
+  },
+  "openedSince": "2026-10-06"
 }

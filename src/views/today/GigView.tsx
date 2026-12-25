@@ -1,5 +1,5 @@
 // A routine with a gig date (logic in lib/gig.ts): judge every song once, then one song in focus a day, one kept
-// warm, the rest folded away; the whole set in the last week.
+// warm, the rest folded away; the whole set in the last days, if wanted.
 import { useState } from 'preact/hooks';
 import { daysBetween } from '../../lib/history';
 import type { LibraryKey } from '../../lib/library';
@@ -79,7 +79,7 @@ export function GigView({ plan, id, gig, day, onDate, onEnd }: { plan: Plan; id:
       <Ribbon gig={gig} songs={songs} focus={phase === 'daily' ? focus : null} />
       <p class="gig-stand">
         <b>{L.finishedOf(inSet.filter((p) => isDone(gig.songs[p])).length, inSet.length)}</b>
-        <span class="muted">{phase !== 'daily' ? L.finalWeek : outlookText(look)}</span>
+        <span class="muted">{phase !== 'daily' ? L.finalDays : outlookText(look)}</span>
       </p>
       {phase === 'daily' && look.need > look.have && (
         <div class="tp-changed gig-tight">
@@ -100,7 +100,7 @@ export function GigView({ plan, id, gig, day, onDate, onEnd }: { plan: Plan; id:
         </div>
       )}
       {phase !== 'daily' ? (
-        <WholeSet plan={plan} id={id} songs={inSet} day={day} today={phase === 'today'} />
+        <WholeSet plan={plan} id={id} songs={inSet} day={day} today={phase === 'today'} skip={() => updatePlanUndoable(L.rehearsalSkipped, (p) => patchGig(p, id, (g) => ({ ...g, rehearse: 0 })))} />
       ) : (
         <>
           {focus ? (
@@ -343,7 +343,7 @@ function WarmCard({ gig, songs, day, edit, stuck }: { gig: Gig; songs: LibraryKe
   );
 }
 
-function WholeSet({ plan, id, songs, day, today }: { plan: Plan; id: string; songs: LibraryKey[]; day: string; today: boolean }) {
+function WholeSet({ plan, id, songs, day, today, skip }: { plan: Plan; id: string; songs: LibraryKey[]; day: string; today: boolean; skip: () => void }) {
   const L = t().gig;
   const gig = plan.routines[id].gig!;
   const done = dayOf(plan, day).done ?? [];
@@ -372,6 +372,11 @@ function WholeSet({ plan, id, songs, day, today }: { plan: Plan; id: string; son
           );
         })}
       </ul>
+      {!today && (
+        <div class="tp-actions">
+          <button onClick={skip}>{L.skipRehearsal}</button>
+        </div>
+      )}
     </div>
   );
 }

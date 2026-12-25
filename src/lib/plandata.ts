@@ -1,20 +1,9 @@
 // The plan's data in library.json (`plan`): types, defaults and the repair of what is read. Kept apart from
 // plan.ts, which plans with the library, so library.ts can read a plan without importing that logic.
-import { t } from './i18n';
 import type { LibraryKey } from './library';
 
-export const MOODS = ['tough', 'ok', 'good'] as const;
-export type Mood = (typeof MOODS)[number];
-export function moodLabel(m: Mood): string {
-  return t().mood[m];
-}
-
-export const GOAL_CHOICES = [10, 15, 20, 30, 45, 60, 90, 120] as const;
 export const ITEM_MINUTES = [5, 10, 15, 20, 30, 45] as const;
-export const DEFAULT_GOAL = 30;
-/** Minutes a song needs in a week to count for a "songs with tag" goal. */
-export const SONG_GOAL_MINUTES = 5;
-/** Planned length of an item without its own time, for filling a plan up to the daily goal. */
+/** Planned length of an item without its own time, for the length of a list. */
 export const ESTIMATE_MINUTES = 10;
 
 export interface PlanItem {
@@ -29,22 +18,8 @@ export interface PlanItem {
 export interface DayEntry {
   items?: PlanItem[]; // today's list; without it, today follows the routine
   done?: string[]; // ids of checked items
-  mood?: Mood;
-  note?: string;
   source?: 'suggest'; // `items` came from suggestions, not from a routine
-  asked?: boolean; // the mood question was answered or skipped
   [unknown: string]: unknown;
-}
-
-export type WeekGoalKind = 'songs' | 'sections' | 'manual';
-
-export interface WeekGoal {
-  id: string;
-  label: string;
-  kind: WeekGoalKind;
-  count: number;
-  tag?: string; // songs / sections: only songs with this tag
-  match?: string; // sections: only sections whose name contains this, e.g. "solo"
 }
 
 /** A named list to start a day from, like a playlist. An empty name shows as "My routine" (the one from before names). */
@@ -81,19 +56,25 @@ export interface GigSong {
 export interface Gig {
   date: string;
   songs: Record<LibraryKey, GigSong>;
+  rehearse?: number; // days before the gig for the whole set, 0 = none; unset = REHEARSE_DAYS (gig.ts)
   focus?: LibraryKey;
   warm?: { day: string; song: LibraryKey; kind: 'second' | 'keep' }; // the day's song to keep warm, once played
   [unknown: string]: unknown;
 }
 
+/** Something worth knowing about the last weeks (observation.ts). */
+export type Observation =
+  | { kind: 'progress'; song: LibraryKey; from: number; to: number; days: number }
+  | { kind: 'mastered' | 'forgotten'; song: LibraryKey; days: number }
+  | { kind: 'mix'; tag: string; share: number; other: string; otherShare: number };
+
+/** Goals and ratings of days (until December 2026) stay in the file as unknown fields; nothing reads them. */
 export interface Plan {
-  dailyGoal: number; // minutes
   /** By id, in the order shown. Not a list, so that merging keeps changes to different routines on two devices. */
   routines: Record<string, Routine>;
   current?: string; // the routine chosen last; days without their own list follow it
-  weekGoals: WeekGoal[];
   days: Record<string, DayEntry>;
-  ticks: Record<string, Record<string, number>>; // week start → manual goal id → count
+  observed?: Record<string, Observation>; // day → what was shown above the plan
   [unknown: string]: unknown;
 }
 
@@ -110,7 +91,7 @@ export function newRoutineId(): string {
 const FIRST_ROUTINE = 'main';
 
 export function emptyPlan(): Plan {
-  return { dailyGoal: DEFAULT_GOAL, routines: {}, weekGoals: [], days: {}, ticks: {} };
+  return { routines: {}, days: {} };
 }
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -148,12 +129,13 @@ function normalizeGig(raw: unknown): Gig | undefined {
     const todo = (Array.isArray(s.todo) ? s.todo : []).map(obj).filter((x) => x.section || x.text || x.step) as GigTodo[];
     songs[path] = { ...s, state, todo, runs: Array.isArray(s.runs) ? s.runs.filter(isDay) : [], last: isDay(s.last) ? s.last : '' };
   }
-  const { focus, warm, ...rest } = g;
+  const { focus, warm, rehearse, ...rest } = g;
   const w = obj(warm);
   return {
     ...rest,
     date: g.date,
     songs,
+    ...(Number.isInteger(rehearse) && (rehearse as number) >= 0 && (rehearse as number) <= 14 ? { rehearse: rehearse as number } : {}),
     ...(typeof focus === 'string' ? { focus } : {}),
     ...(isDay(w.day) && typeof w.song === 'string' ? { warm: { day: w.day, song: w.song, kind: w.kind === 'second' ? 'second' : 'keep' } } : {}),
   };
@@ -173,6 +155,15 @@ function normalizeRoutines(p: Record<string, unknown>): Record<string, Routine> 
   return out;
 }
 
+function normalizeObserved(raw: unknown): Record<string, Observation> {
+  const num = (...v: unknown[]) => v.every((x) => typeof x === 'number');
+  const ok = (o: Record<string, unknown>) =>
+    o.kind === 'mix'
+      ? typeof o.tag === 'string' && typeof o.other === 'string' && num(o.share, o.otherShare)
+      : typeof o.song === 'string' && num(o.days) && (o.kind === 'progress' ? num(o.from, o.to) : o.kind === 'mastered' || o.kind === 'forgotten');
+  return Object.fromEntries(Object.entries(obj(raw)).filter(([d, o]) => isDay(d) && ok(obj(o)))) as Record<string, Observation>;
+}
+
 /** Repairs `plan` read from library.json; unknown fields are kept. */
 export function normalizePlan(raw: unknown): Plan {
   const p = obj(raw);
@@ -184,43 +175,16 @@ export function normalizePlan(raw: unknown): Plan {
     if (e.items !== undefined) entry.items = normalizeItems(e.items);
     if (e.done !== undefined) entry.done = Array.isArray(e.done) ? e.done.filter((x): x is string => typeof x === 'string') : [];
     if (e.source !== 'suggest') delete entry.source;
-    if (e.mood !== undefined && !MOODS.includes(e.mood as Mood)) delete entry.mood;
     days[day] = entry;
-  }
-  const weekGoals: WeekGoal[] = [];
-  for (const g of (Array.isArray(p.weekGoals) ? p.weekGoals : []).map(obj)) {
-    const kind = (['songs', 'sections', 'manual'] as const).find((k) => k === g.kind);
-    if (!kind) continue;
-    weekGoals.push({
-      ...g,
-      id: typeof g.id === 'string' && g.id ? g.id : newId(),
-      label: typeof g.label === 'string' ? g.label : '',
-      kind,
-      count: posInt(g.count, 50) ?? 1,
-      ...(typeof g.tag === 'string' && g.tag ? { tag: g.tag } : { tag: undefined }),
-      ...(typeof g.match === 'string' && g.match.trim() ? { match: g.match.trim() } : { match: undefined }),
-    });
-  }
-  for (const g of weekGoals) {
-    if (g.tag === undefined) delete g.tag;
-    if (g.match === undefined) delete g.match;
-  }
-  const ticks: Record<string, Record<string, number>> = {};
-  for (const [week, t] of Object.entries(obj(p.ticks))) {
-    const row: Record<string, number> = {};
-    for (const [id, n] of Object.entries(obj(t))) if (typeof n === 'number' && n > 0) row[id] = Math.round(n);
-    ticks[week] = row;
   }
   const routines = normalizeRoutines(p);
   const { routine: _old, current, ...rest } = p;
   const chosen = typeof current === 'string' && routines[current] ? current : Object.keys(routines)[0];
   return {
     ...rest,
-    dailyGoal: posInt(p.dailyGoal, 600) ?? DEFAULT_GOAL,
     routines,
     ...(chosen ? { current: chosen } : {}),
-    weekGoals,
     days,
-    ticks,
+    ...(p.observed === undefined ? {} : { observed: normalizeObserved(p.observed) }),
   };
 }
