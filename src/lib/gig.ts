@@ -1,6 +1,6 @@
 // Preparing a gig: a routine with a date. Each song is judged once, then one song at a time is in focus until it
-// went through without a stop on two different days; finished songs are kept warm, and the last week is for the
-// whole set. Pure, unit-tested. Data format (`Routine.gig`) in plandata.ts. Only what the user confirms counts.
+// went through without a stop on two different days; finished songs are kept warm, and the last days are for
+// the whole set, if the user wants that. Pure, unit-tested. Data format (`Routine.gig`) in plandata.ts. Only what the user confirms counts.
 import { daysBetween } from './history';
 import type { Library, LibraryKey } from './library';
 import { playedDays } from './opened';
@@ -9,13 +9,17 @@ import type { Gig, GigSong, GigState, GigTodo, Plan, Routine } from './plandata'
 import { sectionLabel, type Section } from './sections';
 import { t } from './i18n';
 
-/** Before the gig, days for playing the whole set only. */
-export const FINAL_DAYS = 7;
+/** Days before the gig for playing the whole set only, unless the user chose otherwise. */
+export const REHEARSE_DAYS = 2;
+/** What can be chosen; 0 = no dress rehearsal. */
+export const REHEARSE_CHOICES = [0, 1, 2, 3, 7] as const;
+
+export const rehearseDays = (g: Gig): number => g.rehearse ?? REHEARSE_DAYS;
 /** Practice days a week assumed while there is too little history to tell. */
 export const DEFAULT_WEEK_DAYS = 5;
 
-export function newGig(date: string): Gig {
-  return { date, songs: {} };
+export function newGig(date: string, rehearse = REHEARSE_DAYS): Gig {
+  return { date, rehearse, songs: {} };
 }
 
 /** The set: the routine's songs in order, each once, only those whose file is there. */
@@ -46,12 +50,13 @@ export function isOpen(s: GigSong | undefined): boolean {
 
 export type GigPhase = 'judge' | 'daily' | 'final' | 'today' | 'over';
 
+/** Every song is judged first, however close the gig is. */
 export function gigPhase(g: Gig, songs: LibraryKey[], today: string): GigPhase {
   const left = daysBetween(today, g.date);
   if (left < 0) return 'over';
   if (left === 0) return 'today';
-  if (left <= FINAL_DAYS) return 'final';
-  return songs.some((p) => !g.songs[p]) ? 'judge' : 'daily';
+  if (songs.some((p) => !g.songs[p])) return 'judge';
+  return left <= rehearseDays(g) ? 'final' : 'daily';
 }
 
 /** What to work on for a judgement: the chosen spots, every section, or the whole piece slowly, then faster. */
@@ -175,7 +180,7 @@ export interface Outlook {
 
 export function outlook(lib: Library, g: Gig, songs: LibraryKey[], today: string): Outlook {
   const perWeek = weekDays(lib, today);
-  const have = Math.max(0, Math.floor(((daysBetween(today, g.date) - FINAL_DAYS) * perWeek) / 7));
+  const have = Math.max(0, Math.round(((daysBetween(today, g.date) - rehearseDays(g)) * perWeek) / 7));
   const open = songs.filter((p) => isOpen(g.songs[p]));
   let need = open.reduce((n, p) => n + daysNeeded(g.songs[p]), 0);
   const total = Math.ceil(need);

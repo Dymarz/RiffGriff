@@ -53,10 +53,19 @@ describe('gig day', () => {
     const g = gig();
     expect(gigPhase(g, [...SONGS, 'new'], TODAY)).toBe('judge');
     expect(gigPhase(g, SONGS, TODAY)).toBe('daily');
-    expect(gigPhase(g, SONGS, '2027-01-28')).toBe('daily');
-    expect(gigPhase(g, SONGS, '2027-01-29')).toBe('final');
+    expect(gigPhase(g, SONGS, '2027-02-02')).toBe('daily');
+    expect(gigPhase(g, SONGS, '2027-02-03')).toBe('final');
     expect(gigPhase(g, SONGS, '2027-02-05')).toBe('today');
     expect(gigPhase(g, SONGS, '2027-02-06')).toBe('over');
+  });
+
+  it('judges every song first, and rehearses only as long as wanted', () => {
+    expect(gigPhase(newGig('2026-12-11'), SONGS, TODAY)).toBe('judge');
+    expect(gigPhase(newGig('2026-12-06'), SONGS, TODAY)).toBe('judge');
+    expect(gigPhase({ ...gig(), rehearse: 0 }, SONGS, '2027-02-04')).toBe('daily');
+    expect(gigPhase({ ...gig(), rehearse: 7 }, SONGS, '2027-01-29')).toBe('final');
+    const { rehearse: _r, ...old } = gig();
+    expect(gigPhase(old, SONGS, '2027-01-30')).toBe('daily'); // made before it could be chosen
   });
 
   it('takes the most work first and stays with the focus while polishing', () => {
@@ -93,8 +102,8 @@ describe('gig outlook', () => {
 
   it('suggests a reserve only when time is short', () => {
     const g = gig(); // b 2, c 4, d 3 days
-    expect(outlook(lib(), g, SONGS, TODAY)).toEqual({ need: 9, have: 39, perWeek: 5, reserve: [] });
-    const tight = outlook(lib(), { ...g, date: '2026-12-21' }, SONGS, TODAY);
+    expect(outlook(lib(), g, SONGS, TODAY)).toEqual({ need: 9, have: 43, perWeek: 5, reserve: [] });
+    const tight = outlook(lib(), { ...g, date: '2026-12-16' }, SONGS, TODAY);
     expect(tight).toMatchObject({ need: 9, have: 6, reserve: ['d'] });
   });
 });
@@ -104,6 +113,7 @@ describe('gig data', () => {
     const read = (gig: unknown) => normalizePlan({ routines: { r1: { name: 'Gig', items: [], gig } } }).routines.r1.gig;
     expect(read(gig())).toEqual(gig());
     expect(read({ date: 'soon' })).toBeUndefined();
+    expect(read({ date: '2027-02-05', rehearse: 'x' })).toEqual({ date: '2027-02-05', songs: {} });
     expect(read({ date: '2027-02-05', songs: { a: { state: 'nope' }, b: { state: 'spots', todo: [{ text: 'x' }, {}, 3], runs: ['2026-12-05', 1] } }, extra: 1 })).toEqual({
       date: '2027-02-05',
       songs: { b: { state: 'spots', todo: [{ text: 'x' }], runs: ['2026-12-05'], last: '' } },

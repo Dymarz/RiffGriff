@@ -321,7 +321,7 @@ npm run preview    # serve dist/ on :4173
   practice days a week; never show it as practice time. Claims about gaps need `openedSince` to reach back far enough.
 - Preparing a gig: `Routine.gig` (format in plandata.ts, logic `gig.ts`, UI `today/GigView.tsx` + `GigDialogs.tsx`) replaces
   the routine's checklist. Phases by date (`gigPhase`): judge every song once, daily (one focus song, one to keep warm, the
-  rest folded away on purpose: the user asked for less at once), the last 7 days the whole set, the day, over. A song is
+  rest folded away on purpose: the user asked for less at once), the last days the whole set (`gig.rehearse`, 0 = none, default 2; never before all songs are judged), the day, over. A song is
   finished after confirmed runs on two different days; playback never counts. Time estimates are rough and use the
   practice days a week from the history (`weekDays`). `gig.songs` is keyed by song so that merging works per song.
 - Library filter: `Filter.tags` (✓, `tagMode` all/any) and `Filter.exclude` (✕) come from one `TagFilter` popover;

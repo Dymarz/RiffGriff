@@ -792,6 +792,12 @@
 .gig-choice span {
   display: block;
 }
+.gig-date .sp-chips {
+  margin-top: 0.4rem;
+}
+.gig-date > .small {
+  display: block;
+}
 .gig-date,
 .gig-spots {
   margin: 0.9rem 0;

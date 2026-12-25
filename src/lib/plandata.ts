@@ -56,6 +56,7 @@ export interface GigSong {
 export interface Gig {
   date: string;
   songs: Record<LibraryKey, GigSong>;
+  rehearse?: number; // days before the gig for the whole set, 0 = none; unset = REHEARSE_DAYS (gig.ts)
   focus?: LibraryKey;
   warm?: { day: string; song: LibraryKey; kind: 'second' | 'keep' }; // the day's song to keep warm, once played
   [unknown: string]: unknown;
@@ -128,12 +129,13 @@ function normalizeGig(raw: unknown): Gig | undefined {
     const todo = (Array.isArray(s.todo) ? s.todo : []).map(obj).filter((x) => x.section || x.text || x.step) as GigTodo[];
     songs[path] = { ...s, state, todo, runs: Array.isArray(s.runs) ? s.runs.filter(isDay) : [], last: isDay(s.last) ? s.last : '' };
   }
-  const { focus, warm, ...rest } = g;
+  const { focus, warm, rehearse, ...rest } = g;
   const w = obj(warm);
   return {
     ...rest,
     date: g.date,
     songs,
+    ...(Number.isInteger(rehearse) && (rehearse as number) >= 0 && (rehearse as number) <= 14 ? { rehearse: rehearse as number } : {}),
     ...(typeof focus === 'string' ? { focus } : {}),
     ...(isDay(w.day) && typeof w.song === 'string' ? { warm: { day: w.day, song: w.song, kind: w.kind === 'second' ? 'second' : 'keep' } } : {}),
   };
