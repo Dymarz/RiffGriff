@@ -24,7 +24,7 @@ takes the Guitar Pro files, PDFs and photos of sheet music you already have and 
 - **Edit (on a computer):** fix a tab in notation and tab with the photo or PDF of the original beside it, tick off
   the bars you checked and find the ones that don't add up; or write your own tab from scratch. Saves into your
   folder as Guitar Pro 7 and keeps the original
-- **Plan:** a status for every song, a daily goal and a plan from the songs you are learning
+- **Plan:** a status for every song, routines like playlists, a plan from the songs you are learning, and gig preparation
 - **Analysis:** every minute in a practice calendar, every song with its status and tempo over time
 - **Sheet music:** music stand with two pages, page turns by key or foot pedal, a metronome with accents
 - **Phone:** the same app laid out for one hand

@@ -1,10 +1,11 @@
 // Hooks shared by several views.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PracticeTimer } from '../lib/practice';
-import { keepSession } from '../lib/store';
+import { keepSession, mutate } from '../lib/store';
 import { recordSessions } from '../lib/actions';
 import { shortcutKey } from '../lib/shortcuts';
-import type { LibraryKey } from '../lib/library';
+import { todayKey, type LibraryKey } from '../lib/library';
+import { markOpened, OPEN_SECONDS } from '../lib/opened';
 
 /**
  * Phones: the app uses its phone layout (bottom tab bar, player bar, drawers) below 700 px width, and on a
@@ -84,7 +85,22 @@ export function usePracticeTimer(path: LibraryKey, ...newVisitOn: unknown[]): Pr
       endSession();
     };
   }, [timer]);
+  useNoteOpened(path);
   return timer;
+}
+
+/** Notes the day once the song has been open in a visible window for a while, timer or not. */
+function useNoteOpened(path: LibraryKey): void {
+  useEffect(() => {
+    const STEP = 5;
+    let seconds = 0;
+    const id = setInterval(() => {
+      if (document.visibilityState !== 'visible' || (seconds += STEP) < OPEN_SECONDS) return;
+      clearInterval(id);
+      mutate((lib) => markOpened(lib, path, todayKey()));
+    }, STEP * 1000);
+    return () => clearInterval(id);
+  }, [path]);
 }
 
 /** Size of an element, kept up to date. */

@@ -1,8 +1,9 @@
 // Picks songs for the plan or a routine by tag, status and search. On a computer two columns: the library left
 // (a click puts a song in), the list right (drag to sort). On a phone: tick several, then add them together.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { byFrequency, displayTitle, formatRelativeDay, songStats, STATUSES, statusLabel, tagUsage, type LibraryKey } from '../../lib/library';
+import { byFrequency, displayTitle, formatRelativeDay, STATUSES, statusLabel, tagUsage, type LibraryKey } from '../../lib/library';
 import { itemTitle, newItems, orderItems, plannedMinutes, type PlanItem } from '../../lib/plan';
+import { lastPlayed } from '../../lib/opened';
 import { cycleTag, EMPTY_PICK, pickSongs, type PickFilter } from '../../lib/picker';
 import { existingPaths, library } from '../../lib/store';
 import { showToast } from '../../lib/toast';
@@ -207,7 +208,7 @@ function Filters({ filter, setFilter, count, children }: { filter: PickFilter; s
 
 function SongRows({ songs, on, locked, pick }: { songs: LibraryKey[]; on: (p: LibraryKey) => boolean; locked?: (p: LibraryKey) => boolean; pick: (p: LibraryKey) => void }) {
   const lib = library.value;
-  const stats = useMemo(() => songStats(lib), [lib]);
+  const last = useMemo(() => lastPlayed(lib), [lib]);
   const L = t().picker;
   return (
     <ul class="sp-songs">
@@ -225,7 +226,7 @@ function SongRows({ songs, on, locked, pick }: { songs: LibraryKey[]; on: (p: Li
                 <span class="tp-title">{displayTitle(p, song)}</span>
                 <span class="tp-detail">{[song.artist, song.tags.join(', ')].filter(Boolean).join(' · ')}</span>
               </span>
-              <span class="muted small">{fixed ? L.alreadyIn : formatRelativeDay(stats.get(p)?.lastPracticed ?? null)}</span>
+              <span class="muted small">{fixed ? L.alreadyIn : formatRelativeDay(last.get(p) ?? null)}</span>
             </button>
           </li>
         );

@@ -1,3 +1,4 @@
+import { practiceCandidates } from './opened';
 import { describe, expect, it } from 'vitest';
 import { statusChanges } from './history';
 import {
@@ -29,7 +30,6 @@ import {
   serializeLibrary,
   songStats,
   syncWithFiles,
-  practiceCandidates,
   updateSong,
   upsertSession,
   wouldExceedLearning,

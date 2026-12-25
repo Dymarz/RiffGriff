@@ -37,7 +37,6 @@ export const en = {
   status: { wishlist: 'Wishlist', learning: 'Learning', mastered: 'Mastered', refresh: 'Needs refresh' },
   statusLabel: 'Status',
   sectionStatus: { new: 'New', learning: 'Learning', mastered: 'Mastered' },
-  mood: { tough: 'Tough', ok: 'Okay', good: 'Went great' },
   fileKind: { tab: 'Guitar Pro', sheet: 'PDF & photos' },
   photosLabel: 'PHOTOS',
   learningLimit: (n: number) =>
@@ -256,47 +255,21 @@ export const en = {
     },
   },
 
+  observation: {
+    lately: 'Lately',
+    progress: (from: number, to: number, days: number) =>
+      `clean at ${to} % now, ${days < 14 ? `${days} days` : `${Math.round(days / 7)} weeks`} ago it was ${from} %.`,
+    mastered: (days: number) => `sits now, after ${days < 14 ? `${days} days` : `${Math.round(days / 7)} weeks`} of learning.`,
+    forgotten: (days: number) => `you had it down once, last played ${days} days ago. Up for a round?`,
+    mix: (tag: string, share: number, other: string, otherShare: number) => `${share} % of what you played was ${tag}, ${otherShare === 0 ? `no ${other} at all` : `${otherShare} % ${other}`}.`,
+  },
   today: {
     planMenu: 'Plan options',
     removeShort: 'Remove from the plan',
-    changeGoal: 'Change the daily goal',
     title: 'Plan',
-    ringLabel: (v: number, goal: number) => `${v} of ${goal} minutes today`,
-    minToday: 'min today',
-    dailyGoal: 'Daily goal',
-    toGo: (n: number) => `${n} min to go`,
-    reachedToday: 'Reached for today',
-    reachedDays: (n: number) => `Reached ${n} ${n === 1 ? 'day' : 'days'} this week`,
-    goal: 'Goal',
     min: (n: number) => `${n} min`,
-    thisWeek: 'This week',
-    weekSummary: (done: number, total: number) => `${done} of ${total} reached`,
     done: 'Done',
-    edit: 'Edit',
-    addGoal: '+ Goal',
-    weekEmpty: 'Weekly goals, e.g. “Classical: 2 songs” or “1 solo”. They count by themselves or you tick them off.',
-    untick: (g: string) => `Untick ${g}`,
-    tick: (g: string) => `Tick ${g}`,
-    removeGoal: (g: string) => `Remove goal ${g}`,
-    kindLabel: 'Kind of goal',
-    kind: { songs: 'Songs practiced (5+ min)', sections: 'Sections confirmed ✓ Clean', manual: 'I tick it off myself' },
-    onlyTag: 'Only songs with tag',
-    anyTag: 'All songs',
-    matchPlaceholder: 'Name contains, e.g. Solo',
-    matchLabel: 'Section name contains',
-    howMany: 'How many',
-    nameOptional: 'Name (optional)',
-    addGoalButton: 'Add goal',
-    howItWent: 'How it went',
-    change: 'Change',
-    rateToday: 'Rate today',
-    moodHint: 'Your rating of each practice day.',
-    goalReached: (n: number) => `${n} minutes today, goal reached`,
-    howDidTodayGo: 'How did today go?',
-    howDidItGo: 'How did it go?',
-    notePlaceholder: 'One line for later, e.g. “Verse finally clean at 85 %”',
     note: 'Note',
-    skip: 'Skip',
     save: 'Save',
     myRoutine: 'My routine',
     planToday: 'Plan for today',
@@ -324,7 +297,7 @@ export const en = {
     ),
     addSongs: '+ Add songs',
     fillUp: '↻ Fill up with suggestions',
-    fillUpTitle: 'Add songs you are learning or refreshing until the daily goal is covered',
+    fillUpTitle: 'Songs you are learning or refreshing, up to four on the list',
     editRoutine: 'Edit routine',
     timeHint: 'Set a time on an item to get a gentle hint in the player when it is up.',
     markUndone: 'Mark as not done',
@@ -501,16 +474,7 @@ export const en = {
     leftOff: 'From where you left off',
     needsRefresh: 'Needs refresh',
     notPracticedFor: (n: number) => `Needs refresh · not practiced for ${n} days`,
-    howManual: 'tick it off yourself',
-    howSongs: (tag: string | undefined, min: number) => `counts by itself: songs${tag ? ` tagged ${tag}` : ''}, ${min}+ min this week`,
-    howSections: (match: string | undefined, tag: string | undefined) =>
-      `counts by itself: ${match ? `sections named “${match}”` : 'sections'}${tag ? ` in ${tag} songs` : ''} confirmed ✓ Clean this week`,
     labelSongs: (n: number) => `${n} ${n === 1 ? 'song' : 'songs'}`,
-    labelSections: (n: number, match: string | undefined) => {
-      const name = match ? match.toLowerCase() : 'section';
-      return `${n} ${n === 1 ? name : `${name}s`}`;
-    },
-    labelManual: (n: number) => `${n}× practice goal`,
   },
   nudge: {
     on: (min: number, title: string) => (
@@ -1207,8 +1171,7 @@ export const en = {
             <>
               Sort by what you want to filter by later: every folder name becomes a tag. A first level by style
               (Classical, Folk, Metal, Studies) and a second level by composer or band works well. Then “Classical” or
-              “Tarrega” in the library filter shows exactly those pieces, and ✕ leaves them out. Weekly goals such as
-              “Classical: 2 songs” count by these tags too. You can change tags later.
+              “Tarrega” in the library filter shows exactly those pieces, and ✕ leaves them out. You can change tags later.
               <pre class="tree">{`Guitar/
 ├─ Classical/
 │  ├─ Romance.gp5         → Classical
@@ -1325,19 +1288,15 @@ export const en = {
         questions: [
           [
             'What should I practice today?',
-            'Plan builds today’s list from one of your routines (like playlists, say one for metal and one for the next gig) or from suggestions: songs you are learning or refreshing, first those that help an open weekly goal, then the longest-neglected. ▶ opens a piece at its next section. Give an item a time and the player reminds you when it is up.',
+            'Plan builds today’s list from one of your routines (like playlists, say one for metal and one for the next gig) or from suggestions: songs you are learning or refreshing, the longest-neglected first. ▶ opens a piece at its next section. Give an item a time and the player reminds you when it is up.',
           ],
           [
             'How do I prepare a gig?',
             'Put the songs into a routine and choose “Prepare a gig…” in the plan. You set the date and judge every song once. Then the plan shows one song in focus at a time and one finished song to keep warm. A song is finished after two runs without a stop on two different days, confirmed by you. If time gets short, the app suggests songs for the reserve; the last week is for the whole set.',
           ],
           [
-            'How do I set goals?',
-            'A daily goal in minutes and weekly goals such as “Classical: 2 songs”; they count by themselves, or you tick them off. When you reach your goal, rate the day: tough, okay or great.',
-          ],
-          [
             'Where do I see my progress?',
-            'In History: every minute in the calendar, and per song its status phases, sessions and tempo curve.',
+            'In History: every minute in the calendar, and per song its status phases, sessions and tempo curve. The plan sometimes shows one observation, such as progress or a song you left alone. For that the app also notes on which days a song was open for two minutes or more; this never counts as practice time.',
           ],
         ],
       },
@@ -1374,7 +1333,7 @@ export const en = {
       { shot: 'song-sections', label: 'Practice', title: 'Your own tabs, ready to practice', text: 'Loop any bars, slow down to 25 %, metronome and tempo trainer. Split a song into sections, each with the tempo you confirmed as clean.' },
       { shot: 'notation', label: 'Notation or tab', title: 'Read it your way', text: 'Notation and tab, only notation or only tab: one switch for all your songs.' },
       { shot: 'focus', label: 'Focus', title: 'Just you and the score', text: 'One key hides everything else. A slim bar keeps play, tempo, sections and ✓ Clean at hand.' },
-      { shot: 'today', label: 'Plan', title: 'Always know what to practice', text: 'A daily goal and a plan from the songs you are learning, each at its next section.' },
+      { shot: 'today', label: 'Plan', title: 'Always know what to practice', text: 'Your routines like playlists, one of them ready for today. Or a plan from the songs you are learning.' },
       { shot: 'analysis', label: 'Analysis', title: 'See yourself getting better', text: 'Every minute in the calendar, every song with its status and tempo over time.' },
       { shot: 'library', label: 'Library', title: 'Everything in one place', text: 'Tabs, PDFs and photos of sheet music, sorted by status and by tags from your folders.' },
       { shot: 'phones', only: 'computer', label: 'On your phone', title: 'Practice anywhere', text: 'The same app on your phone: plan, player and progress, laid out for one hand.' },
@@ -1382,7 +1341,7 @@ export const en = {
     ] as TourSlide[],
     pillars: [
       { icon: 'practice', title: 'Practice', lead: 'Every passage until it sits.', points: ['Loops, tempo from 25 %, metronome', 'Sections with a clean tempo', 'Notation or tab, focus mode'] },
-      { icon: 'plan', title: 'Plan', lead: 'Know what is next today.', points: ['A status for every song', 'Daily goal and plan', 'Calendar and progress'] },
+      { icon: 'plan', title: 'Plan', lead: 'Know what is next today.', points: ['A status for every song', 'Routines like playlists', 'Calendar and progress'] },
       { icon: 'yours', title: 'Yours', lead: 'Your tabs, your computer.', points: ['No account, no upload', 'Works offline', 'Free, no ads'] },
     ] as WhyPillar[],
     /** Things a typical tab site doesn't have (✕), with an optional word on what it has instead; we have all (✓). */

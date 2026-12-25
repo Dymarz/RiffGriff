@@ -73,6 +73,7 @@ export interface SongEntry {
   metronome?: MetronomeSettings; // sheet music: metronome tempo and beats per bar
   sections?: Section[];
   statusLog?: StatusChange[]; // oldest first
+  opened?: Record<string, 1>; // days the song was open a while, with or without a timer (opened.ts)
   original?: OriginalRef; // tabs: the photo or PDF the notation editor shows beside the score
   checkedBars?: number[]; // tabs: bars confirmed against the original in the editor (0-based, sorted)
   [unknown: string]: unknown; // fields written by newer versions are preserved
@@ -101,7 +102,8 @@ export interface Library {
   version: 1;
   songs: Record<LibraryKey, SongEntry>;
   sessions: Session[];
-  plan?: Plan; // Today: daily goal, routines, weekly goals, days
+  plan?: Plan; // Plan view: routines, days, observations
+  openedSince?: string; // first day `SongEntry.opened` was noted (opened.ts)
   [unknown: string]: unknown;
 }
 
@@ -280,6 +282,7 @@ export function parseLibrary(text: string | null, { requireSongs = false } = {})
       addedAt: typeof s.addedAt === 'string' ? s.addedAt : todayKey(),
     };
     if (s.sections !== undefined) songs[path].sections = normalizeSections(s.sections);
+    if (s.opened !== undefined && (typeof s.opened !== 'object' || s.opened === null || Array.isArray(s.opened))) delete songs[path].opened;
     if (s.statusLog !== undefined) songs[path].statusLog = normalizeStatusLog(s.statusLog);
   }
   const sessions = Array.isArray(raw.sessions)
@@ -288,6 +291,7 @@ export function parseLibrary(text: string | null, { requireSongs = false } = {})
       )
     : [];
   const lib: Library = { ...raw, version: 1, songs, sessions };
+  if (lib.openedSince !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(lib.openedSince))) delete lib.openedSince;
   if (raw.plan !== undefined) lib.plan = normalizePlan(raw.plan);
   return lib;
 }
@@ -415,20 +419,6 @@ export function songStats(lib: Library): Map<LibraryKey, SongStats> {
     map.set(s.song, st);
   }
   return map;
-}
-
-/** Songs to suggest for practice: "learning" and "refresh", longest not practiced first. */
-export function practiceCandidates(lib: Library, existing?: Set<LibraryKey>): LibraryKey[] {
-  const stats = songStats(lib);
-  return Object.entries(lib.songs)
-    .filter(([p, s]) => (s.status === 'learning' || s.status === 'refresh') && (!existing || existing.has(p)))
-    .map(([p]) => p)
-    .sort((a, b) => {
-      const la = stats.get(a)?.lastPracticed ?? '';
-      const lb = stats.get(b)?.lastPracticed ?? '';
-      if (la !== lb) return la < lb ? -1 : 1; // never practiced ('') comes first
-      return displayTitle(a, lib.songs[a]).localeCompare(displayTitle(b, lib.songs[b]));
-    });
 }
 
 export function displayTitle(path: LibraryKey, song?: SongEntry): string {

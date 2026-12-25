@@ -1,8 +1,9 @@
 // Preparing a gig: a routine with a date. Each song is judged once, then one song at a time is in focus until it
 // went through without a stop on two different days; finished songs are kept warm, and the last week is for the
 // whole set. Pure, unit-tested. Data format (`Routine.gig`) in plandata.ts. Only what the user confirms counts.
-import { dayKey, daysBetween } from './history';
-import type { Library, LibraryKey, Session } from './library';
+import { daysBetween } from './history';
+import type { Library, LibraryKey } from './library';
+import { playedDays } from './opened';
 import { patchRoutine } from './plan';
 import type { Gig, GigSong, GigState, GigTodo, Plan, Routine } from './plandata';
 import { sectionLabel, type Section } from './sections';
@@ -146,12 +147,15 @@ export function confirmWarm(g: Gig, w: Warm, today: string): Gig {
 
 // ---------------------------------------------------------------- is there enough time
 
-/** Practice days a week over the last four weeks; the default while the history is shorter than two weeks. */
-export function weekDays(sessions: Session[], today: string): number {
-  const ago = sessions.map((s) => daysBetween(dayKey(s.date), today)).filter((n) => n >= 0);
-  const span = Math.min(28, Math.max(0, ...ago) + 1);
+/**
+ * Days a week with a song practiced or open, over the last four weeks. Counts from the day opened songs are noted
+ * (sessions alone miss everything played without the timer); the default until that is two weeks ago.
+ */
+export function weekDays(lib: Library, today: string): number {
+  const ago = [...playedDays(lib).values()].flatMap((days) => [...days].map((d) => daysBetween(d, today))).filter((n) => n >= 0);
+  const span = lib.openedSince ? Math.min(28, daysBetween(lib.openedSince, today) + 1) : 0;
   if (span < 14) return DEFAULT_WEEK_DAYS;
-  const days = new Set(ago.filter((n) => n < 28)).size;
+  const days = new Set(ago.filter((n) => n < span)).size;
   return Math.max(1, Math.round((days / span) * 7));
 }
 
@@ -170,7 +174,7 @@ export interface Outlook {
 }
 
 export function outlook(lib: Library, g: Gig, songs: LibraryKey[], today: string): Outlook {
-  const perWeek = weekDays(lib.sessions, today);
+  const perWeek = weekDays(lib, today);
   const have = Math.max(0, Math.floor(((daysBetween(today, g.date) - FINAL_DAYS) * perWeek) / 7));
   const open = songs.filter((p) => isOpen(g.songs[p]));
   let need = open.reduce((n, p) => n + daysNeeded(g.songs[p]), 0);

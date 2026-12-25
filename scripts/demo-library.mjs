@@ -712,7 +712,7 @@ sessions.push(
 );
 sessions.sort((a, b) => a.date.localeCompare(b.date));
 
-// Today's planner: routines, weekly goals, and how the last days went.
+// The plan: routines, and what is done today.
 const routines = {
   daily: {
     name: 'Every day',
@@ -741,21 +741,11 @@ const routines = {
   },
 };
 const planner = {
-  dailyGoal: 30,
   routines,
   current: 'daily',
-  weekGoals: [
-    { id: 'w1', label: 'Classical: 2 songs', kind: 'songs', tag: 'Classical', count: 2 },
-    { id: 'w2', label: 'Metal: 2 riffs', kind: 'sections', tag: 'Metal', count: 2 },
-    { id: 'w3', label: '1 solo', kind: 'manual', count: 1 },
-  ],
   days: {
-    [day(4)]: { mood: 'ok', asked: true },
-    [day(3)]: { mood: 'good', note: 'Romance: the climb finally flows', asked: true },
-    [day(1)]: { mood: 'tough', note: 'Tired, short session', asked: true },
     [day(0)]: { done: ['p1'] },
   },
-  ticks: {},
 };
 
 // ---------------------------------------------------------------- write
@@ -772,7 +762,7 @@ for (const piece of SHEETS) {
 for (const path of Object.keys(songs)) {
   if (![...PIECES, ...SHEETS].some((p) => p.path === path)) throw new Error(`library.json names a missing file: ${path}`);
 }
-writeFileSync(join(out, 'library.json'), JSON.stringify({ version: 1, songs, sessions, plan: planner }, null, 2));
+writeFileSync(join(out, 'library.json'), JSON.stringify({ version: 1, songs, sessions, plan: planner, openedSince: day(60) }, null, 2));
 writeFileSync(
   join(out, 'index.json'),
   JSON.stringify({ anchor: todayKey, files: [...PIECES, ...SHEETS].map((p) => p.path).sort() }, null, 2),

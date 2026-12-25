@@ -83,10 +83,12 @@ describe('gig day', () => {
 
 describe('gig outlook', () => {
   it('reads the practice days a week from the history', () => {
-    expect(weekDays([], TODAY)).toBe(5);
-    expect(weekDays([session('2026-12-04')], TODAY)).toBe(5);
+    expect(weekDays(lib(), TODAY)).toBe(5);
+    expect(weekDays(lib([session('2026-12-04')]), TODAY)).toBe(5);
     const three = ['2026-11-09', '2026-11-11', '2026-11-13', '2026-11-16', '2026-11-18', '2026-11-20', '2026-11-23', '2026-11-25', '2026-11-27', '2026-11-30', '2026-12-02', '2026-12-04'];
-    expect(weekDays(three.map(session), TODAY)).toBe(3);
+    expect(weekDays(lib(three.map(session)), TODAY)).toBe(5); // opened songs not noted yet
+    expect(weekDays({ ...lib(three.map(session)), openedSince: '2026-11-01' }, TODAY)).toBe(3);
+    expect(weekDays({ ...lib(three.map(session)), openedSince: '2026-11-28' }, TODAY)).toBe(5);
   });
 
   it('suggests a reserve only when time is short', () => {

@@ -3,7 +3,6 @@ import { detectLang, lang, normalizeLang } from './i18n';
 import { en } from '../i18n/en';
 import { de } from '../i18n/de';
 import { formatLoop, formatRelativeDay, statusLabel } from './library';
-import { defaultGoalLabel } from './plan';
 import { barsLabel } from './sections';
 
 afterEach(() => {
@@ -54,8 +53,6 @@ describe('German texts', () => {
     expect(barsLabel({ fromBar: 0, toBar: 3 })).toBe('Takte 1–4');
     expect(formatLoop({ trackIndex: 0, loop: null, tempoPercent: 80 })).toBe('Ganzer Song · 80%');
     expect(formatRelativeDay(null)).toBe('nie');
-    expect(defaultGoalLabel({ kind: 'songs', tag: 'Klassik', count: 2 })).toBe('Klassik: 2 Songs');
-    expect(defaultGoalLabel({ kind: 'sections', count: 1, match: 'Solo' })).toBe('1× Solo');
     lang.value = 'en';
     expect(statusLabel('mastered')).toBe('Mastered');
   });

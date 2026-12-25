@@ -1,21 +1,18 @@
-// Practice planning for the Today view: daily goal, today's plan (a checklist), the routines it
-// can start from, suggestions, weekly goals and how each day went. Pure, unit-tested.
-// Stored as `plan` in library.json (data model in plandata.ts). Days are local 'YYYY-MM-DD', weeks start on Monday.
-import { addDays, dayKey, minutesByDay, weekStart } from './history';
-import { displayTitle, isSheetFile, practiceCandidates, songStats, type Library, type LibraryKey } from './library';
-import { nextSection, type Section } from './sections';
+// Practice planning for the Plan view: today's plan (a checklist), the routines it can start from and suggestions.
+// Pure, unit-tested. Stored as `plan` in library.json (data model in plandata.ts). Days are local 'YYYY-MM-DD'.
+import { daysBetween } from './history';
+import { displayTitle, isSheetFile, type Library, type LibraryKey } from './library';
+import { lastPlayed, practiceCandidates } from './opened';
+import { nextSection } from './sections';
 import { t } from './i18n';
 import {
   emptyPlan,
   ESTIMATE_MINUTES,
   newId,
-  SONG_GOAL_MINUTES,
   type DayEntry,
-  type Mood,
   type Plan,
   type PlanItem,
   type Routine,
-  type WeekGoal,
 } from './plandata';
 
 // Views and tests import the whole plan API from here.
@@ -173,120 +170,19 @@ export function repeatItem(items: PlanItem[], id: string, sectionId: string | un
   });
 }
 
-// ---------------------------------------------------------------- daily goal
-
-export function minutesOn(lib: Library, day: string): number {
-  return minutesByDay(lib.sessions).get(day) ?? 0;
-}
-
-/** Days of the week containing `today` (up to today) on which the goal was reached. */
-export function goalDaysThisWeek(lib: Library, today: string, goal: number): number {
-  const byDay = minutesByDay(lib.sessions);
-  let n = 0;
-  for (let d = weekStart(today); d <= today; d = addDays(d, 1)) if ((byDay.get(d) ?? 0) >= goal) n++;
-  return n;
-}
-
-/** Monday to Sunday of the current week with each day's mood (if rated). */
-export function weekMoods(plan: Plan, today: string): { day: string; mood?: Mood }[] {
-  const start = weekStart(today);
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = addDays(start, i);
-    return { day, mood: plan.days[day]?.mood };
-  });
-}
-
-// ---------------------------------------------------------------- weekly goals
-
-const hasTag = (lib: Library, path: string, tag?: string) =>
-  !tag || (lib.songs[path]?.tags ?? []).some((t) => t.toLowerCase() === tag.toLowerCase());
-
-const sectionMatches = (s: Section, match?: string) => !match || s.name.toLowerCase().includes(match.toLowerCase());
-
-/** Songs (with the goal's tag) practiced at least SONG_GOAL_MINUTES this week. */
-export function songsThisWeek(lib: Library, today: string, tag?: string): string[] {
-  const from = weekStart(today);
-  const per = new Map<string, number>();
-  for (const s of lib.sessions) {
-    const d = dayKey(s.date);
-    if (d < from || d > today || !hasTag(lib, s.song, tag)) continue;
-    per.set(s.song, (per.get(s.song) ?? 0) + s.minutes);
-  }
-  return [...per].filter(([, m]) => m >= SONG_GOAL_MINUTES).map(([p]) => p);
-}
-
-/** Sections (in songs with the tag, named like `match`) confirmed "✓ Clean" this week. */
-export function cleanSectionsThisWeek(lib: Library, today: string, tag?: string, match?: string): { song: string; id: string }[] {
-  const from = weekStart(today);
-  const out: { song: string; id: string }[] = [];
-  for (const [path, song] of Object.entries(lib.songs)) {
-    if (!hasTag(lib, path, tag)) continue;
-    for (const s of song.sections ?? []) {
-      const d = s.cleanAt ? dayKey(s.cleanAt) : '';
-      if (d >= from && d <= today && sectionMatches(s, match)) out.push({ song: path, id: s.id });
-    }
-  }
-  return out;
-}
-
-export function goalProgress(lib: Library, plan: Plan, goal: WeekGoal, today: string): number {
-  if (goal.kind === 'songs') return songsThisWeek(lib, today, goal.tag).length;
-  if (goal.kind === 'sections') return cleanSectionsThisWeek(lib, today, goal.tag, goal.match).length;
-  return plan.ticks[weekStart(today)]?.[goal.id] ?? 0;
-}
-
-/** Ticks a manual goal once more (or back, with -1) for the current week. */
-export function tick(plan: Plan, goalId: string, today: string, delta: 1 | -1): Plan {
-  const week = weekStart(today);
-  const row = { ...(plan.ticks[week] ?? {}) };
-  const n = Math.max(0, (row[goalId] ?? 0) + delta);
-  if (n) row[goalId] = n;
-  else delete row[goalId];
-  return { ...plan, ticks: { ...plan.ticks, [week]: row } };
-}
-
-/** "counts by itself: …" / "tick it off yourself": how a goal is counted, for the UI. */
-export function goalHow(goal: WeekGoal): string {
-  const m = t().plan;
-  if (goal.kind === 'manual') return m.howManual;
-  if (goal.kind === 'songs') return m.howSongs(goal.tag, SONG_GOAL_MINUTES);
-  return m.howSections(goal.match, goal.tag);
-}
-
-/** A label from the goal's settings, e.g. "Classical: 2 songs", "1 solo". */
-export function defaultGoalLabel(g: Omit<WeekGoal, 'id' | 'label'>): string {
-  const m = t().plan;
-  const tag = g.tag ? `${g.tag}: ` : '';
-  if (g.kind === 'songs') return tag + m.labelSongs(g.count);
-  if (g.kind === 'sections') return tag + m.labelSections(g.count, g.match);
-  return m.labelManual(g.count);
-}
-
 // ---------------------------------------------------------------- suggestions
 
-/**
- * Suggests items for today: songs being learned or refreshed (least recently practiced first),
- * each at its next open section. Songs that move an unmet weekly goal come first. Adds items
- * until the planned time covers what is left of the daily goal (3 to 5 items); songs already
- * on the list are skipped.
- */
-export function suggestItems(lib: Library, plan: Plan, today: string, existing: Set<string>, already: PlanItem[]): PlanItem[] {
-  const onList = new Set(already.map((i) => i.song));
-  const open = plan.weekGoals.filter((g) => g.kind !== 'manual' && goalProgress(lib, plan, g, today) < g.count);
-  const practiced = new Set(songsThisWeek(lib, today));
-  const helps = (path: string) =>
-    open.some((g) => {
-      if (!hasTag(lib, path, g.tag)) return false;
-      if (g.kind === 'songs') return !practiced.has(path);
-      return (lib.songs[path].sections ?? []).some((s) => sectionMatches(s, g.match) && s.status !== 'mastered');
-    });
-  const candidates = practiceCandidates(lib, existing).filter((p) => !onList.has(p));
-  const ranked = [...candidates.filter(helps), ...candidates.filter((p) => !helps(p))];
+/** Songs on a list of suggestions. */
+const SUGGESTIONS = 4;
 
-  const planned = already.reduce((m, i) => m + (i.minutes ?? ESTIMATE_MINUTES), 0);
-  const left = Math.max(0, plan.dailyGoal - minutesOn(lib, today) - planned);
-  const want = Math.min(5, Math.max(already.length ? 1 : 3, Math.ceil(left / ESTIMATE_MINUTES)));
-  return ranked.slice(0, want).map((song) => {
+/**
+ * Suggests items for today: songs being learned or refreshed (least recently played first), each at its next open
+ * section, up to four on the list (at least one more). Songs already on the list are skipped.
+ */
+export function suggestItems(lib: Library, existing: Set<string>, already: PlanItem[]): PlanItem[] {
+  const onList = new Set(already.map((i) => i.song));
+  const candidates = practiceCandidates(lib, existing).filter((p) => !onList.has(p));
+  return candidates.slice(0, Math.max(1, SUGGESTIONS - already.length)).map((song) => {
     const next = nextSection(lib.songs[song].sections ?? []);
     return { id: newId(), song, ...(next ? { sectionId: next.id } : {}), suggested: true };
   });
@@ -310,9 +206,8 @@ export function itemDetail(lib: Library, item: PlanItem, today: string): string 
     parts.push(m.leftOff);
   }
   if (song.status === 'refresh') {
-    const last = songStats(lib).get(item.song)?.lastPracticed;
-    const days = last ? Math.round((Date.parse(today) - Date.parse(dayKey(last))) / 86_400_000) : null;
-    parts.push(days === null ? m.needsRefresh : m.notPracticedFor(days));
+    const last = lastPlayed(lib).get(item.song);
+    parts.push(last ? m.notPracticedFor(daysBetween(last, today)) : m.needsRefresh);
   }
   return parts.join(' · ');
 }

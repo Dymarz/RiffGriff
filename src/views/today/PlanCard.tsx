@@ -1,6 +1,7 @@
 // Today's plan: a checklist that starts from one of the routines or from suggestions; also edits a routine.
 import { useState } from 'preact/hooks';
-import { allTags, practiceCandidates } from '../../lib/library';
+import { allTags } from '../../lib/library';
+import { practiceCandidates } from '../../lib/opened';
 import {
   activeRoutine,
   addRoutine,
@@ -68,7 +69,7 @@ export function PlanCard({ plan, day }: { plan: Plan; day: string }) {
     const change = replace && ownList && items.length ? (fn: (p: Plan) => Plan) => updatePlanUndoable(L.replacedBySuggest, fn) : updatePlan;
     change((p) => {
       const base = replace ? [] : itemsFor(p, day);
-      const list = [...base, ...suggestItems(library.value, p, day, existingPaths.value, base)];
+      const list = [...base, ...suggestItems(library.value, existingPaths.value, base)];
       return setDay(p, day, { items: list, ...(replace ? { source: 'suggest' as const } : {}) });
     });
   };
