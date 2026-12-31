@@ -12,7 +12,7 @@ export const SOURCES: readonly FolderSource[] = [handleSource, browserSource];
 
 const LAST_KEY = 'lastFolder';
 
-/** The sources usable here, in the order of SOURCES. Empty on phones and tablets for now. */
+/** The sources usable here, in the order of SOURCES. Empty e.g. in Firefox on Android and before iOS 18.4. */
 export function availableSources(): FolderSource[] {
   return SOURCES.filter((s) => s.available());
 }

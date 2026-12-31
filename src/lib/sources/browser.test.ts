@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { pickedFolder } from './browser';
+import { canPickFolder, pickedFolder } from './browser';
 
 const f = (path: string) => ({ file: new File(['x'], path.split('/').pop()!), path });
+
+describe('canPickFolder', () => {
+  const apple = 'Apple Computer, Inc.';
+  it('iPhone and iPad: from Safari 18.4 on, with or without a trackpad', () => {
+    expect(canPickFolder({ vendor: apple, touch: true, finePointer: false, hasIterator: true })).toBe(true);
+    expect(canPickFolder({ vendor: apple, touch: true, finePointer: false, hasIterator: false })).toBe(false);
+    expect(canPickFolder({ vendor: apple, touch: true, finePointer: true, hasIterator: false })).toBe(false);
+  });
+  it('elsewhere: on a computer only', () => {
+    expect(canPickFolder({ vendor: apple, touch: false, finePointer: true, hasIterator: false })).toBe(true);
+    expect(canPickFolder({ vendor: '', touch: false, finePointer: true, hasIterator: true })).toBe(true);
+    expect(canPickFolder({ vendor: '', touch: true, finePointer: false, hasIterator: true })).toBe(false);
+  });
+});
 
 describe('pickedFolder', () => {
   it('keys library files relative to the picked folder and finds its library.json', () => {
