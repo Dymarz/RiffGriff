@@ -16,7 +16,7 @@ Stand: 2026-12-04 – MVP umgesetzt.
 ## Entscheidungen
 | Thema | Entscheidung |
 |---|---|
-| Plattform | Desktop. Chrome und Edge lesen und schreiben den Ordner (`library.json` im Ordner). Firefox und Desktop-Safari lesen den Ordner nur; die Bibliotheksdaten liegen dort im Browser (IndexedDB), Sicherung per „library.json herunterladen/einlesen“. Handys und Tablets zeigen einen Hinweis statt der App. |
+| Plattform | Desktop. Chrome und Edge lesen und schreiben den Ordner (`library.json` im Ordner). Firefox, Safari und iPhone/iPad (ab iOS 18.4) lesen den Ordner nur; die Bibliotheksdaten liegen dort im Browser (IndexedDB), Sicherung per „library.json herunterladen/einlesen“. Wo kein Ordner geöffnet werden kann (z. B. ältere iPads), stehen ein Hinweis und die Demo. |
 | Formate | Guitar Pro: `.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp` (GP6/7); Noten als `.pdf` oder Foto (`.jpg`, `.jpeg`, `.png`; ohne Player). HEIC geht nicht: Browser können es nicht lesen |
 | MVP-Umfang | Stufe 1, schlank (siehe unten) |
 | Lizenz | AGPL-3.0-or-later (`LICENSE`); Lizenzhinweise der Drittanbieter in `licenses.txt` und im Impressum |

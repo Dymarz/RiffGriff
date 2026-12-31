@@ -372,9 +372,9 @@ npm run preview    # serve dist/ on :4173
 - Start page widths: side panel from 1200 px, rail from 700 px; on a phone (`PHONE` in views/hooks.ts) the
   app-like start screen of `StartPhone.tsx` (open button, tiles to Why and Guide, small imprint/privacy links;
   about pages open as pages of their own with "← Start"). Chrome on Android has `showDirectoryPicker`. Browsers
-  without it on a touch screen (no fine pointer, e.g. iOS) get `Unsupported` with a copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
+  without it on a touch screen (no fine pointer; iPhone/iPad only before iOS 18.4, see `canPickFolder` in sources/browser.ts) get `Unsupported` with a copy-link button; test it with `delete window.showDirectoryPicker` plus a touch viewport (`has_touch`).
 - Folder sources (`src/lib/sources/`): `index.ts` lists them (`SOURCES`), each is a `FolderSource` in its own file:
-  `handle.ts` (Chrome, Edge) reads and writes library.json in the folder; `browser.ts` (Firefox, desktop Safari)
+  `handle.ts` (Chrome, Edge) reads and writes library.json in the folder; `browser.ts` (Firefox, Safari, iPhone/iPad)
   reads the folder via `<input webkitdirectory>` on every visit and keeps library.json in IndexedDB
   (`library:<folder name>`), seeded once from the folder's own library.json. The open `Folder` is held in `folder`
   (store.ts); open one with `openFolder(f)`, which also remembers it (`Folder.remember` plus the shared
@@ -430,7 +430,7 @@ npm run preview    # serve dist/ on :4173
   pair checked for >= 4.5:1 contrast (calendar ramp in `src/styles/history.css`, `.level-0` … `.level-4`).
 
 ## Demo
-- The app ships a demo (start page "Try the demo", also where no folder can be opened, e.g. iOS): `public/demo/`
+- The app ships a demo (start page "Try the demo", also where no folder can be opened, e.g. iOS before 18.4): `public/demo/`
   (committed, precached, ~180 KB; `.gitignore` re-includes it). Built by `scripts/demo-library.mjs` (pieces as
   alphaTex → `.gp` via `Gp7Exporter`, library.json with example statuses/sections/sessions/plan, `index.json` =
   file list + `anchor` day) and `scripts/demo_files.py` (prints the sheet music HTML to PDF with Chromium):

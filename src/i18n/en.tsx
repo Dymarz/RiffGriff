@@ -101,10 +101,10 @@ export const en = {
     accessDenied: 'Access to the folder was not granted.',
     unsupportedTitle: 'This browser can’t open a folder',
     unsupportedText:
-      'Riff ’n’ Griff works with a folder of your tabs. On a computer Chrome, Edge, Firefox and Safari can open one, on a phone Chrome for Android. This browser can’t.',
+      'Riff ’n’ Griff works with a folder of your tabs. On a computer Chrome, Edge, Firefox and Safari can open one, on Android Chrome, on iPhone and iPad any browser from iOS 18.4 on. This browser can’t.',
     unsupportedOpen: (host: string) => (
       <>
-        Have a look around, then open <strong>{host}</strong> on your computer or in Chrome on Android.
+        Have a look around, then open <strong>{host}</strong> on your computer, in Chrome on Android, or on an iPhone or iPad with iOS 18.4 or later.
       </>
     ),
     copyLink: 'Copy link',
@@ -1223,7 +1223,7 @@ export const en = {
           ],
           [
             'Can I practice on several computers or on my phone?',
-            'Put your tab folder in a cloud folder (OneDrive, Dropbox, Nextcloud…); with Chrome or Edge library.json travels along. With Firefox, take it along via “Download library.json” and “Load library.json”. On a phone (Chrome on Android) you open a folder on the phone; it keeps its own practice data.',
+            'Put your tab folder in a cloud folder (OneDrive, Dropbox, Nextcloud…); with Chrome or Edge library.json travels along. With Firefox, take it along via “Download library.json” and “Load library.json”. On a phone or tablet (Chrome on Android; iPhone and iPad from iOS 18.4 on) you open a folder on the device; it keeps its own practice data. On iPhone and iPad, add the app to the Home Screen first and use it from there: Safari may delete a website’s data after seven days without a visit.',
           ],
         ],
       },

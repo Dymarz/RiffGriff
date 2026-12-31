@@ -98,10 +98,10 @@ export const de: Messages = {
     accessDenied: 'Der Zugriff auf den Ordner wurde nicht erlaubt.',
     unsupportedTitle: 'Dieser Browser kann keinen Ordner öffnen',
     unsupportedText:
-      'Riff ’n’ Griff arbeitet mit einem Ordner deiner Tabs. Am Computer können ihn Chrome, Edge, Firefox und Safari öffnen, auf dem Handy Chrome für Android. Dieser Browser kann es nicht.',
+      'Riff ’n’ Griff arbeitet mit einem Ordner deiner Tabs. Am Computer können ihn Chrome, Edge, Firefox und Safari öffnen, auf Android Chrome, auf iPhone und iPad jeder Browser ab iOS 18.4. Dieser Browser kann es nicht.',
     unsupportedOpen: (host) => (
       <>
-        Schau dich gern um und öffne dann <strong>{host}</strong> am Computer oder in Chrome auf Android.
+        Schau dich gern um und öffne dann <strong>{host}</strong> am Computer, in Chrome auf Android oder auf einem iPhone oder iPad ab iOS 18.4.
       </>
     ),
     copyLink: 'Link kopieren',
@@ -1215,7 +1215,7 @@ export const de: Messages = {
           ],
           [
             'Kann ich an mehreren Computern oder am Handy üben?',
-            'Leg deinen Tab-Ordner in einen Cloud-Ordner (OneDrive, Dropbox, Nextcloud…); mit Chrome oder Edge wandert die library.json mit. Mit Firefox nimmst du sie per „library.json herunterladen“ und „library.json einlesen“ mit. Am Handy (Chrome auf Android) öffnest du einen Ordner auf dem Handy; er hat seine eigenen Übungsdaten.',
+            'Leg deinen Tab-Ordner in einen Cloud-Ordner (OneDrive, Dropbox, Nextcloud…); mit Chrome oder Edge wandert die library.json mit. Mit Firefox nimmst du sie per „library.json herunterladen“ und „library.json einlesen“ mit. Am Handy oder Tablet (Chrome auf Android; iPhone und iPad ab iOS 18.4) öffnest du einen Ordner auf dem Gerät; er hat seine eigenen Übungsdaten. Leg die App auf iPhone und iPad zuerst auf den Home-Bildschirm und nutze sie von dort: Safari kann die Daten einer Website nach sieben Tagen ohne Besuch löschen.',
           ],
         ],
       },

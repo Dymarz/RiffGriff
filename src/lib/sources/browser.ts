@@ -1,4 +1,4 @@
-// Firefox and Safari on a computer: the folder is read through a file input on every visit. It can't be
+// Firefox and Safari on a computer, all browsers on iPhone and iPad: the folder is read through a file input on every visit. It can't be
 // written, so library.json lives in the browser (IndexedDB). A library.json in the folder is only read once,
 // as the starting point, when the browser has none for that folder yet. Only the folder's name is remembered.
 import { get, set } from 'idb-keyval';
@@ -9,14 +9,27 @@ import { LIBRARY_FILE, isHiddenSheet, sortedByPath, type FileRef, type Folder, t
 const BROWSER_FOLDER_KEY = 'browserFolder';
 const browserLibraryKey = (name: string) => `library:${name}`;
 
+/**
+ * Whether `<input webkitdirectory>` really opens a folder dialog. Phones and tablets have the property even where
+ * the dialog can't pick a folder, so it alone says nothing. iPhone and iPad can since Safari 18.4 (every browser
+ * there runs on Apple's engine; an iPad calls itself a Mac, so touch tells them apart); the global `Iterator`
+ * arrived in the same version. Elsewhere a fine pointer stands for a computer.
+ */
+export function canPickFolder(b: { vendor: string; touch: boolean; finePointer: boolean; hasIterator: boolean }): boolean {
+  return b.vendor.startsWith('Apple') && b.touch ? b.hasIterator : b.finePointer;
+}
+
 export const browserSource: FolderSource = {
   id: 'browser',
-  /**
-   * Phones and tablets also know `webkitdirectory`, but can't pick a folder with it, so they are left out
-   * (no fine pointer).
-   */
   available: () =>
-    typeof window !== 'undefined' && 'webkitdirectory' in HTMLInputElement.prototype && window.matchMedia('(any-pointer: fine)').matches,
+    typeof window !== 'undefined' &&
+    'webkitdirectory' in HTMLInputElement.prototype &&
+    canPickFolder({
+      vendor: navigator.vendor,
+      touch: navigator.maxTouchPoints > 0,
+      finePointer: window.matchMedia('(any-pointer: fine)').matches,
+      hasIterator: 'Iterator' in globalThis,
+    }),
   reopens: false,
   dataLocation: 'browser',
   uploadDialog: true,

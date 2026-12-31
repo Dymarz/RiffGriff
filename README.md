@@ -38,9 +38,8 @@ takes the Guitar Pro files, PDFs and photos of sheet music you already have and 
 ## Where your data lives
 
 Your tabs never leave your device. In Chrome and Edge (computer and Android) the app reads your folder directly
-and keeps its own data in a `library.json` inside it. Firefox and Safari on a computer pick the folder on each
-visit and keep that data in the browser. iPhone and iPad can’t open a folder in the browser, so there you can try
-the built-in demo. Visitor numbers come only from the host’s aggregated statistics; there is no tracking script.
+and keeps its own data in a `library.json` inside it. Firefox and Safari on a computer, and
+iPhone and iPad from iOS 18.4 on, pick the folder on each visit and keep that data in the browser. Visitor numbers come only from the host’s aggregated statistics; there is no tracking script.
 
 ## Support
 
